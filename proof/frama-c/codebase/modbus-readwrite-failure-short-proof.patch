@@ -1,0 +1,64 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -1120,10 +1120,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsReq);
++ terminates \true; exits \false; assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusReadWriteMultipleRegsReq *request, size_t length)
+@@ -1146,6 +1145,7 @@
+       return ERROR_INVALID_LENGTH;
+    }
+ 
++   /*@ assert excluded_request: \false; */
+    //Compute the length of the data field
+    length -= sizeof(ModbusReadWriteMultipleRegsReq);
+ 
+@@ -1193,6 +1193,7 @@
+    modbusServerLock(connection);
+ 
+    //Consistency check (first phase)
++   /*@ loop invariant 0<=i<=writeQuantity<=121; loop assigns i,error,proofWriteCount; loop variant writeQuantity-i; */
+    for(i = 0; i < writeQuantity && !error; i++)
+    {
+       //Validate register address
+@@ -1201,6 +1202,7 @@
+    }
+ 
+    //Commit changes (second phase)
++   /*@ loop invariant 0<=i<=writeQuantity<=121; loop assigns i,error,proofWriteCount; loop variant writeQuantity-i; */
+    for(i = 0; i < writeQuantity && !error; i++)
+    {
+       //Write the value of the current register
+@@ -1209,6 +1211,7 @@
+    }
+ 
+    //Read the specified number of registers
++   /*@ loop invariant 0<=i<=readQuantity<=125; loop assigns i,error,value,connection->responseAdu[7 .. 258]; loop variant readQuantity-i; */
+    for(i = 0; i < readQuantity && !error; i++)
+    {
+       //Retrieve the value of the current register
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -131,10 +131,9 @@
+    const ModbusMaskWriteRegReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsReq);
++ terminates \true; exits \false; assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusReadWriteMultipleRegsReq *request, size_t length);

@@ -74,6 +74,9 @@ def entry_overrides(file,text,first_definition=None):
     # Exercise the LLC registration bodies instead of their disabled stubs.
     if file == 'core/ethernet.c':
         return {'ETH_LLC_SUPPORT': 'ENABLED'}
+    # Keep Ethernet statistics updates substantive in the proof profile.
+    if file == 'core/ethernet_misc.c':
+        return {'NET_IF_STATS_SUPPORT': 'ENABLED'}
     if file in ('core/tcp_misc.c', 'core/bsd_socket_options.c', 'core/socket.c'):
         return {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'}
     if file.startswith(('ipv4/','ipv6/','core/')):return {}

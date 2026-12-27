@@ -1,0 +1,92 @@
+--- a/core/bsd_socket_misc.c
++++ b/core/bsd_socket_misc.c
+@@ -102,10 +102,39 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++ requires msg!=\null && cmsg!=\null ==> \valid_read(&cmsg->cmsg_len);
++ requires msg!=\null && cmsg!=\null ==> \initialized(&cmsg->cmsg_len);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) ==> \valid_read(&msg->msg_controllen);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) ==> \initialized(&msg->msg_controllen);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \valid_read(&msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \initialized(&msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \object_pointer((char*)msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \valid_read((uint8_t*)msg->msg_control+(0 .. msg->msg_controllen-1));
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \base_addr(cmsg)==\base_addr(msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> 0<=(\offset(cmsg)-\offset(msg->msg_control))<=msg->msg_controllen-sizeof(CMSGHDR);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> cmsg->cmsg_len<=msg->msg_controllen-(\offset(cmsg)-\offset(msg->msg_control));
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> msg->msg_controllen<=9223372036854775807;
++ terminates \true;
++ exits \false;
++ behavior null_arg:
++  assumes !(msg!=\null && cmsg!=\null);
++  assigns \result \from indirect:msg,indirect:cmsg;
++  ensures \result==\null;
++ behavior short_header:
++  assumes msg!=\null && cmsg!=\null && cmsg->cmsg_len<sizeof(CMSGHDR);
++  assigns \result \from indirect:msg,indirect:cmsg,indirect:cmsg->cmsg_len;
++  ensures \result==\null;
++ behavior excessive_header:
++  assumes msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len>msg->msg_controllen;
++  assigns \result \from indirect:msg,indirect:cmsg,indirect:cmsg->cmsg_len,indirect:msg->msg_controllen;
++  ensures \result==\null;
++ behavior traversal:
++  assumes msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen;
++  assigns \result \from msg->msg_control,cmsg,cmsg->cmsg_len,indirect:msg,indirect:cmsg,indirect:msg->msg_control,indirect:cmsg->cmsg_len,indirect:msg->msg_controllen;
++  ensures ((\offset(cmsg)-\offset(msg->msg_control))+(4*((cmsg->cmsg_len+3)/4)))+sizeof(CMSGHDR)>msg->msg_controllen ==> \result==\null;
++  ensures ((\offset(cmsg)-\offset(msg->msg_control))+(4*((cmsg->cmsg_len+3)/4)))+sizeof(CMSGHDR)<=msg->msg_controllen ==> \result==(CMSGHDR*)((uint8_t*)msg->msg_control+((\offset(cmsg)-\offset(msg->msg_control))+(4*((cmsg->cmsg_len+3)/4))));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg)
+ {
+--- a/core/bsd_socket.h
++++ b/core/bsd_socket.h
+@@ -604,10 +604,39 @@
+ */
+ struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++ requires msg!=\null && cmsg!=\null ==> \valid_read(&cmsg->cmsg_len);
++ requires msg!=\null && cmsg!=\null ==> \initialized(&cmsg->cmsg_len);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) ==> \valid_read(&msg->msg_controllen);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) ==> \initialized(&msg->msg_controllen);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \valid_read(&msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \initialized(&msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \object_pointer((char*)msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \valid_read((uint8_t*)msg->msg_control+(0 .. msg->msg_controllen-1));
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> \base_addr(cmsg)==\base_addr(msg->msg_control);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> 0<=(\offset(cmsg)-\offset(msg->msg_control))<=msg->msg_controllen-sizeof(CMSGHDR);
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> cmsg->cmsg_len<=msg->msg_controllen-(\offset(cmsg)-\offset(msg->msg_control));
++ requires msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen ==> msg->msg_controllen<=9223372036854775807;
++ terminates \true;
++ exits \false;
++ behavior null_arg:
++  assumes !(msg!=\null && cmsg!=\null);
++  assigns \result \from indirect:msg,indirect:cmsg;
++  ensures \result==\null;
++ behavior short_header:
++  assumes msg!=\null && cmsg!=\null && cmsg->cmsg_len<sizeof(CMSGHDR);
++  assigns \result \from indirect:msg,indirect:cmsg,indirect:cmsg->cmsg_len;
++  ensures \result==\null;
++ behavior excessive_header:
++  assumes msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len>msg->msg_controllen;
++  assigns \result \from indirect:msg,indirect:cmsg,indirect:cmsg->cmsg_len,indirect:msg->msg_controllen;
++  ensures \result==\null;
++ behavior traversal:
++  assumes msg!=\null && cmsg!=\null && cmsg->cmsg_len>=sizeof(CMSGHDR) && cmsg->cmsg_len<=msg->msg_controllen;
++  assigns \result \from msg->msg_control,cmsg,cmsg->cmsg_len,indirect:msg,indirect:cmsg,indirect:msg->msg_control,indirect:cmsg->cmsg_len,indirect:msg->msg_controllen;
++  ensures ((\offset(cmsg)-\offset(msg->msg_control))+(4*((cmsg->cmsg_len+3)/4)))+sizeof(CMSGHDR)>msg->msg_controllen ==> \result==\null;
++  ensures ((\offset(cmsg)-\offset(msg->msg_control))+(4*((cmsg->cmsg_len+3)/4)))+sizeof(CMSGHDR)<=msg->msg_controllen ==> \result==(CMSGHDR*)((uint8_t*)msg->msg_control+((\offset(cmsg)-\offset(msg->msg_control))+(4*((cmsg->cmsg_len+3)/4))));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg);
+ 

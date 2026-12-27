@@ -1,0 +1,72 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -466,10 +466,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusReadHoldingRegsReq);
++ requires \valid_read(request);
++ requires \initialized(&request->functionCode) && \initialized(&request->startingAddr) && \initialized(&request->quantityOfRegs);
++ requires request->quantityOfRegs==HTONS(1);
++ requires \valid(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->lockCallback);
++ requires connection->context->lockCallback==\null;
++ requires \initialized(&connection->context->unlockCallback);
++ requires connection->context->unlockCallback==\null;
++ requires \initialized(&connection->context->readHoldingRegCallback);
++ requires connection->context->readHoldingRegCallback==\null;
++ requires \initialized(&connection->context->readRegCallback);
++ requires connection->context->readRegCallback==\null;
++ terminates \true; exits \false;
+ */
+ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
+    const ModbusReadHoldingRegsReq *request, size_t length)
+@@ -512,10 +524,13 @@
+    modbusServerLock(connection);
+ 
+    //Read the specified number of registers
++   /*@ loop invariant 0<=i<=quantity<=125; loop assigns i,error,value,connection->responseAdu[7 .. 258]; loop variant quantity-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
+       //Retrieve the value of the current register
+       error = modbusServerReadHoldingReg(connection, address + i, &value);
++      /*@ assert read_failed: error==ERROR_INVALID_ADDRESS; */
++      /*@ assert output_uninitialized: !\initialized(&value); */
+       //Convert the value to network byte order
+       response->regValue[i] = htons(value);
+    }
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -68,10 +68,22 @@
+    const ModbusReadDiscreteInputsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusReadHoldingRegsReq);
++ requires \valid_read(request);
++ requires \initialized(&request->functionCode) && \initialized(&request->startingAddr) && \initialized(&request->quantityOfRegs);
++ requires request->quantityOfRegs==HTONS(1);
++ requires \valid(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->lockCallback);
++ requires connection->context->lockCallback==\null;
++ requires \initialized(&connection->context->unlockCallback);
++ requires connection->context->unlockCallback==\null;
++ requires \initialized(&connection->context->readHoldingRegCallback);
++ requires connection->context->readHoldingRegCallback==\null;
++ requires \initialized(&connection->context->readRegCallback);
++ requires connection->context->readRegCallback==\null;
++ terminates \true; exits \false;
+ */
+ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
+    const ModbusReadHoldingRegsReq *request, size_t length);

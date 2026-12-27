@@ -1,0 +1,65 @@
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -1932,12 +1932,16 @@
+  **/
+ 
+ /*@
+-   requires valid_read_string(str);
+-   requires \initialized(str + (0 .. strlen(str)));
+-   requires \valid(ipAddr);
+-   requires \separated(str + (0 .. strlen(str)), ipAddr);
+-   terminates \true;
+-   assigns *ipAddr;
++ requires valid_read_string(str);
++ requires \initialized(str+(0 .. strlen(str)));
++ requires \valid(ipAddr);
++ requires \separated(str+(0 .. strlen(str)),ipAddr);
++ terminates \true;
++ exits \false;
++ assigns \result \from str[0 .. strlen(str)],indirect:str,indirect:str[0 .. strlen(str)];
++ assigns *ipAddr \from *ipAddr,str[0 .. strlen(str)],indirect:str,indirect:ipAddr,indirect:str[0 .. strlen(str)];
++ ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++ ensures \result==NO_ERROR ==> \initialized(((uint8_t*)ipAddr)+(0 .. 3));
+ */
+ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
+ {
+@@ -1948,6 +1952,9 @@
+    //Parse input string
+    /*@ loop invariant 0 <= i <= 4;
+        loop invariant -1 <= value <= 255;
++       loop invariant cursor: str==\at(str,Pre)+(str-\at(str,Pre));
++       loop invariant terminator: \at(str,Pre)[\at(strlen(str),Pre)]==0;
++       loop invariant initialized_prefix: \initialized(((uint8_t*)ipAddr)+(0 .. i-1));
+        loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+        loop invariant valid_read_string(str);
+        loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+@@ -2024,6 +2031,8 @@
+          break;
+       }
+ 
++      /*@ assert nonzero_before_increment: *str!=0; */
++      /*@ assert before_terminator: str-\at(str,Pre)<\at(strlen(str),Pre); */
+       //Point to the next character
+       str++;
+    }
+--- a/ipv4/ipv4.h
++++ b/ipv4/ipv4.h
+@@ -575,6 +575,18 @@
+    const Ipv4PseudoHeader *pseudoHeader, uint16_t fragId, size_t fragOffset,
+    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
+ 
++/*@
++ requires valid_read_string(str);
++ requires \initialized(str+(0 .. strlen(str)));
++ requires \valid(ipAddr);
++ requires \separated(str+(0 .. strlen(str)),ipAddr);
++ terminates \true;
++ exits \false;
++ assigns \result \from str[0 .. strlen(str)],indirect:str,indirect:str[0 .. strlen(str)];
++ assigns *ipAddr \from *ipAddr,str[0 .. strlen(str)],indirect:str,indirect:ipAddr,indirect:str[0 .. strlen(str)];
++ ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++ ensures \result==NO_ERROR ==> \initialized(((uint8_t*)ipAddr)+(0 .. 3));
++*/
+ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr);
+ /*@
+    requires str == \null || \valid(str + (0 .. 15));

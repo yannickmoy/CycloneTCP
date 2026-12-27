@@ -1,0 +1,34 @@
+# MQTT-SN short-message response rejection
+
+Eight response handlers close under an explicit short-payload scope with their actual parser bodies. Each returns ERROR_INVALID_LENGTH without reading packet bytes or touching client state. Full valid-message processing remains unreviewed and unresolved. Production C/H, target registry and installed models are unchanged.
+
+| Handler suffix | Independent | Generated RTE | Combined | Caller requirements / assertions | From |
+| --- | ---: | ---: | ---: | ---: | --- |
+| GwInfo | 44/44 | 31/31 | 2/2 | 56 / 67 | 1 Valid |
+| RegAck | 62/62 | 41/41 | 16/16 | 56 / 67 | 1 Valid |
+| PubAck | 59/59 | 39/39 | 16/16 | 56 / 67 | 1 Valid |
+| PubRec | 43/43 | 27/27 | 16/16 | 56 / 67 | 1 Valid |
+| PubRel | 44/44 | 19/19 | 17/17 | 56 / 67 | 1 Valid |
+| PubComp | 43/43 | 27/27 | 16/16 | 56 / 67 | 1 Valid |
+| SubAck | 68/68 | 45/45 | 16/16 | 56 / 67 | 1 Valid |
+| UnsubAck | 43/43 | 27/27 | 16/16 | 56 / 67 | 1 Valid |
+
+The scope requires a readable message object with initialized pos and length, pos within0..1024 inclusive, and 0<=length-pos<sizeof(the corresponding wire structure). Minimum sizes are1 for GWINFO;5 for REGACK/PUBACK;2 for PUBREC/PUBREL/PUBCOMP/UNSUBACK;6 for SUBACK. No packet byte or client-context field needs initialization. length is not artificially bounded by1024: a position at the buffer's end with a short claimed payload is included, since the pointer is formed but no payload is accessed. Offset/length subtraction cannot wrap under the stated requirement. Null, read-only and one-past client contexts, context.message aliases, and unread/null GWINFO source addresses remain admitted.
+
+Each parser is extracted with exact executable body tokens from mqtt_sn_message.c, its declaration contract removed in the isolated header, and the body inlined into the target. Native preprocessing compares both functions against an original full-source amalgamation. The parser's early length check prevents packed packet reads, output initialization and byte-order conversion, and the handler's success branch is unreachable. The target contract has a precise no-external-write frame and a return dependency on message, pos and length. Sixteen checked effect guards cover the parser payload path and handler success path, including PUBREL's identifier-discard and reply operations.
+
+All406 independent obligations,256 generated runtime checks and115 supplementary combined obligations pass. All448 target-call requirements,536 positive caller assertions and eight From clauses validate in the final combined reports. The formal callers use fixed offsets0,1,1023,1024, each with the full short-length interval, null/uninitialized/aliased client-context shapes, plus read-only and one-past cases. They preserve uninitialized packet bytes and unrelated context fields. For seven handlers Eva initially leaves12 exact offset/length preservation assertions Unknown; combined WP discharges them. Every final report has only the deliberate terminal false assertion Invalid or unreachable, with no invalid packet-read assertion. Independent proofs remain separate from this finite caller validation.
+
+The first four exploratory callers varied offset and length together. Eva lost their relation, marked the length requirement Unknown, admitted a spurious payload-read path and pruned it at an uninitialized read. Their apparently green combined schedules are rejected as caller evidence. Fixed-offset call sites resolve the preconditions without changing the general target contract or initializing payload bytes. Those initial runs remain archived and are not silently promoted.
+
+Thirty-two controls meet expectations: false postconditions remain unproved; the short-length entry guard proves with and fails without its requirement; both excluded effect guards prove for each handler. Sixteen strict baseline/candidate caller compilations, matching definition/declaration contracts, parser-inlining audits, exact preprocessed-body checks and frozen input manifests pass. The eight target contracts add128 clauses in total across duplicated C/H specifications:64 requires,16 each terminates/exits/assigns/ensures. Parser declaration removal and isolated extracted bodies are separate analysis adaptations.
+
+Typed still reports incompatible packed-pointer casts, unsupported alignment checks and a SUBACK union warning in retained parser code. These results cover early rejection before dereferencing that representation; they do not establish the general packed/union model's soundness or valid-message behavior. No Bytes result is accepted. Dead payload/success checks correspond to the proved short-message scope, while the entry false-post controls remain unproved.
+
+Native ASan/UBSan tests pass102525 source cases in25 binaries: every payload size below each minimum, all1025 buffer offsets including one-past, four context shapes, and an additional read-only-message case per binary. Complete input/context/address frames and surrounding message canaries are compared. Seven handlers use original target/parser/endian bodies under O3/LTO with no helper replacement. PUBREL uses O1/no-inline/no-LTO, original discard/formatter/debug bodies, and one typed GNU-linker abort wrapper for the excluded transport-send call. A valid-message control reaches that sentinel and exits SIGABRT; none of the short-message cases reaches it. No network transmission occurs. Optimized source cases are not claimed as guaranteed runtime calls or universal proof.
+
+The first native attempt collided with the stack's N macro and failed compilation. Namespaced fixture macros fix this. The second run passes23 binaries but cannot link the retained PUBREL success-path send dependencies. The final run supplies the original local helpers and the explicit transport sentinel for that function, then rechecks all25 fixtures. This instrumented PUBREL evidence is distinguished from the seven uninstrumented handlers.
+
+The candidate/native configuration enables MQTT-SN and DTLS, C11 x86_64 little-endian, maximum message size1024 and no RTOS. Existing trace settings are retained. The eight automatic general baselines use their recorded generated message-file configuration and hit the wall limit; they are not relabeled as the DTLS-enabled candidate profile. Proof-policy31 and feature15 tests pass. No production defect or source fix is asserted within these scopes.
+
+Replay verify_mqtt_sn_response_short_partitioned.py --function GwInfo|RegAck|PubAck|PubRec|PubRel|PubComp|SubAck|UnsubAck --run out-mqtt-sn-identifier-baseline --out FRESH. Native replay is _native_final.py with the same --run. Eight annotation-only patches accompany the extracted-parser workflow. [Detailed evidence, exact goals and hashes](mqtt-sn-response-short-results.json); raw directories out-mqtt-sn-response-short-next and out-mqtt-sn-response-short-baseline.

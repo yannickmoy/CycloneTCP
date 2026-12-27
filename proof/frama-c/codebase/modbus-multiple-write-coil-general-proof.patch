@@ -1,0 +1,114 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -805,10 +805,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteMultipleCoilsReq) ==> \valid_read(&request->byteCount) && \initialized(&request->byteCount);
++ requires (length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) ==> \valid_read(&request->startingAddr) && \valid_read(&request->quantityOfOutputs) && \initialized(&request->startingAddr) && \initialized(&request->quantityOfOutputs);
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \valid_read(connection) && \initialized(&connection->context) && \valid_read(connection->context);
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \valid_read(&request->outputValue[0]) && \initialized(&request->outputValue[0]);
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \initialized(&connection->context->lockCallback) && connection->context->lockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \initialized(&connection->context->unlockCallback) && connection->context->unlockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \initialized(&connection->context->writeCoilCallback) && connection->context->writeCoilCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes length<sizeof(ModbusWriteMultipleCoilsReq);
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior truncated:
++ assumes length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)<request->byteCount;
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_fields:
++ assumes (length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && (((uint16_t) SWAPINT16(request->quantityOfOutputs))<1 || ((uint16_t) SWAPINT16(request->quantityOfOutputs))>1968 || request->byteCount!=((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfOutputs;
++ ensures \result==ERROR_INVALID_VALUE;
++ behavior absent_write:
++ assumes ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfOutputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->writeCoilCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteMultipleCoilsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleCoilsReq *request, size_t length)
+@@ -841,6 +862,8 @@
+    address = ntohs(request->startingAddr);
+    //Get the number of coils
+    quantity = ntohs(request->quantityOfOutputs);
++   /*@ assert decoded_quantity: quantity==((uint16_t) SWAPINT16(request->quantityOfOutputs)); */
++
+ 
+    //The number of coils must be in range 1 to 1968
+    if(quantity < 1 || quantity > 1968)
+@@ -858,6 +881,7 @@
+    modbusServerLock(connection);
+ 
+    //Consistency check (first phase)
++   /*@ loop invariant 0<=i<=1; loop invariant i<=quantity; loop invariant i==0 ==> error==NO_ERROR; loop invariant i==1 ==> error==ERROR_INVALID_ADDRESS; loop assigns i,error; loop variant 1-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
+       //Validate coil address
+@@ -865,9 +889,12 @@
+          MODBUS_TEST_COIL(request->outputValue, i), FALSE);
+    }
+ 
++   /*@ assert validation_failed: error==ERROR_INVALID_ADDRESS; */
+    //Commit changes (second phase)
++   /*@ loop invariant i==0; loop invariant error==ERROR_INVALID_ADDRESS; loop assigns i,error; loop variant quantity-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
++      /*@ assert excluded_commit: \false; */
+       //Force the current coil to the desired ON/OFF state
+       error = modbusServerWriteCoil(connection, address + i,
+          MODBUS_TEST_COIL(request->outputValue, i), TRUE);
+@@ -882,6 +909,7 @@
+       return error;
+    }
+ 
++   /*@ assert excluded_response: \false; */
+    //Point to the Modbus response PDU
+    response = modbusServerGetResponsePdu(connection);
+ 
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -104,10 +104,31 @@
+    const ModbusWriteSingleRegReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteMultipleCoilsReq) ==> \valid_read(&request->byteCount) && \initialized(&request->byteCount);
++ requires (length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) ==> \valid_read(&request->startingAddr) && \valid_read(&request->quantityOfOutputs) && \initialized(&request->startingAddr) && \initialized(&request->quantityOfOutputs);
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \valid_read(connection) && \initialized(&connection->context) && \valid_read(connection->context);
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \valid_read(&request->outputValue[0]) && \initialized(&request->outputValue[0]);
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \initialized(&connection->context->lockCallback) && connection->context->lockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \initialized(&connection->context->unlockCallback) && connection->context->unlockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8)) ==> \initialized(&connection->context->writeCoilCallback) && connection->context->writeCoilCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes length<sizeof(ModbusWriteMultipleCoilsReq);
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior truncated:
++ assumes length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)<request->byteCount;
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_fields:
++ assumes (length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && (((uint16_t) SWAPINT16(request->quantityOfOutputs))<1 || ((uint16_t) SWAPINT16(request->quantityOfOutputs))>1968 || request->byteCount!=((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfOutputs;
++ ensures \result==ERROR_INVALID_VALUE;
++ behavior absent_write:
++ assumes ((length>=sizeof(ModbusWriteMultipleCoilsReq) && length-sizeof(ModbusWriteMultipleCoilsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfOutputs)) && ((uint16_t) SWAPINT16(request->quantityOfOutputs))<=1968 && request->byteCount==((((uint16_t) SWAPINT16(request->quantityOfOutputs))+7)/8));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfOutputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->writeCoilCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteMultipleCoilsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleCoilsReq *request, size_t length);

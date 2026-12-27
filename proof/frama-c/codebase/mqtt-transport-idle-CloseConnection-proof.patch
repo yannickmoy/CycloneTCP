@@ -1,0 +1,40 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -67,10 +67,13 @@
+ error_t mqttClientShutdownConnection(MqttClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (\true) ==> (context->settings.transportProtocol==1 || context->settings.transportProtocol==2 ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires (\true) ==> (context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ requires (\true) ==> (context->settings.transportProtocol==3 || context->settings.transportProtocol==4 ==> \valid_read(&context->webSocket) && \initialized(&context->webSocket) && context->webSocket==\null);
++ terminates \true;
++ exits \false;
++ assigns \nothing;
+ */
+ void mqttClientCloseConnection(MqttClientContext *context);
+ 
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -424,10 +424,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (\true) ==> (context->settings.transportProtocol==1 || context->settings.transportProtocol==2 ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires (\true) ==> (context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ requires (\true) ==> (context->settings.transportProtocol==3 || context->settings.transportProtocol==4 ==> \valid_read(&context->webSocket) && \initialized(&context->webSocket) && context->webSocket==\null);
++ terminates \true;
++ exits \false;
++ assigns \nothing;
+ */
+ void mqttClientCloseConnection(MqttClientContext *context)
+ {

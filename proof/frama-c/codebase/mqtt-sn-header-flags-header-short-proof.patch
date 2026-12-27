@@ -1,0 +1,110 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1024,10 +1024,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->length);
++ requires message->length>0 ==> \initialized(&message->buffer[0]);
++ requires message->length==0 || message->length<(message->buffer[0]==1?4:2);
++ terminates \true;
++ exits \false;
++ behavior empty:
++ assumes message->length==0;
++ assigns \result \from indirect:message,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior rejected:
++ assumes message->length>0 && !(message->length>0 && ((message->buffer[0]==1 && message->length>=4 && (256*message->buffer[1]+message->buffer[2])>=4 && (256*message->buffer[1]+message->buffer[2])<=message->length) || (message->buffer[0]!=1 && message->length>=2 && message->buffer[0]>=2 && message->buffer[0]<=message->length)));
++ assigns \result \from indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior accepted:
++ assumes (message->length>0 && ((message->buffer[0]==1 && message->length>=4 && (256*message->buffer[1]+message->buffer[2])>=4 && (256*message->buffer[1]+message->buffer[2])<=message->length) || (message->buffer[0]!=1 && message->length>=2 && message->buffer[0]>=2 && message->buffer[0]<=message->length)));
++ assigns \result \from indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ ensures \result==NO_ERROR;
++ assigns message->length \from message->buffer[0..2],indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ assigns message->pos \from indirect:message->buffer[0],indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ assigns *type \from message->buffer[0..3],indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0],indirect:type;
++ ensures \initialized(&message->length) && \initialized(&message->pos) && \initialized(type);
++ ensures message->length==\old(message->buffer[0]==1?(256*message->buffer[1]+message->buffer[2]):message->buffer[0]);
++ ensures message->pos==\old(message->buffer[0]==1?4:2);
++ ensures *type==(MqttSnMsgType)\old(message->buffer[message->buffer[0]==1?3:1]);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParseHeader(MqttSnMessage *message, MqttSnMsgType *type)
+ {
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -318,10 +318,33 @@
+    size_t dataLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->length);
++ requires message->length>0 ==> \initialized(&message->buffer[0]);
++ requires message->length==0 || message->length<(message->buffer[0]==1?4:2);
++ terminates \true;
++ exits \false;
++ behavior empty:
++ assumes message->length==0;
++ assigns \result \from indirect:message,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior rejected:
++ assumes message->length>0 && !(message->length>0 && ((message->buffer[0]==1 && message->length>=4 && (256*message->buffer[1]+message->buffer[2])>=4 && (256*message->buffer[1]+message->buffer[2])<=message->length) || (message->buffer[0]!=1 && message->length>=2 && message->buffer[0]>=2 && message->buffer[0]<=message->length)));
++ assigns \result \from indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior accepted:
++ assumes (message->length>0 && ((message->buffer[0]==1 && message->length>=4 && (256*message->buffer[1]+message->buffer[2])>=4 && (256*message->buffer[1]+message->buffer[2])<=message->length) || (message->buffer[0]!=1 && message->length>=2 && message->buffer[0]>=2 && message->buffer[0]<=message->length)));
++ assigns \result \from indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ ensures \result==NO_ERROR;
++ assigns message->length \from message->buffer[0..2],indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ assigns message->pos \from indirect:message->buffer[0],indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0];
++ assigns *type \from message->buffer[0..3],indirect:message,indirect:message->length,indirect:message->buffer[0 .. 0],indirect:type;
++ ensures \initialized(&message->length) && \initialized(&message->pos) && \initialized(type);
++ ensures message->length==\old(message->buffer[0]==1?(256*message->buffer[1]+message->buffer[2]):message->buffer[0]);
++ ensures message->pos==\old(message->buffer[0]==1?4:2);
++ ensures *type==(MqttSnMsgType)\old(message->buffer[message->buffer[0]==1?3:1]);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParseHeader(MqttSnMessage *message, MqttSnMsgType *type);
+ 
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

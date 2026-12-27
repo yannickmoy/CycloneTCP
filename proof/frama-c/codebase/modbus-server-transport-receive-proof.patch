@@ -1,0 +1,60 @@
+--- a/modbus/modbus_server_transport.c
++++ b/modbus/modbus_server_transport.c
+@@ -339,10 +339,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->socket);
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \valid_read(&connection->tlsContext);
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires received!=\null ==> \valid(received);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes received==\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes received!=\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ assigns *received \from indirect:received,indirect:connection,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerReceiveData(ModbusClientConnection *connection,
+    void *data, size_t size, size_t *received, uint_t flags)
+--- a/modbus/modbus_server_transport.h
++++ b/modbus/modbus_server_transport.h
+@@ -74,10 +74,23 @@
+    const void *data, size_t length, size_t *written, uint_t flags);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->socket);
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \valid_read(&connection->tlsContext);
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires received!=\null ==> \valid(received);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes received==\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes received!=\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ assigns *received \from indirect:received,indirect:connection,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerReceiveData(ModbusClientConnection *connection,
+    void *data, size_t size, size_t *received, uint_t flags);

@@ -1,0 +1,132 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -107,10 +107,59 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->state) && \initialized(&connection->state);
++ requires connection->state==1 || connection->state==2 ==> \valid_read(&connection->tlsContext) && \initialized(&connection->tlsContext) && (connection->tlsContext==\null || \valid_read(connection->tlsContext));
++ requires connection->state==1 && connection->tlsContext!=\null ==> \initialized(&connection->tlsContext->transportProtocol);
++ requires connection->state==1 && connection->tlsContext!=\null && (connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_STREAM || connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_EAP) ==> \initialized(&connection->tlsContext->txBufferPos) && \initialized(&connection->tlsContext->txBufferLen);
++ requires connection->state==2 && connection->tlsContext!=\null ==> \initialized(&connection->tlsContext->rxBufferLen);
++ requires (1<=connection->state<=6) && !(connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0)) ==> \valid_read(&connection->socket) && \initialized(&connection->socket) && (connection->socket==\null || \object_pointer(connection->socket));
++ requires (1<=connection->state<=6) && !(connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0)) ==> \valid(&eventDesc->socket) && \valid(&eventDesc->eventMask);
++ requires connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0) ==> \valid(&eventDesc->eventFlags) && \initialized(&eventDesc->eventFlags);
++ terminates \true; exits \false;
++ behavior idle:
++ assumes connection->state<1 || connection->state>6;
++ assigns \nothing;
++ behavior connect_null:
++ assumes connection->state==1 && connection->tlsContext==\null;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior connect_tls:
++ assumes connection->state==1 && connection->tlsContext!=\null;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->transportProtocol,indirect:connection->tlsContext->txBufferPos,indirect:connection->tlsContext->txBufferLen,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->transportProtocol,indirect:connection->tlsContext->txBufferPos,indirect:connection->tlsContext->txBufferLen,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(((connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_STREAM || connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_EAP) && connection->tlsContext->txBufferPos<connection->tlsContext->txBufferLen?SOCKET_EVENT_TX_READY:SOCKET_EVENT_RX_READY));
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior receive_null:
++ assumes connection->state==2 && connection->tlsContext==\null;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior receive_empty:
++ assumes connection->state==2 && connection->tlsContext!=\null && connection->tlsContext->rxBufferLen==0;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->rxBufferLen,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->rxBufferLen,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior receive_ready:
++ assumes connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0);
++ assigns eventDesc->eventFlags \from eventDesc->eventFlags,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->rxBufferLen,indirect:eventDesc;
++ ensures eventDesc->eventFlags==(\old(eventDesc->eventFlags) | SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->eventFlags);
++ behavior other_poll:
++ assumes 3<=connection->state<=6;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old((connection->state<=4?SOCKET_EVENT_TX_READY:connection->state==5?SOCKET_EVENT_TX_SHUTDOWN:SOCKET_EVENT_RX_SHUTDOWN));
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ complete behaviors; disjoint behaviors;
+ */
+ void modbusServerRegisterConnectionEvents(ModbusClientConnection *connection,
+    SocketEventDesc *eventDesc)
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -50,10 +50,59 @@
+ void modbusServerTick(ModbusServerContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->state) && \initialized(&connection->state);
++ requires connection->state==1 || connection->state==2 ==> \valid_read(&connection->tlsContext) && \initialized(&connection->tlsContext) && (connection->tlsContext==\null || \valid_read(connection->tlsContext));
++ requires connection->state==1 && connection->tlsContext!=\null ==> \initialized(&connection->tlsContext->transportProtocol);
++ requires connection->state==1 && connection->tlsContext!=\null && (connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_STREAM || connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_EAP) ==> \initialized(&connection->tlsContext->txBufferPos) && \initialized(&connection->tlsContext->txBufferLen);
++ requires connection->state==2 && connection->tlsContext!=\null ==> \initialized(&connection->tlsContext->rxBufferLen);
++ requires (1<=connection->state<=6) && !(connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0)) ==> \valid_read(&connection->socket) && \initialized(&connection->socket) && (connection->socket==\null || \object_pointer(connection->socket));
++ requires (1<=connection->state<=6) && !(connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0)) ==> \valid(&eventDesc->socket) && \valid(&eventDesc->eventMask);
++ requires connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0) ==> \valid(&eventDesc->eventFlags) && \initialized(&eventDesc->eventFlags);
++ terminates \true; exits \false;
++ behavior idle:
++ assumes connection->state<1 || connection->state>6;
++ assigns \nothing;
++ behavior connect_null:
++ assumes connection->state==1 && connection->tlsContext==\null;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior connect_tls:
++ assumes connection->state==1 && connection->tlsContext!=\null;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->transportProtocol,indirect:connection->tlsContext->txBufferPos,indirect:connection->tlsContext->txBufferLen,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->transportProtocol,indirect:connection->tlsContext->txBufferPos,indirect:connection->tlsContext->txBufferLen,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(((connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_STREAM || connection->tlsContext->transportProtocol==TLS_TRANSPORT_PROTOCOL_EAP) && connection->tlsContext->txBufferPos<connection->tlsContext->txBufferLen?SOCKET_EVENT_TX_READY:SOCKET_EVENT_RX_READY));
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior receive_null:
++ assumes connection->state==2 && connection->tlsContext==\null;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior receive_empty:
++ assumes connection->state==2 && connection->tlsContext!=\null && connection->tlsContext->rxBufferLen==0;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->rxBufferLen,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->rxBufferLen,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old(SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ behavior receive_ready:
++ assumes connection->state==2 && (connection->tlsContext!=\null && connection->tlsContext->rxBufferLen>0);
++ assigns eventDesc->eventFlags \from eventDesc->eventFlags,indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->tlsContext->rxBufferLen,indirect:eventDesc;
++ ensures eventDesc->eventFlags==(\old(eventDesc->eventFlags) | SOCKET_EVENT_RX_READY);
++ ensures \initialized(&eventDesc->eventFlags);
++ behavior other_poll:
++ assumes 3<=connection->state<=6;
++ assigns eventDesc->socket \from connection->socket,indirect:connection,indirect:connection->state,indirect:eventDesc;
++ assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:eventDesc;
++ ensures eventDesc->socket==\old(connection->socket);
++ ensures eventDesc->eventMask==\old((connection->state<=4?SOCKET_EVENT_TX_READY:connection->state==5?SOCKET_EVENT_TX_SHUTDOWN:SOCKET_EVENT_RX_SHUTDOWN));
++ ensures \initialized(&eventDesc->socket) && \initialized(&eventDesc->eventMask);
++ complete behaviors; disjoint behaviors;
+ */
+ void modbusServerRegisterConnectionEvents(ModbusClientConnection *connection,
+    SocketEventDesc *eventDesc);

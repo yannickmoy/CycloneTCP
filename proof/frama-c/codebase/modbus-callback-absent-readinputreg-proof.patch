@@ -1,0 +1,48 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -801,10 +801,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->readInputRegCallback);
++ requires connection->context->readInputRegCallback==\null;
++ requires \initialized(&connection->context->readRegCallback);
++ requires connection->context->readRegCallback==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:connection,indirect:connection->context,indirect:connection->context->readInputRegCallback,indirect:connection->context->readRegCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
+ */
+ error_t modbusServerReadInputReg(ModbusClientConnection *connection,
+    uint16_t address, uint16_t *value)
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -151,10 +151,17 @@
+    uint16_t address, uint16_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->readInputRegCallback);
++ requires connection->context->readInputRegCallback==\null;
++ requires \initialized(&connection->context->readRegCallback);
++ requires connection->context->readRegCallback==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:connection,indirect:connection->context,indirect:connection->context->readInputRegCallback,indirect:connection->context->readRegCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
+ */
+ error_t modbusServerReadInputReg(ModbusClientConnection *connection,
+    uint16_t address, uint16_t *value);

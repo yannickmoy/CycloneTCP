@@ -1,0 +1,78 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -308,10 +308,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires quantity<=1976;
++ requires \valid(context);
++ requires \initialized(&context->transactionId) && \initialized(&context->unitId);
++ requires \initialized(&systemTicks);
++ requires quantity>0 ==> \valid_read(value+(0 .. ((quantity+7)/8)-1)) && \initialized(value+(0 .. ((quantity+7)/8)-1));
++ requires quantity>0 ==> \separated(value+(0 .. ((quantity+7)/8)-1),context->requestAdu+(0 .. (12+((quantity+7)/8))));
++ requires quantity==0 ==> \valid_read(value) || \valid_read(value-1);
++ terminates \true; exits \false;
++ assigns context->requestAdu[0 .. (12+((quantity+7)/8))] \from context->transactionId,context->unitId,address,quantity,value[0 .. ((quantity+7)/8)-1],indirect:quantity,indirect:value,indirect:context;
++ assigns context->transactionId \from context->transactionId,indirect:context;
++ assigns context->requestAduPos,context->state \from indirect:context;
++ assigns context->requestAduLen \from quantity,indirect:context;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ assigns \result \from indirect:context;
++ ensures result_ok: \result==NO_ERROR;
++ ensures context->transactionId==(uint16_t)(\old(context->transactionId)+1);
++ ensures context->requestAduLen==(12+((quantity+7)/8))+1 && context->requestAduLen<=MODBUS_MAX_ADU_SIZE;
++ ensures context->requestAduPos==0 && context->state==MODBUS_CLIENT_STATE_SENDING;
++ ensures \initialized(&context->transactionId) && \initialized(&context->requestAduLen) && \initialized(&context->requestAduPos) && \initialized(&context->state) && \initialized(&context->timestamp);
++ ensures \initialized(context->requestAdu+(0 .. (12+((quantity+7)/8))));
++ ensures context->requestAdu[0]==context->transactionId/256 && context->requestAdu[1]==context->transactionId%256;
++ ensures context->requestAdu[2]==0 && context->requestAdu[3]==0 && context->requestAdu[4]==0 && context->requestAdu[5]==7+((quantity+7)/8) && context->requestAdu[6]==context->unitId;
++ ensures context->requestAdu[7]==15 && context->requestAdu[12]==((quantity+7)/8);
++ ensures context->requestAdu[8]==(address)/256 && context->requestAdu[9]==(address)%256;
++ ensures context->requestAdu[10]==(quantity)/256 && context->requestAdu[11]==(quantity)%256;
++ ensures \forall integer k; 0<=k<((quantity+7)/8) ==> context->requestAdu[13+k]==(k==((quantity+7)/8)-1 && quantity%8!=0 ? (\old(value[k]) & ((1<<(quantity%8))-1)) : \old(value[k]));
+ */
+ error_t modbusClientFormatWriteMultipleCoilsReq(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, const uint8_t *value)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -96,10 +96,32 @@
+    uint16_t address, uint16_t value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires quantity<=1976;
++ requires \valid(context);
++ requires \initialized(&context->transactionId) && \initialized(&context->unitId);
++ requires \initialized(&systemTicks);
++ requires quantity>0 ==> \valid_read(value+(0 .. ((quantity+7)/8)-1)) && \initialized(value+(0 .. ((quantity+7)/8)-1));
++ requires quantity>0 ==> \separated(value+(0 .. ((quantity+7)/8)-1),context->requestAdu+(0 .. (12+((quantity+7)/8))));
++ requires quantity==0 ==> \valid_read(value) || \valid_read(value-1);
++ terminates \true; exits \false;
++ assigns context->requestAdu[0 .. (12+((quantity+7)/8))] \from context->transactionId,context->unitId,address,quantity,value[0 .. ((quantity+7)/8)-1],indirect:quantity,indirect:value,indirect:context;
++ assigns context->transactionId \from context->transactionId,indirect:context;
++ assigns context->requestAduPos,context->state \from indirect:context;
++ assigns context->requestAduLen \from quantity,indirect:context;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ assigns \result \from indirect:context;
++ ensures result_ok: \result==NO_ERROR;
++ ensures context->transactionId==(uint16_t)(\old(context->transactionId)+1);
++ ensures context->requestAduLen==(12+((quantity+7)/8))+1 && context->requestAduLen<=MODBUS_MAX_ADU_SIZE;
++ ensures context->requestAduPos==0 && context->state==MODBUS_CLIENT_STATE_SENDING;
++ ensures \initialized(&context->transactionId) && \initialized(&context->requestAduLen) && \initialized(&context->requestAduPos) && \initialized(&context->state) && \initialized(&context->timestamp);
++ ensures \initialized(context->requestAdu+(0 .. (12+((quantity+7)/8))));
++ ensures context->requestAdu[0]==context->transactionId/256 && context->requestAdu[1]==context->transactionId%256;
++ ensures context->requestAdu[2]==0 && context->requestAdu[3]==0 && context->requestAdu[4]==0 && context->requestAdu[5]==7+((quantity+7)/8) && context->requestAdu[6]==context->unitId;
++ ensures context->requestAdu[7]==15 && context->requestAdu[12]==((quantity+7)/8);
++ ensures context->requestAdu[8]==(address)/256 && context->requestAdu[9]==(address)%256;
++ ensures context->requestAdu[10]==(quantity)/256 && context->requestAdu[11]==(quantity)%256;
++ ensures \forall integer k; 0<=k<((quantity+7)/8) ==> context->requestAdu[13+k]==(k==((quantity+7)/8)-1 && quantity%8!=0 ? (\old(value[k]) & ((1<<(quantity%8))-1)) : \old(value[k]));
+ */
+ error_t modbusClientFormatWriteMultipleCoilsReq(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, const uint8_t *value);

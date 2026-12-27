@@ -1,0 +1,78 @@
+--- a/ipv4/ipv4_misc.c
++++ b/ipv4/ipv4_misc.c
+@@ -1068,16 +1068,26 @@
+  **/
+ 
+ /*@
+-   requires \valid_read(&header->fragmentOffset);
+-   requires \valid_read(&header->destAddr);
+-   requires \valid_read(&header->protocol);
+-   requires \initialized(&header->fragmentOffset);
+-   requires \initialized(&header->destAddr);
+-   requires \initialized(&header->protocol);
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from header->fragmentOffset, header->destAddr,
+-      header->protocol, indirect:header;
++ requires \valid_read(&header->fragmentOffset);
++ requires \initialized(&header->fragmentOffset);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \valid_read(&header->destAddr);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \initialized(&header->destAddr);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \valid_read(&header->protocol);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \initialized(&header->protocol);
++ terminates \true;
++ exits \false;
++ ensures \result==(((((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) && header->protocol==IPV4_PROTOCOL_IGMP)?TRUE:FALSE);
++ behavior fragmented:
++  assumes !(((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0);
++  assigns \result \from indirect:header,indirect:header->fragmentOffset;
++ behavior unicast:
++  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && !((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
++  assigns \result \from indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr;
++ behavior protocol:
++  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
++  assigns \result \from header->protocol,indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr,indirect:header->protocol;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ bool_t ipv4TrapIgmpPacket(Ipv4Header *header)
+ {
+--- a/ipv4/ipv4_misc.h
++++ b/ipv4/ipv4_misc.h
+@@ -117,16 +117,26 @@
+ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr);
+ 
+ /*@
+-   requires \valid_read(&header->fragmentOffset);
+-   requires \valid_read(&header->destAddr);
+-   requires \valid_read(&header->protocol);
+-   requires \initialized(&header->fragmentOffset);
+-   requires \initialized(&header->destAddr);
+-   requires \initialized(&header->protocol);
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from header->fragmentOffset, header->destAddr,
+-      header->protocol, indirect:header;
++ requires \valid_read(&header->fragmentOffset);
++ requires \initialized(&header->fragmentOffset);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \valid_read(&header->destAddr);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \initialized(&header->destAddr);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \valid_read(&header->protocol);
++ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \initialized(&header->protocol);
++ terminates \true;
++ exits \false;
++ ensures \result==(((((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) && header->protocol==IPV4_PROTOCOL_IGMP)?TRUE:FALSE);
++ behavior fragmented:
++  assumes !(((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0);
++  assigns \result \from indirect:header,indirect:header->fragmentOffset;
++ behavior unicast:
++  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && !((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
++  assigns \result \from indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr;
++ behavior protocol:
++  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
++  assigns \result \from header->protocol,indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr,indirect:header->protocol;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ bool_t ipv4TrapIgmpPacket(Ipv4Header *header);
+ 

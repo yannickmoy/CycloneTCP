@@ -1,0 +1,151 @@
+--- a/core/ethernet_misc.c
++++ b/core/ethernet_misc.c
+@@ -411,10 +411,30 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(destMacAddr);
++ requires \initialized(&destMacAddr->b[0]+(0 .. 5));
++ requires \valid(&interface->ifStats.inNUcastPkts);
++ requires \initialized(&interface->ifStats.inNUcastPkts);
++ requires \valid(&interface->ifStats.inBroadcastPkts);
++ requires \initialized(&interface->ifStats.inBroadcastPkts);
++ requires \valid(&interface->ifStats.inMulticastPkts);
++ requires \initialized(&interface->ifStats.inMulticastPkts);
++ requires \valid(&interface->ifStats.inUcastPkts);
++ requires \initialized(&interface->ifStats.inUcastPkts);
++ terminates \true;
++ exits \false;
++ assigns interface->ifStats.inNUcastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ assigns interface->ifStats.inBroadcastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ assigns interface->ifStats.inMulticastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ assigns interface->ifStats.inUcastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ ensures interface->ifStats.inNUcastPkts==\old(interface->ifStats.inNUcastPkts) || interface->ifStats.inNUcastPkts==(uint32_t)(\old(interface->ifStats.inNUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.inNUcastPkts);
++ ensures interface->ifStats.inBroadcastPkts==\old(interface->ifStats.inBroadcastPkts) || interface->ifStats.inBroadcastPkts==(uint64_t)(\old(interface->ifStats.inBroadcastPkts)+1);
++ ensures \initialized(&interface->ifStats.inBroadcastPkts);
++ ensures interface->ifStats.inMulticastPkts==\old(interface->ifStats.inMulticastPkts) || interface->ifStats.inMulticastPkts==(uint64_t)(\old(interface->ifStats.inMulticastPkts)+1);
++ ensures \initialized(&interface->ifStats.inMulticastPkts);
++ ensures interface->ifStats.inUcastPkts==\old(interface->ifStats.inUcastPkts) || interface->ifStats.inUcastPkts==(uint64_t)(\old(interface->ifStats.inUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.inUcastPkts);
+ */
+ void ethUpdateInStats(NetInterface *interface, const MacAddr *destMacAddr)
+ {
+@@ -449,10 +469,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(destMacAddr);
++ requires \initialized(&destMacAddr->b[0]+(0 .. 5));
++ requires \valid(&interface->ifStats.outNUcastPkts);
++ requires \initialized(&interface->ifStats.outNUcastPkts);
++ requires \valid(&interface->ifStats.outBroadcastPkts);
++ requires \initialized(&interface->ifStats.outBroadcastPkts);
++ requires \valid(&interface->ifStats.outMulticastPkts);
++ requires \initialized(&interface->ifStats.outMulticastPkts);
++ requires \valid(&interface->ifStats.outUcastPkts);
++ requires \initialized(&interface->ifStats.outUcastPkts);
++ requires \valid(&interface->ifStats.outOctets);
++ requires \initialized(&interface->ifStats.outOctets);
++ terminates \true;
++ exits \false;
++ assigns interface->ifStats.outNUcastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outBroadcastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outMulticastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outUcastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outOctets \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ ensures interface->ifStats.outNUcastPkts==\old(interface->ifStats.outNUcastPkts) || interface->ifStats.outNUcastPkts==(uint32_t)(\old(interface->ifStats.outNUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.outNUcastPkts);
++ ensures interface->ifStats.outBroadcastPkts==\old(interface->ifStats.outBroadcastPkts) || interface->ifStats.outBroadcastPkts==(uint64_t)(\old(interface->ifStats.outBroadcastPkts)+1);
++ ensures \initialized(&interface->ifStats.outBroadcastPkts);
++ ensures interface->ifStats.outMulticastPkts==\old(interface->ifStats.outMulticastPkts) || interface->ifStats.outMulticastPkts==(uint64_t)(\old(interface->ifStats.outMulticastPkts)+1);
++ ensures \initialized(&interface->ifStats.outMulticastPkts);
++ ensures interface->ifStats.outUcastPkts==\old(interface->ifStats.outUcastPkts) || interface->ifStats.outUcastPkts==(uint64_t)(\old(interface->ifStats.outUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.outUcastPkts);
++ ensures interface->ifStats.outOctets==(uint64_t)(\old(interface->ifStats.outOctets)+length);
++ ensures \initialized(&interface->ifStats.outOctets);
+ */
+ void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
+    size_t length)
+--- a/core/ethernet_misc.h
++++ b/core/ethernet_misc.h
+@@ -83,18 +83,63 @@
+ bool_t ethTrapIgmpPacket(EthHeader *header, uint8_t *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(destMacAddr);
++ requires \initialized(&destMacAddr->b[0]+(0 .. 5));
++ requires \valid(&interface->ifStats.inNUcastPkts);
++ requires \initialized(&interface->ifStats.inNUcastPkts);
++ requires \valid(&interface->ifStats.inBroadcastPkts);
++ requires \initialized(&interface->ifStats.inBroadcastPkts);
++ requires \valid(&interface->ifStats.inMulticastPkts);
++ requires \initialized(&interface->ifStats.inMulticastPkts);
++ requires \valid(&interface->ifStats.inUcastPkts);
++ requires \initialized(&interface->ifStats.inUcastPkts);
++ terminates \true;
++ exits \false;
++ assigns interface->ifStats.inNUcastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ assigns interface->ifStats.inBroadcastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ assigns interface->ifStats.inMulticastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ assigns interface->ifStats.inUcastPkts \from interface->ifStats.inNUcastPkts,interface->ifStats.inBroadcastPkts,interface->ifStats.inMulticastPkts,interface->ifStats.inUcastPkts,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5];
++ ensures interface->ifStats.inNUcastPkts==\old(interface->ifStats.inNUcastPkts) || interface->ifStats.inNUcastPkts==(uint32_t)(\old(interface->ifStats.inNUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.inNUcastPkts);
++ ensures interface->ifStats.inBroadcastPkts==\old(interface->ifStats.inBroadcastPkts) || interface->ifStats.inBroadcastPkts==(uint64_t)(\old(interface->ifStats.inBroadcastPkts)+1);
++ ensures \initialized(&interface->ifStats.inBroadcastPkts);
++ ensures interface->ifStats.inMulticastPkts==\old(interface->ifStats.inMulticastPkts) || interface->ifStats.inMulticastPkts==(uint64_t)(\old(interface->ifStats.inMulticastPkts)+1);
++ ensures \initialized(&interface->ifStats.inMulticastPkts);
++ ensures interface->ifStats.inUcastPkts==\old(interface->ifStats.inUcastPkts) || interface->ifStats.inUcastPkts==(uint64_t)(\old(interface->ifStats.inUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.inUcastPkts);
+ */
+ void ethUpdateInStats(NetInterface *interface, const MacAddr *destMacAddr);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(destMacAddr);
++ requires \initialized(&destMacAddr->b[0]+(0 .. 5));
++ requires \valid(&interface->ifStats.outNUcastPkts);
++ requires \initialized(&interface->ifStats.outNUcastPkts);
++ requires \valid(&interface->ifStats.outBroadcastPkts);
++ requires \initialized(&interface->ifStats.outBroadcastPkts);
++ requires \valid(&interface->ifStats.outMulticastPkts);
++ requires \initialized(&interface->ifStats.outMulticastPkts);
++ requires \valid(&interface->ifStats.outUcastPkts);
++ requires \initialized(&interface->ifStats.outUcastPkts);
++ requires \valid(&interface->ifStats.outOctets);
++ requires \initialized(&interface->ifStats.outOctets);
++ terminates \true;
++ exits \false;
++ assigns interface->ifStats.outNUcastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outBroadcastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outMulticastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outUcastPkts \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ assigns interface->ifStats.outOctets \from interface->ifStats.outNUcastPkts,interface->ifStats.outBroadcastPkts,interface->ifStats.outMulticastPkts,interface->ifStats.outUcastPkts,interface->ifStats.outOctets,destMacAddr->b[0 .. 5],indirect:interface,indirect:destMacAddr,indirect:destMacAddr->b[0 .. 5],indirect:MAC_BROADCAST_ADDR.b[0 .. 5],length,indirect:length;
++ ensures interface->ifStats.outNUcastPkts==\old(interface->ifStats.outNUcastPkts) || interface->ifStats.outNUcastPkts==(uint32_t)(\old(interface->ifStats.outNUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.outNUcastPkts);
++ ensures interface->ifStats.outBroadcastPkts==\old(interface->ifStats.outBroadcastPkts) || interface->ifStats.outBroadcastPkts==(uint64_t)(\old(interface->ifStats.outBroadcastPkts)+1);
++ ensures \initialized(&interface->ifStats.outBroadcastPkts);
++ ensures interface->ifStats.outMulticastPkts==\old(interface->ifStats.outMulticastPkts) || interface->ifStats.outMulticastPkts==(uint64_t)(\old(interface->ifStats.outMulticastPkts)+1);
++ ensures \initialized(&interface->ifStats.outMulticastPkts);
++ ensures interface->ifStats.outUcastPkts==\old(interface->ifStats.outUcastPkts) || interface->ifStats.outUcastPkts==(uint64_t)(\old(interface->ifStats.outUcastPkts)+1);
++ ensures \initialized(&interface->ifStats.outUcastPkts);
++ ensures interface->ifStats.outOctets==(uint64_t)(\old(interface->ifStats.outOctets)+length);
++ ensures \initialized(&interface->ifStats.outOctets);
+ */
+ void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
+    size_t length);

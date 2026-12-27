@@ -1,0 +1,28 @@
+# Discovery state transitions without an application callback
+
+Four state-transition functions close under explicit null stateChangeEvent scopes with the actual no-RTOS clock body. They initialize timestamp, store delay and newState, and reset retransmitCount to zero. General callback-enabled behavior and other clock backends remain outside the proof. Production C/H, target registry and installed models are unchanged.
+
+| Function | Actual-body independent | Ordinary modular | Clock helper | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| dhcpClientChangeState | 50/50 | 47/48 | 2/2 | 12/12 |
+| dhcpv6ClientChangeState | 50/50 | 47/48 | 2/2 | 12/12 |
+| mdnsResponderChangeState | 47/47 | 44/45 | 2/2 | 12/12 |
+| dnsSdResponderChangeState | 56/56 | 52/54 | 2/2 | 14/14 |
+
+Contracts require a writable target object, an initialized null stateChangeEvent pointer and initialized systemTicks. DNS-SD additionally requires an initialized service.context pointer and readable responder context; it permits a read-only responder context. Other context fields, including interface and netContext, remain uninitialized in formal callers. Old timestamp, timeout, state and counter fields need not be initialized. Full uint32 encodings of state and delay are retained. The timestamp postcondition promises initialization, not equality to a separately read volatile tick.
+
+All 203 independent target obligations, including 89 generated RTE obligations, pass after actual-body inlining. The original Common/os_port_none.c clock is compiled in the same unit, with no imported clock statement contract in the inlined target. Its pinned ordinary declaration is separately checked against its body: two obligations in each of four feature profiles. Ordinary modular target proofs remain 190/195, with five open clock-result or consequent initialization obligations. These modular gaps are retained rather than recast as successes.
+
+The supplementary combined run closes 50/50 obligations. All 42 target-call requirements, 87 positive caller assertions and sixteen field-specific From clauses validate. Eva leaves six value-relation assertions Unknown for DHCP, DHCPv6 and mDNS, and eight for DNS-SD; combined WP discharges them. Every final caller has only its deliberate terminal false assertion Invalid or unreachable. Twelve independently proved false assertions exclude netUnlock, the application callback and netLock in the selected scope.
+
+Twenty-four controls meet expectations: false postconditions remain unproved; callback-null and writable-object assertions prove with their requirements and fail when those requirements are removed or weakened; all excluded-effect guards prove. Eight baseline/candidate strict compilations, matching target declaration/definition contracts, actual-clock inlining and native preprocessed-body audits pass. Both clock and target bodies match their original separately preprocessed forms. The initial mDNS attempt put its public header before core/net.h and failed to parse a cyclic MdnsState dependency; the ordered second view restores production include order. The amalgamation emits a TRACE_LEVEL redefinition warning, but all four target-body comparisons confirm unchanged preprocessing in these profiles.
+
+The proof uses Typed and retains its generated separation hypotheses between context storage and systemTicks. Unknown-callee/nontermination and unsupported valid_function warnings occur at the excluded callback. Alignment support remains limited. The result does not establish application callback validity, effects or termination. DHCP/DHCPv6 logging branches are absent in the existing profile because their trace-level macros are undefined and evaluate to zero; no feature was changed to obtain this result. The host clock branches are disabled, the no-RTOS tick conversion is identity, and no asynchronous-update, scheduling or clock-accuracy claim is made.
+
+Native ASan/UBSan tests pass 3,145,728 callback-free calls across four binaries, using original target, clock, netLock/netUnlock and no-RTOS mutex bodies with O1/no-inline and no replacements. Three uint32 state partitions, four tick/delay patterns and 256 initialization patterns are paired; this is not exhaustive enumeration of all input combinations. Exact timestamp, delay, state, counter, full target frames, canaries and unchanged ticks are checked. DNS-SD uses a read-only responder context.
+
+A further 1,024 native callback controls verify that the callback sees the completed updates, receives the same target/interface/state arguments, runs exactly once and can change retransmitCount to 42. The original lock/unlock bodies execute with a valid NetContext. These finite callback observations are outside the formal null-callback scope and do not establish an arbitrary callback contract. No network activity occurs.
+
+All four general automatic baselines hit the wall limit. Each protocol remains enabled in its recorded IPv4/IPv6 feature profile. All frozen manifests match; 31 proof-policy and 15 feature tests pass. Across eight duplicated contracts, 140 clauses are added: 36 requires, eight each terminates/exits, 32 assigns and 56 ensures. No source fix is proposed in this batch.
+
+Replay verify_discovery_state_clock_ordered.py --function dhcp|dhcpv6|mdns|dns_sd --run out-discovery-state-clock-baseline --out FRESH. Native replay is verify_discovery_state_clock_native.py with the same --run. Four annotation-only patches accompany the clock workflow. [Exact goals, hashes and evidence](discovery-state-clock-results.json); raw directories out-discovery-state-clock-next and out-discovery-state-clock-baseline.

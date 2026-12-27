@@ -1,0 +1,48 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -84,10 +84,17 @@
+    const void *data, size_t length, size_t *written, uint_t flags);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ requires \valid(received);
++ requires \separated(received,&context->settings.transportProtocol);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ assigns *received \from indirect:received;
++ ensures *received==0 && \initialized(received);
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
+ */
+ error_t mqttClientReceiveData(MqttClientContext *context,
+    void *data, size_t size, size_t *received, uint_t flags);
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -565,10 +565,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ requires \valid(received);
++ requires \separated(received,&context->settings.transportProtocol);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ assigns *received \from indirect:received;
++ ensures *received==0 && \initialized(received);
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
+ */
+ error_t mqttClientReceiveData(MqttClientContext *context,
+    void *data, size_t size, size_t *received, uint_t flags)

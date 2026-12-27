@@ -1,0 +1,146 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -49,23 +49,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length)
+ {
+@@ -480,16 +463,21 @@
+  **/
+ 
+ /*@
+-   requires \valid(message);
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. sizeof(MqttSnPubAck) + sizeof(MqttSnHeader)],
+-      message->length \from msgId, topicId, returnCode, indirect:message;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
++ requires \valid(message);
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..7],message->length \from msgId,topicId,returnCode,indirect:message;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==7;
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==7;
++ ensures message->buffer[1]==MQTT_SN_MSG_TYPE_PUBACK;
++ ensures message->buffer[2]==topicId/256 && message->buffer[3]==topicId%256;
++ ensures message->buffer[4]==msgId/256 && message->buffer[5]==msgId%256;
++ ensures message->buffer[6]==(uint8_t)returnCode;
+ */
+ error_t mqttSnFormatPubAck(MqttSnMessage *message, uint16_t msgId,
+    uint16_t topicId, MqttSnReturnCode returnCode)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -61,23 +61,6 @@
+ 
+ 
+ //MQTT-SN related functions
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length);
+ 
+@@ -180,16 +163,21 @@
+    const uint8_t *data, size_t dataLen);
+ 
+ /*@
+-   requires \valid(message);
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. sizeof(MqttSnPubAck) + sizeof(MqttSnHeader)],
+-      message->length \from msgId, topicId, returnCode, indirect:message;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
++ requires \valid(message);
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..7],message->length \from msgId,topicId,returnCode,indirect:message;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==7;
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==7;
++ ensures message->buffer[1]==MQTT_SN_MSG_TYPE_PUBACK;
++ ensures message->buffer[2]==topicId/256 && message->buffer[3]==topicId%256;
++ ensures message->buffer[4]==msgId/256 && message->buffer[5]==msgId%256;
++ ensures message->buffer[6]==(uint8_t)returnCode;
+ */
+ error_t mqttSnFormatPubAck(MqttSnMessage *message, uint16_t msgId,
+    uint16_t topicId, MqttSnReturnCode returnCode);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

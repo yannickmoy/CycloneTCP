@@ -1,0 +1,98 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -93,10 +93,42 @@
+    void *data, size_t size, size_t *received, uint_t flags);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires context->settings.transportProtocol!=1;
++ requires context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null;
++ requires (context->settings.transportProtocol==3 || context->settings.transportProtocol==4) ==> \valid_read(&context->webSocket) && \initialized(&context->webSocket);
++ requires context->settings.transportProtocol==3 ==> context->webSocket==\null;
++ requires context->settings.transportProtocol==4 && context->webSocket!=\null ==> \valid_read(&context->webSocket->tlsContext) && \initialized(&context->webSocket->tlsContext) && context->webSocket->tlsContext==\null;
++ requires context->settings.transportProtocol==4 ==> context->webSocket==\null || \object_pointer(context->webSocket);
++ terminates \true;
++ exits \false;
++ behavior unknown:
++ assumes (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior tls_empty:
++ assumes context->settings.transportProtocol==2;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->tlsContext;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior ws_empty:
++ assumes context->settings.transportProtocol==3;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->webSocket;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior wss_empty:
++ assumes context->settings.transportProtocol==4 && context->webSocket==\null;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->webSocket;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior wss_no_tls:
++ assumes context->settings.transportProtocol==4 && context->webSocket!=\null;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->webSocket,indirect:context->webSocket->tlsContext;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientWaitForData(MqttClientContext *context, systime_t timeout);
+ 
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -656,10 +656,42 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires context->settings.transportProtocol!=1;
++ requires context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null;
++ requires (context->settings.transportProtocol==3 || context->settings.transportProtocol==4) ==> \valid_read(&context->webSocket) && \initialized(&context->webSocket);
++ requires context->settings.transportProtocol==3 ==> context->webSocket==\null;
++ requires context->settings.transportProtocol==4 && context->webSocket!=\null ==> \valid_read(&context->webSocket->tlsContext) && \initialized(&context->webSocket->tlsContext) && context->webSocket->tlsContext==\null;
++ requires context->settings.transportProtocol==4 ==> context->webSocket==\null || \object_pointer(context->webSocket);
++ terminates \true;
++ exits \false;
++ behavior unknown:
++ assumes (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior tls_empty:
++ assumes context->settings.transportProtocol==2;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->tlsContext;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior ws_empty:
++ assumes context->settings.transportProtocol==3;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->webSocket;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior wss_empty:
++ assumes context->settings.transportProtocol==4 && context->webSocket==\null;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->webSocket;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ behavior wss_no_tls:
++ assumes context->settings.transportProtocol==4 && context->webSocket!=\null;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol,indirect:context->webSocket,indirect:context->webSocket->tlsContext;
++ ensures \result==ERROR_FAILURE;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientWaitForData(MqttClientContext *context, systime_t timeout)
+ {

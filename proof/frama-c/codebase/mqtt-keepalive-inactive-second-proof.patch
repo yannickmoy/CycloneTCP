@@ -1,0 +1,40 @@
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -60,10 +60,13 @@
+ */
+ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->state) && \initialized(&context->state);
++ requires context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT ==> \valid_read(&context->settings.keepAlive) && \initialized(&context->settings.keepAlive);
++ requires (context->state!=MQTT_CLIENT_STATE_IDLE && context->state!=MQTT_CLIENT_STATE_PACKET_SENT) || context->settings.keepAlive==0;
++ terminates \true;
++ exits \false;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
+ */
+ error_t mqttClientCheckKeepAlive(MqttClientContext *context);
+ 
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -177,10 +177,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->state) && \initialized(&context->state);
++ requires context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT ==> \valid_read(&context->settings.keepAlive) && \initialized(&context->settings.keepAlive);
++ requires (context->state!=MQTT_CLIENT_STATE_IDLE && context->state!=MQTT_CLIENT_STATE_PACKET_SENT) || context->settings.keepAlive==0;
++ terminates \true;
++ exits \false;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
+ */
+ error_t mqttClientCheckKeepAlive(MqttClientContext *context)
+ {

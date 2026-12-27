@@ -1,0 +1,110 @@
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -900,10 +900,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->callbacks.pingRespCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->callbacks.pingRespCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->callbacks.pingRespCallback==\null;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetType==MQTT_PACKET_TYPE_PINGREQ ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior bad_flags:
++  assumes !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==ERROR_INVALID_PACKET;
++ behavior idle:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetType!=MQTT_PACKET_TYPE_PINGREQ;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==NO_ERROR;
++ behavior received:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetType==MQTT_PACKET_TYPE_PINGREQ;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  assigns context->state \from indirect:context,indirect:dup,indirect:qos,indirect:retain,indirect:context->packetType,indirect:context->callbacks.pingRespCallback;
++  ensures \result==NO_ERROR;
++  ensures context->state==MQTT_CLIENT_STATE_PACKET_RECEIVED;
++  ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientProcessPingResp(MqttClientContext *context,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -129,10 +129,31 @@
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->callbacks.pingRespCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->callbacks.pingRespCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->callbacks.pingRespCallback==\null;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetType==MQTT_PACKET_TYPE_PINGREQ ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior bad_flags:
++  assumes !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==ERROR_INVALID_PACKET;
++ behavior idle:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetType!=MQTT_PACKET_TYPE_PINGREQ;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==NO_ERROR;
++ behavior received:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetType==MQTT_PACKET_TYPE_PINGREQ;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  assigns context->state \from indirect:context,indirect:dup,indirect:qos,indirect:retain,indirect:context->packetType,indirect:context->callbacks.pingRespCallback;
++  ensures \result==NO_ERROR;
++  ensures context->state==MQTT_CLIENT_STATE_PACKET_RECEIVED;
++  ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientProcessPingResp(MqttClientContext *context,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -49,14 +49,6 @@
+  * @param[in] newState New state to switch to
+  **/
+ 
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState)
+ {
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -41,14 +41,6 @@
+ #endif
+ 
+ //MQTT client related functions
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+ 

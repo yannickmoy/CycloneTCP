@@ -1,0 +1,296 @@
+--- a/core/ethernet_misc.c
++++ b/core/ethernet_misc.c
+@@ -490,10 +490,40 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (NET_IF_STATS_SUPPORT == ENABLED)
++ requires (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER) ==> \valid(&interface->ifStats.inDiscards);
++ requires (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER) ==> \initialized(&interface->ifStats.inDiscards);
++ requires (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM) ==> \valid(&interface->ifStats.inErrors);
++ requires (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM) ==> \initialized(&interface->ifStats.inErrors);
++ requires error==ERROR_INVALID_PROTOCOL ==> \valid(&interface->ifStats.inUnknownProtos);
++ requires error==ERROR_INVALID_PROTOCOL ==> \initialized(&interface->ifStats.inUnknownProtos);
++ terminates \true;
++ exits \false;
++ behavior ignored:
++  assumes !((error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER)) && !((error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM)) && !(error==ERROR_INVALID_PROTOCOL);
++  assigns \nothing;
++ behavior discards:
++  assumes (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER);
++  assigns interface->ifStats.inDiscards \from interface->ifStats.inDiscards,indirect:interface,indirect:error;
++  ensures interface->ifStats.inDiscards==(uint32_t)(\old(interface->ifStats.inDiscards)+1);
++  ensures \initialized(&interface->ifStats.inDiscards);
++ behavior errors:
++  assumes (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM);
++  assigns interface->ifStats.inErrors \from interface->ifStats.inErrors,indirect:interface,indirect:error;
++  ensures interface->ifStats.inErrors==(uint32_t)(\old(interface->ifStats.inErrors)+1);
++  ensures \initialized(&interface->ifStats.inErrors);
++ behavior unknown:
++  assumes error==ERROR_INVALID_PROTOCOL;
++  assigns interface->ifStats.inUnknownProtos \from interface->ifStats.inUnknownProtos,indirect:interface,indirect:error;
++  ensures interface->ifStats.inUnknownProtos==(uint32_t)(\old(interface->ifStats.inUnknownProtos)+1);
++  ensures \initialized(&interface->ifStats.inUnknownProtos);
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Disabled statistics profile has not been registered as a proof.
++#endif
+ */
+ void ethUpdateErrorStats(NetInterface *interface, error_t error)
+ {
+--- a/core/ethernet_misc.h
++++ b/core/ethernet_misc.h
+@@ -100,10 +100,40 @@
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if (NET_IF_STATS_SUPPORT == ENABLED)
++ requires (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER) ==> \valid(&interface->ifStats.inDiscards);
++ requires (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER) ==> \initialized(&interface->ifStats.inDiscards);
++ requires (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM) ==> \valid(&interface->ifStats.inErrors);
++ requires (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM) ==> \initialized(&interface->ifStats.inErrors);
++ requires error==ERROR_INVALID_PROTOCOL ==> \valid(&interface->ifStats.inUnknownProtos);
++ requires error==ERROR_INVALID_PROTOCOL ==> \initialized(&interface->ifStats.inUnknownProtos);
++ terminates \true;
++ exits \false;
++ behavior ignored:
++  assumes !((error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER)) && !((error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM)) && !(error==ERROR_INVALID_PROTOCOL);
++  assigns \nothing;
++ behavior discards:
++  assumes (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER);
++  assigns interface->ifStats.inDiscards \from interface->ifStats.inDiscards,indirect:interface,indirect:error;
++  ensures interface->ifStats.inDiscards==(uint32_t)(\old(interface->ifStats.inDiscards)+1);
++  ensures \initialized(&interface->ifStats.inDiscards);
++ behavior errors:
++  assumes (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM);
++  assigns interface->ifStats.inErrors \from interface->ifStats.inErrors,indirect:interface,indirect:error;
++  ensures interface->ifStats.inErrors==(uint32_t)(\old(interface->ifStats.inErrors)+1);
++  ensures \initialized(&interface->ifStats.inErrors);
++ behavior unknown:
++  assumes error==ERROR_INVALID_PROTOCOL;
++  assigns interface->ifStats.inUnknownProtos \from interface->ifStats.inUnknownProtos,indirect:interface,indirect:error;
++  ensures interface->ifStats.inUnknownProtos==(uint32_t)(\old(interface->ifStats.inUnknownProtos)+1);
++  ensures \initialized(&interface->ifStats.inUnknownProtos);
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Disabled statistics profile has not been registered as a proof.
++#endif
+ */
+ void ethUpdateErrorStats(NetInterface *interface, error_t error);
+ 
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3215,3 +3215,5 @@
+ EVA_CONTEXTS[('tftp/tftp_client_misc.c', 'tftpClientProcessAckPacket')] = {'path': 'proof/frama-c/codebase/contexts/tftp_ack_tftpClientProcessAckPacket.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Short lengths0..3 with NULL context/packet, inactive states8..UINT32_MAX and NULL packet, fixed matching block17 and port123 through WRQ/DATA/LAST_DATA, partial input/output initialization and checked acceptance. This concrete dependency caller does not restrict the independent full-domain contract; separate mixed caller and native aliases remain in the evidence.'}
+ 
+ EVA_CONTEXTS[('tftp/tftp_client_misc.c', 'tftpClientProcessErrorPacket')] = {'path': 'proof/frama-c/codebase/contexts/tftp_error_tftpClientProcessErrorPacket.c', 'units': [], 'lib_entry': False, 'coverage': 'Short lengths0..3 with NULL context/packet, inactive states8..UINT32_MAX accepted with NULL packet and length4, wrong port with SIZE_MAX length and NULL packet, accepted ACK with length5 and NULL packet, partial context initialization. Payload tail is separately exercised by Eva and native fixtures; the independent contract includes that branch.'}
++
++EVA_CONTEXTS[('core/ethernet_misc.c', 'ethUpdateErrorStats')] = {'path': 'proof/frama-c/codebase/contexts/ethernet_error_stats_ethUpdateErrorStats.c', 'units': [], 'lib_entry': False, 'coverage': 'Statistics enabled by the Ethernet-misc profile. Negative signed error selector with NULL interface; all five recognized codes; uint32 wraparound and near-wrap counter; unrelated fields remain uninitialized. Separate full-domain symbolic caller passes21/21 and remains in the evidence.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -14552,5 +14552,16 @@
+     "reviewed": true,
+     "filter_init": false,
+     "review_reason": "General guarded ERROR processing: exact error transition, state-only frame, actual conditional payload-tail read and initialization checks. Full argument domains; no separation or whole-object initialization; NULL packets for short/ignored and accepted length4..5 paths. TFTP_TRACE_LEVEL undefined, debug calls absent. Independent19/19 includes11RTE with no model hypothesis warning."
++  },
++  {
++    "file": "core/ethernet_misc.c",
++    "name": "ethUpdateErrorStats",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "review_reason": "Enabled Ethernet error counters: conditional readable/writable initialized selected field only, full signed error domain, NULL or read-only ignored inputs, exact uint32 increment and selected-field frame. Custom29/29including9RTE, fullcaller21/21, threeFromValid."
+   }
+ ]
+--- a/proof/frama-c/codebase/verify_codebase.py
++++ b/proof/frama-c/codebase/verify_codebase.py
+@@ -74,6 +74,9 @@
+     # Exercise the LLC registration bodies instead of their disabled stubs.
+     if file == 'core/ethernet.c':
+         return {'ETH_LLC_SUPPORT': 'ENABLED'}
++    # Keep Ethernet statistics updates substantive in the proof profile.
++    if file == 'core/ethernet_misc.c':
++        return {'NET_IF_STATS_SUPPORT': 'ENABLED'}
+     if file in ('core/tcp_misc.c', 'core/bsd_socket_options.c', 'core/socket.c'):
+         return {'TCP_WINDOW_SCALE_SUPPORT': 'ENABLED'}
+     if file.startswith(('ipv4/','ipv6/','core/')):return {}
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/ethernet_error_stats_ethUpdateErrorStats.c
+@@ -0,0 +1,27 @@
++#include "core/ethernet_misc.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++NetInterface interface;
++ error_t other=Frama_C_interval((-2147483647-1),-1);
++ if(other!=ERROR_INVALID_ADDRESS && other!=ERROR_WRONG_IDENTIFIER && other!=ERROR_INVALID_LENGTH && other!=ERROR_WRONG_CHECKSUM && other!=ERROR_INVALID_PROTOCOL){
++  ethUpdateErrorStats((NetInterface*)0,other);
++ }
++ /*@ assert untouched_ignored: !\initialized(&interface.ifStats.inDiscards); */
++ interface.ifStats.inDiscards=4294967295U;
++ ethUpdateErrorStats(&interface,ERROR_INVALID_ADDRESS);
++ /*@ assert wrapped: interface.ifStats.inDiscards==0; */
++ /*@ assert partial_discards: !\initialized(&interface.ifStats.inErrors) && !\initialized(&interface.ifStats.inUnknownProtos); */
++ ethUpdateErrorStats(&interface,ERROR_WRONG_IDENTIFIER);
++ /*@ assert discard_pair: interface.ifStats.inDiscards==1; */
++ interface.ifStats.inErrors=4294967294U;
++ uint32_t oldErrors=interface.ifStats.inErrors;
++ ethUpdateErrorStats(&interface,ERROR_INVALID_LENGTH);
++ /*@ assert first_error: interface.ifStats.inErrors==(uint32_t)(oldErrors+1); */
++ ethUpdateErrorStats(&interface,ERROR_WRONG_CHECKSUM);
++ /*@ assert second_error: interface.ifStats.inErrors==(uint32_t)(oldErrors+2); */
++ interface.ifStats.inUnknownProtos=4294967295U;
++ ethUpdateErrorStats(&interface,ERROR_INVALID_PROTOCOL);
++ /*@ assert protocol_wrap: interface.ifStats.inUnknownProtos==0; */
++ /*@ assert unrelated: !\initialized(&interface.netContext); */
++ 
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_ethernet_error_stats.py
+@@ -0,0 +1,50 @@
++"""Verify enabled Ethernet error-counter mapping, conditional fields and uint32 wraparound."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline-tree',type=pathlib.Path);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';(view/'core').mkdir(parents=True);fn='ethUpdateErrorStats';profile=run/'core__ethernet_misc.c';target=profile/fn;groups=[('discards','inDiscards','(error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER)'),('errors','inErrors','(error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM)'),('unknown','inUnknownProtos','error==ERROR_INVALID_PROTOCOL')];lines=[]
++for _,field,condition in groups:lines+=[' requires '+condition+r' ==> \valid(&interface->ifStats.'+field+');',' requires '+condition+r' ==> \initialized(&interface->ifStats.'+field+');']
++lines+=[r' terminates \true;',r' exits \false;',' behavior ignored:','  assumes '+' && '.join('!('+c+')' for _,_,c in groups)+';',r'  assigns \nothing;']
++for behavior,field,condition in groups:lines+=[' behavior '+behavior+':','  assumes '+condition+';','  assigns interface->ifStats.'+field+r' \from interface->ifStats.'+field+',indirect:interface,indirect:error;',r'  ensures interface->ifStats.'+field+r'==(uint32_t)(\old(interface->ifStats.'+field+')+1);',r'  ensures \initialized(&interface->ifStats.'+field+');']
++lines+=[' complete behaviors;',' disjoint behaviors;'];spec='/*@\n'+'\n'.join(lines)+'\n*/\n'
++for name in ['core/ethernet_misc.c','core/ethernet_misc.h']:
++ source=(args.baseline_tree.resolve() if args.baseline_tree else r)/name;old=source.read_text();i=old.index('void '+fn+'(');a=old.rfind('/*@',0,i);z=old.index('*/',a)+2;assert not old[z:i].strip();s=old[:a]+spec+old[i:];assert v.verify.tokens(old)==v.verify.tokens(s);s=s.replace('#include "core/ethernet_misc.h"','#include "'+str(view/'core/ethernet_misc.h')+'"');(view/name).write_text(s)
++checks={};a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/ethernet_misc.c';old=subprocess.check_output(a);a[-1]=str(view/'core/ethernet_misc.c');new=subprocess.check_output(a);assert old==new;checks['core/ethernet_misc.c']={'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()};v.write_json(w/'native.json',checks);a.remove('-P');a.insert(1,'-dM');macros=subprocess.check_output(a,text=True);(w/'native-macros.txt').write_text(macros);assert '#define NET_IF_STATS_SUPPORT ENABLED' in macros
++entry=w/'entry.c';body=r'''NetInterface interface;
++ error_t other=Frama_C_interval((-2147483647-1),2147483647);
++ if(other!=ERROR_INVALID_ADDRESS && other!=ERROR_WRONG_IDENTIFIER && other!=ERROR_INVALID_LENGTH && other!=ERROR_WRONG_CHECKSUM && other!=ERROR_INVALID_PROTOCOL){
++  ethUpdateErrorStats((NetInterface*)0,other);
++ }
++ /*@ assert untouched_ignored: !\initialized(&interface.ifStats.inDiscards); */
++ interface.ifStats.inDiscards=4294967295U;
++ ethUpdateErrorStats(&interface,ERROR_INVALID_ADDRESS);
++ /*@ assert wrapped: interface.ifStats.inDiscards==0; */
++ /*@ assert partial_discards: !\initialized(&interface.ifStats.inErrors) && !\initialized(&interface.ifStats.inUnknownProtos); */
++ ethUpdateErrorStats(&interface,ERROR_WRONG_IDENTIFIER);
++ /*@ assert discard_pair: interface.ifStats.inDiscards==1; */
++ interface.ifStats.inErrors=Frama_C_unsigned_int_interval(0,4294967295U);
++ uint32_t oldErrors=interface.ifStats.inErrors;
++ ethUpdateErrorStats(&interface,ERROR_INVALID_LENGTH);
++ /*@ assert first_error: interface.ifStats.inErrors==(uint32_t)(oldErrors+1); */
++ ethUpdateErrorStats(&interface,ERROR_WRONG_CHECKSUM);
++ /*@ assert second_error: interface.ifStats.inErrors==(uint32_t)(oldErrors+2); */
++ interface.ifStats.inUnknownProtos=4294967295U;
++ ethUpdateErrorStats(&interface,ERROR_INVALID_PROTOCOL);
++ /*@ assert protocol_wrap: interface.ifStats.inUnknownProtos==0; */
++ /*@ assert unrelated: !\initialized(&interface.netContext); */
++ /*@ assert deliberately_false: \false; */
++''';entry.write_text('#include "'+str(view/'core/ethernet_misc.c')+'"\n#include <__fc_builtin.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/ethernet_misc.c')]=str(view/'core/ethernet_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c') and x!='-wp-split'];a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a[a.index('-wp-no-pruning')]='-wp-pruning';a+=['-wp-no-filter-init','-wp-print','-wp-no-split-switch','-wp-model','Typed']
++eva_src=target/('eva/'+fn+'/command.txt');ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c')];ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all'];extra={(args.baseline_tree.resolve() if args.baseline_tree else r)/name for name in ['core/ethernet_misc.c','core/ethernet_misc.h']}|{wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.rglob('*.[ch]'))|set(pathlib.Path('/opt/frama-c/share/frama-c/share/libc').rglob('*.h'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ c=['-no-eva','-lib-entry','-wp-why3-config',str(run/'why3.conf')]+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')]
++ for mode,cmd in [('eva',ev),('independent',a),('combined',ev+['-then']+c)]:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_ethernet_error_stats_native.py
+@@ -0,0 +1,46 @@
++"""Exercise enabled Ethernet error counters with exact frames and uint32 wraparound."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__ethernet_misc.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/ethernet_misc.h"
++#include <assert.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(NET_IF_STATS_SUPPORT==ENABLED && sizeof(error_t)==4,"Enabled statistics and full 32-bit error domain");
++typedef struct { uint64_t before[2];NetInterface interface;uint64_t after[2]; } Embedded;
++static Embedded object,expected;static unsigned long regular,discards,errors,protocols,ignored,nulls,readonly_calls,partial,wraps;
++static unsigned classify(error_t error){
++ if(error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER)return 1;
++ if(error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM)return 2;
++ if(error==ERROR_INVALID_PROTOCOL)return 3;return 0;
++}
++static void check(error_t error,uint32_t a,uint32_t b,uint32_t c,unsigned pattern){
++ memset(&object,pattern&255,sizeof object);object.interface.ifStats.inDiscards=a;object.interface.ifStats.inErrors=b;object.interface.ifStats.inUnknownProtos=c;memcpy(&expected,&object,sizeof object);unsigned kind=classify(error);
++ if(kind==1){expected.interface.ifStats.inDiscards=a==UINT32_MAX?0:a+1;discards++;wraps+=a==UINT32_MAX;}
++ else if(kind==2){expected.interface.ifStats.inErrors=b==UINT32_MAX?0:b+1;errors++;wraps+=b==UINT32_MAX;}
++ else if(kind==3){expected.interface.ifStats.inUnknownProtos=c==UINT32_MAX?0:c+1;protocols++;wraps+=c==UINT32_MAX;}else ignored++;
++ ethUpdateErrorStats(&object.interface,error);assert(!memcmp(&object,&expected,sizeof object));regular++;
++}
++static const NetInterface readonly_interface={0};
++int main(void){
++ const error_t recognized[]={ERROR_INVALID_ADDRESS,ERROR_WRONG_IDENTIFIER,ERROR_INVALID_LENGTH,ERROR_WRONG_CHECKSUM,ERROR_INVALID_PROTOCOL};
++ for(uint32_t sample=0;sample<65536;sample++){
++  uint32_t pattern=(sample<<16)|sample;
++  for(unsigned k=0;k<5;k++)check(recognized[k],UINT32_MAX-sample,pattern,sample,k+sample);
++  error_t other=(error_t)pattern;check(other,pattern,UINT32_MAX-sample,pattern,sample);
++  check(-1,pattern,pattern,pattern,sample);check(0,pattern,pattern,pattern,sample);
++  if(!classify(other)){ethUpdateErrorStats(NULL,other);nulls++;ethUpdateErrorStats((NetInterface*)&readonly_interface,other);assert(readonly_interface.ifStats.inDiscards==0 && readonly_interface.ifStats.inErrors==0 && readonly_interface.ifStats.inUnknownProtos==0);readonly_calls++;}
++ }
++ for(unsigned k=0;k<5;k++)check(recognized[k],UINT32_MAX,UINT32_MAX,UINT32_MAX,k);
++ NetInterface a;a.ifStats.inDiscards=UINT32_MAX;ethUpdateErrorStats(&a,ERROR_INVALID_ADDRESS);assert(a.ifStats.inDiscards==0);partial++;
++ NetInterface b;b.ifStats.inErrors=UINT32_MAX;ethUpdateErrorStats(&b,ERROR_WRONG_CHECKSUM);assert(b.ifStats.inErrors==0);partial++;
++ NetInterface c;c.ifStats.inUnknownProtos=UINT32_MAX;ethUpdateErrorStats(&c,ERROR_INVALID_PROTOCOL);assert(c.ifStats.inUnknownProtos==0);partial++;
++ printf("regular=%lu; discards=%lu; errors=%lu; protocols=%lu; ignored=%lu; null=%lu; readonly=%lu; partial=%lu; wraps=%lu; actual enabled body, full-width input samples, conditional partial initialization and embedded whole-object frames passed\n",regular,discards,errors,protocols,ignored,nulls,readonly_calls,partial,wraps);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/ethernet_misc.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');s=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(regular|discards|errors|protocols|ignored|null|readonly|partial|wraps)=(\d+);',s)};assert len(counts)==9 and counts['regular']==sum(counts[k] for k in ['discards','errors','protocols','ignored']);counts.update(actual_source_bodies=True,omitted_definitions=[]);v.write_json(w/'result.json',counts);print(counts,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-error-stats-selection.json
+@@ -0,0 +1,3 @@
++[
++  "core/ethernet_misc.c:ethUpdateErrorStats:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-error-stats-targets.json
+@@ -0,0 +1,13 @@
++[
++  {
++    "file": "core/ethernet_misc.c",
++    "name": "ethUpdateErrorStats",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "review_reason": "Enabled Ethernet error counters: conditional readable/writable initialized selected field only, full signed error domain, NULL or read-only ignored inputs, exact uint32 increment and selected-field frame. Custom29/29including9RTE, fullcaller21/21, threeFromValid."
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-error-stats-contexts.json
+@@ -0,0 +1,6 @@
++[
++  {
++    "file": "core/ethernet_misc.c",
++    "fn": "ethUpdateErrorStats"
++  }
++]

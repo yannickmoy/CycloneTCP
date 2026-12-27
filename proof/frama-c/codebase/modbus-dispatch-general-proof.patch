@@ -1,0 +1,460 @@
+--- a/modbus/modbus_debug.h
++++ b/modbus/modbus_debug.h
+@@ -41,12 +41,7 @@
+ #endif
+ 
+ //Modbus/TCP related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Actual helper body is analyzed. */
+ error_t modbusDumpRequestPdu(const void *pdu, size_t length);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -83,6 +83,7 @@
+ error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
+    size_t length);
+ 
++/* Actual helper body is analyzed. */
+ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
+    size_t *length);
+ 
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -49,10 +49,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context) && \initialized(&connection->requestAduLen);
++ requires connection->context==\null || \object_pointer(connection->context);
++ requires connection->requestAduLen>7 ==> \initialized(&connection->requestAdu[7]);
++ requires connection->requestAduLen>7 ==> ((connection->requestAdu[7]==1 && connection->requestAduLen<7+sizeof(ModbusReadCoilsReq)) || (connection->requestAdu[7]==2 && connection->requestAduLen<7+sizeof(ModbusReadDiscreteInputsReq)) || (connection->requestAdu[7]==3 && connection->requestAduLen<7+sizeof(ModbusReadHoldingRegsReq)) || (connection->requestAdu[7]==4 && connection->requestAduLen<7+sizeof(ModbusReadInputRegsReq)) || (connection->requestAdu[7]==5 && connection->requestAduLen<7+sizeof(ModbusWriteSingleCoilReq)) || (connection->requestAdu[7]==6 && connection->requestAduLen<7+sizeof(ModbusWriteSingleRegReq)) || (connection->requestAdu[7]==15 && connection->requestAduLen<7+sizeof(ModbusWriteMultipleCoilsReq)) || (connection->requestAdu[7]==16 && connection->requestAduLen<7+sizeof(ModbusWriteMultipleRegsReq)) || (connection->requestAdu[7]==22 && connection->requestAduLen<7+sizeof(ModbusMaskWriteRegReq)) || (connection->requestAdu[7]==23 && connection->requestAduLen<7+sizeof(ModbusReadWriteMultipleRegsReq)));
++ requires connection->requestAduLen>7 ==> \valid_read(&connection->context->processPduCallback) && \initialized(&connection->context->processPduCallback) && connection->context->processPduCallback==\null;
++ terminates \true; exits \false;
++ behavior empty:
++ assumes connection->requestAduLen<=7;
++ assigns \result \from indirect:connection,indirect:connection->requestAduLen;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior short_header:
++ assumes connection->requestAduLen>7;
++ assigns \result \from indirect:connection,indirect:connection->requestAduLen,indirect:connection->requestAdu[7],indirect:connection->context,indirect:connection->context->processPduCallback;
++ ensures \result==ERROR_INVALID_LENGTH;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessRequest(ModbusClientConnection *connection)
+ {
+@@ -89,6 +101,8 @@
+    //Any registered callback?
+    if(context->processPduCallback != NULL)
+    {
++      /*@ assert excluded_callback: \false; */
++
+       //Point to the Modbus response PDU
+       response = modbusServerGetResponsePdu(connection);
+       //Initialize response length
+@@ -131,6 +145,7 @@
+       //Read Coils request?
+       case MODBUS_FUNCTION_READ_COILS:
+          //Process Modbus PDU
++         /*@ assert header_1: requestLen<sizeof(ModbusReadCoilsReq); */
+          error = modbusServerProcessReadCoilsReq(connection,
+             request, requestLen);
+          break;
+@@ -138,6 +153,7 @@
+       //Format Read Discrete Inputs request?
+       case MODBUS_FUNCTION_READ_DISCRETE_INPUTS:
+          //Process Modbus PDU
++         /*@ assert header_2: requestLen<sizeof(ModbusReadDiscreteInputsReq); */
+          error = modbusServerProcessReadDiscreteInputsReq(connection,
+             request, requestLen);
+          break;
+@@ -145,6 +161,7 @@
+       //Read Holding Registers request?
+       case MODBUS_FUNCTION_READ_HOLDING_REGS:
+          //Process Modbus PDU
++         /*@ assert header_3: requestLen<sizeof(ModbusReadHoldingRegsReq); */
+          error = modbusServerProcessReadHoldingRegsReq(connection,
+             request, requestLen);
+          break;
+@@ -152,6 +169,7 @@
+       //Read Input Registers request?
+       case MODBUS_FUNCTION_READ_INPUT_REGS:
+          //Process Modbus PDU
++         /*@ assert header_4: requestLen<sizeof(ModbusReadInputRegsReq); */
+          error = modbusServerProcessReadInputRegsReq(connection,
+             request, requestLen);
+          break;
+@@ -159,6 +177,7 @@
+       //Write Single Coil request?
+       case MODBUS_FUNCTION_WRITE_SINGLE_COIL:
+          //Process Modbus PDU
++         /*@ assert header_5: requestLen<sizeof(ModbusWriteSingleCoilReq); */
+          error = modbusServerProcessWriteSingleCoilReq(connection,
+             request, requestLen);
+          break;
+@@ -166,6 +185,7 @@
+       //Write Single Register request?
+       case MODBUS_FUNCTION_WRITE_SINGLE_REG:
+          //Process Modbus PDU
++         /*@ assert header_6: requestLen<sizeof(ModbusWriteSingleRegReq); */
+          error = modbusServerProcessWriteSingleRegReq(connection,
+             request, requestLen);
+          break;
+@@ -173,6 +193,7 @@
+       //Write Multiple Coils request?
+       case MODBUS_FUNCTION_WRITE_MULTIPLE_COILS:
+          //Process Modbus PDU
++         /*@ assert header_15: requestLen<sizeof(ModbusWriteMultipleCoilsReq); */
+          error = modbusServerProcessWriteMultipleCoilsReq(connection,
+             request, requestLen);
+          break;
+@@ -180,6 +201,7 @@
+       //Write Multiple Registers request?
+       case MODBUS_FUNCTION_WRITE_MULTIPLE_REGS:
+          //Process Modbus PDU
++         /*@ assert header_16: requestLen<sizeof(ModbusWriteMultipleRegsReq); */
+          error = modbusServerProcessWriteMultipleRegsReq(connection,
+             request, requestLen);
+          break;
+@@ -187,6 +209,7 @@
+       //Mask Write Register request?
+       case MODBUS_FUNCTION_MASK_WRITE_REG:
+          //Process Modbus PDU
++         /*@ assert header_22: requestLen<sizeof(ModbusMaskWriteRegReq); */
+          error = modbusServerProcessMaskWriteRegReq(connection,
+             request, requestLen);
+          break;
+@@ -194,6 +217,7 @@
+       //Read/Write Multiple Registers request?
+       case MODBUS_FUNCTION_READ_WRITE_MULTIPLE_REGS:
+          //Process Modbus PDU
++         /*@ assert header_23: requestLen<sizeof(ModbusReadWriteMultipleRegsReq); */
+          error = modbusServerProcessReadWriteMultipleRegsReq(connection,
+             request, requestLen);
+          break;
+@@ -206,6 +230,7 @@
+       }
+    }
+ 
++   /*@ assert dispatch_result: error==ERROR_INVALID_LENGTH; */
+    //Any exception?
+    if(error == ERROR_INVALID_FUNCTION_CODE ||
+       error == ERROR_INVALID_ADDRESS ||
+@@ -246,10 +271,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadCoilsReq(ModbusClientConnection *connection,
+    const ModbusReadCoilsReq *request, size_t length)
+@@ -356,10 +381,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadDiscreteInputsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadDiscreteInputsReq(ModbusClientConnection *connection,
+    const ModbusReadDiscreteInputsReq *request, size_t length)
+@@ -466,10 +491,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
+    const ModbusReadHoldingRegsReq *request, size_t length)
+@@ -556,10 +581,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadInputRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadInputRegsReq(ModbusClientConnection *connection,
+    const ModbusReadInputRegsReq *request, size_t length)
+@@ -646,10 +671,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleCoilReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteSingleCoilReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleCoilReq *request, size_t length)
+@@ -733,10 +758,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteSingleRegReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleRegReq *request, size_t length)
+@@ -805,10 +830,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteMultipleCoilsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleCoilsReq *request, size_t length)
+@@ -918,10 +943,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleRegsReq *request, size_t length)
+@@ -1032,10 +1057,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusMaskWriteRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessMaskWriteRegReq(ModbusClientConnection *connection,
+    const ModbusMaskWriteRegReq *request, size_t length)
+@@ -1120,10 +1145,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusReadWriteMultipleRegsReq *request, size_t length)
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -42,99 +42,111 @@
+ 
+ //Modbus/TCP server related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context) && \initialized(&connection->requestAduLen);
++ requires connection->context==\null || \object_pointer(connection->context);
++ requires connection->requestAduLen>7 ==> \initialized(&connection->requestAdu[7]);
++ requires connection->requestAduLen>7 ==> ((connection->requestAdu[7]==1 && connection->requestAduLen<7+sizeof(ModbusReadCoilsReq)) || (connection->requestAdu[7]==2 && connection->requestAduLen<7+sizeof(ModbusReadDiscreteInputsReq)) || (connection->requestAdu[7]==3 && connection->requestAduLen<7+sizeof(ModbusReadHoldingRegsReq)) || (connection->requestAdu[7]==4 && connection->requestAduLen<7+sizeof(ModbusReadInputRegsReq)) || (connection->requestAdu[7]==5 && connection->requestAduLen<7+sizeof(ModbusWriteSingleCoilReq)) || (connection->requestAdu[7]==6 && connection->requestAduLen<7+sizeof(ModbusWriteSingleRegReq)) || (connection->requestAdu[7]==15 && connection->requestAduLen<7+sizeof(ModbusWriteMultipleCoilsReq)) || (connection->requestAdu[7]==16 && connection->requestAduLen<7+sizeof(ModbusWriteMultipleRegsReq)) || (connection->requestAdu[7]==22 && connection->requestAduLen<7+sizeof(ModbusMaskWriteRegReq)) || (connection->requestAdu[7]==23 && connection->requestAduLen<7+sizeof(ModbusReadWriteMultipleRegsReq)));
++ requires connection->requestAduLen>7 ==> \valid_read(&connection->context->processPduCallback) && \initialized(&connection->context->processPduCallback) && connection->context->processPduCallback==\null;
++ terminates \true; exits \false;
++ behavior empty:
++ assumes connection->requestAduLen<=7;
++ assigns \result \from indirect:connection,indirect:connection->requestAduLen;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior short_header:
++ assumes connection->requestAduLen>7;
++ assigns \result \from indirect:connection,indirect:connection->requestAduLen,indirect:connection->requestAdu[7],indirect:connection->context,indirect:connection->context->processPduCallback;
++ ensures \result==ERROR_INVALID_LENGTH;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessRequest(ModbusClientConnection *connection);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadCoilsReq(ModbusClientConnection *connection,
+    const ModbusReadCoilsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadDiscreteInputsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadDiscreteInputsReq(ModbusClientConnection *connection,
+    const ModbusReadDiscreteInputsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
+    const ModbusReadHoldingRegsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadInputRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadInputRegsReq(ModbusClientConnection *connection,
+    const ModbusReadInputRegsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleCoilReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteSingleCoilReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleCoilReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteSingleRegReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleRegReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteMultipleCoilsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleCoilsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleRegsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusMaskWriteRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessMaskWriteRegReq(ModbusClientConnection *connection,
+    const ModbusMaskWriteRegReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusReadWriteMultipleRegsReq *request, size_t length);

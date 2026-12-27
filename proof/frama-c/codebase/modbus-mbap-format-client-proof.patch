@@ -1,0 +1,78 @@
+--- a/modbus/modbus_client_misc.c
++++ b/modbus/modbus_client_misc.c
+@@ -295,10 +295,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->transactionId) && \initialized(&context->unitId);
++ requires \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ assigns context->requestAdu[0 .. 6] \from length,context->transactionId,context->unitId,indirect:context;
++ assigns context->requestAduLen \from length,indirect:context;
++ assigns context->requestAduPos \from indirect:context;
++ assigns context->state \from indirect:context;
++ assigns context->transactionId \from context->transactionId,indirect:context;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ assigns \result \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures \initialized(&context->requestAduLen);
++ ensures \initialized(&context->requestAduPos);
++ ensures \initialized(&context->state);
++ ensures \initialized(&context->transactionId);
++ ensures \initialized(&context->timestamp);
++ ensures context->requestAduLen==(size_t)(length+sizeof(ModbusHeader));
++ ensures context->requestAduPos==0;
++ ensures context->state==MODBUS_CLIENT_STATE_SENDING;
++ ensures context->transactionId==(uint16_t)(\old(context->transactionId)+1);
++ ensures context->requestAdu[0]==context->transactionId/256 && context->requestAdu[1]==context->transactionId%256;
++ ensures context->requestAdu[2]==0 && context->requestAdu[3]==0 && context->requestAdu[6]==context->unitId;
++ ensures context->requestAdu[4]==((uint16_t)(length+1))/256 && context->requestAdu[5]==((uint16_t)(length+1))%256;
++ ensures \initialized(context->requestAdu+(0 .. 6));
+ */
+ error_t modbusClientFormatMbapHeader(ModbusClientContext *context,
+    size_t length)
+--- a/modbus/modbus_client_misc.h
++++ b/modbus/modbus_client_misc.h
+@@ -63,10 +63,32 @@
+ error_t modbusClientCheckResp(ModbusClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->transactionId) && \initialized(&context->unitId);
++ requires \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ assigns context->requestAdu[0 .. 6] \from length,context->transactionId,context->unitId,indirect:context;
++ assigns context->requestAduLen \from length,indirect:context;
++ assigns context->requestAduPos \from indirect:context;
++ assigns context->state \from indirect:context;
++ assigns context->transactionId \from context->transactionId,indirect:context;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ assigns \result \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures \initialized(&context->requestAduLen);
++ ensures \initialized(&context->requestAduPos);
++ ensures \initialized(&context->state);
++ ensures \initialized(&context->transactionId);
++ ensures \initialized(&context->timestamp);
++ ensures context->requestAduLen==(size_t)(length+sizeof(ModbusHeader));
++ ensures context->requestAduPos==0;
++ ensures context->state==MODBUS_CLIENT_STATE_SENDING;
++ ensures context->transactionId==(uint16_t)(\old(context->transactionId)+1);
++ ensures context->requestAdu[0]==context->transactionId/256 && context->requestAdu[1]==context->transactionId%256;
++ ensures context->requestAdu[2]==0 && context->requestAdu[3]==0 && context->requestAdu[6]==context->unitId;
++ ensures context->requestAdu[4]==((uint16_t)(length+1))/256 && context->requestAdu[5]==((uint16_t)(length+1))%256;
++ ensures \initialized(context->requestAdu+(0 .. 6));
+ */
+ error_t modbusClientFormatMbapHeader(ModbusClientContext *context,
+    size_t length);

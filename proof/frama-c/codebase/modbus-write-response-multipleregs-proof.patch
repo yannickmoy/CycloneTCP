@@ -1,0 +1,42 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -878,10 +878,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=12 ==> \initialized(&((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode==16 ==> \initialized(&((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode==16 && (((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address ==> \initialized(&((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->quantityOfRegs);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 11],indirect:address,indirect:quantity;
++ ensures \result==(context->responseAduLen>=12 ? (((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode==16 && (((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address && (((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->quantityOfRegs & 255) << 8) | ((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->quantityOfRegs & 65280) >> 8))==quantity ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseWriteMultipleRegsResp(ModbusClientContext *context,
+    uint16_t address, uint_t quantity)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -196,10 +196,14 @@
+    uint16_t address, uint_t quantity);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=12 ==> \initialized(&((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode==16 ==> \initialized(&((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode==16 && (((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address ==> \initialized(&((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->quantityOfRegs);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 11],indirect:address,indirect:quantity;
++ ensures \result==(context->responseAduLen>=12 ? (((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->functionCode==16 && (((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address && (((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->quantityOfRegs & 255) << 8) | ((((ModbusWriteMultipleRegsResp *)(&context->responseAdu[7]))->quantityOfRegs & 65280) >> 8))==quantity ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseWriteMultipleRegsResp(ModbusClientContext *context,
+    uint16_t address, uint_t quantity);

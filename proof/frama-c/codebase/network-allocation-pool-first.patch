@@ -1,0 +1,47 @@
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -103,15 +103,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   assigns __fc_heap_status, __fc_errno, \result
+-      \from size, __fc_heap_status, __fc_errno;
+-#else
+-   // Pool/RTOS/tracing implementations have additional persistent effects.
+-#endif
++ terminates \true;
++ exits \false;
++ allocates \result;
++ frees \nothing;
++ assigns __fc_heap_status,__fc_errno,\result \from size,__fc_heap_status,__fc_errno,indirect:size,indirect:__fc_heap_status;
++ ensures \result!=\null ==> \valid((char*)\result+(0 .. size-1));
++ ensures \result!=\null ==> \freeable(\result);
++ ensures \result!=\null ==> \fresh(\result,size);
+ */
+ void *memPoolAlloc(size_t size)
+ {
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -176,10 +176,14 @@
+ //Memory management functions
+ error_t memPoolInit(void);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ terminates \true;
++ exits \false;
++ allocates \result;
++ frees \nothing;
++ assigns __fc_heap_status,__fc_errno,\result \from size,__fc_heap_status,__fc_errno,indirect:size,indirect:__fc_heap_status;
++ ensures \result!=\null ==> \valid((char*)\result+(0 .. size-1));
++ ensures \result!=\null ==> \freeable(\result);
++ ensures \result!=\null ==> \fresh(\result,size);
+ */
+ void *memPoolAlloc(size_t size);
+ /*@

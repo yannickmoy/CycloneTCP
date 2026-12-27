@@ -1,0 +1,222 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -41,20 +41,8 @@
+ #endif
+ 
+ //MQTT client related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientOpenConnection(MqttClientContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientEstablishConnection(MqttClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 
+@@ -66,12 +54,6 @@
+ */
+ error_t mqttClientShutdownConnection(MqttClientContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttClientCloseConnection(MqttClientContext *context);
+ 
+ /*@
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -79,12 +79,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientOpenConnection(MqttClientContext *context)
+ {
+    error_t error;
+@@ -249,12 +243,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientEstablishConnection(MqttClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort)
+ {
+@@ -423,12 +411,6 @@
+  * @param[in] context Pointer to the MQTT client context
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttClientCloseConnection(MqttClientContext *context)
+ {
+    //TCP transport protocol?
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -41,14 +41,6 @@
+ #endif
+ 
+ //MQTT client related functions
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+ 
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -49,14 +49,6 @@
+  * @param[in] newState New state to switch to
+  **/
+ 
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState)
+ {
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -592,10 +592,37 @@
+    NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && serverIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && serverIpAddr!=\null) ==> context->state!=2 && context->state!=4 && context->state!=6 && context->state!=8 && context->state!=9;
++ requires (context!=\null && serverIpAddr!=\null) && (context->state==0 || context->state==1) ==> (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) && (context->settings.transportProtocol==1 || context->settings.transportProtocol==2) ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) && context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null;
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes context==\null || serverIpAddr==\null;
++ assigns \result \from indirect:context,indirect:serverIpAddr;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior connected:
++ assumes context!=\null && serverIpAddr!=\null && context->state==3;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ ensures \result==NO_ERROR;
++ behavior unknown_protocol:
++ assumes (context!=\null && serverIpAddr!=\null) && (context->state==0 || context->state==1);
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ assigns context->state \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->state==0 && \initialized(&context->state);
++ behavior invalid_state:
++ assumes ((context!=\null && serverIpAddr!=\null) && context->state!=3) && context->state!=0 && context->state!=1;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ assigns context->state \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==0 && \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientConnect(MqttClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession);
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -706,10 +706,37 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && serverIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && serverIpAddr!=\null) ==> context->state!=2 && context->state!=4 && context->state!=6 && context->state!=8 && context->state!=9;
++ requires (context!=\null && serverIpAddr!=\null) && (context->state==0 || context->state==1) ==> (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) && (context->settings.transportProtocol==1 || context->settings.transportProtocol==2) ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) && context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null;
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=3) ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes context==\null || serverIpAddr==\null;
++ assigns \result \from indirect:context,indirect:serverIpAddr;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior connected:
++ assumes context!=\null && serverIpAddr!=\null && context->state==3;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ ensures \result==NO_ERROR;
++ behavior unknown_protocol:
++ assumes (context!=\null && serverIpAddr!=\null) && (context->state==0 || context->state==1);
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ assigns context->state \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->state==0 && \initialized(&context->state);
++ behavior invalid_state:
++ assumes ((context!=\null && serverIpAddr!=\null) && context->state!=3) && context->state!=0 && context->state!=1;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ assigns context->state \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==0 && \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientConnect(MqttClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession)
+@@ -726,6 +753,22 @@
+    error = NO_ERROR;
+ 
+    //Establish network connection
++   /*@
++ loop invariant (context!=\null && serverIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ loop invariant (context!=\null && serverIpAddr!=\null) ==> context->state!=2 && context->state!=4 && context->state!=6 && context->state!=8 && context->state!=9;
++ loop invariant (context!=\null && serverIpAddr!=\null) && (context->state==0 || context->state==1) ==> (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2);
++ loop invariant ((context!=\null && serverIpAddr!=\null) && context->state!=3) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ loop invariant ((context!=\null && serverIpAddr!=\null) && context->state!=3) && (context->settings.transportProtocol==1 || context->settings.transportProtocol==2) ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ loop invariant ((context!=\null && serverIpAddr!=\null) && context->state!=3) && context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null;
++ loop invariant ((context!=\null && serverIpAddr!=\null) && context->state!=3) ==> \valid(&context->state);
++ loop invariant \initialized(&error);
++ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED || error==ERROR_INVALID_PROTOCOL;
++ loop invariant error!=NO_ERROR ==> context->state!=3;
++ loop invariant error==ERROR_INVALID_PROTOCOL ==> context->state==0 || context->state==1;
++ loop invariant error==ERROR_NOT_CONNECTED ==> context->state!=0 && context->state!=1;
++ loop assigns error;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Check current state

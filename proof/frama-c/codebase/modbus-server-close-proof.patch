@@ -1,0 +1,42 @@
+--- a/modbus/modbus_server_transport.c
++++ b/modbus/modbus_server_transport.c
+@@ -245,10 +245,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state);
++ requires \initialized(&connection->context) && \object_pointer(connection->context) && \valid_read(&connection->context->closeCallback) && \initialized(&connection->context->closeCallback);
++ requires connection->context->closeCallback==\null;
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ terminates \true; exits \false;
++ assigns connection->state \from indirect:connection,indirect:connection->context,indirect:connection->context->closeCallback,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures connection->state==MODBUS_CONNECTION_STATE_CLOSED && \initialized(&connection->state);
+ */
+ void modbusServerCloseConnection(ModbusClientConnection *connection)
+ {
+--- a/modbus/modbus_server_transport.h
++++ b/modbus/modbus_server_transport.h
+@@ -57,10 +57,14 @@
+ */
+ error_t modbusServerShutdownConnection(ModbusClientConnection *connection);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state);
++ requires \initialized(&connection->context) && \object_pointer(connection->context) && \valid_read(&connection->context->closeCallback) && \initialized(&connection->context->closeCallback);
++ requires connection->context->closeCallback==\null;
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ terminates \true; exits \false;
++ assigns connection->state \from indirect:connection,indirect:connection->context,indirect:connection->context->closeCallback,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures connection->state==MODBUS_CONNECTION_STATE_CLOSED && \initialized(&connection->state);
+ */
+ void modbusServerCloseConnection(ModbusClientConnection *connection);
+ 

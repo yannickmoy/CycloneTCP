@@ -1,0 +1,65 @@
+--- a/mdns/mdns_responder_misc.c
++++ b/mdns/mdns_responder_misc.c
+@@ -87,10 +87,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context->hostname+(0 .. MDNS_RESPONDER_MAX_HOSTNAME_LEN));
++ requires 0<=strlen(&context->hostname[0])<=MDNS_RESPONDER_MAX_HOSTNAME_LEN;
++ requires \initialized(context->hostname+(0 .. strlen(&context->hostname[0])));
++ terminates \true;
++ exits \false;
++ assigns context->hostname[0 .. MDNS_RESPONDER_MAX_HOSTNAME_LEN] \from context->hostname[0 .. strlen(&context->hostname[0])],indirect:context,indirect:context->hostname[0 .. strlen(&context->hostname[0])];
++ ensures 0<=strlen(&context->hostname[0])<=MDNS_RESPONDER_MAX_HOSTNAME_LEN;
++ ensures \initialized(context->hostname+(0 .. strlen(&context->hostname[0])));
+ */
+ void mdnsResponderChangeHostname(MdnsResponderContext *context)
+ {
+@@ -104,6 +108,14 @@
+    n = osStrlen(context->hostname);
+ 
+    //Parse the string backwards
++   /*@
++ loop invariant 0<=i<=n<=MDNS_RESPONDER_MAX_HOSTNAME_LEN;
++ loop invariant n==strlen(&context->hostname[0]);
++ loop invariant \initialized(&i) && \initialized(&n);
++ loop invariant \initialized(context->hostname+(0 .. n));
++ loop assigns i;
++ loop variant i;
++ */
+    for(i = n; i > 0; i--)
+    {
+       //Check whether the current character is a digit
+@@ -137,6 +149,7 @@
+    if((i + m) <= NET_MAX_HOSTNAME_LEN)
+    {
+       //Add padding if necessary
++      /*@ loop invariant 0<=i<=n<=MDNS_RESPONDER_MAX_HOSTNAME_LEN; loop assigns i,context->hostname[0 .. MDNS_RESPONDER_MAX_HOSTNAME_LEN]; loop variant n-i; */
+       while((i + m) < n)
+       {
+          context->hostname[i++] = '0';
+--- a/mdns/mdns_responder_misc.h
++++ b/mdns/mdns_responder_misc.h
+@@ -52,10 +52,14 @@
+    MdnsState newState, systime_t delay);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context->hostname+(0 .. MDNS_RESPONDER_MAX_HOSTNAME_LEN));
++ requires 0<=strlen(&context->hostname[0])<=MDNS_RESPONDER_MAX_HOSTNAME_LEN;
++ requires \initialized(context->hostname+(0 .. strlen(&context->hostname[0])));
++ terminates \true;
++ exits \false;
++ assigns context->hostname[0 .. MDNS_RESPONDER_MAX_HOSTNAME_LEN] \from context->hostname[0 .. strlen(&context->hostname[0])],indirect:context,indirect:context->hostname[0 .. strlen(&context->hostname[0])];
++ ensures 0<=strlen(&context->hostname[0])<=MDNS_RESPONDER_MAX_HOSTNAME_LEN;
++ ensures \initialized(context->hostname+(0 .. strlen(&context->hostname[0])));
+ */
+ void mdnsResponderChangeHostname(MdnsResponderContext *context);
+ 

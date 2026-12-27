@@ -1,0 +1,24 @@
+# MQTT-SN short REGISTER and PUBLISH rejection
+
+Both handlers close under an explicit short-payload scope with their actual parser bodies. Each returns ERROR_INVALID_LENGTH before topic-table updates, message-ID ownership changes, application delivery or response transmission. Full valid-packet processing remains unreviewed and unresolved. Production C/H, target registry and installed models are unchanged.
+
+| Handler suffix | Independent | Generated RTE | Combined | Caller requirements / assertions | From |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Register | 64/64 | 33/33 | 18/18 | 56 / 67 | 1 Valid |
+| Publish | 127/127 | 61/61 | 23/23 | 56 / 67 | 1 Valid |
+
+The scope requires a readable message object with initialized pos and length, pos in0..1024 inclusive, and 0<=length-pos<4 for REGISTER or<5 for PUBLISH. Packet bytes and all client fields may remain uninitialized. Null, read-only and one-past contexts, context.message aliases and read-only messages are allowed. length need not stay below1024: the pointer formed at the end of the buffer is never dereferenced on these paths. The offset/length relation prevents unsigned subtraction wraparound.
+
+Exact parser bodies are extracted from mqtt_sn_message.c and inlined after removing their declaration contracts in the isolated header. The target frame permits no external write and its return dependency includes only message, pos and length. Four independently checked effect guards exclude both parser payload reads and handler success branches. Thus no topic insertion, QoS handling, callback or response-helper contract is assumed to execute in this scope.
+
+All191 independent obligations and41 supplementary combined obligations pass. All112 target-call requirements,134 positive caller assertions and two From clauses validate. The formal callers use fixed offsets0,1,1023,1024 with the full short-length interval, null/uninitialized/aliased contexts, plus read-only and one-past cases. Eva leaves12 exact offset/length preservation assertions Unknown per handler; combined WP discharges them. Every final report has only the deliberate terminal false assertion Invalid or unreachable. There is no invalid packet-read assertion or lost caller path in this batch. The fixed-offset workflow retains the general target contract and avoids the relational precision failure documented in the preceding response-handler investigation.
+
+Eight controls meet expectations: false postconditions remain unproved; the short-length guard proves with and fails without its requirement; both excluded effect guards prove for each handler. Four strict caller compilations, matching definition/declaration contracts, parser-inlining audits and exact native preprocessed-body comparisons pass. The two contracts add32 clauses across duplicated C/H specifications:16 requires and four each terminates/exits/assigns/ensures. Parser declaration removal and extracted bodies are separate proof-environment adaptations.
+
+Typed reports packed-pointer and PUBLISH union warnings in retained code, and unsupported alignment/function-pointer checks. These early-rejection results do not certify packet interpretation, bitfield semantics or the success branches. No Bytes result is accepted. Both general automatic baselines hit the wall limit; their generated message-file profile is recorded separately from the DTLS-enabled candidate configuration.
+
+Native ASan/UBSan tests pass36909 source cases in nine binaries: every payload size below the relevant minimum, all1025 offsets including one-past, four context shapes and an extra read-only-message case per binary. Complete message/context/address frames and message canaries are compared. Both handlers use O1/no-inline/no-LTO with original target, parser, endian, topic/message-ID, formatter and debug bodies. A single typed GNU-linker abort wrapper replaces the excluded transport-send endpoint. One valid-message control per handler reaches the sentinel and exits SIGABRT; none of the short-message cases reaches it. The PUBLISH control uses QoS1 so the response path is exercised. No network transmission occurs. This is explicitly instrumented finite evidence, not a proof of successful application delivery or the network stack.
+
+The candidate/native configuration retains MQTT-SN and DTLS, maximum message size1024, C11 x86_64 little-endian, no RTOS and the existing trace configuration. All frozen manifests match. Proof-policy31 and feature15 tests pass. No production defect or source fix is asserted within these scopes.
+
+Replay verify_mqtt_sn_payload_short.py --function Register|Publish --run out-mqtt-sn-identifier-baseline --out FRESH. Native replay is _native.py with the same --run. Two annotation-only patches accompany the extracted-parser workflow. [Exact goals, hashes and evidence](mqtt-sn-payload-short-results.json); raw directories out-mqtt-sn-payload-short-next and out-mqtt-sn-payload-short-baseline.

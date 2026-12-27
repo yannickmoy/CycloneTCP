@@ -1,0 +1,420 @@
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -52,19 +52,7 @@
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientCheckKeepAlive(MqttClientContext *context);
+ 
+ /*@
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -72,12 +72,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout)
+ {
+    error_t error;
+@@ -176,12 +170,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientCheckKeepAlive(MqttClientContext *context)
+ {
+    error_t error;
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -668,10 +668,21 @@
+ error_t mqttClientPing(MqttClientContext *context, systime_t *rtt);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=6 && context->state!=8);
++ terminates \true;
++ exits \false;
++ behavior null_context:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null;
++ assigns \result \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientTask(MqttClientContext *context, systime_t timeout);
+ 
+@@ -699,12 +710,6 @@
+ void mqttClientDeinit(MqttClientContext *context);
+ 
+ //Deprecated functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout);
+ 
+ //C++ guard
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -1565,12 +1565,60 @@
+  **/
+ 
+ /*@
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=6 && context->state!=8);
++ terminates \true;
++ exits \false;
++ behavior null_context:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null;
++ assigns \result \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
++*/
++error_t mqttClientTask(MqttClientContext *context, systime_t timeout)
++{
++   error_t error;
++
++   //Make sure the MQTT client context is valid
++   if(context == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Process MQTT client events
++   error = mqttClientProcessEvents(context, timeout);
++
++   //Check status code
++   if(error == ERROR_TIMEOUT)
++   {
++      //Catch exception
++      error = NO_ERROR;
++   }
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Gracefully disconnect from the MQTT server
++ * @param[in] context Pointer to the MQTT client context
++ * @return Error code
++ **/
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientTask(MqttClientContext *context, systime_t timeout)
++error_t mqttClientDisconnect(MqttClientContext *context)
+ {
+    error_t error;
+ 
+@@ -1580,14 +1628,88 @@
+       return ERROR_INVALID_PARAMETER;
+    }
+ 
+-   //Process MQTT client events
+-   error = mqttClientProcessEvents(context, timeout);
++   //Initialize status code
++   error = NO_ERROR;
++
++   //Send DISCONNECT packet and shutdown network connection
++   while(!error)
++   {
++      //Check current state
++      if(context->state == MQTT_CLIENT_STATE_IDLE)
++      {
++         //Format DISCONNECT packet
++         error = mqttClientFormatDisconnect(context);
++
++         //Check status code
++         if(!error)
++         {
++            //Debug message
++            TRACE_INFO("MQTT: Sending DISCONNECT packet (%" PRIuSIZE " bytes)...\r\n", context->packetLen);
++            TRACE_DEBUG_ARRAY("  ", context->packet, context->packetLen);
++
++            //Save the type of the MQTT packet to be sent
++            context->packetType = MQTT_PACKET_TYPE_DISCONNECT;
++            //Point to the beginning of the packet
++            context->packetPos = 0;
++
++            //Send DISCONNECT packet
++            mqttClientChangeState(context, MQTT_CLIENT_STATE_SENDING_PACKET);
++            //Save the time at which the packet was sent
++            context->startTime = osGetSystemTime();
++         }
++      }
++      else if(context->state == MQTT_CLIENT_STATE_SENDING_PACKET)
++      {
++         //Send more data
++         error = mqttClientProcessEvents(context, context->settings.timeout);
++      }
++      else if(context->state == MQTT_CLIENT_STATE_PACKET_SENT)
++      {
++         //Debug message
++         TRACE_INFO("MQTT: Shutting down connection...\r\n");
++
++         //After sending a DISCONNECT packet the client must not send any
++         //more control packets on that network connection
++         mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTING);
++      }
++      else if(context->state == MQTT_CLIENT_STATE_DISCONNECTING)
++      {
++         //Properly dispose the network connection
++         error = mqttClientShutdownConnection(context);
++
++         //Check status code
++         if(!error)
++         {
++            //The MQTT client is disconnected
++            mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
++         }
++      }
++      else if(context->state == MQTT_CLIENT_STATE_DISCONNECTED)
++      {
++         //The MQTT client is disconnected
++         break;
++      }
++      else
++      {
++         //Invalid state
++         error = ERROR_NOT_CONNECTED;
++      }
++   }
+ 
+    //Check status code
+-   if(error == ERROR_TIMEOUT)
+-   {
+-      //Catch exception
+-      error = NO_ERROR;
++   if(error == ERROR_WOULD_BLOCK || error == ERROR_TIMEOUT)
++   {
++      //Check whether the timeout has elapsed
++      error = mqttClientCheckTimeout(context);
++   }
++
++   //Failed to gracefully disconnect from the MQTT server?
++   if(error != NO_ERROR && error != ERROR_WOULD_BLOCK)
++   {
++      //Close connection
++      mqttClientCloseConnection(context);
++      //Update MQTT client state
++      mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
+    }
+ 
+    //Return status code
+@@ -1596,7 +1718,7 @@
+ 
+ 
+ /**
+- * @brief Gracefully disconnect from the MQTT server
++ * @brief Close the connection with the MQTT server
+  * @param[in] context Pointer to the MQTT client context
+  * @return Error code
+  **/
+@@ -1607,109 +1729,27 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientDisconnect(MqttClientContext *context)
+-{
+-   error_t error;
+-
++error_t mqttClientClose(MqttClientContext *context)
++{
+    //Make sure the MQTT client context is valid
+    if(context == NULL)
+    {
+       return ERROR_INVALID_PARAMETER;
+    }
+ 
+-   //Initialize status code
+-   error = NO_ERROR;
+-
+-   //Send DISCONNECT packet and shutdown network connection
+-   while(!error)
+-   {
+-      //Check current state
+-      if(context->state == MQTT_CLIENT_STATE_IDLE)
+-      {
+-         //Format DISCONNECT packet
+-         error = mqttClientFormatDisconnect(context);
+-
+-         //Check status code
+-         if(!error)
+-         {
+-            //Debug message
+-            TRACE_INFO("MQTT: Sending DISCONNECT packet (%" PRIuSIZE " bytes)...\r\n", context->packetLen);
+-            TRACE_DEBUG_ARRAY("  ", context->packet, context->packetLen);
+-
+-            //Save the type of the MQTT packet to be sent
+-            context->packetType = MQTT_PACKET_TYPE_DISCONNECT;
+-            //Point to the beginning of the packet
+-            context->packetPos = 0;
+-
+-            //Send DISCONNECT packet
+-            mqttClientChangeState(context, MQTT_CLIENT_STATE_SENDING_PACKET);
+-            //Save the time at which the packet was sent
+-            context->startTime = osGetSystemTime();
+-         }
+-      }
+-      else if(context->state == MQTT_CLIENT_STATE_SENDING_PACKET)
+-      {
+-         //Send more data
+-         error = mqttClientProcessEvents(context, context->settings.timeout);
+-      }
+-      else if(context->state == MQTT_CLIENT_STATE_PACKET_SENT)
+-      {
+-         //Debug message
+-         TRACE_INFO("MQTT: Shutting down connection...\r\n");
+-
+-         //After sending a DISCONNECT packet the client must not send any
+-         //more control packets on that network connection
+-         mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTING);
+-      }
+-      else if(context->state == MQTT_CLIENT_STATE_DISCONNECTING)
+-      {
+-         //Properly dispose the network connection
+-         error = mqttClientShutdownConnection(context);
+-
+-         //Check status code
+-         if(!error)
+-         {
+-            //The MQTT client is disconnected
+-            mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
+-         }
+-      }
+-      else if(context->state == MQTT_CLIENT_STATE_DISCONNECTED)
+-      {
+-         //The MQTT client is disconnected
+-         break;
+-      }
+-      else
+-      {
+-         //Invalid state
+-         error = ERROR_NOT_CONNECTED;
+-      }
+-   }
+-
+-   //Check status code
+-   if(error == ERROR_WOULD_BLOCK || error == ERROR_TIMEOUT)
+-   {
+-      //Check whether the timeout has elapsed
+-      error = mqttClientCheckTimeout(context);
+-   }
+-
+-   //Failed to gracefully disconnect from the MQTT server?
+-   if(error != NO_ERROR && error != ERROR_WOULD_BLOCK)
+-   {
+-      //Close connection
+-      mqttClientCloseConnection(context);
+-      //Update MQTT client state
+-      mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
+-   }
+-
+-   //Return status code
+-   return error;
+-}
+-
+-
+-/**
+- * @brief Close the connection with the MQTT server
+- * @param[in] context Pointer to the MQTT client context
+- * @return Error code
++   //Close connection
++   mqttClientCloseConnection(context);
++   //Update MQTT client state
++   mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Release MQTT client context
++ * @param[in] context Pointer to the MQTT client context
+  **/
+ 
+ /*@
+@@ -1718,35 +1758,6 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientClose(MqttClientContext *context)
+-{
+-   //Make sure the MQTT client context is valid
+-   if(context == NULL)
+-   {
+-      return ERROR_INVALID_PARAMETER;
+-   }
+-
+-   //Close connection
+-   mqttClientCloseConnection(context);
+-   //Update MQTT client state
+-   mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+-
+-/**
+- * @brief Release MQTT client context
+- * @param[in] context Pointer to the MQTT client context
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttClientDeinit(MqttClientContext *context)
+ {
+    //Make sure the MQTT client context is valid

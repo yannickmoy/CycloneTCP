@@ -1,0 +1,301 @@
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -986,12 +986,6 @@
+  *   buffer. If the system is out of resources, NULL is returned
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ NetBuffer *ethAllocBuffer(size_t length, size_t *offset)
+ {
+    size_t n;
+--- a/core/ethernet.h
++++ b/core/ethernet.h
+@@ -315,12 +315,6 @@
+ 
+ error_t ethDetachLlcRxCallback(NetInterface *interface);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ NetBuffer *ethAllocBuffer(size_t length, size_t *offset);
+ 
+ /*@
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -954,12 +954,6 @@
+  *   buffer. If the system is out of resources, NULL is returned
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ NetBuffer *ipAllocBuffer(size_t length, size_t *offset)
+ {
+    size_t headerLen;
+--- a/core/ip.h
++++ b/core/ip.h
+@@ -419,27 +419,21 @@
+ uint16_t ipCalcUpperLayerChecksumEx(const void *pseudoHeader,
+    size_t pseudoHeaderLen, const NetBuffer *buffer, size_t offset, size_t length);
+ 
++NetBuffer *ipAllocBuffer(size_t length, size_t *offset);
++
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-NetBuffer *ipAllocBuffer(size_t length, size_t *offset);
+-
++error_t ipStringToAddr(const char_t *str, IpAddr *ipAddr);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t ipStringToAddr(const char_t *str, IpAddr *ipAddr);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ char_t *ipAddrToString(const IpAddr *ipAddr, char_t *str);
+ 
+ //C++ guard
+--- a/core/net_mem.c
++++ b/core/net_mem.c
+@@ -102,17 +102,6 @@
+  * @return Pointer to the allocated space or NULL if there is insufficient memory available
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   assigns __fc_heap_status, __fc_errno, \result
+-      \from size, __fc_heap_status, __fc_errno;
+-#else
+-   // Pool/RTOS/tracing implementations have additional persistent effects.
+-#endif
+-*/
+ void *memPoolAlloc(size_t size)
+ {
+ #if (NET_MEM_POOL_SUPPORT == ENABLED)
+@@ -179,19 +168,6 @@
+  * @param[in] p Previously allocated memory block to be freed
+  **/
+ 
+-/*@
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED
+-   //The included no-RTOS osFreeMem implementation delegates to libc free.
+-   requires p == \null || \freeable(p);
+-   terminates \true;
+-   exits \false;
+-   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
+-#else
+-   terminates \false;
+-   exits \true;
+-   //Pool and RTOS effects remain to be reviewed in their configurations.
+-#endif
+-*/
+ void memPoolFree(void *p)
+ {
+ //Use fixed-size blocks allocation?
+@@ -289,10 +265,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length <= 1384;
++ terminates \true;
++ exits \false;
++ assigns __fc_heap_status,__fc_errno,\result;
++ ensures \result!=\null ==> \valid(\result);
++ ensures \result!=\null ==> \initialized(&\result->chunkCount) && \initialized(&\result->maxChunkCount);
++ ensures \result!=\null ==> \result->maxChunkCount==9;
++ ensures \result!=\null ==> \result->chunkCount<=9;
+ */
+ NetBuffer *netBufferAlloc(size_t length)
+ {
+@@ -316,6 +296,7 @@
+ 
+    //Adjust the length of the buffer
+    error = netBufferSetLength(buffer, length);
++   /*@ assert small_resize_success: error==NO_ERROR; */
+    //Any error to report?
+    if(error)
+    {
+@@ -335,25 +316,6 @@
+  * @param[in] buffer Pointer to the multi-part buffer to be released
+  **/
+ 
+-/*@
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   requires \valid(buffer);
+-   requires \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
+-   requires buffer->chunkCount <= buffer->maxChunkCount;
+-   requires \valid(buffer->chunk + (0 .. buffer->maxChunkCount-1));
+-#endif
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   assigns buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount-1],
+-      __fc_heap_status
+-      \from buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount-1],
+-      __fc_heap_status, indirect:buffer;
+-#else
+-   // Pool/RTOS/tracing implementations have additional persistent effects.
+-#endif
+-*/
+ void netBufferFree(NetBuffer *buffer)
+ {
+    //Properly dispose data chunks
+@@ -414,27 +376,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   requires \valid(buffer);
+-   requires \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
+-   requires buffer->chunkCount <= buffer->maxChunkCount;
+-   requires \valid(buffer->chunk + (0 .. buffer->maxChunkCount-1));
+-#endif
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+-   assigns buffer->chunkCount,
+-      buffer->chunk[0 .. (length == 0 ? buffer->chunkCount : buffer->maxChunkCount)-1],
+-      __fc_heap_status, (&__fc_errno)[0 .. (length == 0 ? -1 : 0)], \result
+-      \from buffer->chunkCount, buffer->maxChunkCount,
+-      buffer->chunk[0 .. buffer->maxChunkCount-1], length,
+-      __fc_heap_status, __fc_errno, indirect:buffer;
+-#else
+-   // Pool/RTOS/tracing implementations have additional persistent effects.
+-#endif
+-*/
+ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
+ {
+    uint_t i;
+@@ -446,7 +387,11 @@
+ 
+    //Loop through data chunks
+    /*@
++      loop invariant length>0 ==> chunkCount==1 && i==0 && buffer->chunk[0].length>=length;
++      loop invariant i==0 || length==0;
+       loop invariant 0 <= i <= chunkCount;
++      loop invariant chunkCount <= 1;
++      loop invariant i < chunkCount ==> buffer->chunk[i].size==0;
+ #if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+       loop assigns i, length, chunk,
+          buffer->chunk[0 .. chunkCount-1].length;
+@@ -481,6 +426,8 @@
+       //Delete unnecessary data chunks
+       /*@
+          loop invariant 0 <= i <= chunkCount;
++      loop invariant chunkCount <= 1;
++      loop invariant i < chunkCount ==> buffer->chunk[i].size==0;
+ #if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+          loop assigns i, chunk, buffer->chunk[0 .. chunkCount-1],
+             __fc_heap_status;
+@@ -510,12 +457,13 @@
+    //The size of the buffer should be increased?
+    else
+    {
++      /*@ assert small_no_growth: \false; */
+       //Add as many chunks as necessary
+       /*@
+          loop invariant 0 <= i <= buffer->maxChunkCount;
+ #if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+          loop assigns i, length, chunk, buffer->chunkCount,
+-            buffer->chunk[0 .. \at(buffer->maxChunkCount, Pre)-1],
++            buffer->chunk[0 .. buffer->maxChunkCount-1],
+             __fc_heap_status, __fc_errno;
+ #endif
+          loop variant buffer->maxChunkCount - i;
+--- a/core/net_mem.h
++++ b/core/net_mem.h
+@@ -175,42 +175,21 @@
+ 
+ //Memory management functions
+ error_t memPoolInit(void);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void *memPoolAlloc(size_t size);
+-/*@
+-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED
+-   //The included no-RTOS osFreeMem implementation delegates to libc free.
+-   requires p == \null || \freeable(p);
+-   terminates \true;
+-   exits \false;
+-   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
+-#else
+-   terminates \false;
+-   exits \true;
+-   //Pool and RTOS effects remain to be reviewed in their configurations.
+-#endif
+-*/
+ void memPoolFree(void *p);
+ void memPoolGetStats(uint_t *currentUsage, uint_t *maxUsage, uint_t *size);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length <= 1384;
++ terminates \true;
++ exits \false;
++ assigns __fc_heap_status,__fc_errno,\result;
++ ensures \result!=\null ==> \valid(\result);
++ ensures \result!=\null ==> \initialized(&\result->chunkCount) && \initialized(&\result->maxChunkCount);
++ ensures \result!=\null ==> \result->maxChunkCount==9;
++ ensures \result!=\null ==> \result->chunkCount<=9;
+ */
+ NetBuffer *netBufferAlloc(size_t length);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void netBufferFree(NetBuffer *buffer);
+ 
+ /*@
+@@ -226,12 +205,6 @@
+    ensures 0 <= \result <= 65535 * (integer)buffer->chunkCount;
+ */
+ size_t netBufferGetLength(const NetBuffer *buffer);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t netBufferSetLength(NetBuffer *buffer, size_t length);
+ 
+ /*@

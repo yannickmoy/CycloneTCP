@@ -1,0 +1,111 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -579,10 +579,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && destIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && destIpAddr!=\null) ==> (context->state!=0 && context->state!=1 && context->state!=5);
++ requires ((context!=\null && destIpAddr!=\null)) ==> (\valid(&context->state));
++ requires ((context!=\null && destIpAddr!=\null)) ==> (\valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol));
++ requires ((context!=\null && destIpAddr!=\null)) ==> (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires ((context!=\null && destIpAddr!=\null)) ==> (context->transportProtocol==MQTT_SN_TRANSPORT_PROTOCOL_DTLS ==> \valid_read(&context->dtlsContext) && \initialized(&context->dtlsContext) && context->dtlsContext==\null);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes !(context!=\null && destIpAddr!=\null);
++ assigns \result \from indirect:context,indirect:destIpAddr;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior wrong_state:
++ assumes (context!=\null && destIpAddr!=\null);
++ assigns \result \from indirect:context,indirect:destIpAddr,indirect:context->state;
++ assigns context->state \from indirect:context,indirect:destIpAddr,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTED;
++ ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnClientSearchGateway(MqttSnClientContext *context,
+    const IpAddr *destIpAddr, uint16_t destPort)
+@@ -600,6 +617,14 @@
+    error = NO_ERROR;
+ 
+    //Gateway discovery procedure
++   /*@
++ loop invariant context->state!=0 && context->state!=1 && context->state!=5;
++ loop invariant context->state==\at(context->state,Pre);
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_WRONG_STATE;
++ loop assigns error,time;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Get current time
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -476,6 +476,29 @@
+ error_t mqttSnClientSetGateway(MqttSnClientContext *context,
+    const IpAddr *gwIpAddr, uint16_t gwPort);
+ 
++/*@
++ requires (context!=\null && destIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && destIpAddr!=\null) ==> (context->state!=0 && context->state!=1 && context->state!=5);
++ requires ((context!=\null && destIpAddr!=\null)) ==> (\valid(&context->state));
++ requires ((context!=\null && destIpAddr!=\null)) ==> (\valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol));
++ requires ((context!=\null && destIpAddr!=\null)) ==> (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires ((context!=\null && destIpAddr!=\null)) ==> (context->transportProtocol==MQTT_SN_TRANSPORT_PROTOCOL_DTLS ==> \valid_read(&context->dtlsContext) && \initialized(&context->dtlsContext) && context->dtlsContext==\null);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes !(context!=\null && destIpAddr!=\null);
++ assigns \result \from indirect:context,indirect:destIpAddr;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior wrong_state:
++ assumes (context!=\null && destIpAddr!=\null);
++ assigns \result \from indirect:context,indirect:destIpAddr,indirect:context->state;
++ assigns context->state \from indirect:context,indirect:destIpAddr,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTED;
++ ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
++*/
+ error_t mqttSnClientSearchGateway(MqttSnClientContext *context,
+    const IpAddr *destIpAddr, uint16_t destPort);
+ 
+--- a/mqtt_sn/mqtt_sn_client_transport.c
++++ b/mqtt_sn/mqtt_sn_client_transport.c
+@@ -238,12 +238,6 @@
+  * @param[in] context Pointer to the MQTT-SN client context
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttSnClientCloseConnection(MqttSnClientContext *context)
+ {
+ #if (MQTT_SN_CLIENT_DTLS_SUPPORT == ENABLED)
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -62,12 +62,6 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t mqttSnClientShutdownConnection(MqttSnClientContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttSnClientCloseConnection(MqttSnClientContext *context);
+ 
+ /*@

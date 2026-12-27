@@ -1,0 +1,53 @@
+--- a/libc-model/string.c
++++ b/libc-model/string.c
+@@ -209,10 +209,30 @@
+ char* strcpy(char *dest, const char *src)
+ {
+   size_t i;
+-  for (i = 0; src[i] != 0; i++)
++  /*@
++ loop invariant 0<=i<=\at(strlen(src),LoopEntry)<=MQTT_CLIENT_MAX_USERNAME_LEN;
++ loop invariant \valid_read(src+(0 .. \at(strlen(src),LoopEntry)));
++ loop invariant \initialized(src+(0 .. \at(strlen(src),LoopEntry)));
++ loop invariant src[\at(strlen(src),LoopEntry)]==0;
++ loop invariant \forall integer k;0<=k<\at(strlen(src),LoopEntry) ==> src[k]!=0;
++ loop invariant \valid(dest+(0 .. \at(strlen(src),LoopEntry)));
++ loop invariant \separated(dest+(0 .. \at(strlen(src),LoopEntry)),src+(0 .. \at(strlen(src),LoopEntry)));
++ loop invariant \forall integer k;0<=k<i ==> dest[k]==src[k];
++ loop invariant source_bytes: \forall integer k;0<=k<=\at(strlen(src),LoopEntry) ==> src[k]==\at(src[k],LoopEntry);
++ loop invariant outside_bytes: \forall char *p;\valid_read(p) && \separated(p,&i) && \separated(p,dest+(0 .. \at(strlen(src),LoopEntry))) ==> *p==\at(*p,LoopEntry);
++ loop invariant \initialized(dest+(0 .. i-1));
++ loop assigns i,dest[0 .. \at(strlen(src),LoopEntry)];
++ loop variant \at(strlen(src),LoopEntry)-i;
++ */
++ for (i = 0; src[i] != 0; i++)
+     dest[i] = src[i];
+   dest[i] = 0;
+-  return dest;
++  /*@ assert source_end: src[i]==0; */
++ /*@ assert source_prefix: \forall integer k;0<=k<i ==> src[k]!=0; */
++ /*@ assert source_length: strlen(src)==i; */
++ /*@ assert copied_length: strlen(dest)==i; */
++ /*@ assert equal_bytes: \forall integer k;0<=k<=i ==> dest[k]==src[k]; */
++ return dest;
+ }
+ 
+ // POSIX.1-2008
+--- a/libc-model/string.h
++++ b/libc-model/string.h
+@@ -423,15 +423,6 @@
+ 
+ // Copy strings
+ 
+-/*@ requires valid_string_src: valid_read_string(src);
+-  @ requires room_string: \valid(dest+(0..strlen(src)));
+-  @ requires separation:
+-  @   \separated(dest+(0..strlen(src)), src+(0..strlen(src)));
+-  @ assigns dest[0..strlen(src)] \from src[0..strlen(src)];
+-  @ assigns \result \from dest;
+-  @ ensures equal_contents: strcmp(dest,src) == 0;
+-  @ ensures result_ptr: \result == dest;
+-  @*/
+ extern char *strcpy(char *restrict dest, const char *restrict src);
+ 
+ /*@

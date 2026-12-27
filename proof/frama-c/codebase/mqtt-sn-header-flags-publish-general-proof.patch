@@ -1,0 +1,150 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1362,19 +1362,44 @@
+  **/
+ 
+ /*@
+-requires \valid_read(message);
+-   requires \initialized(&message->pos) && \initialized(&message->length);
+-   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   requires \initialized(message->buffer + (message->pos .. message->length-1));
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(flags);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(msgId);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(topicId);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(data);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(dataLen);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \separated(message,flags,msgId,topicId,data,dataLen);
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)>=5 ==> message->pos+5<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)>=5 ==> \initialized(message->buffer+(message->pos .. message->pos+4));
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(flags);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(msgId);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(topicId);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(data);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(dataLen);
++ requires (size_t)(message->length-message->pos)>=5 ==> \separated(message,flags,msgId,topicId,data,dataLen);
++ terminates \true;
++ exits \false;
++ behavior short_prefix:
++ assumes (size_t)(message->length-message->pos)<5;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior available_prefix:
++ assumes (size_t)(message->length-message->pos)>=5;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==NO_ERROR;
++ assigns *flags \from message->buffer[message->pos .. message->pos+4],indirect:message,indirect:message->pos,indirect:message->length,indirect:flags;
++ ensures \initialized(flags);
++ assigns *msgId \from message->buffer[message->pos .. message->pos+4],indirect:message,indirect:message->pos,indirect:message->length,indirect:msgId;
++ ensures \initialized(msgId);
++ assigns *topicId \from message->buffer[message->pos .. message->pos+4],indirect:message,indirect:message->pos,indirect:message->length,indirect:topicId;
++ ensures \initialized(topicId);
++ assigns *data \from message,message->pos,indirect:message,indirect:message->pos,indirect:message->length,indirect:data;
++ ensures \initialized(data);
++ assigns *dataLen \from message->length,message->pos,indirect:message,indirect:message->pos,indirect:message->length,indirect:dataLen;
++ ensures \initialized(dataLen);
++ ensures flags->all==\old(message->buffer[message->pos]);
++ ensures *topicId==256*\old(message->buffer[message->pos+1])+\old(message->buffer[message->pos+2]);
++ ensures *msgId==256*\old(message->buffer[message->pos+3])+\old(message->buffer[message->pos+4]);
++ ensures *data==&message->buffer[0]+\old(message->pos)+5;
++ ensures *dataLen==(size_t)(\old(message->length)-\old(message->pos))-5;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParsePublish(const MqttSnMessage *message, MqttSnFlags *flags,
+    uint16_t *msgId, uint16_t *topicId, const uint8_t **data, size_t *dataLen)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -418,19 +418,44 @@
+    uint16_t *topicId, MqttSnReturnCode *returnCode);
+ 
+ /*@
+-requires \valid_read(message);
+-   requires \initialized(&message->pos) && \initialized(&message->length);
+-   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   requires \initialized(message->buffer + (message->pos .. message->length-1));
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(flags);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(msgId);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(topicId);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(data);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \valid(dataLen);
+-   requires message->length-message->pos >= sizeof(MqttSnPublish) ==> \separated(message,flags,msgId,topicId,data,dataLen);
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)>=5 ==> message->pos+5<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)>=5 ==> \initialized(message->buffer+(message->pos .. message->pos+4));
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(flags);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(msgId);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(topicId);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(data);
++ requires (size_t)(message->length-message->pos)>=5 ==> \valid(dataLen);
++ requires (size_t)(message->length-message->pos)>=5 ==> \separated(message,flags,msgId,topicId,data,dataLen);
++ terminates \true;
++ exits \false;
++ behavior short_prefix:
++ assumes (size_t)(message->length-message->pos)<5;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior available_prefix:
++ assumes (size_t)(message->length-message->pos)>=5;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==NO_ERROR;
++ assigns *flags \from message->buffer[message->pos .. message->pos+4],indirect:message,indirect:message->pos,indirect:message->length,indirect:flags;
++ ensures \initialized(flags);
++ assigns *msgId \from message->buffer[message->pos .. message->pos+4],indirect:message,indirect:message->pos,indirect:message->length,indirect:msgId;
++ ensures \initialized(msgId);
++ assigns *topicId \from message->buffer[message->pos .. message->pos+4],indirect:message,indirect:message->pos,indirect:message->length,indirect:topicId;
++ ensures \initialized(topicId);
++ assigns *data \from message,message->pos,indirect:message,indirect:message->pos,indirect:message->length,indirect:data;
++ ensures \initialized(data);
++ assigns *dataLen \from message->length,message->pos,indirect:message,indirect:message->pos,indirect:message->length,indirect:dataLen;
++ ensures \initialized(dataLen);
++ ensures flags->all==\old(message->buffer[message->pos]);
++ ensures *topicId==256*\old(message->buffer[message->pos+1])+\old(message->buffer[message->pos+2]);
++ ensures *msgId==256*\old(message->buffer[message->pos+3])+\old(message->buffer[message->pos+4]);
++ ensures *data==&message->buffer[0]+\old(message->pos)+5;
++ ensures *dataLen==(size_t)(\old(message->length)-\old(message->pos))-5;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParsePublish(const MqttSnMessage *message, MqttSnFlags *flags,
+    uint16_t *msgId, uint16_t *topicId, const uint8_t **data, size_t *dataLen);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

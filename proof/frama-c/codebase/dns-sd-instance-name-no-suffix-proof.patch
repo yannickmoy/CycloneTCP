@@ -1,0 +1,72 @@
+--- a/dns_sd/dns_sd_responder_misc.c
++++ b/dns_sd/dns_sd_responder_misc.c
+@@ -91,10 +91,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(service->instanceName+(0 .. DNS_SD_MAX_INSTANCE_NAME_LEN));
++ requires 0<=strlen(&service->instanceName[0])<=DNS_SD_MAX_INSTANCE_NAME_LEN;
++ requires \initialized(service->instanceName+(0 .. strlen(&service->instanceName[0])));
++ requires strlen(&service->instanceName[0])==0 || service->instanceName[strlen(&service->instanceName[0])-1]!=')';
++ terminates \true;
++ exits \false;
++ assigns service->instanceName[0 .. DNS_SD_MAX_INSTANCE_NAME_LEN] \from service->instanceName[0 .. strlen(&service->instanceName[0])],indirect:service,indirect:service->instanceName[0 .. strlen(&service->instanceName[0])];
++ ensures 0<=strlen(&service->instanceName[0])<=DNS_SD_MAX_INSTANCE_NAME_LEN;
++ ensures \initialized(service->instanceName+(0 .. strlen(&service->instanceName[0])));
++ ensures strlen(&service->instanceName[0])==(\old(strlen(&service->instanceName[0]))<=DNS_SD_MAX_INSTANCE_NAME_LEN-4?\old(strlen(&service->instanceName[0]))+4:\old(strlen(&service->instanceName[0])));
++ ensures \forall integer j;0<=j<\old(strlen(&service->instanceName[0])) ==> service->instanceName[j]==\old(service->instanceName[j]);
+ */
+ void dnsSdResponderChangeInstanceName(DnsSdResponderService *service)
+ {
+@@ -108,6 +115,15 @@
+    n = osStrlen(service->instanceName);
+ 
+    //Parse the string backwards
++   /*@
++ loop invariant 0<=i<=n<=DNS_SD_MAX_INSTANCE_NAME_LEN;
++ loop invariant n==strlen(&service->instanceName[0]);
++ loop invariant \initialized(&i) && \initialized(&n);
++ loop invariant \initialized(service->instanceName+(0 .. n));
++ loop invariant i==n;
++ loop assigns i;
++ loop variant i;
++ */
+    for(i = n; i > 0; i--)
+    {
+       //Last character?
+@@ -132,6 +148,7 @@
+    //Any number following the service instance name?
+    if(service->instanceName[i] != '\0')
+    {
++      /*@ assert excluded_numeric_suffix: \false; */
+       //Retrieve the number at the end of the name
+       index = osAtoi(service->instanceName + i);
+       //Increment the value
+--- a/dns_sd/dns_sd_responder_misc.h
++++ b/dns_sd/dns_sd_responder_misc.h
+@@ -51,10 +51,17 @@
+    MdnsState newState, systime_t delay);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(service->instanceName+(0 .. DNS_SD_MAX_INSTANCE_NAME_LEN));
++ requires 0<=strlen(&service->instanceName[0])<=DNS_SD_MAX_INSTANCE_NAME_LEN;
++ requires \initialized(service->instanceName+(0 .. strlen(&service->instanceName[0])));
++ requires strlen(&service->instanceName[0])==0 || service->instanceName[strlen(&service->instanceName[0])-1]!=')';
++ terminates \true;
++ exits \false;
++ assigns service->instanceName[0 .. DNS_SD_MAX_INSTANCE_NAME_LEN] \from service->instanceName[0 .. strlen(&service->instanceName[0])],indirect:service,indirect:service->instanceName[0 .. strlen(&service->instanceName[0])];
++ ensures 0<=strlen(&service->instanceName[0])<=DNS_SD_MAX_INSTANCE_NAME_LEN;
++ ensures \initialized(service->instanceName+(0 .. strlen(&service->instanceName[0])));
++ ensures strlen(&service->instanceName[0])==(\old(strlen(&service->instanceName[0]))<=DNS_SD_MAX_INSTANCE_NAME_LEN-4?\old(strlen(&service->instanceName[0]))+4:\old(strlen(&service->instanceName[0])));
++ ensures \forall integer j;0<=j<\old(strlen(&service->instanceName[0])) ==> service->instanceName[j]==\old(service->instanceName[j]);
+ */
+ void dnsSdResponderChangeInstanceName(DnsSdResponderService *service);
+ 

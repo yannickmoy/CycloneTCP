@@ -1,0 +1,55 @@
+--- a/http/http_client_misc.c
++++ b/http/http_client_misc.c
+@@ -550,10 +550,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns context->bodyLen, context->chunkedEncoding;
++ requires valid_read_string(value);
++ requires \initialized(value+(0 .. strlen(value)));
++ requires \valid(&context->chunkedEncoding) && \valid(&context->bodyLen);
++ terminates \true;
++ exits \false;
++ assigns context->chunkedEncoding,context->bodyLen \from context->chunkedEncoding,context->bodyLen,indirect:context,indirect:value[0 .. strlen(value)];
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures \initialized{Pre}(&context->chunkedEncoding) ==> \initialized(&context->chunkedEncoding);
++ ensures \initialized{Pre}(&context->bodyLen) ==> \initialized(&context->bodyLen);
++ ensures (\initialized{Pre}(&context->chunkedEncoding) && \initialized{Pre}(&context->bodyLen)) ==> ((context->chunkedEncoding==TRUE && context->bodyLen==0) || (context->chunkedEncoding==\old(context->chunkedEncoding) && context->bodyLen==\old(context->bodyLen)));
+ */
+ error_t httpClientParseTransferEncodingField(HttpClientContext *context,
+    const char_t *value)
+--- a/http/http_client_misc.h
++++ b/http/http_client_misc.h
+@@ -117,10 +117,17 @@
+    const char_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)context)[..];
++ requires valid_read_string(value);
++ requires \initialized(value+(0 .. strlen(value)));
++ requires \valid(&context->chunkedEncoding) && \valid(&context->bodyLen);
++ terminates \true;
++ exits \false;
++ assigns context->chunkedEncoding,context->bodyLen \from context->chunkedEncoding,context->bodyLen,indirect:context,indirect:value[0 .. strlen(value)];
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures \initialized{Pre}(&context->chunkedEncoding) ==> \initialized(&context->chunkedEncoding);
++ ensures \initialized{Pre}(&context->bodyLen) ==> \initialized(&context->bodyLen);
++ ensures (\initialized{Pre}(&context->chunkedEncoding) && \initialized{Pre}(&context->bodyLen)) ==> ((context->chunkedEncoding==TRUE && context->bodyLen==0) || (context->chunkedEncoding==\old(context->chunkedEncoding) && context->bodyLen==\old(context->bodyLen)));
+ */
+ error_t httpClientParseTransferEncodingField(HttpClientContext *context,
+    const char_t *value);
+--- /dev/null
++++ b/proof/frama-c/codebase/http-transfer-encoding-profile.h
+@@ -0,0 +1,4 @@
++#include "core/net.h"
++/*@ predicate httpTransferChunked{L}(char *v) = strlen(v)==7 && (v[0]=='c' || v[0]=='C') && (v[1]=='h' || v[1]=='H') && (v[2]=='u' || v[2]=='U') && (v[3]=='n' || v[3]=='N') && (v[4]=='k' || v[4]=='K') && (v[5]=='e' || v[5]=='E') && (v[6]=='d' || v[6]=='D'); */
++#include "http/http_client.h"
++#include "http/http_client_misc.h"

@@ -1,0 +1,60 @@
+--- a/mdns/mdns_responder_misc.c
++++ b/mdns/mdns_responder_misc.c
+@@ -51,10 +51,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->stateChangeEvent);
++ requires context->stateChangeEvent==\null;
++ requires \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ ensures \initialized(&context->timestamp);
++ assigns context->timeout \from delay,indirect:context;
++ ensures \initialized(&context->timeout);
++ assigns context->retransmitCount \from indirect:context;
++ ensures \initialized(&context->retransmitCount);
++ assigns context->state \from newState,indirect:context;
++ ensures \initialized(&context->state);
++ ensures context->timeout==delay;
++ ensures context->retransmitCount==0;
++ ensures context->state==newState;
+ */
+ void mdnsResponderChangeState(MdnsResponderContext *context,
+    MdnsState newState, systime_t delay)
+--- a/mdns/mdns_responder_misc.h
++++ b/mdns/mdns_responder_misc.h
+@@ -43,10 +43,23 @@
+ 
+ //mDNS related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->stateChangeEvent);
++ requires context->stateChangeEvent==\null;
++ requires \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ ensures \initialized(&context->timestamp);
++ assigns context->timeout \from delay,indirect:context;
++ ensures \initialized(&context->timeout);
++ assigns context->retransmitCount \from indirect:context;
++ ensures \initialized(&context->retransmitCount);
++ assigns context->state \from newState,indirect:context;
++ ensures \initialized(&context->state);
++ ensures context->timeout==delay;
++ ensures context->retransmitCount==0;
++ ensures context->state==newState;
+ */
+ void mdnsResponderChangeState(MdnsResponderContext *context,
+    MdnsState newState, systime_t delay);

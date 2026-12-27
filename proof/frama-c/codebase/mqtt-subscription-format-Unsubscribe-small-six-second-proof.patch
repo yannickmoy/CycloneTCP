@@ -1,0 +1,112 @@
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -194,10 +194,15 @@
+    const char_t *topic, MqttQosLevel qos);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&context->packetId) && \initialized(&context->packetId);
++ requires \object_pointer(&context->buffer[0]);
++ terminates \true;
++ exits \false;
++ assigns context->packetId \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==ERROR_BUFFER_OVERFLOW;
++ ensures context->packetId==(\old(context->packetId)==UINT16_MAX?1:\old(context->packetId)+1);
++ ensures \initialized(&context->packetId);
+ */
+ error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
+    const char_t *topic);
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -140,31 +140,6 @@
+ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t value);
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
+-      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value);
+ 
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -1625,10 +1625,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&context->packetId) && \initialized(&context->packetId);
++ requires \object_pointer(&context->buffer[0]);
++ terminates \true;
++ exits \false;
++ assigns context->packetId \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==ERROR_BUFFER_OVERFLOW;
++ ensures context->packetId==(\old(context->packetId)==UINT16_MAX?1:\old(context->packetId)+1);
++ ensures \initialized(&context->packetId);
+ */
+ error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
+    const char_t *topic)
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -436,31 +436,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
+-      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value)
+ {

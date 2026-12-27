@@ -1,0 +1,32 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -179,10 +179,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context==\null || settings==\null;
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:settings;
++ ensures \result==ERROR_INVALID_PARAMETER;
+ */
+ error_t modbusServerInit(ModbusServerContext *context,
+    const ModbusServerSettings *settings)
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -418,6 +418,12 @@
+ #endif
+ void modbusServerGetDefaultSettings(ModbusServerSettings *settings);
+ 
++/*@
++ requires context==\null || settings==\null;
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:settings;
++ ensures \result==ERROR_INVALID_PARAMETER;
++*/
+ error_t modbusServerInit(ModbusServerContext *context,
+    const ModbusServerSettings *settings);
+ 

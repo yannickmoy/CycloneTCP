@@ -1,0 +1,87 @@
+--- a/dns/dns_cache.c
++++ b/dns/dns_cache.c
+@@ -239,10 +239,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++ requires name==\null;
++ requires \valid_read(&interface->netContext);
++ requires \initialized(&interface->netContext);
++ requires \object_pointer(interface->netContext);
++ requires \valid_read(interface->netContext->dnsCache+(0 .. DNS_CACHE_SIZE-1));
++ requires \initialized(&interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].state);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE) ==> \initialized(&interface->netContext->dnsCache[k].interface);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface) ==> \initialized(&interface->netContext->dnsCache[k].type);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY)) ==> \initialized(&interface->netContext->dnsCache[k].protocol);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && interface->netContext->dnsCache[k].state!=DNS_STATE_NONE ==> (interface->netContext->dnsCache[k].interface==\null || \object_pointer(interface->netContext->dnsCache[k].interface));
++ terminates \true;
++ exits \false;
++ assigns \result \from interface->netContext,indirect:interface->netContext,indirect:name,indirect:interface,indirect:type,indirect:protocol,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].state,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].interface,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].type,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].protocol;
++ ensures \result==\null <==> (\forall integer k;0<=k<DNS_CACHE_SIZE ==> !(interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[k].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY)));
++ ensures \result!=\null ==> (\exists integer k;0<=k<DNS_CACHE_SIZE && \result==&interface->netContext->dnsCache[k] && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[k].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY)) && (\forall integer j;0<=j<k ==> !(interface->netContext->dnsCache[j].state!=DNS_STATE_NONE && interface->netContext->dnsCache[j].interface==interface && (interface->netContext->dnsCache[j].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[j].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY))));
+ */
+ DnsCacheEntry *dnsFindEntry(NetInterface *interface,
+    const char_t *name, HostType type, HostnameResolver protocol)
+@@ -255,6 +266,13 @@
+    context = interface->netContext;
+ 
+    //Loop through DNS cache entries
++   /*@
++ loop invariant 0<=i<=DNS_CACHE_SIZE;
++ loop invariant context==interface->netContext;
++ loop invariant \forall integer k;0<=k<i ==> !(interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[k].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY));
++ loop assigns i,entry;
++ loop variant DNS_CACHE_SIZE-i;
++*/
+    for(i = 0; i < DNS_CACHE_SIZE; i++)
+    {
+       //Point to the current entry
+@@ -283,6 +301,7 @@
+       }
+ 
+       //Does the entry match the specified domain name?
++      /*@ assert excluded_name_comparison: name==\null; */
+       if(name == NULL || osStrcasecmp(entry->name, name) == 0)
+       {
+          return entry;
+--- a/dns/dns_cache.h
++++ b/dns/dns_cache.h
+@@ -137,12 +137,7 @@
+  * definitions by --contract-interfaces. */
+ void dnsDeleteEntry(DnsCacheEntry *entry);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
+-*/
++/*@ */
+ DnsCacheEntry *dnsFindEntry(NetInterface *interface,
+    const char_t *name, HostType type, HostnameResolver protocol);
+ 
+--- /dev/null
++++ b/proof/frama-c/codebase/dns-find-entry-null-interface.h
+@@ -0,0 +1,18 @@
++/*@
++ requires name==\null;
++ requires \valid_read(&interface->netContext);
++ requires \initialized(&interface->netContext);
++ requires \object_pointer(interface->netContext);
++ requires \valid_read(interface->netContext->dnsCache+(0 .. DNS_CACHE_SIZE-1));
++ requires \initialized(&interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].state);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE) ==> \initialized(&interface->netContext->dnsCache[k].interface);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface) ==> \initialized(&interface->netContext->dnsCache[k].type);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY)) ==> \initialized(&interface->netContext->dnsCache[k].protocol);
++ requires \forall integer k;0<=k<DNS_CACHE_SIZE && interface->netContext->dnsCache[k].state!=DNS_STATE_NONE ==> (interface->netContext->dnsCache[k].interface==\null || \object_pointer(interface->netContext->dnsCache[k].interface));
++ terminates \true;
++ exits \false;
++ assigns \result \from interface->netContext,indirect:interface->netContext,indirect:name,indirect:interface,indirect:type,indirect:protocol,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].state,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].interface,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].type,indirect:interface->netContext->dnsCache[0 .. DNS_CACHE_SIZE-1].protocol;
++ ensures \result==\null <==> (\forall integer k;0<=k<DNS_CACHE_SIZE ==> !(interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[k].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY)));
++ ensures \result!=\null ==> (\exists integer k;0<=k<DNS_CACHE_SIZE && \result==&interface->netContext->dnsCache[k] && (interface->netContext->dnsCache[k].state!=DNS_STATE_NONE && interface->netContext->dnsCache[k].interface==interface && (interface->netContext->dnsCache[k].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[k].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY)) && (\forall integer j;0<=j<k ==> !(interface->netContext->dnsCache[j].state!=DNS_STATE_NONE && interface->netContext->dnsCache[j].interface==interface && (interface->netContext->dnsCache[j].type==type || type==HOST_TYPE_ANY) && (interface->netContext->dnsCache[j].protocol==protocol || protocol==HOST_NAME_RESOLVER_ANY))));
++*/
++DnsCacheEntry *dnsFindEntry(NetInterface *interface,const char_t *name,HostType type,HostnameResolver protocol);

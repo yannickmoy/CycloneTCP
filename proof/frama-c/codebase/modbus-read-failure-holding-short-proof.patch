@@ -1,0 +1,48 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -466,10 +466,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsReq);
++ terminates \true; exits \false; assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
+    const ModbusReadHoldingRegsReq *request, size_t length)
+@@ -490,6 +489,7 @@
+       return ERROR_INVALID_LENGTH;
+    }
+ 
++   /*@ assert excluded_request: \false; */
+    //Get the address of the first register
+    address = ntohs(request->startingAddr);
+    //Get the number of registers
+@@ -512,6 +512,7 @@
+    modbusServerLock(connection);
+ 
+    //Read the specified number of registers
++   /*@ loop invariant 0<=i<=quantity<=125; loop assigns i,error,value,connection->responseAdu[7 .. 258]; loop variant quantity-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
+       //Retrieve the value of the current register
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -68,10 +68,9 @@
+    const ModbusReadDiscreteInputsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsReq);
++ terminates \true; exits \false; assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection,
+    const ModbusReadHoldingRegsReq *request, size_t length);

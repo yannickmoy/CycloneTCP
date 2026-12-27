@@ -1068,16 +1068,26 @@ error_t ipv4GetBroadcastAddr(NetInterface *interface, Ipv4Addr *addr)
  **/
 
 /*@
-   requires \valid_read(&header->fragmentOffset);
-   requires \valid_read(&header->destAddr);
-   requires \valid_read(&header->protocol);
-   requires \initialized(&header->fragmentOffset);
-   requires \initialized(&header->destAddr);
-   requires \initialized(&header->protocol);
-   terminates \true;
-   exits \false;
-   assigns \result \from header->fragmentOffset, header->destAddr,
-      header->protocol, indirect:header;
+ requires \valid_read(&header->fragmentOffset);
+ requires \initialized(&header->fragmentOffset);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \valid_read(&header->destAddr);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \initialized(&header->destAddr);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \valid_read(&header->protocol);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \initialized(&header->protocol);
+ terminates \true;
+ exits \false;
+ ensures \result==(((((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) && header->protocol==IPV4_PROTOCOL_IGMP)?TRUE:FALSE);
+ behavior fragmented:
+  assumes !(((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0);
+  assigns \result \from indirect:header,indirect:header->fragmentOffset;
+ behavior unicast:
+  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && !((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
+  assigns \result \from indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr;
+ behavior protocol:
+  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
+  assigns \result \from header->protocol,indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr,indirect:header->protocol;
+ complete behaviors;
+ disjoint behaviors;
 */
 bool_t ipv4TrapIgmpPacket(Ipv4Header *header)
 {
@@ -1215,21 +1225,58 @@ void ipv4UpdateOutStats(NetInterface *interface, Ipv4Addr destIpAddr,
  **/
 
 /*@
-   requires \valid(interface);
-   requires \initialized(&interface->netContext);
-   requires \valid(interface->netContext);
-   requires \separated(interface, interface->netContext);
-   requires \initialized(&interface->ipv4IfStats);
-   requires \initialized(&interface->netContext->ipv4SystemStats);
-   terminates \true;
-   exits \false;
-   //The counters depend on their previous values; error selects which one
-   //is incremented. The interface pointers only select the output locations.
-   assigns interface->ipv4IfStats \from interface->ipv4IfStats,
-      indirect:interface, indirect:error;
-   assigns interface->netContext->ipv4SystemStats
-      \from interface->netContext->ipv4SystemStats,
-      indirect:interface, indirect:interface->netContext, indirect:error;
+#if (IPV4_STATS_SUPPORT == ENABLED)
+ requires (error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH) ==> \valid_read(&interface->netContext);
+ requires (error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH) ==> \initialized(&interface->netContext);
+ requires (error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH) ==> \object_pointer(interface->netContext);
+ requires error==ERROR_INVALID_HEADER ==> \valid(&interface->ipv4IfStats.inHdrErrors) && \valid(&interface->netContext->ipv4SystemStats.inHdrErrors);
+ requires error==ERROR_INVALID_HEADER ==> \initialized(&interface->ipv4IfStats.inHdrErrors) && \initialized(&interface->netContext->ipv4SystemStats.inHdrErrors);
+ requires error==ERROR_INVALID_ADDRESS ==> \valid(&interface->ipv4IfStats.inAddrErrors) && \valid(&interface->netContext->ipv4SystemStats.inAddrErrors);
+ requires error==ERROR_INVALID_ADDRESS ==> \initialized(&interface->ipv4IfStats.inAddrErrors) && \initialized(&interface->netContext->ipv4SystemStats.inAddrErrors);
+ requires error==ERROR_PROTOCOL_UNREACHABLE ==> \valid(&interface->ipv4IfStats.inUnknownProtos) && \valid(&interface->netContext->ipv4SystemStats.inUnknownProtos);
+ requires error==ERROR_PROTOCOL_UNREACHABLE ==> \initialized(&interface->ipv4IfStats.inUnknownProtos) && \initialized(&interface->netContext->ipv4SystemStats.inUnknownProtos);
+ requires error==ERROR_INVALID_LENGTH ==> \valid(&interface->ipv4IfStats.inTruncatedPkts) && \valid(&interface->netContext->ipv4SystemStats.inTruncatedPkts);
+ requires error==ERROR_INVALID_LENGTH ==> \initialized(&interface->ipv4IfStats.inTruncatedPkts) && \initialized(&interface->netContext->ipv4SystemStats.inTruncatedPkts);
+ requires error==ERROR_INVALID_HEADER ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inHdrErrors==&interface->netContext->ipv4SystemStats.inHdrErrors);
+ requires error==ERROR_INVALID_ADDRESS ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inAddrErrors==&interface->netContext->ipv4SystemStats.inAddrErrors);
+ requires error==ERROR_PROTOCOL_UNREACHABLE ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inUnknownProtos==&interface->netContext->ipv4SystemStats.inUnknownProtos);
+ requires error==ERROR_INVALID_LENGTH ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inTruncatedPkts==&interface->netContext->ipv4SystemStats.inTruncatedPkts);
+ terminates \true;
+ exits \false;
+ behavior ignored:
+  assumes !(error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH);
+  assigns \nothing;
+ behavior header:
+  assumes error==ERROR_INVALID_HEADER;
+  assigns interface->ipv4IfStats.inHdrErrors,interface->netContext->ipv4SystemStats.inHdrErrors \from interface->ipv4IfStats.inHdrErrors,interface->netContext->ipv4SystemStats.inHdrErrors,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inHdrErrors==(uint32_t)(\old(interface->ipv4IfStats.inHdrErrors)+1+((&interface->ipv4IfStats.inHdrErrors==\old(&interface->netContext->ipv4SystemStats.inHdrErrors))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inHdrErrors==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inHdrErrors)+1+((&interface->ipv4IfStats.inHdrErrors==\old(&interface->netContext->ipv4SystemStats.inHdrErrors))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inHdrErrors) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inHdrErrors);
+ behavior address:
+  assumes error==ERROR_INVALID_ADDRESS;
+  assigns interface->ipv4IfStats.inAddrErrors,interface->netContext->ipv4SystemStats.inAddrErrors \from interface->ipv4IfStats.inAddrErrors,interface->netContext->ipv4SystemStats.inAddrErrors,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inAddrErrors==(uint32_t)(\old(interface->ipv4IfStats.inAddrErrors)+1+((&interface->ipv4IfStats.inAddrErrors==\old(&interface->netContext->ipv4SystemStats.inAddrErrors))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inAddrErrors==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inAddrErrors)+1+((&interface->ipv4IfStats.inAddrErrors==\old(&interface->netContext->ipv4SystemStats.inAddrErrors))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inAddrErrors) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inAddrErrors);
+ behavior protocol:
+  assumes error==ERROR_PROTOCOL_UNREACHABLE;
+  assigns interface->ipv4IfStats.inUnknownProtos,interface->netContext->ipv4SystemStats.inUnknownProtos \from interface->ipv4IfStats.inUnknownProtos,interface->netContext->ipv4SystemStats.inUnknownProtos,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inUnknownProtos==(uint32_t)(\old(interface->ipv4IfStats.inUnknownProtos)+1+((&interface->ipv4IfStats.inUnknownProtos==\old(&interface->netContext->ipv4SystemStats.inUnknownProtos))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inUnknownProtos==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inUnknownProtos)+1+((&interface->ipv4IfStats.inUnknownProtos==\old(&interface->netContext->ipv4SystemStats.inUnknownProtos))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inUnknownProtos) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inUnknownProtos);
+ behavior length:
+  assumes error==ERROR_INVALID_LENGTH;
+  assigns interface->ipv4IfStats.inTruncatedPkts,interface->netContext->ipv4SystemStats.inTruncatedPkts \from interface->ipv4IfStats.inTruncatedPkts,interface->netContext->ipv4SystemStats.inTruncatedPkts,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inTruncatedPkts==(uint32_t)(\old(interface->ipv4IfStats.inTruncatedPkts)+1+((&interface->ipv4IfStats.inTruncatedPkts==\old(&interface->netContext->ipv4SystemStats.inTruncatedPkts))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inTruncatedPkts==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inTruncatedPkts)+1+((&interface->ipv4IfStats.inTruncatedPkts==\old(&interface->netContext->ipv4SystemStats.inTruncatedPkts))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inTruncatedPkts) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inTruncatedPkts);
+ complete behaviors;
+ disjoint behaviors;
+#else
+ terminates \false;
+ exits \true;
+ //Disabled statistics profile is outside this reviewed proof.
+#endif
 */
 void ipv4UpdateErrorStats(NetInterface *interface, error_t error)
 {

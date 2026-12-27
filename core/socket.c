@@ -183,11 +183,17 @@ Socket *socketOpenEx(NetContext *context, uint_t type, uint_t protocol)
 
 #if defined(_OS_PORT_NONE_H)
 /*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->timeout;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+ requires socket!=\null ==> \valid(&socket->timeout);
+ requires socket!=\null ==> \valid_read(&socket->netContext);
+ requires socket!=\null ==> \initialized(&socket->netContext);
+ requires socket!=\null ==> \valid_read(socket->netContext);
+ terminates \true;
+ exits \false;
+ assigns \result \from indirect:socket;
+ assigns socket[0 .. (socket!=\null?0:-1)].timeout \from timeout,indirect:socket;
+ ensures \result==(socket==\null?ERROR_INVALID_PARAMETER:NO_ERROR);
+ ensures socket!=\null ==> socket->timeout==timeout;
+ ensures socket!=\null ==> \initialized(&socket->timeout);
 */
 #endif
 error_t socketSetTimeout(Socket *socket, systime_t timeout)

@@ -1,0 +1,182 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -49,23 +49,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length)
+ {
+@@ -743,16 +726,39 @@
+  **/
+ 
+ /*@
+-requires \valid(message);
+-   requires \initialized(&flags);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> valid_read_string(topicName);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+-   requires flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME && topicName != \null ==>
+-      strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnUnsubscribe)-sizeof(MqttSnExtHeader);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
++ requires \valid(message);
++ requires ((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null) ==> valid_read_string(topicName);
++ requires ((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null) ==> \initialized(topicName+(0..strlen(topicName)));
++ requires ((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null) ==> \separated(message,topicName+(0..strlen(topicName)));
++ requires (flags.topicIdType==0 && topicName!=\null) ==> strlen(topicName)<=MQTT_SN_MAX_MSG_SIZE-7;
++ terminates \true;
++ exits \false;
++ behavior rejected:
++ assumes !(flags.topicIdType==1 || (flags.topicIdType==0 && topicName!=\null) || (flags.topicIdType==2 && topicName!=\null && strlen(topicName)==2));
++ assigns message->buffer[0..2] \from flags,msgId,indirect:message;
++ assigns \result \from indirect:flags,indirect:topicName,indirect:topicName[0..(((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null)?strlen(topicName):-1)];
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures \initialized(message->buffer+(0..2));
++ ensures message->buffer[0]==\old(flags.all);
++ ensures message->buffer[1]==msgId/256 && message->buffer[2]==msgId%256;
++ behavior accepted:
++ assumes (flags.topicIdType==1 || (flags.topicIdType==0 && topicName!=\null) || (flags.topicIdType==2 && topicName!=\null && strlen(topicName)==2));
++ assigns message->buffer[0..(flags.topicIdType==1?5:3+strlen(topicName))+((flags.topicIdType==1?5:3+strlen(topicName))+2<255?2:4)],message->length \from flags,msgId,topicId,topicName[0..(((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null)?strlen(topicName):-1)],indirect:flags,indirect:message,indirect:topicName,indirect:topicName[0..(((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null)?strlen(topicName):-1)];
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==\old((flags.topicIdType==1?5:3+strlen(topicName)))+(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4);
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==((\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)==2?message->length:1);
++ ensures (\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)==4 ==> message->buffer[1]==message->length/256 && message->buffer[2]==message->length%256;
++ ensures message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)-1]==MQTT_SN_MSG_TYPE_UNSUBSCRIBE;
++ ensures message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)]==\old(flags.all);
++ ensures message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+1]==msgId/256 && message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+2]==msgId%256;
++ ensures \old(flags.topicIdType)==1 ==> message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+3]==topicId/256 && message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+4]==topicId%256;
++ ensures \old(flags.topicIdType)!=1 ==> (\forall integer i; 0<=i<\old(strlen(topicName)) ==> message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+3+i]==(uint8_t)\old(topicName[i]));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnFormatUnsubscribe(MqttSnMessage *message, MqttSnFlags flags,
+    uint16_t msgId, uint16_t topicId, const char_t *topicName)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -61,23 +61,6 @@
+ 
+ 
+ //MQTT-SN related functions
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length);
+ 
+@@ -250,16 +233,39 @@
+    uint16_t msgId, uint16_t topicId, const char_t *topicName);
+ 
+ /*@
+-requires \valid(message);
+-   requires \initialized(&flags);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> valid_read_string(topicName);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+-   requires flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME && topicName != \null ==>
+-      strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnUnsubscribe)-sizeof(MqttSnExtHeader);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
++ requires \valid(message);
++ requires ((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null) ==> valid_read_string(topicName);
++ requires ((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null) ==> \initialized(topicName+(0..strlen(topicName)));
++ requires ((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null) ==> \separated(message,topicName+(0..strlen(topicName)));
++ requires (flags.topicIdType==0 && topicName!=\null) ==> strlen(topicName)<=MQTT_SN_MAX_MSG_SIZE-7;
++ terminates \true;
++ exits \false;
++ behavior rejected:
++ assumes !(flags.topicIdType==1 || (flags.topicIdType==0 && topicName!=\null) || (flags.topicIdType==2 && topicName!=\null && strlen(topicName)==2));
++ assigns message->buffer[0..2] \from flags,msgId,indirect:message;
++ assigns \result \from indirect:flags,indirect:topicName,indirect:topicName[0..(((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null)?strlen(topicName):-1)];
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures \initialized(message->buffer+(0..2));
++ ensures message->buffer[0]==\old(flags.all);
++ ensures message->buffer[1]==msgId/256 && message->buffer[2]==msgId%256;
++ behavior accepted:
++ assumes (flags.topicIdType==1 || (flags.topicIdType==0 && topicName!=\null) || (flags.topicIdType==2 && topicName!=\null && strlen(topicName)==2));
++ assigns message->buffer[0..(flags.topicIdType==1?5:3+strlen(topicName))+((flags.topicIdType==1?5:3+strlen(topicName))+2<255?2:4)],message->length \from flags,msgId,topicId,topicName[0..(((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null)?strlen(topicName):-1)],indirect:flags,indirect:message,indirect:topicName,indirect:topicName[0..(((flags.topicIdType==0 || flags.topicIdType==2) && topicName!=\null)?strlen(topicName):-1)];
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==\old((flags.topicIdType==1?5:3+strlen(topicName)))+(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4);
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==((\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)==2?message->length:1);
++ ensures (\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)==4 ==> message->buffer[1]==message->length/256 && message->buffer[2]==message->length%256;
++ ensures message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)-1]==MQTT_SN_MSG_TYPE_UNSUBSCRIBE;
++ ensures message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)]==\old(flags.all);
++ ensures message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+1]==msgId/256 && message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+2]==msgId%256;
++ ensures \old(flags.topicIdType)==1 ==> message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+3]==topicId/256 && message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+4]==topicId%256;
++ ensures \old(flags.topicIdType)!=1 ==> (\forall integer i; 0<=i<\old(strlen(topicName)) ==> message->buffer[(\old((flags.topicIdType==1?5:3+strlen(topicName)))+2<255?2:4)+3+i]==(uint8_t)\old(topicName[i]));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnFormatUnsubscribe(MqttSnMessage *message, MqttSnFlags flags,
+    uint16_t msgId, uint16_t topicId, const char_t *topicName);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

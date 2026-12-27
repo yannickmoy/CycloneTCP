@@ -1,0 +1,31 @@
+--- a/modbus/modbus_server_security.c
++++ b/modbus/modbus_server_security.c
+@@ -54,10 +54,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires param==\null || \object_pointer((ModbusClientConnection*)param);
++ requires pathLen==0 ==> \valid_read(&certInfo->tbsCert.extensions.raw.value) && \valid_read(&certInfo->tbsCert.extensions.raw.length);
++ requires pathLen==0 ==> \initialized(&certInfo->tbsCert.extensions.raw.value) && \initialized(&certInfo->tbsCert.extensions.raw.length);
++ requires pathLen==0 ==> certInfo->tbsCert.extensions.raw.length==0 && (certInfo->tbsCert.extensions.raw.value==\null || \object_pointer(certInfo->tbsCert.extensions.raw.value));
++ terminates \true; exits \false;
++ assigns \result \from indirect:pathLen,indirect:certInfo,indirect:certInfo->tbsCert.extensions.raw.length,indirect:certInfo->tbsCert.extensions.raw.value;
++ ensures \result==ERROR_UNKNOWN_CA;
+ */
+ error_t modbusServerParseCertificate(TlsContext *tlsContext,
+    const X509CertInfo *certInfo, uint_t pathLen, void *param)
+@@ -81,8 +84,10 @@
+       length = certInfo->tbsCert.extensions.raw.length;
+ 
+       //Loop through the extensions
++      /*@ loop invariant length==0; loop assigns length,data,n,extension; loop variant 0; */
+       while(length > 0)
+       {
++         /*@ assert excluded_extension: \false; */
+          //Each extension includes an OID and a value
+          error = x509ParseExtension(data, length, &n, &extension);
+          //Any error to report?

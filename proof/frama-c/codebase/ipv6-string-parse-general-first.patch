@@ -1,0 +1,84 @@
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/ipv6/ipv6.c
++++ b/ipv6/ipv6.c
+@@ -2715,14 +2715,16 @@
+  **/
+ 
+ /*@
+-   requires valid_read_string(str);
+-   requires \initialized(str + (0 .. strlen(str)));
+-   requires \valid(ipAddr);
+-   requires \separated(str + (0 .. strlen(str)), ipAddr);
+-   terminates \true;
+-   exits \false;
+-   assigns ipAddr->w[0 .. 7];
+-   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
++ requires valid_read_string(str);
++ requires \initialized(str+(0 .. strlen(str)));
++ requires \valid(ipAddr);
++ requires \separated(str+(0 .. strlen(str)),ipAddr);
++ terminates \true;
++ exits \false;
++ assigns \result \from str[0 .. strlen(str)],indirect:str,indirect:str[0 .. strlen(str)];
++ assigns ipAddr->w[0 .. 7] \from ipAddr->w[0 .. 7],str[0 .. strlen(str)],indirect:str,indirect:ipAddr,indirect:str[0 .. strlen(str)];
++ ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++ ensures \result==NO_ERROR ==> \initialized(ipAddr->w+(0 .. 7));
+ */
+ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr)
+ {
+--- a/ipv6/ipv6.h
++++ b/ipv6/ipv6.h
+@@ -758,14 +758,16 @@
+    uint8_t *nextHeader, NetBuffer *buffer, size_t *offset);
+ 
+ /*@
+-   requires valid_read_string(str);
+-   requires \initialized(str + (0 .. strlen(str)));
+-   requires \valid(ipAddr);
+-   requires \separated(str + (0 .. strlen(str)), ipAddr);
+-   terminates \true;
+-   exits \false;
+-   assigns ipAddr->w[0 .. 7];
+-   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
++ requires valid_read_string(str);
++ requires \initialized(str+(0 .. strlen(str)));
++ requires \valid(ipAddr);
++ requires \separated(str+(0 .. strlen(str)),ipAddr);
++ terminates \true;
++ exits \false;
++ assigns \result \from str[0 .. strlen(str)],indirect:str,indirect:str[0 .. strlen(str)];
++ assigns ipAddr->w[0 .. 7] \from ipAddr->w[0 .. 7],str[0 .. strlen(str)],indirect:str,indirect:ipAddr,indirect:str[0 .. strlen(str)];
++ ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++ ensures \result==NO_ERROR ==> \initialized(ipAddr->w+(0 .. 7));
+ */
+ error_t ipv6StringToAddr(const char_t *str, Ipv6Addr *ipAddr);
+ /*@

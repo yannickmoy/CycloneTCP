@@ -1,4 +1,4 @@
-Latest investigation: [UDP and raw-socket event updates](proof/frama-c/codebase/DATAGRAM_EVENTS.md).
+Latest investigation: [Modbus server initialization](proof/frama-c/codebase/MODBUS_SERVER_INIT.md).
 Proof-model limitations: installed Bytes [aggregate-copy](proof/frama-c/codebase/COPY_MODEL_REVIEW.md) and [128-bit codec](proof/frama-c/codebase/BYTES_CODEC_REVIEW.md) discrepancies.
 
 # CycloneTCP

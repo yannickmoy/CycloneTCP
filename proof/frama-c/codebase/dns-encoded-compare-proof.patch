@@ -1,0 +1,79 @@
+--- a/dns/dns_common.c
++++ b/dns/dns_common.c
+@@ -415,10 +415,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \valid_read((const uint8_t *)message1+(sizeof(DnsHeader) .. length1-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \initialized((const uint8_t *)message1+(sizeof(DnsHeader) .. length1-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> length1<=(size_t)-1-DNS_LABEL_MAX_SIZE;
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \valid_read((const uint8_t *)message2+(sizeof(DnsHeader) .. length2-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \initialized((const uint8_t *)message2+(sizeof(DnsHeader) .. length2-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> length2<=(size_t)-1-DNS_LABEL_MAX_SIZE;
++ terminates \true;
++ decreases DNS_NAME_MAX_RECURSION-level;
++ exits \false;
++ behavior inactive:
++ assumes !(level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2);
++ assigns \result \from indirect:level,indirect:pos1,indirect:length1,indirect:pos2,indirect:length2;
++ ensures \result==-2;
++ behavior active:
++ assumes level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2;
++ assigns \result \from indirect:message1,indirect:message2,indirect:length1,indirect:length2,indirect:pos1,indirect:pos2,indirect:level,((const uint8_t *)message1)[sizeof(DnsHeader) .. length1-1],indirect:((const uint8_t *)message1)[sizeof(DnsHeader) .. length1-1],((const uint8_t *)message2)[sizeof(DnsHeader) .. length2-1],indirect:((const uint8_t *)message2)[sizeof(DnsHeader) .. length2-1];
++ complete behaviors;
++ disjoint behaviors;
+ */
+ int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
+    size_t pos1, const DnsHeader *message2, size_t length2, size_t pos2,
+@@ -444,6 +458,16 @@
+    p2 = (uint8_t *) message2;
+ 
+    //Compare encoded domain names
++   /*@
++ loop invariant (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \at((level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2),Pre);
++ loop invariant \at((level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2),Pre) ==> sizeof(DnsHeader)<=pos1<=length1 && sizeof(DnsHeader)<=pos2<=length2;
++ loop invariant \at((level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2),Pre) ==> \valid_read((const uint8_t *)message1+(sizeof(DnsHeader) .. length1-1));
++ loop invariant \at((level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2),Pre) ==> \initialized((const uint8_t *)message1+(sizeof(DnsHeader) .. length1-1));
++ loop invariant \at((level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2),Pre) ==> \valid_read((const uint8_t *)message2+(sizeof(DnsHeader) .. length2-1));
++ loop invariant \at((level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2),Pre) ==> \initialized((const uint8_t *)message2+(sizeof(DnsHeader) .. length2-1));
++ loop assigns pos1,pos2,n,n1,n2,pointer1,pointer2,res;
++ loop variant (length1-pos1)+(length2-pos2);
++*/
+    while(pos1 >= sizeof(DnsHeader) && pos1 < length1 &&
+       pos2 >= sizeof(DnsHeader) && pos2 < length2)
+    {
+--- a/dns/dns_common.h
++++ b/dns/dns_common.h
+@@ -328,10 +328,24 @@
+    const char_t *name, uint_t level);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   assigns \nothing;
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \valid_read((const uint8_t *)message1+(sizeof(DnsHeader) .. length1-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \initialized((const uint8_t *)message1+(sizeof(DnsHeader) .. length1-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> length1<=(size_t)-1-DNS_LABEL_MAX_SIZE;
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \valid_read((const uint8_t *)message2+(sizeof(DnsHeader) .. length2-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> \initialized((const uint8_t *)message2+(sizeof(DnsHeader) .. length2-1));
++ requires (level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2) ==> length2<=(size_t)-1-DNS_LABEL_MAX_SIZE;
++ terminates \true;
++ decreases DNS_NAME_MAX_RECURSION-level;
++ exits \false;
++ behavior inactive:
++ assumes !(level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2);
++ assigns \result \from indirect:level,indirect:pos1,indirect:length1,indirect:pos2,indirect:length2;
++ ensures \result==-2;
++ behavior active:
++ assumes level<DNS_NAME_MAX_RECURSION && pos1>=sizeof(DnsHeader) && pos1<length1 && pos2>=sizeof(DnsHeader) && pos2<length2;
++ assigns \result \from indirect:message1,indirect:message2,indirect:length1,indirect:length2,indirect:pos1,indirect:pos2,indirect:level,((const uint8_t *)message1)[sizeof(DnsHeader) .. length1-1],indirect:((const uint8_t *)message1)[sizeof(DnsHeader) .. length1-1],((const uint8_t *)message2)[sizeof(DnsHeader) .. length2-1],indirect:((const uint8_t *)message2)[sizeof(DnsHeader) .. length2-1];
++ complete behaviors;
++ disjoint behaviors;
+ */
+ int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
+    size_t pos1, const DnsHeader *message2, size_t length2, size_t pos2,

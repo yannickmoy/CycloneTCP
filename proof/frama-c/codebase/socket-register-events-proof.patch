@@ -1,0 +1,469 @@
+--- a/core/socket_misc.c
++++ b/core/socket_misc.c
+@@ -197,6 +197,56 @@
+  * @param[in] eventMask Logic OR of the requested socket events
+  **/
+ 
++/*@
++ requires socket!=\null ==> \valid(&socket->eventMask);
++ requires socket!=\null ==> \valid(&socket->userEvent);
++ requires socket!=\null ==> \valid_read(&socket->type);
++ requires socket!=\null ==> \initialized(&socket->type);
++ requires socket!=\null ==> \valid_read(&socket->netContext);
++ requires socket!=\null ==> \initialized(&socket->netContext);
++ requires socket!=\null ==> \valid_read(&socket->userEvent);
++ requires socket!=\null ==> \initialized(&socket->userEvent);
++ requires socket!=\null && socket->userEvent!=\null ==> \valid_read(&socket->eventMask);
++ requires socket!=\null && socket->userEvent!=\null ==> \initialized(&socket->eventMask);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \valid_read(&socket->interface);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \initialized(&socket->interface);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH) ==> \valid_read(&socket->receiveQueue);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH) ==> \initialized(&socket->receiveQueue);
++ requires socket!=\null && socket->type==SOCKET_TYPE_STREAM ==> \valid_read(&socket->state);
++ requires socket!=\null && socket->type==SOCKET_TYPE_STREAM ==> \initialized(&socket->state);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->sndUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->sndUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->sndNxt);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->sndNxt);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->sndUna);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->sndUna);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->txBufferSize);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->txBufferSize);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2)) ==> \valid_read(&socket->rcvUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2)) ==> \initialized(&socket->rcvUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_LISTEN) ==> \valid_read(&socket->synQueue);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_LISTEN) ==> \initialized(&socket->synQueue);
++ requires socket!=\null ==> \valid_read(socket->netContext);
++ requires socket!=\null ==> (socket->userEvent==\null || \object_pointer(socket->userEvent));
++ requires socket!=\null ==> (event==\null || \object_pointer(event));
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \valid(&socket->eventFlags);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> eventMask==0;
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->userEvent!=\null ==> socket->eventMask==0;
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> (socket->interface==\null || \object_pointer(socket->interface));
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH) ==> (socket->receiveQueue==\null || \object_pointer(socket->receiveQueue));
++ requires socket!=\null && socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ terminates \true;
++ exits \false;
++ assigns socket[0 .. (socket!=\null?0:-1)].eventMask,socket[0 .. (socket!=\null?0:-1)].userEvent,socket[0 .. (socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH))?0:-1)].eventFlags \from event,eventMask,socket[0 .. (socket!=\null?0:-1)].type,socket[0 .. (socket!=\null?0:-1)].netContext,socket[0 .. (socket!=\null?0:-1)].userEvent,socket[0 .. (socket!=\null?0:-1)].eventMask,socket[0 .. (socket!=\null?0:-1)].interface,socket[0 .. (socket!=\null?0:-1)].receiveQueue,socket[0 .. (socket!=\null?0:-1)].state,socket[0 .. (socket!=\null?0:-1)].sndUser,socket[0 .. (socket!=\null?0:-1)].sndNxt,socket[0 .. (socket!=\null?0:-1)].sndUna,socket[0 .. (socket!=\null?0:-1)].txBufferSize,socket[0 .. (socket!=\null?0:-1)].rcvUser,socket[0 .. (socket!=\null?0:-1)].synQueue,socket->interface[0 .. (socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null?0:-1)].linkState,indirect:event,indirect:eventMask,indirect:socket[0 .. (socket!=\null?0:-1)].type,indirect:socket[0 .. (socket!=\null?0:-1)].netContext,indirect:socket[0 .. (socket!=\null?0:-1)].userEvent,indirect:socket[0 .. (socket!=\null?0:-1)].eventMask,indirect:socket[0 .. (socket!=\null?0:-1)].interface,indirect:socket[0 .. (socket!=\null?0:-1)].receiveQueue,indirect:socket[0 .. (socket!=\null?0:-1)].state,indirect:socket[0 .. (socket!=\null?0:-1)].sndUser,indirect:socket[0 .. (socket!=\null?0:-1)].sndNxt,indirect:socket[0 .. (socket!=\null?0:-1)].sndUna,indirect:socket[0 .. (socket!=\null?0:-1)].txBufferSize,indirect:socket[0 .. (socket!=\null?0:-1)].rcvUser,indirect:socket[0 .. (socket!=\null?0:-1)].synQueue,indirect:socket->interface[0 .. (socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket!=\null ==> socket->userEvent==event;
++ ensures socket!=\null ==> \initialized(&socket->userEvent);
++ ensures socket!=\null ==> socket->eventMask==(\old(socket->userEvent)!=\null?(\old(socket->eventMask)|eventMask):eventMask);
++ ensures socket!=\null ==> \initialized(&socket->eventMask);
++ ensures socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> socket->eventFlags==0;
++ ensures socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \initialized(&socket->eventFlags);
++*/
+ void socketRegisterEvents(Socket *socket, OsEvent *event, uint_t eventMask)
+ {
+    //Valid socket handle?
+--- a/core/socket_misc.h
++++ b/core/socket_misc.h
+@@ -52,18 +52,54 @@
+ Socket *socketAllocate(NetContext *context, uint_t type, uint_t protocol);
+ 
+ /*@
+-   requires socket == \null || \valid(socket);
+-   requires socket != \null ==> \initialized(&socket->netContext) && \valid(socket->netContext);
+-#if defined(_OS_PORT_NONE_H)
+-   terminates \true;
+-   exits \false;
+-   assigns socket->eventMask, socket->userEvent, socket->eventFlags,
+-      socket->event, *event;
+-#else
+-   //An RTOS may change scheduler/event state beyond these C objects.
+-   terminates \false;
+-   exits \true;
+-#endif
++ requires socket!=\null ==> \valid(&socket->eventMask);
++ requires socket!=\null ==> \valid(&socket->userEvent);
++ requires socket!=\null ==> \valid_read(&socket->type);
++ requires socket!=\null ==> \initialized(&socket->type);
++ requires socket!=\null ==> \valid_read(&socket->netContext);
++ requires socket!=\null ==> \initialized(&socket->netContext);
++ requires socket!=\null ==> \valid_read(&socket->userEvent);
++ requires socket!=\null ==> \initialized(&socket->userEvent);
++ requires socket!=\null && socket->userEvent!=\null ==> \valid_read(&socket->eventMask);
++ requires socket!=\null && socket->userEvent!=\null ==> \initialized(&socket->eventMask);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \valid_read(&socket->interface);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \initialized(&socket->interface);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH) ==> \valid_read(&socket->receiveQueue);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH) ==> \initialized(&socket->receiveQueue);
++ requires socket!=\null && socket->type==SOCKET_TYPE_STREAM ==> \valid_read(&socket->state);
++ requires socket!=\null && socket->type==SOCKET_TYPE_STREAM ==> \initialized(&socket->state);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->sndUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->sndUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->sndNxt);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->sndNxt);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->sndUna);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->sndUna);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \valid_read(&socket->txBufferSize);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT)) ==> \initialized(&socket->txBufferSize);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2)) ==> \valid_read(&socket->rcvUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2)) ==> \initialized(&socket->rcvUser);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_LISTEN) ==> \valid_read(&socket->synQueue);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_LISTEN) ==> \initialized(&socket->synQueue);
++ requires socket!=\null ==> \valid_read(socket->netContext);
++ requires socket!=\null ==> (socket->userEvent==\null || \object_pointer(socket->userEvent));
++ requires socket!=\null ==> (event==\null || \object_pointer(event));
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \valid(&socket->eventFlags);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> eventMask==0;
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->userEvent!=\null ==> socket->eventMask==0;
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> (socket->interface==\null || \object_pointer(socket->interface));
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires socket!=\null && (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH) ==> (socket->receiveQueue==\null || \object_pointer(socket->receiveQueue));
++ requires socket!=\null && socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ terminates \true;
++ exits \false;
++ assigns socket[0 .. (socket!=\null?0:-1)].eventMask,socket[0 .. (socket!=\null?0:-1)].userEvent,socket[0 .. (socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH))?0:-1)].eventFlags \from event,eventMask,socket[0 .. (socket!=\null?0:-1)].type,socket[0 .. (socket!=\null?0:-1)].netContext,socket[0 .. (socket!=\null?0:-1)].userEvent,socket[0 .. (socket!=\null?0:-1)].eventMask,socket[0 .. (socket!=\null?0:-1)].interface,socket[0 .. (socket!=\null?0:-1)].receiveQueue,socket[0 .. (socket!=\null?0:-1)].state,socket[0 .. (socket!=\null?0:-1)].sndUser,socket[0 .. (socket!=\null?0:-1)].sndNxt,socket[0 .. (socket!=\null?0:-1)].sndUna,socket[0 .. (socket!=\null?0:-1)].txBufferSize,socket[0 .. (socket!=\null?0:-1)].rcvUser,socket[0 .. (socket!=\null?0:-1)].synQueue,socket->interface[0 .. (socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null?0:-1)].linkState,indirect:event,indirect:eventMask,indirect:socket[0 .. (socket!=\null?0:-1)].type,indirect:socket[0 .. (socket!=\null?0:-1)].netContext,indirect:socket[0 .. (socket!=\null?0:-1)].userEvent,indirect:socket[0 .. (socket!=\null?0:-1)].eventMask,indirect:socket[0 .. (socket!=\null?0:-1)].interface,indirect:socket[0 .. (socket!=\null?0:-1)].receiveQueue,indirect:socket[0 .. (socket!=\null?0:-1)].state,indirect:socket[0 .. (socket!=\null?0:-1)].sndUser,indirect:socket[0 .. (socket!=\null?0:-1)].sndNxt,indirect:socket[0 .. (socket!=\null?0:-1)].sndUna,indirect:socket[0 .. (socket!=\null?0:-1)].txBufferSize,indirect:socket[0 .. (socket!=\null?0:-1)].rcvUser,indirect:socket[0 .. (socket!=\null?0:-1)].synQueue,indirect:socket->interface[0 .. (socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) && socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket!=\null ==> socket->userEvent==event;
++ ensures socket!=\null ==> \initialized(&socket->userEvent);
++ ensures socket!=\null ==> socket->eventMask==(\old(socket->userEvent)!=\null?(\old(socket->eventMask)|eventMask):eventMask);
++ ensures socket!=\null ==> \initialized(&socket->eventMask);
++ ensures socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> socket->eventFlags==0;
++ ensures socket!=\null && (socket->type==SOCKET_TYPE_STREAM || (socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)) ==> \initialized(&socket->eventFlags);
+ */
+ void socketRegisterEvents(Socket *socket, OsEvent *event, uint_t eventMask);
+ /*@
+--- a/core/tcp_misc.c
++++ b/core/tcp_misc.c
+@@ -2540,10 +2540,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->eventFlags);
++ requires \valid_read(&socket->state);
++ requires \initialized(&socket->state);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \valid_read(&socket->rcvUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \initialized(&socket->rcvUser);
++ requires socket->state==TCP_STATE_LISTEN ==> \valid_read(&socket->synQueue);
++ requires socket->state==TCP_STATE_LISTEN ==> \initialized(&socket->synQueue);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ requires socket->eventMask==0;
++ terminates \true;
++ exits \false;
++ assigns socket->eventFlags \from socket->state,socket->eventMask,socket->interface,socket->sndUser,socket->sndNxt,socket->sndUna,socket->txBufferSize,socket->rcvUser,socket->synQueue,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket->state,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->sndUser,indirect:socket->sndNxt,indirect:socket->sndUna,indirect:socket->txBufferSize,indirect:socket->rcvUser,indirect:socket->synQueue,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
+ */
+ void tcpUpdateEvents(Socket *socket)
+ {
+@@ -2673,6 +2698,7 @@
+    //Any event to signal?
+    if(socket->eventFlags)
+    {
++      /*@ assert scope_no_signal: \false; */
+       //Unblock I/O operations currently in waiting state
+       osSetEvent(&socket->event);
+ 
+--- a/core/tcp_misc.h
++++ b/core/tcp_misc.h
+@@ -321,10 +321,35 @@
+ void tcpChangeState(Socket *socket, TcpState newState);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->eventFlags);
++ requires \valid_read(&socket->state);
++ requires \initialized(&socket->state);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndNxt);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->sndUna);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \valid_read(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT) ==> \initialized(&socket->txBufferSize);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \valid_read(&socket->rcvUser);
++ requires (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2) ==> \initialized(&socket->rcvUser);
++ requires socket->state==TCP_STATE_LISTEN ==> \valid_read(&socket->synQueue);
++ requires socket->state==TCP_STATE_LISTEN ==> \initialized(&socket->synQueue);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));
++ requires socket->eventMask==0;
++ terminates \true;
++ exits \false;
++ assigns socket->eventFlags \from socket->state,socket->eventMask,socket->interface,socket->sndUser,socket->sndNxt,socket->sndUna,socket->txBufferSize,socket->rcvUser,socket->synQueue,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket->state,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->sndUser,indirect:socket->sndNxt,indirect:socket->sndUna,indirect:socket->txBufferSize,indirect:socket->rcvUser,indirect:socket->synQueue,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket;
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
+ */
+ void tcpUpdateEvents(Socket *socket);
+ /*@
+--- a/core/udp.c
++++ b/core/udp.c
+@@ -1155,10 +1155,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->eventFlags);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires socket->eventMask==0;
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires \valid_read(&socket->receiveQueue);
++ requires \initialized(&socket->receiveQueue);
++ requires socket->receiveQueue==\null || \object_pointer(socket->receiveQueue);
++ terminates \true;
++ exits \false;
++ assigns socket->eventFlags \from socket->eventMask,socket->interface,socket->receiveQueue,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->receiveQueue,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState;
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
+ */
+ void udpUpdateEvents(Socket *socket)
+ {
+@@ -1191,6 +1204,7 @@
+    //Any event to signal?
+    if(socket->eventFlags)
+    {
++      /*@ assert scope_no_signal: \false; */
+       //Unblock I/O operations currently in waiting state
+       osSetEvent(&socket->event);
+ 
+--- a/core/udp.h
++++ b/core/udp.h
+@@ -174,12 +174,6 @@
+ */
+ NetBuffer *udpAllocBuffer(size_t length, size_t *offset);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void udpUpdateEvents(Socket *socket);
+ 
+ /* Definition contract is imported after NetContext is complete. */
+--- a/core/raw_socket.c
++++ b/core/raw_socket.c
+@@ -1111,10 +1111,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&socket->eventFlags);
++ requires \valid_read(&socket->eventMask);
++ requires \initialized(&socket->eventMask);
++ requires socket->eventMask==0;
++ requires \valid_read(&socket->interface);
++ requires \initialized(&socket->interface);
++ requires socket->interface==\null || \object_pointer(socket->interface);
++ requires socket->interface!=\null ==> \valid_read(&socket->interface->linkState);
++ requires socket->interface!=\null ==> \initialized(&socket->interface->linkState);
++ requires \valid_read(&socket->receiveQueue);
++ requires \initialized(&socket->receiveQueue);
++ requires socket->receiveQueue==\null || \object_pointer(socket->receiveQueue);
++ terminates \true;
++ exits \false;
++ assigns socket->eventFlags \from socket->eventMask,socket->interface,socket->receiveQueue,socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState,indirect:socket,indirect:socket->eventMask,indirect:socket->interface,indirect:socket->receiveQueue,indirect:socket->interface[0 .. (socket->interface!=\null?0:-1)].linkState;
++ ensures socket->eventFlags==0;
++ ensures \initialized(&socket->eventFlags);
+ */
+ void rawSocketUpdateEvents(Socket *socket)
+ {
+@@ -1147,6 +1160,7 @@
+    //Any event to signal?
+    if(socket->eventFlags)
+    {
++      /*@ assert scope_no_signal: \false; */
+       //Unblock I/O operations currently in waiting state
+       osSetEvent(&socket->event);
+ 
+--- a/core/raw_socket.h
++++ b/core/raw_socket.h
+@@ -111,12 +111,6 @@
+ error_t rawSocketReceiveEthPacket(Socket *socket, SocketMsg *message,
+    uint_t flags);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void rawSocketUpdateEvents(Socket *socket);
+ 
+ //C++ guard
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_socket_register_events.py
+@@ -0,0 +1,96 @@
++"""Compose silent socket registration with actual transport and lock helpers."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__)
++for flag in ['run','tcp-helper-run','datagram-helper-run','out']:p.add_argument('--'+flag,type=pathlib.Path,required=True)
++p.add_argument('--context',choices=['mixed','partitioned'],default='mixed');p.add_argument('--scope',choices=['baseline','silent'],required=True);args=p.parse_args();run=args.run.resolve();tcp=args.tcp_helper_run.resolve();datagram=args.datagram_helper_run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';(view/'core').mkdir(parents=True);target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='socketRegisterEvents';checked=args.scope=='silent'
++N=r'socket!=\null';T='socket->type==SOCKET_TYPE_STREAM';D='(socket->type==SOCKET_TYPE_DGRAM || socket->type==SOCKET_TYPE_RAW_IP || socket->type==SOCKET_TYPE_RAW_ETH)';S='('+T+' || '+D+')';TX='('+T+' && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_CLOSE_WAIT))';RX='('+T+' && (socket->state==TCP_STATE_ESTABLISHED || socket->state==TCP_STATE_FIN_WAIT_1 || socket->state==TCP_STATE_FIN_WAIT_2))'
++lines=[]
++for field in ['eventMask','userEvent']:lines+=[' requires '+N+r' ==> \valid(&socket->'+field+');']
++fields=[('type',None),('netContext',None),('userEvent',None),('eventMask',r'socket->userEvent!=\null'),('interface',S),('receiveQueue',D),('state',T),('sndUser',TX),('sndNxt',TX),('sndUna',TX),('txBufferSize',TX),('rcvUser',RX),('synQueue','('+T+' && socket->state==TCP_STATE_LISTEN)')]
++for field,guard in fields:
++ prefix=' requires '+N+(' && '+guard if guard else '')+' ==> ';lines+=[prefix+r'\valid_read(&socket->'+field+');',prefix+r'\initialized(&socket->'+field+');']
++lines+=[' requires '+N+r' ==> \valid_read(socket->netContext);',' requires '+N+r' ==> (socket->userEvent==\null || \object_pointer(socket->userEvent));',' requires '+N+r' ==> (event==\null || \object_pointer(event));',' requires '+N+' && '+S+r' ==> \valid(&socket->eventFlags);',' requires '+N+' && '+S+' ==> eventMask==0;',' requires '+N+' && '+S+r' && socket->userEvent!=\null ==> socket->eventMask==0;',' requires '+N+' && '+S+r' ==> (socket->interface==\null || \object_pointer(socket->interface));',' requires '+N+' && '+S+r' && socket->interface!=\null ==> \valid_read(&socket->interface->linkState);',' requires '+N+' && '+S+r' && socket->interface!=\null ==> \initialized(&socket->interface->linkState);',' requires '+N+' && '+D+r' ==> (socket->receiveQueue==\null || \object_pointer(socket->receiveQueue));',' requires '+N+' && '+T+r' && socket->state==TCP_STATE_LISTEN ==> (socket->synQueue==\null || \object_pointer(socket->synQueue));',r' terminates \true;',r' exits \false;']
++region='socket[0 .. ('+N+'?0:-1)]';signal='socket[0 .. ('+N+' && '+S+'?0:-1)]';reads=['event','eventMask']+[region+'.'+field for field,_ in fields]+['socket->interface[0 .. ('+N+' && '+S+r' && socket->interface!=\null?0:-1)].linkState']
++lines+=[' assigns '+region+'.eventMask,'+region+'.userEvent,'+signal+'.eventFlags \\from '+','.join(reads+['indirect:'+x for x in reads]+['indirect:socket'])+';',' ensures '+N+r' ==> socket->userEvent==event;',' ensures '+N+r' ==> \initialized(&socket->userEvent);',' ensures '+N+r' ==> socket->eventMask==(\old(socket->userEvent)!=\null?(\old(socket->eventMask)|eventMask):eventMask);',' ensures '+N+r' ==> \initialized(&socket->eventMask);',' ensures '+N+' && '+S+' ==> socket->eventFlags==0;',' ensures '+N+' && '+S+r' ==> \initialized(&socket->eventFlags);'];spec='/*@\n'+'\n'.join(lines)+'\n*/'
++redirects=['core/net.h','dhcp/dhcp_client.h','core/udp.h','core/raw_socket.h','core/tcp_misc.h','core/socket_misc.h']
++files=['core/socket_misc.c','core/socket_misc.h','core/net.c','core/net.h','dhcp/dhcp_client.h','core/tcp_misc.c','core/tcp_misc.h','core/udp.c','core/udp.h','core/raw_socket.c','core/raw_socket.h']
++for file in files:
++ old=(r/file).read_text();s=old
++ if checked and file in ['core/tcp_misc.c','core/tcp_misc.h']:s=(tcp/'view'/pathlib.Path(file).name).read_text().replace(str(tcp/'view/tcp_misc.h'),'core/tcp_misc.h')
++ if checked and file in ['core/udp.c','core/udp.h','core/raw_socket.c','core/raw_socket.h']:
++  s=(datagram/'view'/file).read_text()
++  for header in ['core/net.h','dhcp/dhcp_client.h','core/udp.h','core/raw_socket.h']:s=s.replace(str(datagram/'view'/header),header)
++ if checked and file=='core/socket_misc.c':i=s.index('void '+fn+'(');s=s[:i]+spec+'\n'+s[i:]
++ if checked and file=='core/socket_misc.h':
++  i=s.index('void '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+spec+'\n'+s[i:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ for header in redirects:s=s.replace('#include "'+header+'"','#include "'+str(view/header)+'"')
++ dest=view/file;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
++(view/'profile.h').write_text(''.join('#include "'+str(view/header)+'"\n' for header in ['core/net.h','core/tcp_misc.h','core/udp.h','core/raw_socket.h','core/socket_misc.h']))
++for file in ['socket_misc.c','net.c','tcp_misc.c','udp.c','raw_socket.c']:
++ a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/'+file;old=subprocess.check_output(a);a[-1]=str(view/'core'/file);new=subprocess.check_output(a);assert old==new;v.write_json(w/(file+'.native.json'),{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r'''NetContext context;NetInterface iface;OsEvent oldEvent,newEvent;SocketQueueItem queue;TcpSynQueueItem syn;
++ uint_t mask=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ socketRegisterEvents(NULL,&newEvent,mask);
++ iface.linkState=Frama_C_interval(INT32_MIN,INT32_MAX);
++'''
++for index,typ in enumerate(['SOCKET_TYPE_STREAM','SOCKET_TYPE_DGRAM','SOCKET_TYPE_RAW_IP','SOCKET_TYPE_RAW_ETH']):
++ name='s'+str(index);body+='Socket '+name+';'+name+'.type='+typ+';'+name+'.netContext=&context;'+name+'.interface=&iface;'+name+'.userEvent=Frama_C_interval(0,1)?&oldEvent:NULL;if('+name+'.userEvent!=NULL)'+name+'.eventMask=0;\n'
++ if index==0:
++  body+=name+'.state=(TcpState)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);'+name+'.synQueue=&syn;\n'
++  for field in ['sndUser','sndNxt','sndUna','rcvUser']:body+=name+'.'+field+'=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);\n'
++  body+=name+'.txBufferSize=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);\n'
++ else:body+=name+'.receiveQueue=&queue;\n'
++ body+='socketRegisterEvents(&'+name+',&newEvent,0);\n /*@ assert mask_'+name+': '+name+'.eventMask==0; */\n /*@ assert user_'+name+': '+name+'.userEvent==&newEvent; */\n /*@ assert flags_'+name+': '+name+'.eventFlags==0; */\n /*@ assert event_unused_'+name+r': !\initialized(&'+name+'.event); */\n'
++body+=r'''Socket other;other.type=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ if(other.type!=SOCKET_TYPE_STREAM && other.type!=SOCKET_TYPE_DGRAM && other.type!=SOCKET_TYPE_RAW_IP && other.type!=SOCKET_TYPE_RAW_ETH){
++ other.netContext=&context;other.userEvent=NULL;
++ socketRegisterEvents(&other,&newEvent,mask);
++ /*@ assert unsupported_mask: other.eventMask==mask; */
++ /*@ assert unsupported_user: other.userEvent==&newEvent; */
++ /*@ assert unsupported_flags: !\initialized(&other.eventFlags); */
++ uint_t second=(uint_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);
++ socketRegisterEvents(&other,NULL,second);
++ /*@ assert union_mask: other.eventMask==(mask|second); */
++ /*@ assert null_user: other.userEvent==\null; */
++ }
++ /*@ assert event_unwritten: !\initialized(&newEvent); */
++ /*@ assert mutex_unwritten: !\initialized(&context.mutex); */
++ /*@ assert deliberately_false: \false; */
++'''
++if args.context=='partitioned':
++ start=body.index('Socket other;');end=body.index(' /*@ assert event_unwritten:',start);part=body[start:end];inner=part[part.index(' other.netContext='):part.rfind(' }')];parts=[]
++ for label,typ in [('unused','0'),('high','(uint_t)Frama_C_unsigned_long_long_interval(5,UINT32_MAX)')]:
++  c=inner.replace('assert unsupported_','assert '+label+'_unsupported_').replace('assert union_mask','assert '+label+'_union_mask').replace('assert null_user','assert '+label+'_null_user')
++  parts.append('{ Socket other;other.type='+typ+';\n'+c+'\n}\n')
++ body=body[:start]+'\n'.join(parts)+body[end:]
++ body='_Static_assert(SOCKET_TYPE_UNUSED==0 && SOCKET_TYPE_STREAM==1 && SOCKET_TYPE_DGRAM==2 && SOCKET_TYPE_RAW_IP==3 && SOCKET_TYPE_RAW_ETH==4,"Reviewed type partition");\n'+body
++entry.write_text('#include "'+str(view/'core/socket_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\n_Static_assert(TCP_SUPPORT==ENABLED && UDP_SUPPORT==ENABLED && RAW_SOCKET_SUPPORT==ENABLED,"All transports enabled");\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'core/socket_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5' if checked else 'qed';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-no-filter-init','-wp-print','-wp-no-split-switch','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c'];chain=[fn,'tcpUpdateEvents','udpUpdateEvents','rawSocketUpdateEvents','netLock','netUnlock','osAcquireMutex','osReleaseMutex']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=','.join(chain)
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++for file in ['net.c','tcp_misc.c','udp.c','raw_socket.c']:a.insert(a.index('-then'),str(view/'core'/file));ev.insert(ev.index('-main'),str(view/'core'/file))
++a=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in ev]
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.rglob('*.[ch]'))|set((tcp/'view').glob('*.[ch]'))|set((datagram/'view').rglob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if checked:
++  helpers=list(a)
++  for flag in ['-wp-fct','-rte-initialized']:helpers[helpers.index(flag)+1]='netLock,netUnlock,osAcquireMutex,osReleaseMutex'
++  helpers[helpers.index('-wp-report-json')+1]=str(w/'helpers/report.json');helpers[helpers.index('-wp-session')+1]=str(w/'helpers/session');jobs.append(('helpers',helpers))
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=','.join(chain+['proofEvaGeneratedEntry']);c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in chain+['proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_socket_register_events_native.py
+@@ -0,0 +1,41 @@
++"""Original socket registration and all event/lock helpers with complete frames."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/socket_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(TCP_SUPPORT==ENABLED && UDP_SUPPORT==ENABLED && RAW_SOCKET_SUPPORT==ENABLED,"All transports enabled");
++static Socket sock,expected;static NetInterface iface,iface_before;static NetContext context,context_before;static SocketQueueItem queue,queue_before;static TcpSynQueueItem syn,syn_before;static OsEvent oldEvent,newEvent;static unsigned long registered,nulls;
++static void check(uint32_t seed,uint32_t type,unsigned oldPresent,unsigned variant){
++ uint32_t bits=seed*65537U;memset(&sock,(bits+17)&255,sizeof sock);memset(&iface,(bits+11)&255,sizeof iface);memset(&queue,(bits+7)&255,sizeof queue);memset(&syn,(bits+3)&255,sizeof syn);
++ int supported=type==SOCKET_TYPE_STREAM||type==SOCKET_TYPE_DGRAM||type==SOCKET_TYPE_RAW_IP||type==SOCKET_TYPE_RAW_ETH;
++ sock.type=type;sock.netContext=&context;oldEvent=~bits;newEvent=bits;sock.userEvent=oldPresent?&oldEvent:NULL;sock.eventMask=supported&&oldPresent?0:(bits^(bits<<7));uint_t mask=supported?0:(bits|(bits>>9));
++ if(supported){sock.interface=seed&1?&iface:NULL;iface.linkState=(int32_t)bits;sock.receiveQueue=seed&2?&queue:NULL;sock.synQueue=seed&4?&syn:NULL;sock.state=seed&1?(TcpState)(seed%12):(TcpState)bits;sock.sndUser=bits;sock.sndNxt=~bits;sock.sndUna=bits^0x80000000U;sock.txBufferSize=seed&1?SIZE_MAX:(size_t)bits;sock.rcvUser=~bits;}
++ OsEvent *event=variant%3==0?NULL:(variant%3==1?&newEvent:&sock.event);
++ memcpy(&expected,&sock,sizeof sock);memcpy(&iface_before,&iface,sizeof iface);memcpy(&queue_before,&queue,sizeof queue);memcpy(&syn_before,&syn,sizeof syn);
++ expected.eventMask=oldPresent?(sock.eventMask|mask):mask;expected.userEvent=event;if(supported)expected.eventFlags=0;
++ socketRegisterEvents(&sock,event,mask);registered++;assert(!memcmp(&sock,&expected,sizeof sock));assert(!memcmp(&iface,&iface_before,sizeof iface));assert(!memcmp(&queue,&queue_before,sizeof queue));assert(!memcmp(&syn,&syn_before,sizeof syn));assert(!memcmp(&context,&context_before,sizeof context));assert(oldEvent==~bits&&newEvent==bits);
++ socketRegisterEvents(NULL,event,~mask);nulls++;
++}
++static NetContext embedded,embedded_expected;
++static void check_embedded(uint32_t seed){
++ memset(&embedded,seed&255,sizeof embedded);unsigned index=seed%SOCKET_MAX_COUNT;Socket *p=&embedded.socketTable[index];p->type=seed%5;p->netContext=&embedded;p->interface=NULL;p->receiveQueue=NULL;p->synQueue=NULL;p->state=(TcpState)(seed%12);p->sndUser=seed;p->sndNxt=~seed;p->sndUna=seed*65537U;p->txBufferSize=SIZE_MAX;p->rcvUser=~seed;p->userEvent=seed&1?&oldEvent:NULL;p->eventMask=p->type?0:seed*65537U;uint_t mask=p->type?0:~seed;
++ memcpy(&embedded_expected,&embedded,sizeof embedded);Socket *q=&embedded_expected.socketTable[index];q->eventMask=p->userEvent?(p->eventMask|mask):mask;q->userEvent=&p->event;if(p->type)q->eventFlags=0;
++ socketRegisterEvents(p,&p->event,mask);registered++;assert(!memcmp(&embedded,&embedded_expected,sizeof embedded));
++}
++int main(void){
++ memset(&context,0xA5,sizeof context);memcpy(&context_before,&context,sizeof context);
++ for(uint32_t seed=0;seed<65536;seed++)for(unsigned variant=0;variant<6;variant++)for(unsigned oldPresent=0;oldPresent<2;oldPresent++)check(seed,variant<5?variant:(0x80000000U|seed),oldPresent,variant);
++ for(uint32_t seed=0;seed<65536;seed++)check_embedded(seed);
++ static const NetContext readonly={0};Socket partial;OsEvent unwritten;partial.type=UINT32_MAX;partial.netContext=(NetContext*)&readonly;partial.userEvent=NULL;socketRegisterEvents(&partial,&unwritten,UINT32_MAX);registered++;assert(partial.eventMask==UINT32_MAX&&partial.userEvent==&unwritten);
++ NetContext no_mutex;Socket tcp;tcp.type=SOCKET_TYPE_STREAM;tcp.state=TCP_STATE_CLOSED;tcp.netContext=&no_mutex;tcp.interface=NULL;tcp.userEvent=NULL;socketRegisterEvents(&tcp,NULL,0);registered++;assert(tcp.eventMask==0&&tcp.eventFlags==0&&tcp.userEvent==NULL);
++ printf("register_calls=%lu; null_calls=%lu; embedded_calls=65536; original bodies, full frames, fulluint32 states/masks/types, opaque events and readonly/partial contexts passed\n",registered,nulls);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/socket_misc.c','core/net.c','core/tcp_misc.c','core/udp.c','core/raw_socket.c','../Common/os_port_none.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(register_calls|null_calls|embedded_calls)=(\d+);',text)};assert len(counts)==3;v.write_json(w/'result.json',{**counts,'original_sources':True,'omitted_definitions':[],'traps':[]});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

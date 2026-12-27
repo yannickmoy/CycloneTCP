@@ -1,0 +1,112 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -50,21 +50,23 @@
+  **/
+ 
+ /*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
++ requires \valid(message);
++ requires length<=MQTT_SN_MAX_MSG_SIZE-4;
++ requires \initialized(message->buffer+(0..length-1));
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..length+(length+2<255?2:4)] \from message->buffer[0..length-1],length,type,indirect:length,indirect:message;
++ assigns message->length \from length,indirect:length,indirect:message;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==\old(length)+(\old(length)+2<255?2:4);
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==((\old(length)+2<255?2:4)==2?message->length:1);
++ ensures (\old(length)+2<255?2:4)==4 ==> message->buffer[1]==message->length/256 && message->buffer[2]==message->length%256;
++ ensures message->buffer[(\old(length)+2<255?2:4)-1]==(uint8_t)type;
++ ensures \forall integer i; 0<=i<\old(length) ==> message->buffer[(\old(length)+2<255?2:4)+i]==(uint8_t)\old(message->buffer[i]);
+ */
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -62,21 +62,23 @@
+ 
+ //MQTT-SN related functions
+ /*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
++ requires \valid(message);
++ requires length<=MQTT_SN_MAX_MSG_SIZE-4;
++ requires \initialized(message->buffer+(0..length-1));
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..length+(length+2<255?2:4)] \from message->buffer[0..length-1],length,type,indirect:length,indirect:message;
++ assigns message->length \from length,indirect:length,indirect:message;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==\old(length)+(\old(length)+2<255?2:4);
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==((\old(length)+2<255?2:4)==2?message->length:1);
++ ensures (\old(length)+2<255?2:4)==4 ==> message->buffer[1]==message->length/256 && message->buffer[2]==message->length%256;
++ ensures message->buffer[(\old(length)+2<255?2:4)-1]==(uint8_t)type;
++ ensures \forall integer i; 0<=i<\old(length) ==> message->buffer[(\old(length)+2<255?2:4)+i]==(uint8_t)\old(message->buffer[i]);
+ */
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

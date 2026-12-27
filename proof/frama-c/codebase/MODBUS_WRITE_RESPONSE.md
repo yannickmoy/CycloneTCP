@@ -1,0 +1,22 @@
+# Client write-response parsers: exact acceptance candidates
+
+The four client write-response parsers remain unproved independently. Each has seven open obligations associated with packed byte-buffer casts, initialization/access and the exact result. All concrete caller requirements, positive assertions and dependency clauses validate; that evidence retains the Typed memory-model qualification and does not close the independent theorem. Production C/H and the registry are unchanged.
+
+| Target suffix | Independent WP | Generated RTE | Combined WP |
+| --- | ---: | ---: | ---: |
+| SingleCoil | 35/42 | 20/26 | 2/2 |
+| SingleReg | 32/39 | 19/25 | 2/2 |
+| MultipleCoils | 32/39 | 19/25 | 2/2 |
+| MultipleRegs | 32/39 | 19/25 | 2/2 |
+
+Targets are modbusClientParseWriteSingleCoilResp, modbusClientParseWriteSingleRegResp, modbusClientParseWriteMultipleCoilsResp and modbusClientParseWriteMultipleRegsResp. Contracts require a readable context and initialized responseAduLen. Below12 ADU bytes no response bytes need initialization. Otherwise functionCode must be initialized; only the expected opcode requires an initialized address; only a matching address additionally requires the value/quantity field. No writability, separation, initialized MBAP bytes or declared-length upper bound is required: these functions read a fixed five-byte PDU prefix inside the context. Large metadata lengths are tested as function inputs, not represented as received oversized packets.
+
+Each no-write contract specifies exactly ERROR_INVALID_LENGTH for short input; otherwise NO_ERROR precisely when opcode, byte-swapped address and expected value/quantity match, and ERROR_INVALID_RESPONSE for every mismatch. Coil treats any nonzero bool_t as ON; multiple-write parsers compare the complete uint_t quantity rather than truncate it to16 bits. Actual response-pointer and swapInt16 bodies are extracted unchanged, temporary callee contracts removed and kernel-inlined. No trusted surrogate for these helpers is used.
+
+The 135 caller requirements,27 positive assertions and four From clauses validate. Callers exercise uninitialized later fields on short/wrong-opcode/wrong-address exits, wrong values, valid matches, read-only short contexts, INT_MIN as a true coil value and UINT_MAX quantities. Each caller has only a deliberately false terminal assertion Invalid; no selected properties are Unknown or Dead. The combined8/8 total is the residual caller schedule after Eva, not a certificate for every input. Packed pointer casts hide terms in the Typed independent model. Its unaligned-pointer checks are unsupported. The representative Region retry aborts before exporting goals at an unregioned string-axiom load; no axioms or library statements were removed to bypass this.
+
+Native GCC ASan/UBSan tests execute3,473,552 calls through the original target/helper source bodies. They cover every16-bit address, all register/quantity values, three lengths (12,13,SIZE_MAX), opcode/address/value mismatches, the full coil-value range, noncanonical signed bool values, quantities65536 andUINT_MAX, and144 read-only short cases. A direct byte-oriented expected layout supplies the cases; all complete context bytes are preserved. No network activity occurs. Native results do not replace the seven open obligations per target.
+
+Four false-postcondition controls remain unproved with exactly one scheduled goal each. Eight strict caller compilations, four matching C/H contract audits, original helper-body/inlining checks, native preprocessing and source-token identity checks pass. The first SingleCoil setup failed while decoding an existing non-UTF-8 comment before any proof run; the corrected driver preserves the source bytes with a Latin-1 round trip. All four automatic baselines hit their wall limits. Frozen input manifests match. Thirty-one proof-policy and fifteen feature tests pass. The profile enables the Modbus client with baseline default TLS, C11 x86_64 little-endian and no RTOS.
+
+Replay verify_modbus_write_response_encoding.py --kind SingleCoil|SingleReg|MultipleCoils|MultipleRegs --run out-modbus-write-response-baseline --out FRESH. Native replay uses verify_modbus_write_response_native.py with the same --run and fresh --out. [Goals, properties, controls and hashes](modbus-write-response-results.json); raw directories out-modbus-write-response-next and out-modbus-write-response-baseline.

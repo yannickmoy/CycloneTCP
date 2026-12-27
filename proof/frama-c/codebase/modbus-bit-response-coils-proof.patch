@@ -1,0 +1,70 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -509,10 +509,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)value)[..];
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=9 ==> \initialized(&context->responseAdu[7]);
++ requires context->responseAduLen>=9 && context->responseAdu[7]==1 ==> \initialized(&context->responseAdu[8]);
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> context->responseAdu[8]<=251;
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \object_pointer(value);
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \valid(value+(0 .. context->responseAdu[8]-1));
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \initialized(&context->responseAdu[9 .. 8+context->responseAdu[8]]);
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \separated(value+(0 .. context->responseAdu[8]-1),&context->responseAdu[9 .. 8+context->responseAdu[8]]);
++ terminates \true; exits \false;
++ behavior rejected:
++  assumes !(context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8));
++  assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 8],indirect:quantity;
++  ensures \result==(context->responseAduLen<9 ? ERROR_INVALID_LENGTH : (context->responseAdu[7]!=1 ? ERROR_INVALID_RESPONSE : ERROR_INVALID_LENGTH));
++ behavior copied:
++  assumes (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8));
++  assigns value[0 .. context->responseAdu[8]-1] \from context->responseAdu[9 .. 8+context->responseAdu[8]],indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 8],indirect:quantity,indirect:value;
++  assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 8],indirect:quantity;
++  ensures \result==NO_ERROR;
++  ensures \initialized(value+(0 .. \old(context->responseAdu[8])-1));
++  ensures \forall integer i; 0<=i<\old(context->responseAdu[8]) ==> value[i]==\old(context->responseAdu[9+i]);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
+    uint_t quantity, uint8_t *value)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -133,10 +133,28 @@
+    uint16_t writeQuantity, const uint16_t *writeValue);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   assigns ((char *)value)[..];
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=9 ==> \initialized(&context->responseAdu[7]);
++ requires context->responseAduLen>=9 && context->responseAdu[7]==1 ==> \initialized(&context->responseAdu[8]);
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> context->responseAdu[8]<=251;
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \object_pointer(value);
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \valid(value+(0 .. context->responseAdu[8]-1));
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \initialized(&context->responseAdu[9 .. 8+context->responseAdu[8]]);
++ requires (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8)) ==> \separated(value+(0 .. context->responseAdu[8]-1),&context->responseAdu[9 .. 8+context->responseAdu[8]]);
++ terminates \true; exits \false;
++ behavior rejected:
++  assumes !(context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8));
++  assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 8],indirect:quantity;
++  ensures \result==(context->responseAduLen<9 ? ERROR_INVALID_LENGTH : (context->responseAdu[7]!=1 ? ERROR_INVALID_RESPONSE : ERROR_INVALID_LENGTH));
++ behavior copied:
++  assumes (context->responseAduLen>=9 && context->responseAdu[7]==1 && context->responseAdu[8]==context->responseAduLen-9 && context->responseAdu[8]==(((uint_t)(quantity+7))/8));
++  assigns value[0 .. context->responseAdu[8]-1] \from context->responseAdu[9 .. 8+context->responseAdu[8]],indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 8],indirect:quantity,indirect:value;
++  assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 8],indirect:quantity;
++  ensures \result==NO_ERROR;
++  ensures \initialized(value+(0 .. \old(context->responseAdu[8])-1));
++  ensures \forall integer i; 0<=i<\old(context->responseAdu[8]) ==> value[i]==\old(context->responseAdu[9+i]);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
+    uint_t quantity, uint8_t *value);

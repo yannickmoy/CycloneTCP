@@ -1,0 +1,68 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -1350,10 +1350,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=5);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null;
++ assigns \result \from indirect:context,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnClientPing(MqttSnClientContext *context)
+ {
+@@ -1370,6 +1381,13 @@
+    error = NO_ERROR;
+ 
+    //Send PINGREQ packet and wait for PINGRESP packet to be received
++   /*@
++ loop invariant context->state!=3 && context->state!=4 && context->state!=5;
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop assigns error,time;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Get current time
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -491,6 +491,23 @@
+ error_t mqttSnClientUnsubscribe(MqttSnClientContext *context,
+    const char_t *topicName);
+ 
++/*@
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=5);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null;
++ assigns \result \from indirect:context,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
++*/
+ error_t mqttSnClientPing(MqttSnClientContext *context);
+ 
+ error_t mqttSnClientUpdateWillMessage(MqttSnClientContext *context,

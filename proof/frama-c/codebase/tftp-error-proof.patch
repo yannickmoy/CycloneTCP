@@ -1,0 +1,281 @@
+--- a/tftp/tftp_client_misc.c
++++ b/tftp/tftp_client_misc.c
+@@ -469,10 +469,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(TFTP_TRACE_LEVEL)
++ requires length>=sizeof(TftpErrorPacket) ==> \valid_read(&context->state);
++ requires length>=sizeof(TftpErrorPacket) ==> \initialized(&context->state);
++ requires length>=sizeof(TftpErrorPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \valid_read(&context->serverTid);
++ requires length>=sizeof(TftpErrorPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \initialized(&context->serverTid);
++ requires tftpErrorAccepted(context,srcPort,length) ==> \valid(&context->state);
++ requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \object_pointer(&errorPacket->opcode);
++ requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \valid_read(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);
++ requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \initialized(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);
++ terminates \true;
++ exits \false;
++ behavior ignored:
++  assumes !tftpErrorAccepted(context,srcPort,length);
++  assigns \nothing;
++ behavior accepted:
++  assumes tftpErrorAccepted(context,srcPort,length);
++  assigns context->state \from indirect:context,indirect:length,indirect:context->state,indirect:context->serverTid,indirect:srcPort;
++  ensures context->state==TFTP_CLIENT_STATE_ERROR;
++  ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Explicit tracing profiles remain unproved.
++#endif
+ */
+ void tftpClientProcessErrorPacket(TftpClientContext *context,
+    uint16_t srcPort, const TftpErrorPacket *errorPacket, size_t length)
+--- a/tftp/tftp_client_misc.h
++++ b/tftp/tftp_client_misc.h
+@@ -129,10 +129,36 @@
+    uint16_t srcPort, const TftpAckPacket *ackPacket, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ predicate tftpErrorAccepted{L}(TftpClientContext *c,uint16_t port,size_t length) =
++  length>=sizeof(TftpErrorPacket) && (!(c->state==TFTP_CLIENT_STATE_DATA || c->state==TFTP_CLIENT_STATE_ACK || c->state==TFTP_CLIENT_STATE_LAST_DATA) || port==c->serverTid);
++*/
++/*@
++#if !defined(TFTP_TRACE_LEVEL)
++ requires length>=sizeof(TftpErrorPacket) ==> \valid_read(&context->state);
++ requires length>=sizeof(TftpErrorPacket) ==> \initialized(&context->state);
++ requires length>=sizeof(TftpErrorPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \valid_read(&context->serverTid);
++ requires length>=sizeof(TftpErrorPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \initialized(&context->serverTid);
++ requires tftpErrorAccepted(context,srcPort,length) ==> \valid(&context->state);
++ requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \object_pointer(&errorPacket->opcode);
++ requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \valid_read(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);
++ requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \initialized(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);
++ terminates \true;
++ exits \false;
++ behavior ignored:
++  assumes !tftpErrorAccepted(context,srcPort,length);
++  assigns \nothing;
++ behavior accepted:
++  assumes tftpErrorAccepted(context,srcPort,length);
++  assigns context->state \from indirect:context,indirect:length,indirect:context->state,indirect:context->serverTid,indirect:srcPort;
++  ensures context->state==TFTP_CLIENT_STATE_ERROR;
++  ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Explicit tracing profiles remain unproved.
++#endif
+ */
+ void tftpClientProcessErrorPacket(TftpClientContext *context,
+    uint16_t srcPort, const TftpErrorPacket *errorPacket, size_t length);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3213,3 +3213,5 @@
+ EVA_CONTEXTS[('core/socket.c', 'socketSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/websocket_timeout_socketSetTimeout.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL and partially initialized standalone/NetContext-embedded sockets, full uint32 timeout values, exact stored timeout and untouched type/mutex/running fields. Replaces unconstrained generated parent pointer with concrete actual storage; independent contract remains general.'}
+ 
+ EVA_CONTEXTS[('tftp/tftp_client_misc.c', 'tftpClientProcessAckPacket')] = {'path': 'proof/frama-c/codebase/contexts/tftp_ack_tftpClientProcessAckPacket.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Short lengths0..3 with NULL context/packet, inactive states8..UINT32_MAX and NULL packet, fixed matching block17 and port123 through WRQ/DATA/LAST_DATA, partial input/output initialization and checked acceptance. This concrete dependency caller does not restrict the independent full-domain contract; separate mixed caller and native aliases remain in the evidence.'}
++
++EVA_CONTEXTS[('tftp/tftp_client_misc.c', 'tftpClientProcessErrorPacket')] = {'path': 'proof/frama-c/codebase/contexts/tftp_error_tftpClientProcessErrorPacket.c', 'units': [], 'lib_entry': False, 'coverage': 'Short lengths0..3 with NULL context/packet, inactive states8..UINT32_MAX accepted with NULL packet and length4, wrong port with SIZE_MAX length and NULL packet, accepted ACK with length5 and NULL packet, partial context initialization. Payload tail is separately exercised by Eva and native fixtures; the independent contract includes that branch.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -14541,5 +14541,16 @@
+       "../Common/cpu_endian.c"
+     ],
+     "review_reason": "General guarded ACK reads and exact transitions; actual swapInt16 separately proved2/2 and actual-body handler78/78. Little-endian baseline with TFTP_TRACE_LEVEL undefined and debug calls absent. Full argument domains, NULL short inputs, partial/read-only inactive contexts and packet aliases retained."
++  },
++  {
++    "file": "tftp/tftp_client_misc.c",
++    "name": "tftpClientProcessErrorPacket",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "review_reason": "General guarded ERROR processing: exact error transition, state-only frame, actual conditional payload-tail read and initialization checks. Full argument domains; no separation or whole-object initialization; NULL packets for short/ignored and accepted length4..5 paths. TFTP_TRACE_LEVEL undefined, debug calls absent. Independent19/19 includes11RTE with no model hypothesis warning."
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/tftp_error_tftpClientProcessErrorPacket.c
+@@ -0,0 +1,19 @@
++#include "tftp/tftp_client_misc.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++TftpClientContext context;
++ size_t shortLength=Frama_C_interval(0,3);
++ tftpClientProcessErrorPacket((TftpClientContext*)0,0,(const TftpErrorPacket*)0,shortLength);
++ /*@ assert untouched_short: !\initialized(&context.state); */
++ context.state=Frama_C_unsigned_int_interval(8,4294967295U);
++ tftpClientProcessErrorPacket(&context,0,(const TftpErrorPacket*)0,4);
++ /*@ assert inactive_accepted: context.state==TFTP_CLIENT_STATE_ERROR && !\initialized(&context.serverTid); */
++ context.state=TFTP_CLIENT_STATE_DATA;context.serverTid=123;
++ tftpClientProcessErrorPacket(&context,124,(const TftpErrorPacket*)0,18446744073709551615ULL);
++ /*@ assert wrong_port: context.state==TFTP_CLIENT_STATE_DATA && context.serverTid==123; */
++ context.state=TFTP_CLIENT_STATE_ACK;
++ tftpClientProcessErrorPacket(&context,123,(const TftpErrorPacket*)0,5);
++ /*@ assert ack_accepted: context.state==TFTP_CLIENT_STATE_ERROR && context.serverTid==123; */
++ /*@ assert partial_context: !\initialized(&context.socket) && !\initialized(&context.outDataLen); */
++ 
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tftp_error.py
+@@ -0,0 +1,62 @@
++"""Verify TFTP ERROR guards, terminal payload read and error transition."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline-tree',type=pathlib.Path);p.add_argument('--context',choices=['tail','guards'],default='tail');args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';(view/'tftp').mkdir(parents=True);(view/'common').mkdir();fn='tftpClientProcessErrorPacket';profile=run/'tftp__tftp_client_misc.c';target=profile/fn;full='length>=sizeof(TftpErrorPacket)';active='(context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA)';accept='tftpErrorAccepted(context,srcPort,length)'
++pred=r'''/*@
++ predicate tftpErrorAccepted{L}(TftpClientContext *c,uint16_t port,size_t length) =
++  length>=sizeof(TftpErrorPacket) && (!(c->state==TFTP_CLIENT_STATE_DATA || c->state==TFTP_CLIENT_STATE_ACK || c->state==TFTP_CLIENT_STATE_LAST_DATA) || port==c->serverTid);
++*/
++'''
++lines=[' requires '+full+r' ==> \valid_read(&context->state);',' requires '+full+r' ==> \initialized(&context->state);',' requires '+full+' && '+active+r' ==> \valid_read(&context->serverTid);',' requires '+full+' && '+active+r' ==> \initialized(&context->serverTid);',' requires '+accept+r' ==> \valid(&context->state);',' requires '+accept+r' && length>sizeof(TftpErrorPacket)+1 ==> \object_pointer(&errorPacket->opcode);',' requires '+accept+r' && length>sizeof(TftpErrorPacket)+1 ==> \valid_read(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);',' requires '+accept+r' && length>sizeof(TftpErrorPacket)+1 ==> \initialized(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);',r' terminates \true;',r' exits \false;',' behavior ignored:','  assumes !'+accept+';',r'  assigns \nothing;',' behavior accepted:','  assumes '+accept+';',r'  assigns context->state \from indirect:context,indirect:length,indirect:context->state,indirect:context->serverTid,indirect:srcPort;',r'  ensures context->state==TFTP_CLIENT_STATE_ERROR;',r'  ensures \initialized(&context->state);',' complete behaviors;',' disjoint behaviors;'];spec='/*@\n'+'\n'.join(lines)+'\n*/\n'
++for name in ['tftp/tftp_client_misc.c','tftp/tftp_client_misc.h']:
++ source=(args.baseline_tree.resolve() if args.baseline_tree else r)/name;old=source.read_text();
++ if not args.baseline_tree and 'predicate tftpErrorAccepted' in old:raise RuntimeError('Adopted source: pass --baseline-tree for the preserved historical replay')
++ i=old.index('void '+fn+'(');a=old.rfind('/*@',0,i);z=old.index('*/',a)+2;assert not old[z:i].strip();s=old[:a]+spec+old[i:];assert v.verify.tokens(old)==v.verify.tokens(s);s=s.replace('#include "tftp/tftp_client_misc.h"','#include "'+str(view/'tftp/tftp_client_misc.h')+'"');(view/name).write_text(s)
++(view/'profile.h').write_text('#include "core/net.h"\n#include "tftp/tftp_client.h"\n'+pred+'#include "'+str(view/'tftp/tftp_client_misc.h')+'"\n')
++checks={}
++for name in ['tftp/tftp_client_misc.c']:
++ a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]=name;old=subprocess.check_output(a);a[-1]=str(view/name);new=subprocess.check_output(a);assert old==new;checks[name]={'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()}
++v.write_json(w/'native.json',checks);a.remove('-P');a.insert(1,'-dM');macros=subprocess.check_output(a,text=True);(w/'native-macros.txt').write_text(macros);assert '#define TFTP_CLIENT_SUPPORT ENABLED' in macros and re.search(r'^#define TRACE_DEBUG\(\.\.\.\)\s*$',macros,re.M)
++entry=w/'entry.c';body=r'''TftpClientContext context;
++ size_t shortLength=Frama_C_interval(0,3);
++ tftpClientProcessErrorPacket((TftpClientContext*)0,0,(const TftpErrorPacket*)0,shortLength);
++ /*@ assert untouched_short: !\initialized(&context.state); */
++ context.state=Frama_C_unsigned_int_interval(8,4294967295U);
++ tftpClientProcessErrorPacket(&context,0,(const TftpErrorPacket*)0,4);
++ /*@ assert inactive_accepted: context.state==TFTP_CLIENT_STATE_ERROR && !\initialized(&context.serverTid); */
++ context.state=TFTP_CLIENT_STATE_DATA;context.serverTid=123;
++ tftpClientProcessErrorPacket(&context,124,(const TftpErrorPacket*)0,18446744073709551615ULL);
++ /*@ assert wrong_port: context.state==TFTP_CLIENT_STATE_DATA && context.serverTid==123; */
++ context.state=TFTP_CLIENT_STATE_ACK;
++ tftpClientProcessErrorPacket(&context,123,(const TftpErrorPacket*)0,5);
++ /*@ assert ack_accepted: context.state==TFTP_CLIENT_STATE_ERROR && context.serverTid==123; */
++ /*@ assert partial_context: !\initialized(&context.socket) && !\initialized(&context.outDataLen); */
++ union { TftpErrorPacket packet; char bytes[8]; } storage;
++ storage.bytes[7]=Frama_C_interval(0,127);
++ context.state=TFTP_CLIENT_STATE_LAST_DATA;
++ tftpClientProcessErrorPacket(&context,123,&storage.packet,8);
++ /*@ assert tail_accepted: context.state==TFTP_CLIENT_STATE_ERROR && context.serverTid==123; */
++ /*@ assert partial_packet: !\initialized(&storage.bytes[0]) && !\initialized(&storage.bytes[6]); */
++ /*@ assert deliberately_false: \false; */
++'''
++if args.context=='guards':
++ i=body.index(' union { TftpErrorPacket');j=body.index(r' /*@ assert deliberately_false:',i);body=body[:i]+body[j:]
++entry.write_text('#include "'+str(view/'tftp/tftp_client_misc.c')+'"\n#include <__fc_builtin.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('tftp/tftp_client_misc.c')]=str(view/'tftp/tftp_client_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c') and x!='-wp-split'];a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a[a.index('-wp-no-pruning')]='-wp-pruning';a+=['-wp-no-filter-init','-wp-print','-wp-no-split-switch','-wp-model','Typed']
++eva_src=target/('eva/'+fn+'/command.txt');ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c')];ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all'];a=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in ev]
++extra={(args.baseline_tree.resolve() if args.baseline_tree else r)/name for name in ['tftp/tftp_client_misc.c','tftp/tftp_client_misc.h']}|{wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.rglob('*.[ch]'))|set(pathlib.Path('/opt/frama-c/share/frama-c/share/libc').rglob('*.h'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ c=['-no-eva','-lib-entry','-wp-why3-config',str(run/'why3.conf')]+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')]
++ jobs=[('eva',ev),('independent',a)]
++ jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tftp_error_native.py
+@@ -0,0 +1,51 @@
++"""Exercise actual TFTP ERROR transitions and audit retained payload-tail reads."""
++import argparse,pathlib,json,sys,shlex,re,subprocess
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'tftp__tftp_client_misc.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "tftp/tftp_client_misc.h"
++#include <assert.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(TftpErrorPacket)==4 && sizeof(TftpClientState)==4 && (TftpClientState)UINT32_MAX>0,"Reviewed ERROR layout and state domain");
++typedef struct { uint64_t before[2];TftpClientContext context;uint64_t after[2]; } Embedded;
++typedef union { TftpErrorPacket packet; unsigned char bytes[64]; } Packet;
++typedef union { TftpClientContext context;TftpErrorPacket packet;unsigned char bytes[sizeof(TftpClientContext)]; } Alias;
++static Embedded object,expected;static Alias alias,alias_expected;static Packet packet,packet_before;static unsigned long regular,accepted,ignored,shorts,readonly_calls,aliases,partial;
++static int oracle(TftpClientContext *want,uint16_t src){
++ if((want->state==TFTP_CLIENT_STATE_DATA || want->state==TFTP_CLIENT_STATE_ACK || want->state==TFTP_CLIENT_STATE_LAST_DATA) && src!=want->serverTid)return 0;
++ want->state=TFTP_CLIENT_STATE_ERROR;return 1;
++}
++static void check(uint32_t state,uint16_t src,uint16_t tid,size_t length,unsigned pattern){
++ memset(&object,pattern&255,sizeof object);object.context.state=(TftpClientState)state;object.context.serverTid=tid;memcpy(&expected,&object,sizeof object);int changed=oracle(&expected.context,src);
++ memset(&packet,pattern>>8,sizeof packet);packet.bytes[length-1]=(pattern&1)?0:127;memcpy(&packet_before,&packet,sizeof packet);
++ tftpClientProcessErrorPacket(&object.context,src,length<=5?NULL:&packet.packet,length);assert(!memcmp(&object,&expected,sizeof object));assert(!memcmp(&packet,&packet_before,sizeof packet));regular++;accepted+=changed;ignored+=!changed;
++}
++static const TftpClientContext readonly_context={.state=TFTP_CLIENT_STATE_DATA,.serverTid=123};
++int main(int argc,char **argv){
++ if(argc>1){TftpClientContext probe;probe.state=TFTP_CLIENT_STATE_CLOSED;tftpClientProcessErrorPacket(&probe,0,NULL,6);puts("tail_read_eliminated_by_native_compiler");return 0;}
++ const uint32_t active[]={TFTP_CLIENT_STATE_DATA,TFTP_CLIENT_STATE_ACK,TFTP_CLIENT_STATE_LAST_DATA};const size_t lengths[]={4,5,6,8,64};
++ for(uint32_t sample=0;sample<65536;sample++){
++  uint16_t port=(uint16_t)sample;
++  for(unsigned s=0;s<3;s++)for(unsigned cases=0;cases<2;cases++)check(active[s],port,cases?port:(uint16_t)(port+1),lengths[sample%5],sample+cases);
++  for(unsigned s=0;s<8;s++)check(s,port,port,lengths[(sample+s)%5],sample);
++  check((sample<<16)|sample,port,port,lengths[sample%5],sample);
++  for(size_t length=0;length<4;length++){tftpClientProcessErrorPacket(NULL,port,NULL,length);shorts++;}
++  tftpClientProcessErrorPacket((TftpClientContext*)&readonly_context,(uint16_t)(port==123?124:port),NULL,SIZE_MAX);assert(readonly_context.state==TFTP_CLIENT_STATE_DATA && readonly_context.serverTid==123);readonly_calls++;
++  memset(&alias,sample&255,sizeof alias);alias.context.state=TFTP_CLIENT_STATE_CLOSED;memcpy(&alias_expected,&alias,sizeof alias);alias_expected.context.state=TFTP_CLIENT_STATE_ERROR;
++  const size_t alias_length=offsetof(TftpClientContext,state)+sizeof alias.context.state;assert(alias_length>5 && alias_length<=sizeof alias);
++  tftpClientProcessErrorPacket(&alias.context,port,&alias.packet,alias_length);assert(!memcmp(&alias,&alias_expected,sizeof alias));aliases++;
++ }
++ TftpClientContext fresh;fresh.state=TFTP_CLIENT_STATE_CLOSED;tftpClientProcessErrorPacket(&fresh,0,NULL,4);assert(fresh.state==TFTP_CLIENT_STATE_ERROR);partial++;
++ TftpClientContext wrongPort;wrongPort.state=TFTP_CLIENT_STATE_ACK;wrongPort.serverTid=0;tftpClientProcessErrorPacket(&wrongPort,1,NULL,SIZE_MAX);assert(wrongPort.state==TFTP_CLIENT_STATE_ACK && wrongPort.serverTid==0);partial++;
++ TftpClientContext tail;Packet storage;tail.state=TFTP_CLIENT_STATE_LAST_DATA;tail.serverTid=123;storage.bytes[63]=0;tftpClientProcessErrorPacket(&tail,123,&storage.packet,64);assert(tail.state==TFTP_CLIENT_STATE_ERROR && tail.serverTid==123);partial++;
++ printf("regular=%lu; accepted=%lu; ignored=%lu; short=%lu; readonly=%lu; aliases=%lu; partial=%lu; actual handler, full-width state samples, all 16-bit ports, short NULL inputs, readonly rejected inputs, partial fields and whole-object frames passed\n",regular,accepted,ignored,shorts,readonly_calls,aliases,partial);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['tftp/tftp_client_misc.c','-O0','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');s=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(regular|accepted|ignored|short|readonly|aliases|partial)=(\d+);',s)};assert len(counts)==7 and counts['regular']==counts['accepted']+counts['ignored'];counts.update(actual_source_bodies=True,omitted_definitions=[])
++ q=subprocess.run([str(w/'control'),'--tail-read-probe'],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(w/'tail-read-probe.log').write_text(q.stdout);counts['tail_probe_returncode']=q.returncode;counts['tail_read_retained']=q.returncode!=0 and ('AddressSanitizer' in q.stdout or 'runtime error:' in q.stdout);assert counts['tail_read_retained'] or (q.returncode==0 and 'tail_read_eliminated' in q.stdout)
++ (w/'handler-assembly.txt').write_text(subprocess.check_output(['objdump','-dr','--disassemble=tftpClientProcessErrorPacket',str(w/'control')],text=True));v.write_json(w/'result.json',counts);print(counts,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/tftp-error-selection.json
+@@ -0,0 +1,3 @@
++[
++  "tftp/tftp_client_misc.c:tftpClientProcessErrorPacket:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/tftp-error-targets.json
+@@ -0,0 +1,13 @@
++[
++  {
++    "file": "tftp/tftp_client_misc.c",
++    "name": "tftpClientProcessErrorPacket",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "review_reason": "General guarded ERROR processing: exact error transition, state-only frame, actual conditional payload-tail read and initialization checks. Full argument domains; no separation or whole-object initialization; NULL packets for short/ignored and accepted length4..5 paths. TFTP_TRACE_LEVEL undefined, debug calls absent. Independent19/19 includes11RTE with no model hypothesis warning."
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/tftp-error-contexts.json
+@@ -0,0 +1,6 @@
++[
++  {
++    "file": "tftp/tftp_client_misc.c",
++    "fn": "tftpClientProcessErrorPacket"
++  }
++]

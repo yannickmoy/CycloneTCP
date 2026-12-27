@@ -1,0 +1,230 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -179,10 +179,109 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && settings!=\null) ==> \valid(context) && \valid_read(settings) && \separated(context,settings);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->task.stackSize);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->task.priority);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->netContext);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->interface);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->port);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->unitId);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->timeout);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->openCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->closeCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->lockCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->unlockCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readCoilCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readDiscreteInputCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->writeCoilCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readHoldingRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readInputRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->writeRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->processPduCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->tickCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->tlsInitCallback);
++ requires (context!=\null && settings!=\null) ==> settings->openCallback==\null || \valid_function(settings->openCallback);
++ requires (context!=\null && settings!=\null) ==> settings->closeCallback==\null || \valid_function(settings->closeCallback);
++ requires (context!=\null && settings!=\null) ==> settings->lockCallback==\null || \valid_function(settings->lockCallback);
++ requires (context!=\null && settings!=\null) ==> settings->unlockCallback==\null || \valid_function(settings->unlockCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readCoilCallback==\null || \valid_function(settings->readCoilCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readDiscreteInputCallback==\null || \valid_function(settings->readDiscreteInputCallback);
++ requires (context!=\null && settings!=\null) ==> settings->writeCoilCallback==\null || \valid_function(settings->writeCoilCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readRegCallback==\null || \valid_function(settings->readRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readHoldingRegCallback==\null || \valid_function(settings->readHoldingRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readInputRegCallback==\null || \valid_function(settings->readInputRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->writeRegCallback==\null || \valid_function(settings->writeRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->processPduCallback==\null || \valid_function(settings->processPduCallback);
++ requires (context!=\null && settings!=\null) ==> settings->tickCallback==\null || \valid_function(settings->tickCallback);
++ requires (context!=\null && settings!=\null) ==> settings->tlsInitCallback==\null || \valid_function(settings->tlsInitCallback);
++ requires (context!=\null && settings!=\null) ==> (settings->netContext==\null || \object_pointer(settings->netContext)) && (settings->interface==\null || \object_pointer(settings->interface));
++ requires (context!=\null && settings!=\null) && (settings->netContext==\null && settings->interface!=\null) ==> \valid_read(&settings->interface->netContext) && \initialized(&settings->interface->netContext) && (settings->interface->netContext==\null || \object_pointer(settings->interface->netContext)) && \separated(context,&settings->interface->netContext);
++ requires (context!=\null && settings!=\null) && (settings->netContext==\null && settings->interface==\null) ==> \initialized(&netDefaultContext) && (netDefaultContext==\null || \object_pointer(netDefaultContext));
++ terminates \true; exits \false;
++ ensures \result==(context!=\null && settings!=\null?NO_ERROR:ERROR_INVALID_PARAMETER);
++ ensures (context!=\null && settings!=\null) ==> context->interface==\old(settings->interface);
++ ensures (context!=\null && settings!=\null) ==> context->port==\old(settings->port);
++ ensures (context!=\null && settings!=\null) ==> context->unitId==\old(settings->unitId);
++ ensures (context!=\null && settings!=\null) ==> context->timeout==\old(settings->timeout);
++ ensures (context!=\null && settings!=\null) ==> context->openCallback==\old(settings->openCallback);
++ ensures (context!=\null && settings!=\null) ==> context->closeCallback==\old(settings->closeCallback);
++ ensures (context!=\null && settings!=\null) ==> context->lockCallback==\old(settings->lockCallback);
++ ensures (context!=\null && settings!=\null) ==> context->unlockCallback==\old(settings->unlockCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readCoilCallback==\old(settings->readCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readDiscreteInputCallback==\old(settings->readDiscreteInputCallback);
++ ensures (context!=\null && settings!=\null) ==> context->writeCoilCallback==\old(settings->writeCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readRegCallback==\old(settings->readRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readHoldingRegCallback==\old(settings->readHoldingRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readInputRegCallback==\old(settings->readInputRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->writeRegCallback==\old(settings->writeRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->processPduCallback==\old(settings->processPduCallback);
++ ensures (context!=\null && settings!=\null) ==> context->tickCallback==\old(settings->tickCallback);
++ ensures (context!=\null && settings!=\null) ==> context->tlsInitCallback==\old(settings->tlsInitCallback);
++ ensures (context!=\null && settings!=\null) ==> context->taskParams.stackSize==\old(settings->task.stackSize) && context->taskParams.priority==\old(settings->task.priority) && context->taskId==OS_INVALID_TASK_ID;
++ ensures (context!=\null && settings!=\null) ==> context->netContext==\old(settings->netContext!=\null?settings->netContext:settings->interface!=\null?settings->interface->netContext:netDefaultContext);
++ ensures (context!=\null && settings!=\null) ==> context->running==0 && context->stop==0 && context->event==0 && context->socket==\null;
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->interface);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->port);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->unitId);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->timeout);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->openCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->closeCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->lockCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->unlockCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readDiscreteInputCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->writeCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readHoldingRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readInputRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->writeRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->processPduCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->tickCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->tlsInitCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->netContext);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->taskParams.stackSize);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->taskParams.priority);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->taskId);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->running);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->stop);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->event);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->socket);
++ ensures (context!=\null && settings!=\null) ==> \forall integer i; 0<=i<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[i]);
++ ensures (context!=\null && settings!=\null) ==> \forall integer i; 0<=i<MODBUS_SERVER_MAX_CONNECTIONS ==> context->connection[i].state==MODBUS_CONNECTION_STATE_CLOSED && context->connection[i].socket==\null && context->connection[i].tlsContext==\null;
++ behavior invalid:
++ assumes !(context!=\null && settings!=\null);
++ assigns \result \from indirect:context,indirect:settings;
++ behavior explicit:
++ assumes context!=\null && settings!=\null && (settings->netContext!=\null);
++ assigns *context,\result \from *settings,indirect:*settings,indirect:context,indirect:settings;
++ behavior interface:
++ assumes context!=\null && settings!=\null && (settings->netContext==\null && settings->interface!=\null);
++ assigns *context,\result \from *settings,indirect:*settings,settings->interface->netContext,indirect:context,indirect:settings;
++ behavior default:
++ assumes context!=\null && settings!=\null && (settings->netContext==\null && settings->interface==\null);
++ assigns *context,\result \from *settings,indirect:*settings,netDefaultContext,indirect:context,indirect:settings;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerInit(ModbusServerContext *context,
+    const ModbusServerSettings *settings)
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -418,6 +418,111 @@
+ #endif
+ void modbusServerGetDefaultSettings(ModbusServerSettings *settings);
+ 
++/*@
++ requires (context!=\null && settings!=\null) ==> \valid(context) && \valid_read(settings) && \separated(context,settings);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->task.stackSize);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->task.priority);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->netContext);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->interface);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->port);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->unitId);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->timeout);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->openCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->closeCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->lockCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->unlockCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readCoilCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readDiscreteInputCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->writeCoilCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readHoldingRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->readInputRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->writeRegCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->processPduCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->tickCallback);
++ requires (context!=\null && settings!=\null) ==> \initialized(&settings->tlsInitCallback);
++ requires (context!=\null && settings!=\null) ==> settings->openCallback==\null || \valid_function(settings->openCallback);
++ requires (context!=\null && settings!=\null) ==> settings->closeCallback==\null || \valid_function(settings->closeCallback);
++ requires (context!=\null && settings!=\null) ==> settings->lockCallback==\null || \valid_function(settings->lockCallback);
++ requires (context!=\null && settings!=\null) ==> settings->unlockCallback==\null || \valid_function(settings->unlockCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readCoilCallback==\null || \valid_function(settings->readCoilCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readDiscreteInputCallback==\null || \valid_function(settings->readDiscreteInputCallback);
++ requires (context!=\null && settings!=\null) ==> settings->writeCoilCallback==\null || \valid_function(settings->writeCoilCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readRegCallback==\null || \valid_function(settings->readRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readHoldingRegCallback==\null || \valid_function(settings->readHoldingRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->readInputRegCallback==\null || \valid_function(settings->readInputRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->writeRegCallback==\null || \valid_function(settings->writeRegCallback);
++ requires (context!=\null && settings!=\null) ==> settings->processPduCallback==\null || \valid_function(settings->processPduCallback);
++ requires (context!=\null && settings!=\null) ==> settings->tickCallback==\null || \valid_function(settings->tickCallback);
++ requires (context!=\null && settings!=\null) ==> settings->tlsInitCallback==\null || \valid_function(settings->tlsInitCallback);
++ requires (context!=\null && settings!=\null) ==> (settings->netContext==\null || \object_pointer(settings->netContext)) && (settings->interface==\null || \object_pointer(settings->interface));
++ requires (context!=\null && settings!=\null) && (settings->netContext==\null && settings->interface!=\null) ==> \valid_read(&settings->interface->netContext) && \initialized(&settings->interface->netContext) && (settings->interface->netContext==\null || \object_pointer(settings->interface->netContext)) && \separated(context,&settings->interface->netContext);
++ requires (context!=\null && settings!=\null) && (settings->netContext==\null && settings->interface==\null) ==> \initialized(&netDefaultContext) && (netDefaultContext==\null || \object_pointer(netDefaultContext));
++ terminates \true; exits \false;
++ ensures \result==(context!=\null && settings!=\null?NO_ERROR:ERROR_INVALID_PARAMETER);
++ ensures (context!=\null && settings!=\null) ==> context->interface==\old(settings->interface);
++ ensures (context!=\null && settings!=\null) ==> context->port==\old(settings->port);
++ ensures (context!=\null && settings!=\null) ==> context->unitId==\old(settings->unitId);
++ ensures (context!=\null && settings!=\null) ==> context->timeout==\old(settings->timeout);
++ ensures (context!=\null && settings!=\null) ==> context->openCallback==\old(settings->openCallback);
++ ensures (context!=\null && settings!=\null) ==> context->closeCallback==\old(settings->closeCallback);
++ ensures (context!=\null && settings!=\null) ==> context->lockCallback==\old(settings->lockCallback);
++ ensures (context!=\null && settings!=\null) ==> context->unlockCallback==\old(settings->unlockCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readCoilCallback==\old(settings->readCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readDiscreteInputCallback==\old(settings->readDiscreteInputCallback);
++ ensures (context!=\null && settings!=\null) ==> context->writeCoilCallback==\old(settings->writeCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readRegCallback==\old(settings->readRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readHoldingRegCallback==\old(settings->readHoldingRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->readInputRegCallback==\old(settings->readInputRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->writeRegCallback==\old(settings->writeRegCallback);
++ ensures (context!=\null && settings!=\null) ==> context->processPduCallback==\old(settings->processPduCallback);
++ ensures (context!=\null && settings!=\null) ==> context->tickCallback==\old(settings->tickCallback);
++ ensures (context!=\null && settings!=\null) ==> context->tlsInitCallback==\old(settings->tlsInitCallback);
++ ensures (context!=\null && settings!=\null) ==> context->taskParams.stackSize==\old(settings->task.stackSize) && context->taskParams.priority==\old(settings->task.priority) && context->taskId==OS_INVALID_TASK_ID;
++ ensures (context!=\null && settings!=\null) ==> context->netContext==\old(settings->netContext!=\null?settings->netContext:settings->interface!=\null?settings->interface->netContext:netDefaultContext);
++ ensures (context!=\null && settings!=\null) ==> context->running==0 && context->stop==0 && context->event==0 && context->socket==\null;
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->interface);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->port);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->unitId);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->timeout);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->openCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->closeCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->lockCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->unlockCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readDiscreteInputCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->writeCoilCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readHoldingRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->readInputRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->writeRegCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->processPduCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->tickCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->tlsInitCallback);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->netContext);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->taskParams.stackSize);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->taskParams.priority);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->taskId);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->running);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->stop);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->event);
++ ensures (context!=\null && settings!=\null) ==> \initialized(&context->socket);
++ ensures (context!=\null && settings!=\null) ==> \forall integer i; 0<=i<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[i]);
++ ensures (context!=\null && settings!=\null) ==> \forall integer i; 0<=i<MODBUS_SERVER_MAX_CONNECTIONS ==> context->connection[i].state==MODBUS_CONNECTION_STATE_CLOSED && context->connection[i].socket==\null && context->connection[i].tlsContext==\null;
++ behavior invalid:
++ assumes !(context!=\null && settings!=\null);
++ assigns \result \from indirect:context,indirect:settings;
++ behavior explicit:
++ assumes context!=\null && settings!=\null && (settings->netContext!=\null);
++ assigns *context,\result \from *settings,indirect:*settings,indirect:context,indirect:settings;
++ behavior interface:
++ assumes context!=\null && settings!=\null && (settings->netContext==\null && settings->interface!=\null);
++ assigns *context,\result \from *settings,indirect:*settings,settings->interface->netContext,indirect:context,indirect:settings;
++ behavior default:
++ assumes context!=\null && settings!=\null && (settings->netContext==\null && settings->interface==\null);
++ assigns *context,\result \from *settings,indirect:*settings,netDefaultContext,indirect:context,indirect:settings;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusServerInit(ModbusServerContext *context,
+    const ModbusServerSettings *settings);
+ 

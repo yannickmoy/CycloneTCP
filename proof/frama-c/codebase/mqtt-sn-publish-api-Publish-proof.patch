@@ -1,0 +1,104 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -870,10 +870,39 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) ==> (context->state!=3 && context->state!=4 && context->state!=5);
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) && msgId!=\null ==> \valid(msgId);
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) && dup ==> \initialized(msgId);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes !(context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null));
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior no_output:
++ assumes context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null);
++ assumes msgId==\null;
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ behavior duplicate:
++ assumes context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null);
++ assumes msgId!=\null && dup;
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ assigns *msgId \from *msgId,indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures \initialized(msgId);
++ ensures *msgId==\old(*msgId);
++ behavior new_output:
++ assumes context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null);
++ assumes msgId!=\null && !dup;
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ assigns *msgId \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures \initialized(msgId);
++ ensures *msgId==0;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnClientPublish(MqttSnClientContext *context,
+    const char_t *topicName, const void *message, size_t length,
+@@ -913,6 +942,13 @@
+    }
+ 
+    //Publish procedure
++   /*@
++ loop invariant context->state!=3 && context->state!=4 && context->state!=5;
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop assigns error,time;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Get current time
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -481,6 +481,41 @@
+ 
+ error_t mqttSnClientConnect(MqttSnClientContext *context, bool_t cleanSession);
+ 
++/*@
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) ==> (context->state!=3 && context->state!=4 && context->state!=5);
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) && msgId!=\null ==> \valid(msgId);
++ requires (context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null)) && dup ==> \initialized(msgId);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes !(context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null));
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior no_output:
++ assumes context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null);
++ assumes msgId==\null;
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ behavior duplicate:
++ assumes context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null);
++ assumes msgId!=\null && dup;
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ assigns *msgId \from *msgId,indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures \initialized(msgId);
++ ensures *msgId==\old(*msgId);
++ behavior new_output:
++ assumes context!=\null && topicName!=\null && (message!=\null || length==0) && (!dup || msgId!=\null);
++ assumes msgId!=\null && !dup;
++ assigns \result \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ assigns *msgId \from indirect:context,indirect:topicName,indirect:message,indirect:length,indirect:dup,indirect:msgId,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures \initialized(msgId);
++ ensures *msgId==0;
++ complete behaviors;
++ disjoint behaviors;
++*/
+ error_t mqttSnClientPublish(MqttSnClientContext *context,
+    const char_t *topicName, const void *message, size_t length,
+    MqttSnQosLevel qos, bool_t retain, bool_t dup, uint16_t *msgId);

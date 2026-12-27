@@ -1,0 +1,34 @@
+--- a/modbus/modbus_client_transport.c
++++ b/modbus/modbus_client_transport.c
+@@ -211,10 +211,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null && \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->tlsContext;
++ ensures \result==NO_ERROR;
+ */
+ error_t modbusClientShutdownConnection(ModbusClientContext *context)
+ {
+--- a/modbus/modbus_client_transport.h
++++ b/modbus/modbus_client_transport.h
+@@ -59,10 +59,10 @@
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null && \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->tlsContext;
++ ensures \result==NO_ERROR;
+ */
+ error_t modbusClientShutdownConnection(ModbusClientContext *context);
+ /*@

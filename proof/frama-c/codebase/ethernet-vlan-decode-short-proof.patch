@@ -1,0 +1,52 @@
+--- a/core/ethernet_misc.c
++++ b/core/ethernet_misc.c
+@@ -253,10 +253,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(VlanTag);
++ terminates \true;
++ exits \false;
++ behavior short_frame:
++  assumes length<sizeof(VlanTag);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t ethDecodeVlanTag(const uint8_t *frame, size_t length, uint16_t *vlanId,
+    uint16_t *type)
+@@ -270,6 +275,7 @@
+       return ERROR_INVALID_LENGTH;
+    }
+ 
++   /*@ assert excluded_decode: \false; */
+    //Point to the VLAN tag
+    vlanTag = (VlanTag *) frame;
+ 
+--- a/core/ethernet_misc.h
++++ b/core/ethernet_misc.h
+@@ -59,10 +59,15 @@
+    int8_t vlanPcp, int8_t vlanDei, uint16_t type);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(VlanTag);
++ terminates \true;
++ exits \false;
++ behavior short_frame:
++  assumes length<sizeof(VlanTag);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t ethDecodeVlanTag(const uint8_t *frame, size_t length, uint16_t *vlanId,
+    uint16_t *type);

@@ -1,0 +1,70 @@
+--- a/core/ethernet_misc.c
++++ b/core/ethernet_misc.c
+@@ -748,10 +748,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \valid_read(&interface->nicDriver);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \initialized(&interface->nicDriver);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \object_pointer(interface->nicDriver);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \valid_read(&interface->nicDriver->autoCrcVerif);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \initialized(&interface->nicDriver->autoCrcVerif);
++ requires !(length>=(sizeof(EthHeader)+ETH_CRC_SIZE) && !interface->nicDriver->autoCrcVerif);
++ terminates \true;
++ exits \false;
++ behavior short_frame:
++  assumes length<(sizeof(EthHeader)+ETH_CRC_SIZE);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior hardware:
++  assumes length>=(sizeof(EthHeader)+ETH_CRC_SIZE) && interface->nicDriver->autoCrcVerif;
++  assigns \result \from indirect:length,indirect:interface,indirect:interface->nicDriver,indirect:interface->nicDriver->autoCrcVerif;
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t ethCheckCrc(NetInterface *interface, const uint8_t *frame,
+    size_t length)
+@@ -766,6 +780,7 @@
+    //CRC verification not supported by hardware?
+    if(!interface->nicDriver->autoCrcVerif)
+    {
++      /*@ assert excluded_software: \false; */
+       //The value of the residue is 0x2144DF1C when no CRC errors are detected
+       if(ethCalcCrc(frame, length) != 0x2144DF1C)
+       {
+--- a/core/ethernet_misc.h
++++ b/core/ethernet_misc.h
+@@ -154,10 +154,24 @@
+ uint32_t ethCalcCrcEx(const NetBuffer *buffer, size_t offset, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \valid_read(&interface->nicDriver);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \initialized(&interface->nicDriver);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \object_pointer(interface->nicDriver);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \valid_read(&interface->nicDriver->autoCrcVerif);
++ requires length>=(sizeof(EthHeader)+ETH_CRC_SIZE) ==> \initialized(&interface->nicDriver->autoCrcVerif);
++ requires !(length>=(sizeof(EthHeader)+ETH_CRC_SIZE) && !interface->nicDriver->autoCrcVerif);
++ terminates \true;
++ exits \false;
++ behavior short_frame:
++  assumes length<(sizeof(EthHeader)+ETH_CRC_SIZE);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior hardware:
++  assumes length>=(sizeof(EthHeader)+ETH_CRC_SIZE) && interface->nicDriver->autoCrcVerif;
++  assigns \result \from indirect:length,indirect:interface,indirect:interface->nicDriver,indirect:interface->nicDriver->autoCrcVerif;
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t ethCheckCrc(NetInterface *interface, const uint8_t *frame,
+    size_t length);

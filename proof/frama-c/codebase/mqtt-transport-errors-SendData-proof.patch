@@ -1,0 +1,40 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -75,10 +75,13 @@
+ void mqttClientCloseConnection(MqttClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
+ */
+ error_t mqttClientSendData(MqttClientContext *context,
+    const void *data, size_t length, size_t *written, uint_t flags);
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -487,10 +487,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->settings.transportProtocol==\old(context->settings.transportProtocol);
+ */
+ error_t mqttClientSendData(MqttClientContext *context,
+    const void *data, size_t length, size_t *written, uint_t flags)

@@ -1,0 +1,323 @@
+--- a/tftp/tftp_client_misc.c
++++ b/tftp/tftp_client_misc.c
+@@ -345,10 +345,40 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++#if !defined(_CPU_BIG_ENDIAN) && !defined(TFTP_TRACE_LEVEL)
++ requires length>=sizeof(TftpAckPacket) ==> \valid_read(&context->state);
++ requires length>=sizeof(TftpAckPacket) ==> \initialized(&context->state);
++ requires length>=sizeof(TftpAckPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \valid_read(&context->serverTid);
++ requires length>=sizeof(TftpAckPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \initialized(&context->serverTid);
++ requires tftpAckNeedsBlock(context,srcPort,length) ==> \valid_read(&context->block) && \valid_read(&ackPacket->block);
++ requires tftpAckNeedsBlock(context,srcPort,length) ==> \initialized(&context->block) && \initialized(&ackPacket->block);
++ requires tftpAckAccepted(context,srcPort,ackPacket,length) ==> \valid(&context->state) && \valid(&context->outDataLen);
++ requires tftpAckAccepted(context,srcPort,ackPacket,length) && context->state==TFTP_CLIENT_STATE_WRQ ==> \valid(&context->serverTid);
++ terminates \true;
++ exits \false;
++ behavior ignored:
++  assumes !tftpAckAccepted(context,srcPort,ackPacket,length);
++  assigns \nothing;
++ behavior wrq:
++  assumes tftpAckAccepted(context,srcPort,ackPacket,length) && context->state==TFTP_CLIENT_STATE_WRQ;
++  assigns context->state,context->outDataLen \from indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  assigns context->serverTid \from srcPort,indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  ensures context->state==TFTP_CLIENT_STATE_ACK && context->outDataLen==0 && context->serverTid==srcPort;
++  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);
++ behavior data:
++  assumes tftpAckAccepted(context,srcPort,ackPacket,length) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA);
++  assigns context->state \from context->state,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  assigns context->outDataLen \from indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  ensures context->state==(\old(context->state)==TFTP_CLIENT_STATE_DATA?TFTP_CLIENT_STATE_ACK:TFTP_CLIENT_STATE_COMPLETE) && context->outDataLen==0;
++  ensures context->serverTid==\old(context->serverTid);
++  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Other byte-order or explicitly configured tracing profiles remain unproved.
++#endif
+ */
+ void tftpClientProcessAckPacket(TftpClientContext *context,
+    uint16_t srcPort, const TftpAckPacket *ackPacket, size_t length)
+--- a/tftp/tftp_client_misc.h
++++ b/tftp/tftp_client_misc.h
+@@ -83,10 +83,47 @@
+    uint16_t srcPort, const TftpDataPacket *dataPacket, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ logic integer tftpAckHostBlock(uint16_t raw) = (uint16_t) SWAPINT16(raw);
++ predicate tftpAckNeedsBlock{L}(TftpClientContext *c,uint16_t port,size_t length) =
++  length>=sizeof(TftpAckPacket) && (c->state==TFTP_CLIENT_STATE_WRQ || ((c->state==TFTP_CLIENT_STATE_DATA || c->state==TFTP_CLIENT_STATE_LAST_DATA) && port==c->serverTid));
++ predicate tftpAckAccepted{L}(TftpClientContext *c,uint16_t port,TftpAckPacket *packet,size_t length) =
++  tftpAckNeedsBlock(c,port,length) && tftpAckHostBlock(packet->block)==c->block;
++*/
++/*@
++#if !defined(_CPU_BIG_ENDIAN) && !defined(TFTP_TRACE_LEVEL)
++ requires length>=sizeof(TftpAckPacket) ==> \valid_read(&context->state);
++ requires length>=sizeof(TftpAckPacket) ==> \initialized(&context->state);
++ requires length>=sizeof(TftpAckPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \valid_read(&context->serverTid);
++ requires length>=sizeof(TftpAckPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \initialized(&context->serverTid);
++ requires tftpAckNeedsBlock(context,srcPort,length) ==> \valid_read(&context->block) && \valid_read(&ackPacket->block);
++ requires tftpAckNeedsBlock(context,srcPort,length) ==> \initialized(&context->block) && \initialized(&ackPacket->block);
++ requires tftpAckAccepted(context,srcPort,ackPacket,length) ==> \valid(&context->state) && \valid(&context->outDataLen);
++ requires tftpAckAccepted(context,srcPort,ackPacket,length) && context->state==TFTP_CLIENT_STATE_WRQ ==> \valid(&context->serverTid);
++ terminates \true;
++ exits \false;
++ behavior ignored:
++  assumes !tftpAckAccepted(context,srcPort,ackPacket,length);
++  assigns \nothing;
++ behavior wrq:
++  assumes tftpAckAccepted(context,srcPort,ackPacket,length) && context->state==TFTP_CLIENT_STATE_WRQ;
++  assigns context->state,context->outDataLen \from indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  assigns context->serverTid \from srcPort,indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  ensures context->state==TFTP_CLIENT_STATE_ACK && context->outDataLen==0 && context->serverTid==srcPort;
++  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);
++ behavior data:
++  assumes tftpAckAccepted(context,srcPort,ackPacket,length) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA);
++  assigns context->state \from context->state,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  assigns context->outDataLen \from indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
++  ensures context->state==(\old(context->state)==TFTP_CLIENT_STATE_DATA?TFTP_CLIENT_STATE_ACK:TFTP_CLIENT_STATE_COMPLETE) && context->outDataLen==0;
++  ensures context->serverTid==\old(context->serverTid);
++  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);
++ complete behaviors;
++ disjoint behaviors;
++#else
++ terminates \false;
++ exits \true;
++ //Other byte-order or explicitly configured tracing profiles remain unproved.
++#endif
+ */
+ void tftpClientProcessAckPacket(TftpClientContext *context,
+    uint16_t srcPort, const TftpAckPacket *ackPacket, size_t length);
+--- a/proof/frama-c/proof_policy.py
++++ b/proof/frama-c/proof_policy.py
+@@ -3211,3 +3211,5 @@
+ EVA_CONTEXTS[('web_socket/web_socket.c', 'webSocketSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/websocket_timeout_webSocketSetTimeout.c', 'units': ['core/socket.c', 'core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'Full uint32 timeout values, NULL WebSocket, no socket, partially initialized standalone and NetContext-embedded sockets; exact timeout propagation and untouched field initialization. Actual socket setter and no-RTOS locks.'}
+ 
+ EVA_CONTEXTS[('core/socket.c', 'socketSetTimeout')] = {'path': 'proof/frama-c/codebase/contexts/websocket_timeout_socketSetTimeout.c', 'units': ['core/net.c', '../Common/os_port_none.c'], 'lib_entry': False, 'coverage': 'NULL and partially initialized standalone/NetContext-embedded sockets, full uint32 timeout values, exact stored timeout and untouched type/mutex/running fields. Replaces unconstrained generated parent pointer with concrete actual storage; independent contract remains general.'}
++
++EVA_CONTEXTS[('tftp/tftp_client_misc.c', 'tftpClientProcessAckPacket')] = {'path': 'proof/frama-c/codebase/contexts/tftp_ack_tftpClientProcessAckPacket.c', 'units': ['../Common/cpu_endian.c'], 'lib_entry': False, 'coverage': 'Short lengths0..3 with NULL context/packet, inactive states8..UINT32_MAX and NULL packet, fixed matching block17 and port123 through WRQ/DATA/LAST_DATA, partial input/output initialization and checked acceptance. This concrete dependency caller does not restrict the independent full-domain contract; separate mixed caller and native aliases remain in the evidence.'}
+--- a/proof/frama-c/codebase/targets.json
++++ b/proof/frama-c/codebase/targets.json
+@@ -14527,5 +14527,19 @@
+       "NET_DEFAULT_TX_ANCILLARY"
+     ],
+     "review_reason": "Actual socketSetTimeout and no-RTOS lock bodies; timeout propagation and bounded field effects, full timeout domain and partial initialization, no separation requirement."
++  },
++  {
++    "file": "tftp/tftp_client_misc.c",
++    "name": "tftpClientProcessAckPacket",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "units": [
++      "../Common/cpu_endian.c"
++    ],
++    "review_reason": "General guarded ACK reads and exact transitions; actual swapInt16 separately proved2/2 and actual-body handler78/78. Little-endian baseline with TFTP_TRACE_LEVEL undefined and debug calls absent. Full argument domains, NULL short inputs, partial/read-only inactive contexts and packet aliases retained."
+   }
+ ]
+--- /dev/null
++++ b/proof/frama-c/codebase/contexts/tftp_ack_tftpClientProcessAckPacket.c
+@@ -0,0 +1,26 @@
++#include "tftp/tftp_client_misc.c"
++#include <__fc_builtin.h>
++void proofEvaGeneratedEntry(void) {
++TftpClientContext context;TftpAckPacket packet;
++ size_t shortLength=Frama_C_interval(0,3);
++ tftpClientProcessAckPacket((TftpClientContext*)0,0,(const TftpAckPacket*)0,shortLength);
++ /*@ assert untouched_short: !\initialized(&context.state); */
++ context.state=Frama_C_unsigned_int_interval(8,4294967295U);
++ tftpClientProcessAckPacket(&context,0,(const TftpAckPacket*)0,4);
++ /*@ assert inactive: context.state>=8 && !\initialized(&context.block) && !\initialized(&context.outDataLen); */
++ context.state=TFTP_CLIENT_STATE_WRQ;packet.block=0x1100;
++ context.block=swapInt16(packet.block);uint16_t port=123;
++ /*@ assert accepted_four: tftpAckAccepted(&context,port,&packet,(size_t)4); */
++ tftpClientProcessAckPacket(&context,port,&packet,4);
++ /*@ assert wrq_state: context.state==TFTP_CLIENT_STATE_ACK && context.outDataLen==0 && context.serverTid==port; */
++ /*@ assert partial: !\initialized(&context.socket) && !\initialized(&packet.opcode); */
++ context.state=TFTP_CLIENT_STATE_DATA;context.block=17;packet.block=0x1100;
++ /*@ assert accepted_max: tftpAckAccepted(&context,port,&packet,(size_t)18446744073709551615ULL); */
++ tftpClientProcessAckPacket(&context,port,&packet,18446744073709551615ULL);
++ /*@ assert data_state: context.state==TFTP_CLIENT_STATE_ACK && context.outDataLen==0; */
++ context.state=TFTP_CLIENT_STATE_LAST_DATA;
++ /*@ assert accepted_four: tftpAckAccepted(&context,port,&packet,(size_t)4); */
++ tftpClientProcessAckPacket(&context,port,&packet,4);
++ /*@ assert complete: context.state==TFTP_CLIENT_STATE_COMPLETE && context.outDataLen==0; */
++ 
++}
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tftp_ack.py
+@@ -0,0 +1,73 @@
++"""Verify guarded TFTP ACK transitions with the actual byte-swap helper."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline-tree',type=pathlib.Path);p.add_argument('--implementation',choices=['modular','inlined'],required=True);p.add_argument('--context',choices=['mixed','partitioned'],default='mixed');args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';(view/'tftp').mkdir(parents=True);(view/'common').mkdir();fn='tftpClientProcessAckPacket';profile=run/'tftp__tftp_client_misc.c';target=profile/fn;need='tftpAckNeedsBlock(context,srcPort,length)';accept='tftpAckAccepted(context,srcPort,ackPacket,length)';full='length>=sizeof(TftpAckPacket)';active='(context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA)'
++pred=r'''/*@
++ logic integer tftpAckHostBlock(uint16_t raw) = (uint16_t) SWAPINT16(raw);
++ predicate tftpAckNeedsBlock{L}(TftpClientContext *c,uint16_t port,size_t length) =
++  length>=sizeof(TftpAckPacket) && (c->state==TFTP_CLIENT_STATE_WRQ || ((c->state==TFTP_CLIENT_STATE_DATA || c->state==TFTP_CLIENT_STATE_LAST_DATA) && port==c->serverTid));
++ predicate tftpAckAccepted{L}(TftpClientContext *c,uint16_t port,TftpAckPacket *packet,size_t length) =
++  tftpAckNeedsBlock(c,port,length) && tftpAckHostBlock(packet->block)==c->block;
++*/
++'''
++lines=[' requires '+full+r' ==> \valid_read(&context->state);',' requires '+full+r' ==> \initialized(&context->state);',' requires '+full+' && '+active+r' ==> \valid_read(&context->serverTid);',' requires '+full+' && '+active+r' ==> \initialized(&context->serverTid);',' requires '+need+r' ==> \valid_read(&context->block) && \valid_read(&ackPacket->block);',' requires '+need+r' ==> \initialized(&context->block) && \initialized(&ackPacket->block);',' requires '+accept+r' ==> \valid(&context->state) && \valid(&context->outDataLen);',' requires '+accept+r' && context->state==TFTP_CLIENT_STATE_WRQ ==> \valid(&context->serverTid);',r' terminates \true;',r' exits \false;',' behavior ignored:','  assumes !'+accept+';',r'  assigns \nothing;',' behavior wrq:','  assumes '+accept+' && context->state==TFTP_CLIENT_STATE_WRQ;',r'  assigns context->state,context->outDataLen \from indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;',r'  assigns context->serverTid \from srcPort,indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;',r'  ensures context->state==TFTP_CLIENT_STATE_ACK && context->outDataLen==0 && context->serverTid==srcPort;',r'  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);',' behavior data:','  assumes '+accept+' && '+active+';',r'  assigns context->state \from context->state,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;',r'  assigns context->outDataLen \from indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;',r'  ensures context->state==(\old(context->state)==TFTP_CLIENT_STATE_DATA?TFTP_CLIENT_STATE_ACK:TFTP_CLIENT_STATE_COMPLETE) && context->outDataLen==0;',r'  ensures context->serverTid==\old(context->serverTid);',r'  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);',' complete behaviors;',' disjoint behaviors;'];spec='/*@\n'+'\n'.join(lines)+'\n*/\n'
++for name in ['tftp/tftp_client_misc.c','tftp/tftp_client_misc.h']:
++ source=(args.baseline_tree.resolve() if args.baseline_tree else r)/name;old=source.read_text();
++ if not args.baseline_tree and 'predicate tftpAckNeedsBlock' in old:raise RuntimeError('Adopted source: pass --baseline-tree for the preserved historical replay')
++ i=old.index('void '+fn+'(');a=old.rfind('/*@',0,i);z=old.index('*/',a)+2;assert not old[z:i].strip();s=old[:a]+spec+old[i:];assert v.verify.tokens(old)==v.verify.tokens(s);s=s.replace('#include "tftp/tftp_client_misc.h"','#include "'+str(view/'tftp/tftp_client_misc.h')+'"');(view/name).write_text(s)
++for name in ['cpu_endian.c','cpu_endian.h']:
++ old=(r.parent/'Common'/name).read_text();s=old
++ if args.implementation=='inlined':
++  i=s.index('uint16_t swapInt16(');a=s.rfind('/*@',0,i);z=s.index('*/',a)+2;assert not s[z:i].strip();s=s[:a]+s[i:]
++ assert v.verify.tokens(old)==v.verify.tokens(s);s=s.replace('#include "cpu_endian.h"','#include "'+str(view/'common/cpu_endian.h')+'"');(view/'common'/name).write_text(s)
++(view/'profile.h').write_text('#include "'+str(view/'common/cpu_endian.h')+'"\n#include "core/net.h"\n#include "tftp/tftp_client.h"\n'+pred+'#include "'+str(view/'tftp/tftp_client_misc.h')+'"\n')
++checks={}
++for name in ['tftp/tftp_client_misc.c']:
++ a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]=name;old=subprocess.check_output(a);a[-1]=str(view/name);new=subprocess.check_output(a);assert old==new;checks[name]={'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()}
++v.write_json(w/'native.json',checks);a.remove('-P');a.insert(1,'-dM');macros=subprocess.check_output(a,text=True);(w/'native-macros.txt').write_text(macros);assert '#define TFTP_CLIENT_SUPPORT ENABLED' in macros and re.search(r'^#define TRACE_DEBUG\(\.\.\.\)\s*$',macros,re.M)
++entry=w/'entry.c';body=r'''TftpClientContext context;TftpAckPacket packet;
++ size_t shortLength=Frama_C_interval(0,3);
++ tftpClientProcessAckPacket((TftpClientContext*)0,0,(const TftpAckPacket*)0,shortLength);
++ /*@ assert untouched_short: !\initialized(&context.state); */
++ context.state=Frama_C_unsigned_int_interval(8,4294967295U);
++ tftpClientProcessAckPacket(&context,0,(const TftpAckPacket*)0,4);
++ /*@ assert inactive: context.state>=8 && !\initialized(&context.block) && !\initialized(&context.outDataLen); */
++ context.state=TFTP_CLIENT_STATE_WRQ;packet.block=Frama_C_interval(0,65535);
++ context.block=swapInt16(packet.block);uint16_t port=Frama_C_interval(0,65535);
++ tftpClientProcessAckPacket(&context,port,&packet,4);
++ /*@ assert wrq_state: context.state==TFTP_CLIENT_STATE_ACK && context.outDataLen==0 && context.serverTid==port; */
++ /*@ assert partial: !\initialized(&context.socket) && !\initialized(&packet.opcode); */
++ context.state=TFTP_CLIENT_STATE_DATA;context.block=17;packet.block=0x1100;
++ tftpClientProcessAckPacket(&context,port,&packet,18446744073709551615ULL);
++ /*@ assert data_state: context.state==TFTP_CLIENT_STATE_ACK && context.outDataLen==0; */
++ context.state=TFTP_CLIENT_STATE_LAST_DATA;
++ tftpClientProcessAckPacket(&context,port,&packet,4);
++ /*@ assert complete: context.state==TFTP_CLIENT_STATE_COMPLETE && context.outDataLen==0; */
++ /*@ assert deliberately_false: \false; */
++''';
++if args.context=='partitioned':body=body.replace('packet.block=Frama_C_interval(0,65535);','packet.block=0x1100;').replace('uint16_t port=Frama_C_interval(0,65535);','uint16_t port=123;')
++for call,cut in [('tftpClientProcessAckPacket(&context,port,&packet,4);','accepted_four'),('tftpClientProcessAckPacket(&context,port,&packet,18446744073709551615ULL);','accepted_max')]:
++ body=body.replace(call,r'/*@ assert '+cut+r': tftpAckAccepted(&context,port,&packet,(size_t)'+('4' if cut=='accepted_four' else '18446744073709551615ULL')+'); */'+'\n '+call)
++entry.write_text('#include "'+str(view/'tftp/tftp_client_misc.c')+'"\n#include <__fc_builtin.h>\nvoid proofEvaGeneratedEntry(void) {\n'+body+'}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('tftp/tftp_client_misc.c')]=str(view/'tftp/tftp_client_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c') and x!='-wp-split'];a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a[a.index('-wp-no-pruning')]='-wp-pruning';a+=['-wp-no-filter-init','-wp-print','-wp-no-split-switch','-wp-model','Typed']
++eva_src=target/('eva/'+fn+'/command.txt');ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c')];ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all'];a=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in ev]
++a[a.index('-then'):a.index('-then')]=[str(view/'common/cpu_endian.c')];ev[ev.index('-main'):ev.index('-main')]=[str(view/'common/cpu_endian.c')]
++if args.implementation=='inlined':a[a.index('-then'):a.index('-then')]=['-inline-calls','swapInt16'];ev[ev.index('-main'):ev.index('-main')]=['-inline-calls','swapInt16']
++extra={(args.baseline_tree.resolve() if args.baseline_tree else r)/name for name in ['tftp/tftp_client_misc.c','tftp/tftp_client_misc.h']}|{wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.rglob('*.[ch]'))|set(pathlib.Path('/opt/frama-c/share/frama-c/share/libc').rglob('*.h'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ c=['-no-eva','-lib-entry','-wp-why3-config',str(run/'why3.conf')]+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=fn+',proofEvaGeneratedEntry';c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')]
++ jobs=[('eva',ev),('independent',a)]
++ if args.implementation=='modular':
++  h=list(a);h[h.index('-wp-fct')+1]='swapInt16';h[h.index('-rte-initialized')+1]='swapInt16';h[h.index('-wp-report-json')+1]=str(w/'helper/report.json');h[h.index('-wp-session')+1]=str(w/'helper/session');jobs.append(('helper',h))
++ jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'swapInt16','proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_tftp_ack_native.py
+@@ -0,0 +1,50 @@
++"""Exercise actual TFTP ACK transitions, guarded reads and overlapping packet fields."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'tftp__tftp_client_misc.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "tftp/tftp_client_misc.h"
++#include <assert.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(sizeof(TftpAckPacket)==4 && sizeof(TftpClientState)==4 && (TftpClientState)UINT32_MAX>0,"Reviewed ACK layout and state domain");
++typedef struct { uint64_t before[2];TftpClientContext context;uint64_t after[2]; } Embedded;
++typedef union { TftpClientContext context;struct { uint8_t pad[offsetof(TftpClientContext,block)-offsetof(TftpAckPacket,block)];TftpAckPacket packet; } overlay; } BlockAlias;
++typedef union { TftpClientContext context;struct { uint8_t pad[offsetof(TftpClientContext,serverTid)-offsetof(TftpAckPacket,block)];TftpAckPacket packet; } overlay; } TidAlias;
++static Embedded object,expected;static BlockAlias block_alias,block_expected;static TidAlias tid_alias,tid_expected;static unsigned long regular,accepted,ignored,shorts,readonly_calls,aliases,partial,helpers;
++static uint16_t wire(uint16_t value){return (uint16_t)(((uint32_t)(value%256)*256)+(value/256));}
++static int oracle(TftpClientContext *want,uint16_t src,uint16_t received){
++ if((want->state==TFTP_CLIENT_STATE_WRQ || ((want->state==TFTP_CLIENT_STATE_DATA || want->state==TFTP_CLIENT_STATE_LAST_DATA)&&src==want->serverTid)) && received==want->block){
++  if(want->state==TFTP_CLIENT_STATE_WRQ)want->serverTid=src;
++  want->state=want->state==TFTP_CLIENT_STATE_LAST_DATA?TFTP_CLIENT_STATE_COMPLETE:TFTP_CLIENT_STATE_ACK;want->outDataLen=0;return 1;
++ }return 0;
++}
++static void check(uint32_t state,uint16_t src,uint16_t tid,uint16_t block,uint16_t received,size_t length,unsigned pattern){
++ memset(&object,pattern&255,sizeof object);object.context.state=(TftpClientState)state;object.context.serverTid=tid;object.context.block=block;TftpAckPacket packet,before;memset(&packet,pattern>>8,sizeof packet);packet.block=wire(received);memcpy(&before,&packet,sizeof packet);memcpy(&expected,&object,sizeof object);int changed=oracle(&expected.context,src,received);
++ tftpClientProcessAckPacket(&object.context,src,&packet,length);assert(!memcmp(&object,&expected,sizeof object));assert(!memcmp(&packet,&before,sizeof packet));regular++;accepted+=changed;ignored+=!changed;
++}
++static const TftpClientContext readonly_context={.state=TFTP_CLIENT_STATE_CLOSED};
++int main(void){
++ const uint32_t active[]={TFTP_CLIENT_STATE_WRQ,TFTP_CLIENT_STATE_DATA,TFTP_CLIENT_STATE_LAST_DATA};
++ for(uint32_t sample=0;sample<65536;sample++){
++  uint16_t port=(uint16_t)(sample^0xa55a),block=(uint16_t)sample;
++  for(unsigned s=0;s<3;s++)for(unsigned cases=0;cases<4;cases++)check(active[s],port,(cases&1)?port:(uint16_t)(port+1),block,(cases&2)?block:(uint16_t)(block+1),(sample&1)?SIZE_MAX:4,sample+cases);
++  uint32_t state=(sample<<16)|sample;check(state,port,port,block,block,4,sample);
++  for(size_t length=0;length<4;length++){tftpClientProcessAckPacket(NULL,port,NULL,length);shorts++;}
++  tftpClientProcessAckPacket((TftpClientContext*)&readonly_context,port,NULL,SIZE_MAX);assert(readonly_context.state==TFTP_CLIENT_STATE_CLOSED);readonly_calls++;
++  memset(&block_alias,sample&255,sizeof block_alias);block_alias.context.state=TFTP_CLIENT_STATE_WRQ;block_alias.context.block=block;block_alias.context.serverTid=port;memcpy(&block_expected,&block_alias,sizeof block_alias);oracle(&block_expected.context,port,wire(block));tftpClientProcessAckPacket(&block_alias.context,port,&block_alias.overlay.packet,4);assert(!memcmp(&block_alias,&block_expected,sizeof block_alias));aliases++;
++  memset(&tid_alias,sample&255,sizeof tid_alias);tid_alias.context.state=TFTP_CLIENT_STATE_WRQ;tid_alias.context.serverTid=block;tid_alias.context.block=wire(block);memcpy(&tid_expected,&tid_alias,sizeof tid_alias);oracle(&tid_expected.context,port,wire(block));tftpClientProcessAckPacket(&tid_alias.context,port,&tid_alias.overlay.packet,4);assert(!memcmp(&tid_alias,&tid_expected,sizeof tid_alias));aliases++;
++  assert(swapInt16(block)==wire(block));helpers++;
++ }
++ TftpClientContext fresh;TftpAckPacket packet;
++ fresh.state=TFTP_CLIENT_STATE_WRQ;fresh.block=42;packet.block=wire(42);tftpClientProcessAckPacket(&fresh,123,&packet,4);assert(fresh.state==TFTP_CLIENT_STATE_ACK && fresh.serverTid==123 && fresh.outDataLen==0);partial++;
++ TftpClientContext inactive;inactive.state=TFTP_CLIENT_STATE_COMPLETE;tftpClientProcessAckPacket(&inactive,0,NULL,4);assert(inactive.state==TFTP_CLIENT_STATE_COMPLETE);partial++;
++ TftpClientContext wrongPort;wrongPort.state=TFTP_CLIENT_STATE_DATA;wrongPort.serverTid=0;tftpClientProcessAckPacket(&wrongPort,1,NULL,4);assert(wrongPort.state==TFTP_CLIENT_STATE_DATA && wrongPort.serverTid==0);partial++;
++ printf("regular=%lu; accepted=%lu; ignored=%lu; short=%lu; readonly=%lu; aliases=%lu; partial=%lu; helpers=%lu; actual bodies, all 16-bit block patterns, full-width state samples, null guarded inputs, union-backed packet aliases and whole-object frames passed\n",regular,accepted,ignored,shorts,readonly_calls,aliases,partial,helpers);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['tftp/tftp_client_misc.c',str(r.parent/'Common/cpu_endian.c'),'-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');s=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(regular|accepted|ignored|short|readonly|aliases|partial|helpers)=(\d+);',s)};assert len(counts)==8 and counts['regular']==counts['accepted']+counts['ignored'];counts.update(actual_source_bodies=True,omitted_definitions=[]);v.write_json(w/'result.json',counts);print(counts,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/tftp-ack-selection.json
+@@ -0,0 +1,3 @@
++[
++  "tftp/tftp_client_misc.c:tftpClientProcessAckPacket:1"
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/tftp-ack-targets.json
+@@ -0,0 +1,16 @@
++[
++  {
++    "file": "tftp/tftp_client_misc.c",
++    "name": "tftpClientProcessAckPacket",
++    "model": "Typed",
++    "strategy": "SMT",
++    "split": false,
++    "pruning": true,
++    "reviewed": true,
++    "filter_init": false,
++    "units": [
++      "../Common/cpu_endian.c"
++    ],
++    "review_reason": "General guarded ACK reads and exact transitions; actual swapInt16 separately proved2/2 and actual-body handler78/78. Little-endian baseline with TFTP_TRACE_LEVEL undefined and debug calls absent. Full argument domains, NULL short inputs, partial/read-only inactive contexts and packet aliases retained."
++  }
++]
+--- /dev/null
++++ b/proof/frama-c/codebase/tftp-ack-contexts.json
+@@ -0,0 +1,6 @@
++[
++  {
++    "file": "tftp/tftp_client_misc.c",
++    "fn": "tftpClientProcessAckPacket"
++  }
++]

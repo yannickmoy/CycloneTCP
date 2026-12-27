@@ -1,0 +1,80 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -733,10 +733,29 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&request->regAddr) && \initialized(&request->regValue);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \valid_read(connection);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \valid_read(connection->context);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context->lockCallback);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> connection->context->lockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context->unlockCallback);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> connection->context->unlockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context->writeRegCallback);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> connection->context->writeRegCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++  assumes length<sizeof(ModbusWriteSingleRegReq);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior absent_write:
++  assumes length>=sizeof(ModbusWriteSingleRegReq);
++  assigns \result \from indirect:length,indirect:connection,indirect:connection->context,
++   indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,
++   indirect:connection->context->writeRegCallback;
++  ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteSingleRegReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleRegReq *request, size_t length)
+@@ -770,6 +789,7 @@
+       return error;
+    }
+ 
++   /*@ assert excluded_response: \false; */
+    //Point to the Modbus response PDU
+    response = modbusServerGetResponsePdu(connection);
+ 
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -95,10 +95,29 @@
+    const ModbusWriteSingleCoilReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&request->regAddr) && \initialized(&request->regValue);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \valid_read(connection);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \valid_read(connection->context);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context->lockCallback);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> connection->context->lockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context->unlockCallback);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> connection->context->unlockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> \initialized(&connection->context->writeRegCallback);
++ requires length>=sizeof(ModbusWriteSingleRegReq) ==> connection->context->writeRegCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++  assumes length<sizeof(ModbusWriteSingleRegReq);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior absent_write:
++  assumes length>=sizeof(ModbusWriteSingleRegReq);
++  assigns \result \from indirect:length,indirect:connection,indirect:connection->context,
++   indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,
++   indirect:connection->context->writeRegCallback;
++  ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteSingleRegReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleRegReq *request, size_t length);

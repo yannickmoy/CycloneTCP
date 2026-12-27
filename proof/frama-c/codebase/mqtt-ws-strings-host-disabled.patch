@@ -1,0 +1,66 @@
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -434,10 +434,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null && host!=\null ==> valid_read_string(host);
++ requires context!=\null && host!=\null ==> \initialized(host+(0 .. strlen(host)));
++ terminates \true;
++ exits \false;
++ behavior null_parameter:
++  assumes context==\null || host==\null;
++  assigns \result \from indirect:context,indirect:host;
++  ensures \result==ERROR_INVALID_PARAMETER;
++ behavior too_long:
++  assumes context!=\null && host!=\null;
++  assumes strlen(host)>MQTT_CLIENT_MAX_HOST_LEN;
++  assigns \result \from indirect:context,indirect:host,indirect:host[0 .. strlen(host)];
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior copied:
++  assumes context!=\null && host!=\null;
++  assumes strlen(host)<=MQTT_CLIENT_MAX_HOST_LEN;
++  assigns \result \from indirect:context,indirect:host,indirect:host[0 .. strlen(host)];
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientSetHost(MqttClientContext *context, const char_t *host)
+ {
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -529,10 +529,26 @@
+ error_t mqttClientSetKeepAlive(MqttClientContext *context, uint16_t keepAlive);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null && host!=\null ==> valid_read_string(host);
++ requires context!=\null && host!=\null ==> \initialized(host+(0 .. strlen(host)));
++ terminates \true;
++ exits \false;
++ behavior null_parameter:
++  assumes context==\null || host==\null;
++  assigns \result \from indirect:context,indirect:host;
++  ensures \result==ERROR_INVALID_PARAMETER;
++ behavior too_long:
++  assumes context!=\null && host!=\null;
++  assumes strlen(host)>MQTT_CLIENT_MAX_HOST_LEN;
++  assigns \result \from indirect:context,indirect:host,indirect:host[0 .. strlen(host)];
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior copied:
++  assumes context!=\null && host!=\null;
++  assumes strlen(host)<=MQTT_CLIENT_MAX_HOST_LEN;
++  assigns \result \from indirect:context,indirect:host,indirect:host[0 .. strlen(host)];
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientSetHost(MqttClientContext *context, const char_t *host);
+ /*@

@@ -1,0 +1,696 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -378,10 +378,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || value==NULL || quantity<1 || quantity>2000) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>2000;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>2000);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReadCoils(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint8_t *value)
+@@ -404,11 +411,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatReadCoilsReq(context, address,
+             quantity);
+@@ -416,11 +428,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseReadCoilsResp(context, quantity,
+             value);
+@@ -456,10 +470,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || value==NULL || quantity<1 || quantity>2000) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>2000;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>2000);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReadDiscreteInputs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint8_t *value)
+@@ -482,11 +503,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatReadDiscreteInputsReq(context, address,
+             quantity);
+@@ -494,11 +520,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseReadDiscreteInputsResp(context, quantity,
+             value);
+@@ -534,10 +562,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || value==NULL || quantity<1 || quantity>125) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>125;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>125);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReadHoldingRegs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint16_t *value)
+@@ -560,11 +595,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatReadHoldingRegsReq(context, address,
+             quantity);
+@@ -572,11 +612,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseReadHoldingRegsResp(context, quantity,
+             value);
+@@ -612,10 +654,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || value==NULL || quantity<1 || quantity>125) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>125;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>125);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReadInputRegs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint16_t *value)
+@@ -638,11 +687,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatReadInputRegsReq(context, address,
+             quantity);
+@@ -650,11 +704,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseReadInputRegsResp(context, quantity,
+             value);
+@@ -689,10 +745,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL);
++ assigns \result \from indirect:context, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientWriteSingleCoil(ModbusClientContext *context,
+    uint16_t address, bool_t value)
+@@ -709,22 +772,29 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatWriteSingleCoilReq(context, address, value);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseWriteSingleCoilResp(context, address, value);
+ 
+@@ -758,10 +828,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL);
++ assigns \result \from indirect:context, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientWriteSingleReg(ModbusClientContext *context,
+    uint16_t address, uint16_t value)
+@@ -778,22 +855,29 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatWriteSingleRegReq(context, address, value);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseWriteSingleRegResp(context, address, value);
+ 
+@@ -828,10 +912,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || value==NULL || quantity<1 || quantity>1968) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>1968;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>1968);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientWriteMultipleCoils(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, const uint8_t *value)
+@@ -854,11 +945,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatWriteMultipleCoilsReq(context, address,
+             quantity, value);
+@@ -866,11 +962,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseWriteMultipleCoilsResp(context, address,
+             quantity);
+@@ -906,10 +1004,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || value==NULL || quantity<1 || quantity>123) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>123;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>123);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientWriteMultipleRegs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, const uint16_t *value)
+@@ -932,11 +1037,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatWriteMultipleRegsReq(context, address,
+             quantity, value);
+@@ -944,11 +1054,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseWriteMultipleRegsResp(context, address,
+             quantity);
+@@ -985,10 +1097,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL);
++ assigns \result \from indirect:context, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientMaskWriteReg(ModbusClientContext *context,
+    uint16_t address, uint16_t andMask, uint16_t orMask)
+@@ -1005,11 +1124,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatMaskWriteRegReq(context, address,
+             andMask, orMask);
+@@ -1017,11 +1141,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseMaskWriteRegResp(context, address,
+             andMask, orMask);
+@@ -1060,10 +1186,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context==NULL || readValue==NULL || writeValue==NULL || readQuantity<1 || readQuantity>125 || writeQuantity<1 || writeQuantity>121) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || readValue==NULL || writeValue==NULL || readQuantity<1 || readQuantity>125 || writeQuantity<1 || writeQuantity>121;
++ assigns \result \from indirect:context, indirect:readValue, indirect:writeValue, indirect:readQuantity, indirect:writeQuantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || readValue==NULL || writeValue==NULL || readQuantity<1 || readQuantity>125 || writeQuantity<1 || writeQuantity>121);
++ assigns \result \from indirect:context, indirect:readValue, indirect:writeValue, indirect:readQuantity, indirect:writeQuantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
+    uint16_t readAddress, uint_t readQuantity, uint16_t *readValue,
+@@ -1093,11 +1226,16 @@
+    error = NO_ERROR;
+ 
+    //Perform Modbus request/response transaction
++   /*@ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop invariant !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE);
++ loop assigns error;
++ loop variant error==NO_ERROR ? 1 : 0; */
+    while(!error)
+    {
+       //Check current state
+       if(context->state == MODBUS_CLIENT_STATE_CONNECTED)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Format request
+          error = modbusClientFormatReadWriteMultipleRegsReq(context,
+             readAddress, readQuantity, writeAddress, writeQuantity, writeValue);
+@@ -1105,11 +1243,13 @@
+       else if(context->state == MODBUS_CLIENT_STATE_SENDING ||
+          context->state == MODBUS_CLIENT_STATE_RECEIVING)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Send Modbus request and wait for a matching response
+          error = modbusClientTransaction(context);
+       }
+       else if(context->state == MODBUS_CLIENT_STATE_COMPLETE)
+       {
++         /*@ assert excluded_transaction: \false; */
+          //Parse response
+          error = modbusClientParseReadWriteMultipleRegsResp(context,
+             readQuantity, readValue);
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -242,33 +242,163 @@
+ error_t modbusClientConnect(ModbusClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 
++/*@
++ requires (context==NULL || value==NULL || quantity<1 || quantity>2000) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>2000;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>2000);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientReadCoils(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint8_t *value);
+ 
++/*@
++ requires (context==NULL || value==NULL || quantity<1 || quantity>2000) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>2000;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>2000);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientReadDiscreteInputs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint8_t *value);
+ 
++/*@
++ requires (context==NULL || value==NULL || quantity<1 || quantity>125) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>125;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>125);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientReadHoldingRegs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint16_t *value);
+ 
++/*@
++ requires (context==NULL || value==NULL || quantity<1 || quantity>125) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>125;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>125);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientReadInputRegs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, uint16_t *value);
+ 
++/*@
++ requires (context==NULL) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL);
++ assigns \result \from indirect:context, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientWriteSingleCoil(ModbusClientContext *context,
+    uint16_t address, bool_t value);
+ 
++/*@
++ requires (context==NULL) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL);
++ assigns \result \from indirect:context, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientWriteSingleReg(ModbusClientContext *context,
+    uint16_t address, uint16_t value);
+ 
++/*@
++ requires (context==NULL || value==NULL || quantity<1 || quantity>1968) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>1968;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>1968);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientWriteMultipleCoils(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, const uint8_t *value);
+ 
++/*@
++ requires (context==NULL || value==NULL || quantity<1 || quantity>123) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || value==NULL || quantity<1 || quantity>123;
++ assigns \result \from indirect:context, indirect:value, indirect:quantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || value==NULL || quantity<1 || quantity>123);
++ assigns \result \from indirect:context, indirect:value, indirect:quantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientWriteMultipleRegs(ModbusClientContext *context,
+    uint16_t address, uint_t quantity, const uint16_t *value);
+ 
++/*@
++ requires (context==NULL) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL);
++ assigns \result \from indirect:context, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientMaskWriteReg(ModbusClientContext *context,
+    uint16_t address, uint16_t andMask, uint16_t orMask);
+ 
++/*@
++ requires (context==NULL || readValue==NULL || writeValue==NULL || readQuantity<1 || readQuantity>125 || writeQuantity<1 || writeQuantity>121) || (\valid_read(&context->state) && \initialized(&context->state) && !(context->state==MODBUS_CLIENT_STATE_CONNECTED || context->state==MODBUS_CLIENT_STATE_SENDING || context->state==MODBUS_CLIENT_STATE_RECEIVING || context->state==MODBUS_CLIENT_STATE_COMPLETE));
++ terminates \true; exits \false;
++ behavior rejected:
++ assumes context==NULL || readValue==NULL || writeValue==NULL || readQuantity<1 || readQuantity>125 || writeQuantity<1 || writeQuantity>121;
++ assigns \result \from indirect:context, indirect:readValue, indirect:writeValue, indirect:readQuantity, indirect:writeQuantity;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes !(context==NULL || readValue==NULL || writeValue==NULL || readQuantity<1 || readQuantity>125 || writeQuantity<1 || writeQuantity>121);
++ assigns \result \from indirect:context, indirect:readValue, indirect:writeValue, indirect:readQuantity, indirect:writeQuantity, indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
+    uint16_t readAddress, uint_t readQuantity, uint16_t *readValue,
+    uint16_t writeAddress, uint_t writeQuantity, const uint16_t *writeValue);

@@ -1,0 +1,146 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -356,10 +356,46 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusReadDiscreteInputsReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusReadDiscreteInputsReq) ==> \initialized(&request->startingAddr) && \initialized(&request->quantityOfInputs);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&request->functionCode) && \valid(connection);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context) && \valid_read(connection->context);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \separated(connection->responseAdu+(7..258),request,&connection->context,&connection->context->lockCallback,&connection->context->unlockCallback,&connection->context->readCoilCallback,&connection->context->readDiscreteInputCallback);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->lockCallback) && connection->context->lockCallback==\null;
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->unlockCallback) && connection->context->unlockCallback==\null;
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->readCoilCallback) && connection->context->readCoilCallback==\null;
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->readDiscreteInputCallback) && connection->context->readDiscreteInputCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes length<sizeof(ModbusReadDiscreteInputsReq);
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_quantity:
++ assumes length>=sizeof(ModbusReadDiscreteInputsReq) && (((uint16_t) SWAPINT16(request->quantityOfInputs))<1 || ((uint16_t) SWAPINT16(request->quantityOfInputs))>2000);
++ assigns \result \from indirect:length,indirect:request,indirect:request->quantityOfInputs;
++ ensures \result==ERROR_INVALID_VALUE;
++ behavior aligned:
++ assumes (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) && ((uint16_t) SWAPINT16(request->quantityOfInputs))%8==0;
++ assigns connection->responseAdu[7] \from request->functionCode,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns connection->responseAdu[8] \from request->quantityOfInputs,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns \result \from indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ ensures connection->responseAdu[7]==\old(request->functionCode);
++ ensures connection->responseAdu[8]==(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8;
++ ensures \initialized(&connection->responseAdu[7..8]);
++ behavior padded:
++ assumes (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) && ((uint16_t) SWAPINT16(request->quantityOfInputs))%8!=0;
++ assigns connection->responseAdu[7] \from request->functionCode,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns connection->responseAdu[8] \from request->quantityOfInputs,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns connection->responseAdu[8+(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8] \from indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns \result \from indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ ensures connection->responseAdu[7]==\old(request->functionCode);
++ ensures connection->responseAdu[8]==(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8;
++ ensures \initialized(&connection->responseAdu[7..8]);
++ ensures connection->responseAdu[8+(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8]==0;
++ ensures \initialized(&connection->responseAdu[8+(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8]);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessReadDiscreteInputsReq(ModbusClientConnection *connection,
+    const ModbusReadDiscreteInputsReq *request, size_t length)
+@@ -384,6 +420,8 @@
+    address = ntohs(request->startingAddr);
+    //Get the number of coils
+    quantity = ntohs(request->quantityOfInputs);
++   /*@ assert decoded_quantity: quantity==((uint16_t) SWAPINT16(request->quantityOfInputs)); */
++
+ 
+    //The number of discrete inputs must be in range 1 to 2000
+    if(quantity < 1 || quantity > 2000)
+@@ -409,14 +447,22 @@
+    modbusServerLock(connection);
+ 
+    //Read the specified number of coils
++   /*@ loop invariant 0<=i<=1;
++       loop invariant i<=quantity;
++       loop invariant i==0 ==> error==NO_ERROR;
++       loop invariant i==1 ==> error==ERROR_INVALID_ADDRESS;
++       loop assigns i,error;
++       loop variant 1-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
+       //Retrieve the state of the current coil
+       error = modbusServerReadDiscreteInput(connection, address + i, &state);
+ 
++      /*@ check state_unread: !\initialized(&state); */
+       //Successful read operation?
+       if(!error)
+       {
++         /*@ assert excluded_state_use: \false; */
+          //The coils in the response message are packed as one coil per bit
+          //of the data field
+          if(state)
+@@ -439,6 +485,7 @@
+       return error;
+    }
+ 
++   /*@ assert excluded_success: \false; */
+    //Compute the length of the response PDU
+    length = sizeof(ModbusReadDiscreteInputsResp) + response->byteCount;
+ 
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -59,10 +59,46 @@
+    const ModbusReadCoilsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusReadDiscreteInputsReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusReadDiscreteInputsReq) ==> \initialized(&request->startingAddr) && \initialized(&request->quantityOfInputs);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&request->functionCode) && \valid(connection);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context) && \valid_read(connection->context);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \separated(connection->responseAdu+(7..258),request,&connection->context,&connection->context->lockCallback,&connection->context->unlockCallback,&connection->context->readCoilCallback,&connection->context->readDiscreteInputCallback);
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->lockCallback) && connection->context->lockCallback==\null;
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->unlockCallback) && connection->context->unlockCallback==\null;
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->readCoilCallback) && connection->context->readCoilCallback==\null;
++ requires (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) ==> \initialized(&connection->context->readDiscreteInputCallback) && connection->context->readDiscreteInputCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes length<sizeof(ModbusReadDiscreteInputsReq);
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_quantity:
++ assumes length>=sizeof(ModbusReadDiscreteInputsReq) && (((uint16_t) SWAPINT16(request->quantityOfInputs))<1 || ((uint16_t) SWAPINT16(request->quantityOfInputs))>2000);
++ assigns \result \from indirect:length,indirect:request,indirect:request->quantityOfInputs;
++ ensures \result==ERROR_INVALID_VALUE;
++ behavior aligned:
++ assumes (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) && ((uint16_t) SWAPINT16(request->quantityOfInputs))%8==0;
++ assigns connection->responseAdu[7] \from request->functionCode,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns connection->responseAdu[8] \from request->quantityOfInputs,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns \result \from indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ ensures connection->responseAdu[7]==\old(request->functionCode);
++ ensures connection->responseAdu[8]==(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8;
++ ensures \initialized(&connection->responseAdu[7..8]);
++ behavior padded:
++ assumes (length>=sizeof(ModbusReadDiscreteInputsReq) && 1<=((uint16_t) SWAPINT16(request->quantityOfInputs)) && ((uint16_t) SWAPINT16(request->quantityOfInputs))<=2000) && ((uint16_t) SWAPINT16(request->quantityOfInputs))%8!=0;
++ assigns connection->responseAdu[7] \from request->functionCode,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns connection->responseAdu[8] \from request->quantityOfInputs,indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns connection->responseAdu[8+(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8] \from indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ assigns \result \from indirect:length,indirect:request,indirect:request->quantityOfInputs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->readCoilCallback,indirect:connection->context->readDiscreteInputCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ ensures connection->responseAdu[7]==\old(request->functionCode);
++ ensures connection->responseAdu[8]==(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8;
++ ensures \initialized(&connection->responseAdu[7..8]);
++ ensures connection->responseAdu[8+(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8]==0;
++ ensures \initialized(&connection->responseAdu[8+(((uint16_t) SWAPINT16(request->quantityOfInputs))+7)/8]);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessReadDiscreteInputsReq(ModbusClientConnection *connection,
+    const ModbusReadDiscreteInputsReq *request, size_t length);

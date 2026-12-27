@@ -1,0 +1,60 @@
+--- a/modbus/modbus_server_transport.c
++++ b/modbus/modbus_server_transport.c
+@@ -299,10 +299,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->socket);
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \valid_read(&connection->tlsContext);
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires written!=\null ==> \valid(written);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes written==\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes written!=\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ assigns *written \from indirect:written;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *written==0 && \initialized(written);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerSendData(ModbusClientConnection *connection,
+    const void *data, size_t length, size_t *written, uint_t flags)
+--- a/modbus/modbus_server_transport.h
++++ b/modbus/modbus_server_transport.h
+@@ -65,10 +65,23 @@
+ void modbusServerCloseConnection(ModbusClientConnection *connection);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->socket);
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \valid_read(&connection->tlsContext);
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires written!=\null ==> \valid(written);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes written==\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes written!=\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ assigns *written \from indirect:written;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *written==0 && \initialized(written);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerSendData(ModbusClientConnection *connection,
+    const void *data, size_t length, size_t *written, uint_t flags);

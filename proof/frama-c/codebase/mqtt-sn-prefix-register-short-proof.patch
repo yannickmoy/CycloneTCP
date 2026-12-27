@@ -1,0 +1,106 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1272,10 +1272,31 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)<4;
++ terminates \true;
++ exits \false;
++ behavior short_prefix:
++ assumes (size_t)(message->length-message->pos)<4;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior available_prefix:
++ assumes (size_t)(message->length-message->pos)>=4;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==NO_ERROR;
++ assigns *msgId \from message->buffer[message->pos .. message->pos+3],indirect:message,indirect:message->pos,indirect:message->length,indirect:msgId;
++ ensures \initialized(msgId);
++ assigns *topicId \from message->buffer[message->pos .. message->pos+3],indirect:message,indirect:message->pos,indirect:message->length,indirect:topicId;
++ ensures \initialized(topicId);
++ assigns *topicName \from message,message->pos,indirect:message,indirect:message->pos,indirect:message->length,indirect:topicName;
++ ensures \initialized(topicName);
++ ensures *topicId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
++ ensures *msgId==256*\old(message->buffer[message->pos+2])+\old(message->buffer[message->pos+3]);
++ ensures *topicName==(const char*)(&message->buffer[0]+\old(message->pos)+4);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParseRegister(const MqttSnMessage *message, uint16_t *msgId,
+    uint16_t *topicId, const char_t **topicName)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -400,10 +400,31 @@
+ error_t mqttSnParseWillMsgReq(const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)<4;
++ terminates \true;
++ exits \false;
++ behavior short_prefix:
++ assumes (size_t)(message->length-message->pos)<4;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior available_prefix:
++ assumes (size_t)(message->length-message->pos)>=4;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==NO_ERROR;
++ assigns *msgId \from message->buffer[message->pos .. message->pos+3],indirect:message,indirect:message->pos,indirect:message->length,indirect:msgId;
++ ensures \initialized(msgId);
++ assigns *topicId \from message->buffer[message->pos .. message->pos+3],indirect:message,indirect:message->pos,indirect:message->length,indirect:topicId;
++ ensures \initialized(topicId);
++ assigns *topicName \from message,message->pos,indirect:message,indirect:message->pos,indirect:message->length,indirect:topicName;
++ ensures \initialized(topicName);
++ ensures *topicId==256*\old(message->buffer[message->pos])+\old(message->buffer[message->pos+1]);
++ ensures *msgId==256*\old(message->buffer[message->pos+2])+\old(message->buffer[message->pos+3]);
++ ensures *topicName==(const char*)(&message->buffer[0]+\old(message->pos)+4);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParseRegister(const MqttSnMessage *message, uint16_t *msgId,
+    uint16_t *topicId, const char_t **topicName);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

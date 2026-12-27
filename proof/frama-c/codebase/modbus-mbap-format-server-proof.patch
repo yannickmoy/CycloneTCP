@@ -1,0 +1,84 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -452,10 +452,35 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->requestAduPos);
++ requires \initialized(&connection->requestAduPos);
++ requires connection->requestAduPos>=sizeof(ModbusHeader) ==> \valid(connection);
++ requires connection->requestAduPos>=sizeof(ModbusHeader) ==> \initialized(connection->requestAdu+(0 .. 3)) && \initialized(&connection->requestAdu[6]);
++ terminates \true;
++ exits \false;
++ behavior rejected:
++ assumes !(connection->requestAduPos>=sizeof(ModbusHeader));
++ assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior accepted:
++ assumes connection->requestAduPos>=sizeof(ModbusHeader);
++ assigns connection->responseAdu[0 .. 6] \from length,connection->requestAdu[0 .. 3],connection->requestAdu[6],indirect:connection,indirect:connection->requestAduPos;
++ assigns connection->responseAduLen \from length,indirect:connection,indirect:connection->requestAduPos;
++ assigns connection->responseAduPos \from indirect:connection,indirect:connection->requestAduPos;
++ assigns connection->state \from indirect:connection,indirect:connection->requestAduPos;
++ assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++ ensures \result==NO_ERROR;
++ ensures \initialized(&connection->responseAduLen);
++ ensures \initialized(&connection->responseAduPos);
++ ensures \initialized(&connection->state);
++ ensures connection->responseAduLen==(size_t)(length+sizeof(ModbusHeader));
++ ensures connection->responseAduPos==0;
++ ensures connection->state==MODBUS_CONNECTION_STATE_SEND;
++ ensures connection->responseAdu[0]==connection->requestAdu[0] && connection->responseAdu[1]==connection->requestAdu[1] && connection->responseAdu[2]==connection->requestAdu[2] && connection->responseAdu[3]==connection->requestAdu[3] && connection->responseAdu[6]==connection->requestAdu[6];
++ ensures connection->responseAdu[4]==((uint16_t)(length+1))/256 && connection->responseAdu[5]==((uint16_t)(length+1))%256;
++ ensures \initialized(connection->responseAdu+(0 .. 6));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
+    size_t length)
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -75,10 +75,35 @@
+ error_t modbusServerParseMbapHeader(ModbusClientConnection *connection);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->requestAduPos);
++ requires \initialized(&connection->requestAduPos);
++ requires connection->requestAduPos>=sizeof(ModbusHeader) ==> \valid(connection);
++ requires connection->requestAduPos>=sizeof(ModbusHeader) ==> \initialized(connection->requestAdu+(0 .. 3)) && \initialized(&connection->requestAdu[6]);
++ terminates \true;
++ exits \false;
++ behavior rejected:
++ assumes !(connection->requestAduPos>=sizeof(ModbusHeader));
++ assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior accepted:
++ assumes connection->requestAduPos>=sizeof(ModbusHeader);
++ assigns connection->responseAdu[0 .. 6] \from length,connection->requestAdu[0 .. 3],connection->requestAdu[6],indirect:connection,indirect:connection->requestAduPos;
++ assigns connection->responseAduLen \from length,indirect:connection,indirect:connection->requestAduPos;
++ assigns connection->responseAduPos \from indirect:connection,indirect:connection->requestAduPos;
++ assigns connection->state \from indirect:connection,indirect:connection->requestAduPos;
++ assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++ ensures \result==NO_ERROR;
++ ensures \initialized(&connection->responseAduLen);
++ ensures \initialized(&connection->responseAduPos);
++ ensures \initialized(&connection->state);
++ ensures connection->responseAduLen==(size_t)(length+sizeof(ModbusHeader));
++ ensures connection->responseAduPos==0;
++ ensures connection->state==MODBUS_CONNECTION_STATE_SEND;
++ ensures connection->responseAdu[0]==connection->requestAdu[0] && connection->responseAdu[1]==connection->requestAdu[1] && connection->responseAdu[2]==connection->requestAdu[2] && connection->responseAdu[3]==connection->requestAdu[3] && connection->responseAdu[6]==connection->requestAdu[6];
++ ensures connection->responseAdu[4]==((uint16_t)(length+1))/256 && connection->responseAdu[5]==((uint16_t)(length+1))%256;
++ ensures \initialized(connection->responseAdu+(0 .. 6));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
+    size_t length);

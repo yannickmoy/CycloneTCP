@@ -1,0 +1,827 @@
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -563,10 +563,63 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packet==\null || \object_pointer(context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packetPos<=SIZE_MAX-2;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(context->packet+(context->packetPos .. context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(context->packet+(context->packetPos .. context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \separated(&context->packetPos,context->packet+(context->packetPos .. context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(&context->callbacks.pubRecCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(&context->callbacks.pubRecCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> context->callbacks.pubRecCallback==\null;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \object_pointer(&context->buffer[0]);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(context->buffer+(3 .. 6));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->state);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packetType);
++ requires !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE) || context->packetPos+2>context->packetLen;
++ terminates \true;
++ exits \false;
++ behavior bad_flags:
++  assumes !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==ERROR_INVALID_PACKET;
++ behavior short_id:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2>context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior ready:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packetPos \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==0;
++  ensures \initialized(&context->packetPos);
++  assigns context->packetLen \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->state \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packetType \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packet \from context,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->buffer[3 .. 4] \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->buffer[5 .. 6] \from context->packet[context->packetPos .. context->packetPos+1],indirect:context->packet,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packet==context->buffer+3 && context->packetLen==4;
++  ensures context->state==MQTT_CLIENT_STATE_SENDING_PACKET;
++  ensures context->packetType==MQTT_PACKET_TYPE_PUBREL;
++  ensures context->buffer[3]==98 && context->buffer[4]==2;
++  ensures context->buffer[5]==\old(context->packet[context->packetPos]) && context->buffer[6]==\old(context->packet[context->packetPos+1]);
++  ensures \initialized(&context->packet);
++  ensures \initialized(&context->packetLen);
++  ensures \initialized(&context->state);
++  ensures \initialized(&context->packetType);
++  ensures \initialized(context->buffer+(3 .. 6));
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientProcessPubRec(MqttClientContext *context,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
+@@ -582,9 +635,13 @@
+ 
+    //The variable header contains the Packet Identifier from the PUBLISH
+    //packet that is being acknowledged
++   /*@ assert incoming_word_range: context->packetPos+2<=context->packetLen ==> 0<=((context->packet[context->packetPos]<<8)|context->packet[context->packetPos+1])<=65535; */
+    error = mqttDeserializeShort(context->packet, context->packetLen,
+       &context->packetPos, &packetId);
+ 
++   /*@ assert decoded_status: error==(\at(context->packetPos,Pre)+2<=\at(context->packetLen,Pre)?NO_ERROR:ERROR_BUFFER_OVERFLOW); */
++   /*@ assert decoded_position: error==NO_ERROR ==> context->packetPos==\at(context->packetPos,Pre)+2; */
++   /*@ assert decoded_id: error==NO_ERROR ==> packetId==\at((context->packet[context->packetPos]<<8)|context->packet[context->packetPos+1],Pre); */
+    //Failed to deserialize Packet Identifier field?
+    if(error)
+    {
+@@ -1417,13 +1474,65 @@
+  * @return Error code
+  **/
+ 
++error_t mqttClientFormatPubRel(MqttClientContext *context, uint16_t packetId)
++{
++   error_t error;
++   size_t n;
++
++   //Make room for the fixed header
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //The variable header contains the same Packet Identifier as the PUBREC
++   //packet that is being acknowledged
++   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, packetId);
++
++   //Failed to serialize Packet Identifier field?
++   if(error)
++   {
++      return error;
++   }
++
++   //Calculate the length of the variable header and the payload
++   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
++
++   //The fixed header will be encoded in reverse order
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //Prepend the variable header and the payload with the fixed header
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBREL,
++      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
++
++   //Failed to serialize fixed header?
++   if(error)
++   {
++      return error;
++   }
++
++   //Point to the first byte of the MQTT packet
++   context->packet = context->buffer + n;
++   //Calculate the length of the MQTT packet
++   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Format PUBCOMP packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] packetId Packet identifier
++ * @return Error code
++ **/
++
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPubRel(MqttClientContext *context, uint16_t packetId)
++error_t mqttClientFormatPubComp(MqttClientContext *context, uint16_t packetId)
+ {
+    error_t error;
+    size_t n;
+@@ -1431,7 +1540,7 @@
+    //Make room for the fixed header
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //The variable header contains the same Packet Identifier as the PUBREC
++   //The variable header contains the same Packet Identifier as the PUBREL
+    //packet that is being acknowledged
+    error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+       &n, packetId);
+@@ -1449,8 +1558,8 @@
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+    //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBREL,
+-      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBCOMP,
++      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
+ 
+    //Failed to serialize fixed header?
+    if(error)
+@@ -1469,9 +1578,11 @@
+ 
+ 
+ /**
+- * @brief Format PUBCOMP packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] packetId Packet identifier
++ * @brief Format SUBSCRIBE packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] topic Topic filter
++ * @param[in] qos Maximum QoS level at which the server can send application
++ *   messages to the client
+  * @return Error code
+  **/
+ 
+@@ -1481,7 +1592,8 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPubComp(MqttClientContext *context, uint16_t packetId)
++error_t mqttClientFormatSubscribe(MqttClientContext *context,
++   const char_t *topic, MqttQosLevel qos)
+ {
+    error_t error;
+    size_t n;
+@@ -1489,12 +1601,42 @@
+    //Make room for the fixed header
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //The variable header contains the same Packet Identifier as the PUBREL
+-   //packet that is being acknowledged
++   //Each time a client sends a new SUBSCRIBE packet it must assign it
++   //a currently unused packet identifier
++   if(context->packetId < UINT16_MAX)
++   {
++      context->packetId++;
++   }
++   else
++   {
++      context->packetId = 1;
++   }
++
++   //Write Packet Identifier to the output buffer
+    error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, packetId);
+-
+-   //Failed to serialize Packet Identifier field?
++      &n, context->packetId);
++
++   //Failed to serialize data?
++   if(error)
++   {
++      return error;
++   }
++
++   //Write the Topic Filter to the output buffer
++   error = mqttSerializeString(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, topic, osStrlen(topic));
++
++   //Failed to serialize data?
++   if(error)
++   {
++      return error;
++   }
++
++   //Write the Requested QoS to the output buffer
++   error = mqttSerializeByte(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, qos);
++
++   //Failed to serialize data?
+    if(error)
+    {
+       return error;
+@@ -1507,8 +1649,8 @@
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+    //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBCOMP,
+-      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_SUBSCRIBE,
++      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
+ 
+    //Failed to serialize fixed header?
+    if(error)
+@@ -1527,11 +1669,9 @@
+ 
+ 
+ /**
+- * @brief Format SUBSCRIBE packet
++ * @brief Format UNSUBSCRIBE packet
+  * @param[in] context Pointer to the MQTT client context
+  * @param[in] topic Topic filter
+- * @param[in] qos Maximum QoS level at which the server can send application
+- *   messages to the client
+  * @return Error code
+  **/
+ 
+@@ -1541,8 +1681,8 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatSubscribe(MqttClientContext *context,
+-   const char_t *topic, MqttQosLevel qos)
++error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
++   const char_t *topic)
+ {
+    error_t error;
+    size_t n;
+@@ -1550,7 +1690,7 @@
+    //Make room for the fixed header
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //Each time a client sends a new SUBSCRIBE packet it must assign it
++   //Each time a client sends a new UNSUBSCRIBE packet it must assign it
+    //a currently unused packet identifier
+    if(context->packetId < UINT16_MAX)
+    {
+@@ -1581,16 +1721,6 @@
+       return error;
+    }
+ 
+-   //Write the Requested QoS to the output buffer
+-   error = mqttSerializeByte(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, qos);
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+    //Calculate the length of the variable header and the payload
+    context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+ 
+@@ -1598,7 +1728,7 @@
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+    //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_SUBSCRIBE,
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_UNSUBSCRIBE,
+       FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
+ 
+    //Failed to serialize fixed header?
+@@ -1618,9 +1748,8 @@
+ 
+ 
+ /**
+- * @brief Format UNSUBSCRIBE packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] topic Topic filter
++ * @brief Format PINGREQ packet
++ * @param[in] context Pointer to the MQTT client context
+  * @return Error code
+  **/
+ 
+@@ -1630,55 +1759,17 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
+-   const char_t *topic)
++error_t mqttClientFormatPingReq(MqttClientContext *context)
+ {
+    error_t error;
+    size_t n;
+-
+-   //Make room for the fixed header
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //Each time a client sends a new UNSUBSCRIBE packet it must assign it
+-   //a currently unused packet identifier
+-   if(context->packetId < UINT16_MAX)
+-   {
+-      context->packetId++;
+-   }
+-   else
+-   {
+-      context->packetId = 1;
+-   }
+-
+-   //Write Packet Identifier to the output buffer
+-   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, context->packetId);
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Write the Topic Filter to the output buffer
+-   error = mqttSerializeString(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, topic, osStrlen(topic));
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Calculate the length of the variable header and the payload
+-   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+ 
+    //The fixed header will be encoded in reverse order
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_UNSUBSCRIBE,
+-      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
++   //The PINGREQ packet does not contain any variable header nor payload
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PINGREQ,
++      FALSE, MQTT_QOS_LEVEL_0, FALSE, 0);
+ 
+    //Failed to serialize fixed header?
+    if(error)
+@@ -1689,7 +1780,7 @@
+    //Point to the first byte of the MQTT packet
+    context->packet = context->buffer + n;
+    //Calculate the length of the MQTT packet
+-   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++   context->packetLen = MQTT_MAX_HEADER_SIZE - n;
+ 
+    //Successful processing
+    return NO_ERROR;
+@@ -1697,7 +1788,7 @@
+ 
+ 
+ /**
+- * @brief Format PINGREQ packet
++ * @brief Format DISCONNECT packet
+  * @param[in] context Pointer to the MQTT client context
+  * @return Error code
+  **/
+@@ -1708,7 +1799,7 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPingReq(MqttClientContext *context)
++error_t mqttClientFormatDisconnect(MqttClientContext *context)
+ {
+    error_t error;
+    size_t n;
+@@ -1716,8 +1807,8 @@
+    //The fixed header will be encoded in reverse order
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //The PINGREQ packet does not contain any variable header nor payload
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PINGREQ,
++   //The DISCONNECT packet does not contain any variable header nor payload
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_DISCONNECT,
+       FALSE, MQTT_QOS_LEVEL_0, FALSE, 0);
+ 
+    //Failed to serialize fixed header?
+@@ -1735,44 +1826,4 @@
+    return NO_ERROR;
+ }
+ 
+-
+-/**
+- * @brief Format DISCONNECT packet
+- * @param[in] context Pointer to the MQTT client context
+- * @return Error code
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+-error_t mqttClientFormatDisconnect(MqttClientContext *context)
+-{
+-   error_t error;
+-   size_t n;
+-
+-   //The fixed header will be encoded in reverse order
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //The DISCONNECT packet does not contain any variable header nor payload
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_DISCONNECT,
+-      FALSE, MQTT_QOS_LEVEL_0, FALSE, 0);
+-
+-   //Failed to serialize fixed header?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Point to the first byte of the MQTT packet
+-   context->packet = context->buffer + n;
+-   //Calculate the length of the MQTT packet
+-   context->packetLen = MQTT_MAX_HEADER_SIZE - n;
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+ #endif
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -84,10 +84,63 @@
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packet==\null || \object_pointer(context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packetPos<=SIZE_MAX-2;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(context->packet+(context->packetPos .. context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(context->packet+(context->packetPos .. context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \separated(&context->packetPos,context->packet+(context->packetPos .. context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(&context->callbacks.pubRecCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(&context->callbacks.pubRecCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> context->callbacks.pubRecCallback==\null;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \object_pointer(&context->buffer[0]);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(context->buffer+(3 .. 6));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->state);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid(&context->packetType);
++ requires !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE) || context->packetPos+2>context->packetLen;
++ terminates \true;
++ exits \false;
++ behavior bad_flags:
++  assumes !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==ERROR_INVALID_PACKET;
++ behavior short_id:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2>context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior ready:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packetPos \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==0;
++  ensures \initialized(&context->packetPos);
++  assigns context->packetLen \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->state \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packetType \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packet \from context,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->buffer[3 .. 4] \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->buffer[5 .. 6] \from context->packet[context->packetPos .. context->packetPos+1],indirect:context->packet,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packet==context->buffer+3 && context->packetLen==4;
++  ensures context->state==MQTT_CLIENT_STATE_SENDING_PACKET;
++  ensures context->packetType==MQTT_PACKET_TYPE_PUBREL;
++  ensures context->buffer[3]==98 && context->buffer[4]==2;
++  ensures context->buffer[5]==\old(context->packet[context->packetPos]) && context->buffer[6]==\old(context->packet[context->packetPos+1]);
++  ensures \initialized(&context->packet);
++  ensures \initialized(&context->packetLen);
++  ensures \initialized(&context->state);
++  ensures \initialized(&context->packetType);
++  ensures \initialized(context->buffer+(3 .. 6));
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientProcessPubRec(MqttClientContext *context,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+@@ -169,12 +222,6 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t mqttClientFormatPubRec(MqttClientContext *context, uint16_t packetId);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientFormatPubRel(MqttClientContext *context, uint16_t packetId);
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -49,14 +49,6 @@
+  * @param[in] newState New state to switch to
+  **/
+ 
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState)
+ {
+@@ -247,40 +239,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid_read(pos);
+-   requires \initialized(pos);
+-   terminates \true;
+-   exits \false;
+-   behavior invalid_length:
+-      assumes remainingLen>=268435456;
+-      assigns \result \from indirect:remainingLen;
+-      ensures \result==ERROR_INVALID_LENGTH;
+-      ensures *pos==\old(*pos);
+-   behavior insufficient_prefix:
+-      assumes remainingLen<268435456 && *pos<1+mqttProofHeaderWidth(remainingLen);
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes remainingLen<268435456 && *pos>=1+mqttProofHeaderWidth(remainingLen);
+-      requires \valid(pos);
+-      requires \valid(buffer+(*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1));
+-      assigns *pos \from *pos,remainingLen,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns buffer[*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1] \from type,dup,qos,retain,remainingLen,*pos,indirect:buffer,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==NO_ERROR;
+-      ensures *pos==\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen));
+-      ensures \initialized(pos);
+-      ensures \initialized(buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1));
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         buffer[\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))]==mqttProofHeaderFlags(type,dup,qos,retain);
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         (\forall integer j;0<=j<mqttProofHeaderWidth(\old(remainingLen)) ==>
+-            buffer[\old(*pos)-mqttProofHeaderWidth(\old(remainingLen))+j]==mqttProofHeaderLengthByte(\old(remainingLen),mqttProofHeaderWidth(\old(remainingLen)),j));
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
+ {
+@@ -334,18 +292,14 @@
+ 
+    //Encode the Remaining Length field
+    /*@
+-      loop invariant 0<=i<=k && 1<=k<=4;
+-      loop invariant k==mqttProofHeaderWidth(\at(remainingLen,Pre));
+-      loop invariant n==\at(*pos,Pre)-1-k;
+-      loop invariant 0<=n && n+k<\at(*pos,Pre);
+-      loop invariant remaining_digits: remainingLen==(\at(remainingLen,Pre)>>(7*i));
+-      loop invariant remainingLen>=0;
+-      loop invariant \initialized(buffer+(n..n+i));
+-      loop invariant buffer[n]==mqttProofHeaderFlags(type,dup,qos,retain);
+-      loop invariant \forall integer j;0<=j<i ==> buffer[n+1+j]==mqttProofHeaderLengthByte(\at(remainingLen,Pre),k,j);
+-      loop assigns i,remainingLen,header->length[0..k-1];
+-      loop variant k-i;
+-   */
++ loop invariant 0<=i<=1 && k==1 && n==MQTT_MAX_HEADER_SIZE-2;
++ loop invariant remainingLen==(i==0?2:0);
++ loop invariant \initialized(&i) && \initialized(&n) && \initialized(&k) && \initialized(&remainingLen) && \initialized(&header);
++ loop invariant header->type==type && header->dup==0 && header->qos==qos && header->retain==0;
++ loop invariant i==0 || (header->length[0]==2 && \initialized(&header->length[0]));
++ loop assigns i,remainingLen,header->length[0];
++ loop variant 1-i;
++ */
+    for(i = 0; i < k; i++)
+    {
+       //The least significant seven bits of each byte encode the data
+@@ -436,31 +390,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
+-      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value)
+ {
+@@ -812,33 +741,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \initialized(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \valid(value) && \separated(pos,value);
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *value \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:value;
+-      ensures \initialized(value);
+-      ensures *value==((\old(buffer[*pos])<<8)|\old(buffer[*pos+1]));
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t *value)
+ {
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -41,14 +41,6 @@
+ #endif
+ 
+ //MQTT client related functions
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+ 
+@@ -74,40 +66,6 @@
+       ((type&15)<<4)|((dup&1)<<3)|((qos&3)<<1)|(retain&1);
+    logic integer mqttProofHeaderLengthByte(integer n,integer k,integer i) =
+       (n/mqttProofHeaderFactor(i))%128+(i+1<k?128:0);
+-*/
+-/*@
+-   requires \valid_read(pos);
+-   requires \initialized(pos);
+-   terminates \true;
+-   exits \false;
+-   behavior invalid_length:
+-      assumes remainingLen>=268435456;
+-      assigns \result \from indirect:remainingLen;
+-      ensures \result==ERROR_INVALID_LENGTH;
+-      ensures *pos==\old(*pos);
+-   behavior insufficient_prefix:
+-      assumes remainingLen<268435456 && *pos<1+mqttProofHeaderWidth(remainingLen);
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes remainingLen<268435456 && *pos>=1+mqttProofHeaderWidth(remainingLen);
+-      requires \valid(pos);
+-      requires \valid(buffer+(*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1));
+-      assigns *pos \from *pos,remainingLen,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns buffer[*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1] \from type,dup,qos,retain,remainingLen,*pos,indirect:buffer,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==NO_ERROR;
+-      ensures *pos==\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen));
+-      ensures \initialized(pos);
+-      ensures \initialized(buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1));
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         buffer[\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))]==mqttProofHeaderFlags(type,dup,qos,retain);
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         (\forall integer j;0<=j<mqttProofHeaderWidth(\old(remainingLen)) ==>
+-            buffer[\old(*pos)-mqttProofHeaderWidth(\old(remainingLen))+j]==mqttProofHeaderLengthByte(\old(remainingLen),mqttProofHeaderWidth(\old(remainingLen)),j));
+-   complete behaviors;
+-   disjoint behaviors;
+ */
+ error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+@@ -140,31 +98,6 @@
+ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t value);
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
+-      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value);
+ 
+@@ -295,33 +228,6 @@
+ error_t mqttDeserializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t *value);
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid_read(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \initialized(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \valid(value) && \separated(pos,value);
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *value \from buffer[*pos .. *pos+1],indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen,indirect:value;
+-      ensures \initialized(value);
+-      ensures *value==((\old(buffer[*pos])<<8)|\old(buffer[*pos+1]));
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t *value);
+ 

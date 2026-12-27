@@ -1,0 +1,44 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -927,10 +927,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=14 ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=14 && ((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr);
++ requires context->responseAduLen>=14 && ((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 65280) >> 8))==address ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask);
++ requires context->responseAduLen>=14 && ((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 65280) >> 8))==address && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 65280) >> 8))==andMask ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->orMask);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 13],indirect:address,indirect:andMask,indirect:orMask;
++ ensures \result==(context->responseAduLen>=14 ? (((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 65280) >> 8))==address && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 65280) >> 8))==andMask && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->orMask & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->orMask & 65280) >> 8))==orMask ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseMaskWriteRegResp(ModbusClientContext *context,
+    uint16_t address, uint16_t andMask, uint16_t orMask)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -205,10 +205,15 @@
+    uint16_t address, uint_t quantity);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=14 ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=14 && ((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr);
++ requires context->responseAduLen>=14 && ((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 65280) >> 8))==address ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask);
++ requires context->responseAduLen>=14 && ((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 65280) >> 8))==address && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 65280) >> 8))==andMask ==> \initialized(&((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->orMask);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 13],indirect:address,indirect:andMask,indirect:orMask;
++ ensures \result==(context->responseAduLen>=14 ? (((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->functionCode==22 && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->referenceAddr & 65280) >> 8))==address && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->andMask & 65280) >> 8))==andMask && (((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->orMask & 255) << 8) | ((((ModbusMaskWriteRegResp *)(&context->responseAdu[7]))->orMask & 65280) >> 8))==orMask ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseMaskWriteRegResp(ModbusClientContext *context,
+    uint16_t address, uint16_t andMask, uint16_t orMask);

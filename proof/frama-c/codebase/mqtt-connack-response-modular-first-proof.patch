@@ -1,0 +1,177 @@
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -289,10 +289,71 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packet==\null || \object_pointer(context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packetPos<=SIZE_MAX-1;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> context->packetPos<=SIZE_MAX-2;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \valid(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \valid_read(context->packet+context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \initialized(context->packet+context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \separated(&context->packetPos,context->packet+context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(context->packet+(context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(context->packet+(context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \separated(&context->packetPos,context->packet+(context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(&context->callbacks.connAckCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(&context->callbacks.connAckCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> context->callbacks.connAckCallback==\null;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED ==> \valid_read(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED ==> \initialized(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED && context->packetType==MQTT_PACKET_TYPE_CONNECT ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior bad_flags:
++  assumes !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==ERROR_INVALID_PACKET;
++ behavior short_flags:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1>context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior short_code:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen && context->packetPos+2>context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+1;
++  ensures \initialized(&context->packetPos);
++  ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior refused:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]!=MQTT_CONNECT_RET_CODE_ACCEPTED;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1];
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+2;
++  ensures \initialized(&context->packetPos);
++  ensures \result==ERROR_CONNECTION_REFUSED;
++ behavior unmatched:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED && !(context->packetType==MQTT_PACKET_TYPE_CONNECT);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1];
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+2;
++  ensures \initialized(&context->packetPos);
++  ensures \result==NO_ERROR;
++ behavior received:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED && context->packetType==MQTT_PACKET_TYPE_CONNECT;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1];
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+2;
++  ensures \initialized(&context->packetPos);
++  assigns context->state \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1],indirect:context->packetType,indirect:context->callbacks.connAckCallback;
++  ensures context->state==MQTT_CLIENT_STATE_PACKET_RECEIVED;
++  ensures \initialized(&context->state);
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientProcessConnAck(MqttClientContext *context,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
+@@ -311,6 +372,9 @@
+    error = mqttDeserializeByte(context->packet, context->packetLen,
+       &context->packetPos, &connectAckFlags);
+ 
++   /*@ assert flags_status: error==(\at(context->packetPos,Pre)+1<=\at(context->packetLen,Pre)?NO_ERROR:ERROR_BUFFER_OVERFLOW); */
++   /*@ assert flags_position: error==NO_ERROR ==> context->packetPos==\at(context->packetPos,Pre)+1; */
++   /*@ assert decoded_flags: error==NO_ERROR ==> connectAckFlags==\at(context->packet[context->packetPos],Pre); */
+    //Failed to deserialize the Connect Acknowledge Flags?
+    if(error)
+    {
+@@ -321,6 +385,10 @@
+    error = mqttDeserializeByte(context->packet, context->packetLen,
+       &context->packetPos, &connectReturnCode);
+ 
++   /*@ assert code_status: error==(\at(context->packetPos,Pre)+2<=\at(context->packetLen,Pre)?NO_ERROR:ERROR_BUFFER_OVERFLOW); */
++   /*@ assert code_position: error==NO_ERROR ==> context->packetPos==\at(context->packetPos,Pre)+2; */
++   /*@ assert failed_code_position: error!=NO_ERROR ==> context->packetPos==\at(context->packetPos,Pre)+1; */
++   /*@ assert decoded_code: error==NO_ERROR ==> connectReturnCode==\at(context->packet[context->packetPos+1],Pre); */
+    //Failed to deserialize the Connect Return Code?
+    if(error)
+    {
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -57,10 +57,71 @@
+ error_t mqttClientProcessPacket(MqttClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetLen);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \valid_read(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> \initialized(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packet==\null || \object_pointer(context->packet);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE ==> context->packetPos<=SIZE_MAX-1;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> context->packetPos<=SIZE_MAX-2;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \valid(&context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \valid_read(context->packet+context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \initialized(context->packet+context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen ==> \separated(&context->packetPos,context->packet+context->packetPos);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(context->packet+(context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(context->packet+(context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \separated(&context->packetPos,context->packet+(context->packetPos+1));
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \valid_read(&context->callbacks.connAckCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> \initialized(&context->callbacks.connAckCallback);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen ==> context->callbacks.connAckCallback==\null;
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED ==> \valid_read(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED ==> \initialized(&context->packetType);
++ requires dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED && context->packetType==MQTT_PACKET_TYPE_CONNECT ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior bad_flags:
++  assumes !(dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain;
++  ensures \result==ERROR_INVALID_PACKET;
++ behavior short_flags:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1>context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior short_code:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+1<=context->packetLen && context->packetPos+2>context->packetLen;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+1;
++  ensures \initialized(&context->packetPos);
++  ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior refused:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]!=MQTT_CONNECT_RET_CODE_ACCEPTED;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1];
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+2;
++  ensures \initialized(&context->packetPos);
++  ensures \result==ERROR_CONNECTION_REFUSED;
++ behavior unmatched:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED && !(context->packetType==MQTT_PACKET_TYPE_CONNECT);
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1];
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+2;
++  ensures \initialized(&context->packetPos);
++  ensures \result==NO_ERROR;
++ behavior received:
++  assumes dup==FALSE && qos==MQTT_QOS_LEVEL_0 && retain==FALSE && context->packetPos+2<=context->packetLen && context->packet[context->packetPos+1]==MQTT_CONNECT_RET_CODE_ACCEPTED && context->packetType==MQTT_PACKET_TYPE_CONNECT;
++  assigns \result \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1];
++  assigns context->packetPos \from context->packetPos,indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen;
++  ensures context->packetPos==\old(context->packetPos)+2;
++  ensures \initialized(&context->packetPos);
++  assigns context->state \from indirect:dup,indirect:qos,indirect:retain,indirect:context,indirect:context->packetPos,indirect:context->packetLen,indirect:context->packet,indirect:context->packet[context->packetPos+1],indirect:context->packetType,indirect:context->callbacks.connAckCallback;
++  ensures context->state==MQTT_CLIENT_STATE_PACKET_RECEIVED;
++  ensures \initialized(&context->state);
++  ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientProcessConnAck(MqttClientContext *context,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);

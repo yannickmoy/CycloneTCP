@@ -1,0 +1,116 @@
+--- a/core/socket.c
++++ b/core/socket.c
+@@ -2538,10 +2538,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires socket==\null;
++ terminates \true; exits \false;
++ assigns \nothing;
+ */
+ void socketClose(Socket *socket)
+ {
+--- a/core/socket.h
++++ b/core/socket.h
+@@ -764,11 +764,11 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t socketShutdown(Socket *socket, uint_t how);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++/* Actual helper body is analyzed. */
++/*@
++ requires socket==\null;
++ terminates \true; exits \false;
++ assigns \nothing;
+ */
+ void socketClose(Socket *socket);
+ 
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -391,10 +391,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null ==> \valid_read(context) && \initialized(&context->running);
++ requires context!=\null && context->running!=0 ==> \valid(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ requires context!=\null && context->running!=0 ==> (\forall integer j;0<=j<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[j].state) && context->connection[j].state==MODBUS_CONNECTION_STATE_CLOSED);
++ terminates \true; exits \false;
++ ensures context!=\null ==> context->running==\old(context->running) && \initialized(&context->running);
++ behavior invalid:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null && context->running==0;
++ assigns \result \from indirect:context,indirect:context->running;
++ ensures \result==NO_ERROR;
++ behavior active:
++ assumes context!=\null && context->running!=0;
++ assigns context->socket,\result \from indirect:context,indirect:context->running,indirect:context->socket,indirect:context->connection[0 .. MODBUS_SERVER_MAX_CONNECTIONS - 1].state;
++ ensures \result==NO_ERROR && context->socket==\null && \initialized(&context->socket);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerStop(ModbusServerContext *context)
+ {
+@@ -426,11 +440,20 @@
+ #endif
+ 
+       //Loop through the connection table
++      /*@
++      loop invariant 0<=i<=MODBUS_SERVER_MAX_CONNECTIONS;
++      loop invariant context->running==\at(context->running,Pre) && context->running!=0;
++      loop invariant context->socket==\null;
++      loop invariant \forall integer j;0<=j<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[j].state) && context->connection[j].state==MODBUS_CONNECTION_STATE_CLOSED;
++      loop assigns i;
++      loop variant MODBUS_SERVER_MAX_CONNECTIONS-i;
++      */
+       for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
+       {
+          //Check the state of the current connection
+          if(context->connection[i].state != MODBUS_CONNECTION_STATE_CLOSED)
+          {
++            /*@ assert excluded_active_connection: \false; */
+             //Close client connection
+             modbusServerCloseConnection(&context->connection[i]);
+          }
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -422,6 +422,26 @@
+    const ModbusServerSettings *settings);
+ 
+ error_t modbusServerStart(ModbusServerContext *context);
++/*@
++ requires context!=\null ==> \valid_read(context) && \initialized(&context->running);
++ requires context!=\null && context->running!=0 ==> \valid(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ requires context!=\null && context->running!=0 ==> (\forall integer j;0<=j<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[j].state) && context->connection[j].state==MODBUS_CONNECTION_STATE_CLOSED);
++ terminates \true; exits \false;
++ ensures context!=\null ==> context->running==\old(context->running) && \initialized(&context->running);
++ behavior invalid:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null && context->running==0;
++ assigns \result \from indirect:context,indirect:context->running;
++ ensures \result==NO_ERROR;
++ behavior active:
++ assumes context!=\null && context->running!=0;
++ assigns context->socket,\result \from indirect:context,indirect:context->running,indirect:context->socket,indirect:context->connection[0 .. MODBUS_SERVER_MAX_CONNECTIONS - 1].state;
++ ensures \result==NO_ERROR && context->socket==\null && \initialized(&context->socket);
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusServerStop(ModbusServerContext *context);
+ 
+ void modbusServerTask(ModbusServerContext *context);

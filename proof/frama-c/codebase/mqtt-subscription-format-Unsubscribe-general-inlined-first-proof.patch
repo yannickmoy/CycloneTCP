@@ -1,0 +1,480 @@
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -194,10 +194,56 @@
+    const char_t *topic, MqttQosLevel qos);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&context->packetId) && \initialized(&context->packetId);
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(5 .. 6));
++ requires valid_read_string(topic);
++ requires \initialized(topic+(0 .. strlen(topic)));
++ requires strlen(topic)<=SIZE_MAX-9;
++ requires \separated(topic+(0 .. strlen(topic)),&context->packetId);
++ requires \separated(topic+(0 .. strlen(topic)),context->buffer+(5 .. 6));
++ requires strlen(topic)<=1015 ==> \valid(context->buffer+(7 .. 8+strlen(topic)));
++ requires strlen(topic)<=1015 ==> \object_pointer(context->buffer+9);
++ requires strlen(topic)<=1015 ==> \separated(topic+(0 .. strlen(topic)-1),context->buffer+(9 .. 8+strlen(topic)));
++ requires strlen(topic)<=1015 ==> \valid(context->buffer+(((strlen(topic) + 4)<128?3:2) .. 4));
++ requires strlen(topic)<=1015 ==> \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ behavior topic_long:
++ assumes strlen(topic)>1015;
++ assigns context->packetId \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns context->buffer[5 .. 6] \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->packetId==(\old(context->packetId)==65535?1:\old(context->packetId)+1);
++ ensures \initialized(&context->packetId);
++ ensures context->buffer[5]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)/256) && context->buffer[6]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)%256);
++ ensures \initialized(context->buffer+(5 .. 6));
++ ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior ready:
++ assumes strlen(topic)<=1015;
++ assigns context->packetId \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns context->buffer[5 .. 6] \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->packetId==(\old(context->packetId)==65535?1:\old(context->packetId)+1);
++ ensures \initialized(&context->packetId);
++ ensures context->buffer[5]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)/256) && context->buffer[6]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)%256);
++ ensures \initialized(context->buffer+(5 .. 6));
++ assigns context->buffer[7 .. 8] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ assigns context->buffer[9 .. 8+strlen(topic)] \from topic[0 .. strlen(topic)-1],topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->buffer[7]==\old(strlen(topic))/256 && context->buffer[8]==\old(strlen(topic))%256;
++ ensures \forall integer k;0<=k<\old(strlen(topic)) ==> context->buffer[9+k]==(topic+k==(char*)&context->buffer[7]?\old(strlen(topic))/256:topic+k==(char*)&context->buffer[8]?\old(strlen(topic))%256:(uint8_t)\old(topic[k]));
++ ensures \initialized(context->buffer+(7 .. 8+\old(strlen(topic))));
++ assigns context->buffer[((strlen(topic) + 4)<128?3:2) .. 4] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ assigns context->packet \from context,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ assigns context->packetLen \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->packet==context->buffer+((\old(strlen(topic)) + 4)<128?3:2) && context->packetLen==\old(strlen(topic)) + 9 - ((\old(strlen(topic)) + 4)<128?3:2);
++ ensures context->buffer[((\old(strlen(topic)) + 4)<128?3:2)]==162;
++ ensures context->buffer[((\old(strlen(topic)) + 4)<128?3:2)+1]==(\old(strlen(topic)) + 4)%128+((\old(strlen(topic)) + 4)>=128?128:0);
++ ensures (\old(strlen(topic)) + 4)>=128 ==> context->buffer[4]==(\old(strlen(topic)) + 4)/128;
++ ensures \initialized(context->buffer+(((\old(strlen(topic)) + 4)<128?3:2) .. 4)) && \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
+    const char_t *topic);
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -75,152 +75,15 @@
+    logic integer mqttProofHeaderLengthByte(integer n,integer k,integer i) =
+       (n/mqttProofHeaderFactor(i))%128+(i+1<k?128:0);
+ */
+-/*@
+-   requires \valid_read(pos);
+-   requires \initialized(pos);
+-   terminates \true;
+-   exits \false;
+-   behavior invalid_length:
+-      assumes remainingLen>=268435456;
+-      assigns \result \from indirect:remainingLen;
+-      ensures \result==ERROR_INVALID_LENGTH;
+-      ensures *pos==\old(*pos);
+-   behavior insufficient_prefix:
+-      assumes remainingLen<268435456 && *pos<1+mqttProofHeaderWidth(remainingLen);
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes remainingLen<268435456 && *pos>=1+mqttProofHeaderWidth(remainingLen);
+-      requires \valid(pos);
+-      requires \valid(buffer+(*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1));
+-      assigns *pos \from *pos,remainingLen,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns buffer[*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1] \from type,dup,qos,retain,remainingLen,*pos,indirect:buffer,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==NO_ERROR;
+-      ensures *pos==\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen));
+-      ensures \initialized(pos);
+-      ensures \initialized(buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1));
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         buffer[\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))]==mqttProofHeaderFlags(type,dup,qos,retain);
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         (\forall integer j;0<=j<mqttProofHeaderWidth(\old(remainingLen)) ==>
+-            buffer[\old(*pos)-mqttProofHeaderWidth(\old(remainingLen))+j]==mqttProofHeaderLengthByte(\old(remainingLen),mqttProofHeaderWidth(\old(remainingLen)),j));
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen);
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-1;
+-   requires *pos+1<=bufferLen ==> \valid(buffer+(*pos .. *pos+0));
+-   requires *pos+1<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+0));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+1>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+1<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+0] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+0));
+-      ensures buffer[\old(*pos)]==value;
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+1;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t value);
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
+-      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value);
+ 
+-/*@
+-   requires \valid_read(pos);
+-   requires \initialized(pos);
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
+-         (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
+-         (\forall integer k; 0<=k<stringLen &&
+-         (const char *)string+k != (char *)buffer+*pos &&
+-         (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
+-         \initialized((const char *)string+k)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
+-         buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes (size_t)(*pos+2+stringLen) > bufferLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+-      ensures \result == ERROR_BUFFER_OVERFLOW;
+-      ensures *pos == \old(*pos);
+-   behavior success:
+-      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
+-      assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+-      assigns buffer[*pos],buffer[(size_t)(*pos+1)],
+-         buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
+-         \from ((char *)string)[0 .. stringLen-1],*pos,stringLen,
+-         indirect:buffer,indirect:pos,indirect:*pos,indirect:string,indirect:stringLen,indirect:bufferLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+-      ensures \result == NO_ERROR;
+-      ensures *pos == (size_t)(\old(*pos)+2+stringLen);
+-      ensures \initialized(pos);
+-      ensures \initialized(buffer+\old(*pos));
+-      ensures \initialized(buffer+(size_t)(\old(*pos)+1));
+-      ensures \initialized(buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1));
+-      ensures \separated(pos,buffer+\old(*pos)) &&
+-         \separated(buffer+\old(*pos),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+-         buffer[\old(*pos)] == ((stringLen>>8)&255);
+-      ensures \separated(pos,buffer+(size_t)(\old(*pos)+1)) &&
+-         \separated(buffer+(size_t)(\old(*pos)+1),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+-         buffer[(size_t)(\old(*pos)+1)] == (stringLen&255);
+-      ensures \separated(pos,buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+-         (\forall integer k;0<=k<stringLen ==>
+-          buffer[(size_t)(\old(*pos)+2)+k] ==
+-          ((const char *)string+k == (char *)buffer+\old(*pos) ? ((stringLen>>8)&255) :
+-           (const char *)string+k == (char *)buffer+(size_t)(\old(*pos)+1) ? (stringLen&255) :
+-           \old(((const unsigned char *)string)[k])));
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, const void *string, size_t stringLen);
+ 
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -1625,10 +1625,56 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&context->packetId) && \initialized(&context->packetId);
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(5 .. 6));
++ requires valid_read_string(topic);
++ requires \initialized(topic+(0 .. strlen(topic)));
++ requires strlen(topic)<=SIZE_MAX-9;
++ requires \separated(topic+(0 .. strlen(topic)),&context->packetId);
++ requires \separated(topic+(0 .. strlen(topic)),context->buffer+(5 .. 6));
++ requires strlen(topic)<=1015 ==> \valid(context->buffer+(7 .. 8+strlen(topic)));
++ requires strlen(topic)<=1015 ==> \object_pointer(context->buffer+9);
++ requires strlen(topic)<=1015 ==> \separated(topic+(0 .. strlen(topic)-1),context->buffer+(9 .. 8+strlen(topic)));
++ requires strlen(topic)<=1015 ==> \valid(context->buffer+(((strlen(topic) + 4)<128?3:2) .. 4));
++ requires strlen(topic)<=1015 ==> \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ behavior topic_long:
++ assumes strlen(topic)>1015;
++ assigns context->packetId \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns context->buffer[5 .. 6] \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->packetId==(\old(context->packetId)==65535?1:\old(context->packetId)+1);
++ ensures \initialized(&context->packetId);
++ ensures context->buffer[5]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)/256) && context->buffer[6]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)%256);
++ ensures \initialized(context->buffer+(5 .. 6));
++ ensures \result==ERROR_BUFFER_OVERFLOW;
++ behavior ready:
++ assumes strlen(topic)<=1015;
++ assigns context->packetId \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns context->buffer[5 .. 6] \from context->packetId,indirect:context->packetId,indirect:context;
++ assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->packetId==(\old(context->packetId)==65535?1:\old(context->packetId)+1);
++ ensures \initialized(&context->packetId);
++ ensures context->buffer[5]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)/256) && context->buffer[6]==((\old(context->packetId)==65535?1:\old(context->packetId)+1)%256);
++ ensures \initialized(context->buffer+(5 .. 6));
++ assigns context->buffer[7 .. 8] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ assigns context->buffer[9 .. 8+strlen(topic)] \from topic[0 .. strlen(topic)-1],topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->buffer[7]==\old(strlen(topic))/256 && context->buffer[8]==\old(strlen(topic))%256;
++ ensures \forall integer k;0<=k<\old(strlen(topic)) ==> context->buffer[9+k]==(topic+k==(char*)&context->buffer[7]?\old(strlen(topic))/256:topic+k==(char*)&context->buffer[8]?\old(strlen(topic))%256:(uint8_t)\old(topic[k]));
++ ensures \initialized(context->buffer+(7 .. 8+\old(strlen(topic))));
++ assigns context->buffer[((strlen(topic) + 4)<128?3:2) .. 4] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ assigns context->packet \from context,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ assigns context->packetLen \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++ ensures context->packet==context->buffer+((\old(strlen(topic)) + 4)<128?3:2) && context->packetLen==\old(strlen(topic)) + 9 - ((\old(strlen(topic)) + 4)<128?3:2);
++ ensures context->buffer[((\old(strlen(topic)) + 4)<128?3:2)]==162;
++ ensures context->buffer[((\old(strlen(topic)) + 4)<128?3:2)+1]==(\old(strlen(topic)) + 4)%128+((\old(strlen(topic)) + 4)>=128?128:0);
++ ensures (\old(strlen(topic)) + 4)>=128 ==> context->buffer[4]==(\old(strlen(topic)) + 4)/128;
++ ensures \initialized(context->buffer+(((\old(strlen(topic)) + 4)<128?3:2) .. 4)) && \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \result==NO_ERROR;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
+    const char_t *topic)
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -247,40 +247,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid_read(pos);
+-   requires \initialized(pos);
+-   terminates \true;
+-   exits \false;
+-   behavior invalid_length:
+-      assumes remainingLen>=268435456;
+-      assigns \result \from indirect:remainingLen;
+-      ensures \result==ERROR_INVALID_LENGTH;
+-      ensures *pos==\old(*pos);
+-   behavior insufficient_prefix:
+-      assumes remainingLen<268435456 && *pos<1+mqttProofHeaderWidth(remainingLen);
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes remainingLen<268435456 && *pos>=1+mqttProofHeaderWidth(remainingLen);
+-      requires \valid(pos);
+-      requires \valid(buffer+(*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1));
+-      assigns *pos \from *pos,remainingLen,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns buffer[*pos-1-mqttProofHeaderWidth(remainingLen)..*pos-1] \from type,dup,qos,retain,remainingLen,*pos,indirect:buffer,indirect:pos,indirect:*pos,indirect:remainingLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:remainingLen;
+-      ensures \result==NO_ERROR;
+-      ensures *pos==\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen));
+-      ensures \initialized(pos);
+-      ensures \initialized(buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1));
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         buffer[\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))]==mqttProofHeaderFlags(type,dup,qos,retain);
+-      ensures \separated(pos,buffer+(\old(*pos)-1-mqttProofHeaderWidth(\old(remainingLen))..\old(*pos)-1)) ==>
+-         (\forall integer j;0<=j<mqttProofHeaderWidth(\old(remainingLen)) ==>
+-            buffer[\old(*pos)-mqttProofHeaderWidth(\old(remainingLen))+j]==mqttProofHeaderLengthByte(\old(remainingLen),mqttProofHeaderWidth(\old(remainingLen)),j));
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeHeader(uint8_t *buffer, size_t *pos, MqttPacketType type,
+    bool_t dup, MqttQosLevel qos, bool_t retain, size_t remainingLen)
+ {
+@@ -333,19 +299,18 @@
+    header->retain = retain;
+ 
+    //Encode the Remaining Length field
+-   /*@
+-      loop invariant 0<=i<=k && 1<=k<=4;
+-      loop invariant k==mqttProofHeaderWidth(\at(remainingLen,Pre));
+-      loop invariant n==\at(*pos,Pre)-1-k;
+-      loop invariant 0<=n && n+k<\at(*pos,Pre);
+-      loop invariant remaining_digits: remainingLen==(\at(remainingLen,Pre)>>(7*i));
+-      loop invariant remainingLen>=0;
+-      loop invariant \initialized(buffer+(n..n+i));
+-      loop invariant buffer[n]==mqttProofHeaderFlags(type,dup,qos,retain);
+-      loop invariant \forall integer j;0<=j<i ==> buffer[n+1+j]==mqttProofHeaderLengthByte(\at(remainingLen,Pre),k,j);
+-      loop assigns i,remainingLen,header->length[0..k-1];
+-      loop variant k-i;
+-   */
++   /*@ ghost const size_t mqttProofHeaderInitialLength = remainingLen; */
++ /*@
++ loop invariant 0<=i<=k && 1<=k<=2;
++ loop invariant k==(mqttProofHeaderInitialLength<128?1:2) && n==4-k;
++ loop invariant remainingLen==(i==0?mqttProofHeaderInitialLength:i==1?mqttProofHeaderInitialLength/128:0);
++ loop invariant \initialized(&i) && \initialized(&n) && \initialized(&k) && \initialized(&remainingLen) && \initialized(&header) && \initialized(&mqttProofHeaderInitialLength);
++ loop invariant header->type==type && header->dup==0 && header->qos==1 && header->retain==0;
++ loop invariant i<1 || (header->length[0]==mqttProofHeaderInitialLength%128+(k==2?128:0) && \initialized(&header->length[0]));
++ loop invariant i<2 || (header->length[1]==mqttProofHeaderInitialLength/128 && \initialized(&header->length[1]));
++ loop assigns i,remainingLen,header->length[0 .. k-1];
++ loop variant k-i;
++ */
+    for(i = 0; i < k; i++)
+    {
+       //The least significant seven bits of each byte encode the data
+@@ -377,31 +342,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-1;
+-   requires *pos+1<=bufferLen ==> \valid(buffer+(*pos .. *pos+0));
+-   requires *pos+1<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+0));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+1>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+1<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+0] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+0));
+-      ensures buffer[\old(*pos)]==value;
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+1;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint8_t value)
+ {
+@@ -436,31 +376,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(pos) && \initialized(pos);
+-   requires *pos <= SIZE_MAX-2;
+-   requires *pos+2<=bufferLen ==> \valid(buffer+(*pos .. *pos+1));
+-   requires *pos+2<=bufferLen ==> \separated(pos,buffer+(*pos .. *pos+1));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes *pos+2>bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      ensures \result==ERROR_BUFFER_OVERFLOW;
+-      ensures *pos==\old(*pos);
+-   behavior success:
+-      assumes *pos+2<=bufferLen;
+-      assigns \result \from indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns *pos \from *pos,indirect:*pos,indirect:pos,indirect:bufferLen;
+-      assigns buffer[*pos .. *pos+1] \from value,indirect:buffer,indirect:pos,indirect:*pos,indirect:bufferLen;
+-      ensures \initialized(buffer+(\old(*pos) .. \old(*pos)+1));
+-      ensures buffer[\old(*pos)]==((value>>8)&255) && buffer[\old(*pos)+1]==(value&255);
+-      ensures \result==NO_ERROR;
+-      ensures \initialized(pos);
+-      ensures *pos==\old(*pos)+2;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, uint16_t value)
+ {
+@@ -497,59 +412,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid_read(pos);
+-   requires \initialized(pos);
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
+-         (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
+-         (\forall integer k; 0<=k<stringLen &&
+-         (const char *)string+k != (char *)buffer+*pos &&
+-         (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
+-         \initialized((const char *)string+k)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
+-         buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
+-   terminates \true;
+-   exits \false;
+-   behavior insufficient:
+-      assumes (size_t)(*pos+2+stringLen) > bufferLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+-      ensures \result == ERROR_BUFFER_OVERFLOW;
+-      ensures *pos == \old(*pos);
+-   behavior success:
+-      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
+-      assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+-      assigns buffer[*pos],buffer[(size_t)(*pos+1)],
+-         buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
+-         \from ((char *)string)[0 .. stringLen-1],*pos,stringLen,
+-         indirect:buffer,indirect:pos,indirect:*pos,indirect:string,indirect:stringLen,indirect:bufferLen;
+-      assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+-      ensures \result == NO_ERROR;
+-      ensures *pos == (size_t)(\old(*pos)+2+stringLen);
+-      ensures \initialized(pos);
+-      ensures \initialized(buffer+\old(*pos));
+-      ensures \initialized(buffer+(size_t)(\old(*pos)+1));
+-      ensures \initialized(buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1));
+-      ensures \separated(pos,buffer+\old(*pos)) &&
+-         \separated(buffer+\old(*pos),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+-         buffer[\old(*pos)] == ((stringLen>>8)&255);
+-      ensures \separated(pos,buffer+(size_t)(\old(*pos)+1)) &&
+-         \separated(buffer+(size_t)(\old(*pos)+1),buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+-         buffer[(size_t)(\old(*pos)+1)] == (stringLen&255);
+-      ensures \separated(pos,buffer+((size_t)(\old(*pos)+2) .. (size_t)(\old(*pos)+2)+(integer)stringLen-1)) ==>
+-         (\forall integer k;0<=k<stringLen ==>
+-          buffer[(size_t)(\old(*pos)+2)+k] ==
+-          ((const char *)string+k == (char *)buffer+\old(*pos) ? ((stringLen>>8)&255) :
+-           (const char *)string+k == (char *)buffer+(size_t)(\old(*pos)+1) ? (stringLen&255) :
+-           \old(((const unsigned char *)string)[k])));
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
+    size_t *pos, const void *string, size_t stringLen)
+ {

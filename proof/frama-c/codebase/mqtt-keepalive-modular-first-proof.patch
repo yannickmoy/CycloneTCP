@@ -1,0 +1,152 @@
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -203,10 +203,21 @@
+    const char_t *topic);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==192 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==0;
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
+ */
+ error_t mqttClientFormatPingReq(MqttClientContext *context);
+ /*@
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -60,10 +60,41 @@
+ */
+ error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->state) && \initialized(&context->state);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) ==> \valid_read(&context->settings.keepAlive) && \initialized(&context->settings.keepAlive);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid_read(&context->keepAliveTimestamp) && \initialized(&context->keepAliveTimestamp);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \initialized(&systemTicks);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \object_pointer(&context->buffer[0]);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(context->buffer+(3 .. 4)) && \initialized(context->buffer+(3 .. 4));
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->state) && \initialized(&context->state);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->packet) && \initialized(&context->packet);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->packetLen) && \initialized(&context->packetLen);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->packetPos) && \initialized(&context->packetPos);
++ terminates \true;
++ exits \false;
++ behavior inactive:
++ assumes !((context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0);
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ behavior enabled:
++ assumes (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0;
++ assigns \result \from \nothing;
++ assigns context->state \from context->state,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ assigns context->packet \from context->packet,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks,context;
++ assigns context->packetLen \from context->packetLen,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ assigns context->packetPos \from context->packetPos,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ assigns context->buffer[3 .. 4] \from context->buffer[3 .. 4],indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ ensures \result==NO_ERROR;
++ ensures context->state==\old(context->state) || context->state==MQTT_CLIENT_STATE_SENDING_PACKET;
++ ensures context->state==MQTT_CLIENT_STATE_SENDING_PACKET ==> context->packet==context->buffer+3 && context->packetLen==2 && context->packetPos==0 && context->buffer[3]==192 && context->buffer[4]==0;
++ ensures context->state==\old(context->state) ==> context->packet==\old(context->packet) && context->packetLen==\old(context->packetLen) && context->packetPos==\old(context->packetPos) && context->buffer[3]==\old(context->buffer[3]) && context->buffer[4]==\old(context->buffer[4]);
++ ensures \initialized(&context->state);
++ ensures \initialized(&context->packet);
++ ensures \initialized(&context->packetLen);
++ ensures \initialized(&context->packetPos);
++ ensures \initialized(context->buffer+(3 .. 4));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientCheckKeepAlive(MqttClientContext *context);
+ 
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -1703,10 +1703,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==192 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==0;
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
+ */
+ error_t mqttClientFormatPingReq(MqttClientContext *context)
+ {
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -177,10 +177,41 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->state) && \initialized(&context->state);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) ==> \valid_read(&context->settings.keepAlive) && \initialized(&context->settings.keepAlive);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid_read(&context->keepAliveTimestamp) && \initialized(&context->keepAliveTimestamp);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \initialized(&systemTicks);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \object_pointer(&context->buffer[0]);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(context->buffer+(3 .. 4)) && \initialized(context->buffer+(3 .. 4));
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->state) && \initialized(&context->state);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->packet) && \initialized(&context->packet);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->packetLen) && \initialized(&context->packetLen);
++ requires (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0 ==> \valid(&context->packetPos) && \initialized(&context->packetPos);
++ terminates \true;
++ exits \false;
++ behavior inactive:
++ assumes !((context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0);
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ behavior enabled:
++ assumes (context->state==MQTT_CLIENT_STATE_IDLE || context->state==MQTT_CLIENT_STATE_PACKET_SENT) && context->settings.keepAlive!=0;
++ assigns \result \from \nothing;
++ assigns context->state \from context->state,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ assigns context->packet \from context->packet,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks,context;
++ assigns context->packetLen \from context->packetLen,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ assigns context->packetPos \from context->packetPos,indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ assigns context->buffer[3 .. 4] \from context->buffer[3 .. 4],indirect:context,indirect:context->state,indirect:context->settings.keepAlive,indirect:context->keepAliveTimestamp,indirect:systemTicks;
++ ensures \result==NO_ERROR;
++ ensures context->state==\old(context->state) || context->state==MQTT_CLIENT_STATE_SENDING_PACKET;
++ ensures context->state==MQTT_CLIENT_STATE_SENDING_PACKET ==> context->packet==context->buffer+3 && context->packetLen==2 && context->packetPos==0 && context->buffer[3]==192 && context->buffer[4]==0;
++ ensures context->state==\old(context->state) ==> context->packet==\old(context->packet) && context->packetLen==\old(context->packetLen) && context->packetPos==\old(context->packetPos) && context->buffer[3]==\old(context->buffer[3]) && context->buffer[4]==\old(context->buffer[4]);
++ ensures \initialized(&context->state);
++ ensures \initialized(&context->packet);
++ ensures \initialized(&context->packetLen);
++ ensures \initialized(&context->packetPos);
++ ensures \initialized(context->buffer+(3 .. 4));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientCheckKeepAlive(MqttClientContext *context)
+ {

@@ -1,0 +1,106 @@
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -633,10 +633,39 @@
+    uint16_t *packetId);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && publishInfo!=\null) ==> \valid_read(&publishInfo->topicName) && \initialized(&publishInfo->topicName);
++ requires (context!=\null && publishInfo!=\null) ==> publishInfo->topicName==\null || \object_pointer(publishInfo->topicName);
++ requires (context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) ==> \valid_read(&publishInfo->payload) && \initialized(&publishInfo->payload);
++ requires (context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) ==> publishInfo->payload==\null || \object_pointer((const char*)publishInfo->payload);
++ requires (context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload==\null) ==> \valid_read(&publishInfo->payloadLen) && \initialized(&publishInfo->payloadLen);
++ requires ((context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) && (publishInfo->payload!=\null || publishInfo->payloadLen==0)) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires ((context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) && (publishInfo->payload!=\null || publishInfo->payloadLen==0)) ==> (context->state!=3 && context->state!=4 && context->state!=5 && context->state!=6 && context->state!=8 && context->state!=9);
++ terminates \true;
++ exits \false;
++ behavior null_args:
++ assumes context==\null || publishInfo==\null;
++ assigns \result \from indirect:context,indirect:publishInfo;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior null_topic:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName==\null;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior null_payload:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload==\null && publishInfo->payloadLen!=0;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName,indirect:publishInfo->payload,indirect:publishInfo->payloadLen;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive_pointer:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload!=\null;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName,indirect:publishInfo->payload,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ behavior inactive_empty:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload==\null && publishInfo->payloadLen==0;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName,indirect:publishInfo->payload,indirect:publishInfo->payloadLen,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientPublishEx(MqttClientContext *context,
+    MqttPublishInfo *publishInfo);
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -950,10 +950,39 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && publishInfo!=\null) ==> \valid_read(&publishInfo->topicName) && \initialized(&publishInfo->topicName);
++ requires (context!=\null && publishInfo!=\null) ==> publishInfo->topicName==\null || \object_pointer(publishInfo->topicName);
++ requires (context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) ==> \valid_read(&publishInfo->payload) && \initialized(&publishInfo->payload);
++ requires (context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) ==> publishInfo->payload==\null || \object_pointer((const char*)publishInfo->payload);
++ requires (context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload==\null) ==> \valid_read(&publishInfo->payloadLen) && \initialized(&publishInfo->payloadLen);
++ requires ((context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) && (publishInfo->payload!=\null || publishInfo->payloadLen==0)) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires ((context!=\null && publishInfo!=\null && publishInfo->topicName!=\null) && (publishInfo->payload!=\null || publishInfo->payloadLen==0)) ==> (context->state!=3 && context->state!=4 && context->state!=5 && context->state!=6 && context->state!=8 && context->state!=9);
++ terminates \true;
++ exits \false;
++ behavior null_args:
++ assumes context==\null || publishInfo==\null;
++ assigns \result \from indirect:context,indirect:publishInfo;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior null_topic:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName==\null;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior null_payload:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload==\null && publishInfo->payloadLen!=0;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName,indirect:publishInfo->payload,indirect:publishInfo->payloadLen;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive_pointer:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload!=\null;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName,indirect:publishInfo->payload,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ behavior inactive_empty:
++ assumes context!=\null && publishInfo!=\null && publishInfo->topicName!=\null && publishInfo->payload==\null && publishInfo->payloadLen==0;
++ assigns \result \from indirect:context,indirect:publishInfo,indirect:publishInfo->topicName,indirect:publishInfo->payload,indirect:publishInfo->payloadLen,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientPublishEx(MqttClientContext *context,
+    MqttPublishInfo *publishInfo)
+@@ -981,6 +1010,13 @@
+    error = NO_ERROR;
+ 
+    //Send PUBLISH packet and wait for PUBACK/PUBCOMP packet to be received
++   /*@
++ loop invariant context->state!=3 && context->state!=4 && context->state!=5 && context->state!=6 && context->state!=8 && context->state!=9;
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop assigns error;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Check current state

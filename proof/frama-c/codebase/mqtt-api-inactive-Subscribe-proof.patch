@@ -1,0 +1,70 @@
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -642,10 +642,21 @@
+    MqttPublishInfo *publishInfo);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && topic!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && topic!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=6 && context->state!=8 && context->state!=9);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes context==\null || topic==\null;
++ assigns \result \from indirect:context,indirect:topic;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null && topic!=\null;
++ assigns \result \from indirect:context,indirect:topic,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientSubscribe(MqttClientContext *context, const char_t *topic,
+    MqttQosLevel qos, uint16_t *packetId);
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -1189,10 +1189,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && topic!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && topic!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=6 && context->state!=8 && context->state!=9);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes context==\null || topic==\null;
++ assigns \result \from indirect:context,indirect:topic;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior inactive:
++ assumes context!=\null && topic!=\null;
++ assigns \result \from indirect:context,indirect:topic,indirect:context->state;
++ ensures \result==ERROR_NOT_CONNECTED;
++ ensures context->state==\old(context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientSubscribe(MqttClientContext *context, const char_t *topic,
+    MqttQosLevel qos, uint16_t *packetId)
+@@ -1209,6 +1220,13 @@
+    error = NO_ERROR;
+ 
+    //Send SUBSCRIBE packet and wait for SUBACK packet to be received
++   /*@
++ loop invariant context->state!=3 && context->state!=4 && context->state!=6 && context->state!=8 && context->state!=9;
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_NOT_CONNECTED;
++ loop assigns error;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Check current state

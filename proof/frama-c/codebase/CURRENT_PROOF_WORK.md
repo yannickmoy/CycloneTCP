@@ -352,9 +352,245 @@ User objective: continue investigating unproved functions. This is a recovery in
 
 [UDP/raw event updates](DATAGRAM_EVENTS.md): 56/56 each including 35 RTE each; full caller 6/6, 14 assertions, 48 target preconditions, two From clauses; 524290 native calls. Zero-mask scope only, production unchanged.
 
+[Socket event registration](SOCKET_REGISTER_EVENTS.md): 94/94 silent-scope goals, fresh locks12/12, exact reused event helpers191+112, full caller19/19 with six From clauses,851970registrations+786432NULL nativecalls. Active signaling remains open; production unchanged.
+
+[TCP dynamic port](TCP_DYNAMIC_PORT.md):119/119actual-body bounds/termination/frame goals,146/146actual helpers,fullcaller36/36,fourFrom,196610native selections+3145728lookups. Modular42/43; universal availability and standard integration open. Production unchanged.
+
+[UDP dynamic port](UDP_DYNAMIC_PORT.md):121/121wrapper bounds/termination/frame goals,bit118/118,lookup52/53function-pointer model open,fullcaller50/50,fiveFrom,262146native selections+9437184lookups. Production unchanged.
+
+[Multicast lookup](MULTICAST_LOOKUP.md):71/71wrapper goals,helper31/35IPv6/memcmp bridge open,partitioned twoFromValid,1048581nativecalls including131072queryaliases. Full caller/model qualification remains open; production unchanged.
+
+[Initializer memory effects](NET_INIT_RAND.md):147/161independent including68/71RTE,actual bit118/118,fullcaller29/29withfourFrom,12293nativecalls. Copy/union/init model gaps remain; production unchanged.
+
+[Seed wrapper](NET_SEED_RAND.md):63/63general wrapper,59/59invalid scope,fullgeneralcaller70/70eightFrom,invalidcaller4/4oneFrom,219650nativecalls including13824overlaps. Initializer147/161 remains open; production unchanged.
+
+[No-RTOS stack start](NET_START.md): reviewed29/29independent11RTE,actualbackend2/2,fullcompanion6/6fourFrom,655363nativewrapper+327681backendcalls. Standardcaller23Valid1Dead remains labeledunproved; executableCunchanged.
+
+[CoAP request-state transitions](COAP_REQUEST_STATE.md):57/57NULLcallback,56/57noninvokinglivecallback(function-pointermodelopen);fullcallers34/34and35/35,fourFromeach;541186scopednative+7680callbackdiagnostics. Productionunchanged.
+
+[WebSocket timeout propagation](WEBSOCKET_TIMEOUT.md): reviewed24/24wrapper,20/20sockethelper plus12locks;fullcaller16/16fiveFrom;524290nativewrapper+262145directsocketcalls. Productionannotationsandcanonicalcallersintegrated; executableCunchanged.
+
+[DNS-SD instance naming](DNS_SD_INSTANCE_NAME.md): real atoi range defect on repeated rename; general76/90,no-suffix80/95,both35/38RTE;697328defined native calls and guarded diagnostics. Library representability requirement missing; production unchanged.
+
+[HTTP Transfer-Encoding](HTTP_TRANSFER_ENCODING.md): safety16/16all2RTE,fullcaller6/6;exactgeneral17/23,writable19/23;252987nativecalls. Comparison semantics and bounded From remain open; production unchanged.
+
+[HTTP Content-Length](HTTP_CONTENT_LENGTH.md): general24/29,bypass30/30all7RTE;fullbypass11/11oneFrom;528910nativecalls including4096aliases. Conversion/end-pointer model remains open; production unchanged.
+
+[MQTT empty packets](MQTT_EMPTY_PACKETS.md): actual85/102each including48/58RTE;fullcaller12/12eight assertions;262146nativewrapper+131074helpercalls. Packed-header/byte dependencies remain open; production unchanged.
+
+[TFTP ACK transitions](TFTP_ACK.md): reviewed74/74plusactualhelper2/2;actualbody78/78all32RTE;fullcaller4/4fiveFrom;1310723nativehandler+65536helpercalls. Productionannotationsandcanonicalcallerintegrated; executableCunchanged.
+
+[TFTP ERROR processing](TFTP_ERROR.md): reviewed19/19all11RTE;guardcaller4/4oneFrom,canonical17Valid2Dead;tailcaller supplemental withmodelwarnings;1376259nativecalls. Productionannotationsintegrated, executableCunchanged.
+
+[Modbus MBAP parsing](MODBUS_MBAP.md): client38/48/server44/59general, packed-headermodelopen;short31/31and38/38;7generalFromValid;2359301nativehandlercalls. Productionunchanged.
+
+[Ethernet error counters](ETHERNET_ERROR_STATS.md): reviewed29/29andstandard47/47sameproperties,9RTE;fullcaller21/21threeFrom;canonical23Valid36preconditions;655368nativecalls. Proofprofilecorrectedtoenablestatistics;executableCunchanged.
+
+[IPv4 paired error counters](IPV4_ERROR_STATS.md): refined90/90andstandard138/138all36RTEunderexplicitseparate-or-same-counterscope;unrestrictedoverlaprejectedafterpointer-framediagnostic;851972nativecalls.
+
+[Multipart Ethernet CRC](ETHERNET_CRC_BUFFER.md): general79/83, no-data88/88, empty78/78; general dependency open, four-descriptor diagnostic valid;1220898native calls. Production unchanged.
+
+[Ethernet packet statistics](ETHERNET_PACKET_STATS.md): input35/39/output42/46, memcmp prerequisites open;9FromValid;524294nativecalls. No productionchanges.
+
+[Ancillary next-header traversal](CMSG_NEXT.md): general36/39 with actual alignmentdefect; rejected35/35;851969successfulnativecalls plus alignmentdiagnostic. Production unchanged.
+
+[Ethernet CRC verification guards](ETHERNET_CHECK_CRC.md): actual60/63, hardware26/26; conditionalterminationretained;458754nativecalls. Production unchanged.
+
+[TFTP DATA transitions](TFTP_DATA.md): no-retransmission81/81modular,85/85actual;7FromValid;fullcallerFAMabort;1310723nativehandlercalls. Production unchanged.
+
+[TFTP server connection lookup](TFTP_CONNECTION_LOOKUP.md): general110/116; non-IPv6-pair116/116; guarded91/91;1048579nativecalls. Production unchanged.
+
+[Multipart IP checksum](IP_CHECKSUM_BUFFER.md): general84/89, actual145/162, no-data94/94, empty73/73;1220898native multipart calls. Production unchanged.
+
+[Ethernet VLAN decoding](ETHERNET_VLAN_DECODE.md): general27/31, separate-frame27/33, short22/22;1638401native calls. Production unchanged.
+
+[Ethernet/IPv4 IGMP recognition](ETHERNET_IGMP_TRAP.md): IPv4 reviewed23/23actual,56/56standard; Ethernet31/37general,29/29guarded;720900native wrapper calls. Helper annotations integrated; executable C unchanged.
+
+[Ethernet VLAN encoding](ETHERNET_VLAN_ENCODE.md): first chunk86/94, exact values86/96, short78/78;852019native calls. Arithmetic and packed-memory goals remain open; production unchanged.
+
+[Ethernet frame padding](ETHERNET_PADDING.md): reviewed78/78actual and standard;34RTE;1376259native calls. Annotations integrated; exact zero-byte postconditions remain open separately.
+
+[Ethernet destination filtering](ETHERNET_DESTINATION.md): general77/101;zero-bound81/97;757768native calls. Expanded finite filter requirements/dependencies validate310callerpreconditions andFrom;comparison/pointer proofs remain open. Production unchanged.
+
+[MAC and EUI-64 formatting](ETHERNET_FORMAT.md): WP blocked by generated sprintf unbounded output range; 1,441,794 native calls pass. Caller preconditions and return dependencies validate; bounded output effects remain open. Production unchanged.
+
+[IPv4 packet statistics](IPV4_PACKET_STATS.md): reviewed existing contracts, 41/41 and 107/107 main; actual classifier 71/71 and 93/93; full callers 16/16 and 20/20. Canonical callers registered; production unchanged.
+
+[Network allocation](NETWORK_ALLOCATION.md): Typed allocation/frame obligations remain open;196869nativebuffer/wrapper calls plus16poolcalls and3390failure-injection scenarios pass. Production unchanged.
+
+[IPv4 Router Alert insertion](IPV4_ROUTER_ALERT.md): first-chunk73/81,exactvalues73/84,short68/68;852019nativecalls. Packed-memory and full-caller FAM obligations remain open. Production unchanged.
+
+[IPv4 decimal parsing](IPV4_STRING_PARSE.md): Typed73/81general,63/63first-nondigit;532751generalnativecallsand738guardedcalls. Representation/frame obligations remain open; registry now Typed/unreviewed, production unchanged.
+
+[IPv6 string parsing](IPV6_STRING_PARSE.md): Typed falsely proves byte preservation across a union word write; native counterexample and five valid caller preconditions recorded. Refined 217/219 and full caller 32/45 are diagnostics only. 426001 native parser calls, 65536 swaps; production unchanged, registry Typed/unreviewed.
+
+[MQTT identifier](MQTT_IDENTIFIER.md): explicit library-body proof89/89, full caller27/27; ordinary modular40/42 and one model-body output dependency remain open. 90617 original native cases plus86274 model-copy calls; production/registry unchanged.
+
+[MQTT hostname/URI](MQTT_WS_STRINGS.md): each enabled library model89/89 and caller27/27; ordinary modular40/42 and one output dependency remain open. Each disabled26/26, caller6/6. 181234enabled+175164disabled nativecalls; production/registry unchanged.
+
+[MQTT authentication](MQTT_AUTH_INFO.md): aliasing can grow a checked7-byte password source to23bytes and overwrite the Will topic; native/Eva counterexample recorded. Explicit stability contract/model201/201, full caller61/61; modular82/89 and3dependencies remain open. 170545safe nativecases,272counterexamples(136oversized,55Will-topic writes). Production/registry unchanged.
+
+[MQTT Will message](MQTT_WILL_MESSAGE.md): no-payload model243/243,caller49/49; generalmodular146/163,model236/247 and3scopeddependencies remain open. 1157153nativecalls including orderedaliases and errorwrites. Production/registry unchanged.
+
+[MQTT PUBACK/PUBREC/PUBREL/PUBCOMP formatting](MQTT_PUB_FORMAT.md): eachactual128/146,caller8/9; smallbuffer1/6each140/140,caller2/2. Packedheaderand8dependenciesopen. 786432default+5767168bufferprofilenativecalls,1064960directhelpers. Production/registry unchanged.
+
+[MQTT PINGRESP](MQTT_PING_RESPONSE.md): no-callback32/32,caller6/6,4dependenciesValid; modular37/38.459685scopednative+786432callbacknativecalls,55actualcallbackEvaassertionsValid. Arbitrarycallbacksremainunreviewed; production/registry unchanged.
+
+[MQTT PUBACK/PUBCOMP/UNSUBACK receive handlers](MQTT_ACK_RESPONSE.md): guardedactual106/106,105/105,105/105;eachcaller6/6and7dependenciesValid.1187100scopednative+786432callbacknativecalls,318callbackEvaassertionsValid. Arbitrarycallbacksremainunreviewed; production/registry unchanged.
+
+[MQTT SUBACK](MQTT_SUBACK_RESPONSE.md): guardedactual256/256,caller6/6,14dependenciesValid;modular221/226.1724849scopednative+1048576callbackcalls,270callbackEvaassertionsValid,512aliasdiagnostics. Arbitrarycallbacksremainunreviewed; production/registry unchanged.
+
+[MQTT CONNACK](MQTT_CONNACK_RESPONSE.md): guarded actual201/201, caller6/6,11dependenciesValid; modular166/171.537265scopednative+524288callbackcalls,267callbackEvaassertionsValid. Arbitrarycallbacksremainunreviewed; production/registry unchanged.
+
+[MQTT PUBREC/PUBREL response generation](MQTT_QOS2_RESPONSE.md): general311/329,305/323; caller12/12 each; early329/329,323/323 and small319/319,315/315 proved. Packed header and two dependencies remain open.6702856scopednative+2097152callbackcalls,876callbackEvaassertionsValid. Production/registry unchanged.
+
+[MQTT keep-alive](MQTT_KEEPALIVE.md): inactive38/38,caller9/9; sampled-clock159/175,caller35/35,7dependenciesValid1Unknown. Packed header remains open;2493440nativecalls pass. Production/registry unchanged.
+
+[MQTT subscription formatting](MQTT_SUBSCRIPTION_FORMAT.md): small scopes130/130,118/118; long scopes266/266,240/240; caller6/6small and4/4long; general copy/header/dependencies open. Actual aliasEva190assertions and15494528nativecalls plus132metadataaliasdiagnostics. Production/registry unchanged.
+
+[MQTT PUBLISH formatting](MQTT_PUBLISH_FORMAT.md): early-error200/200,strlenbody216/216;caller4/4; generalunreviewed. Remaining-length wrap reproduced with72nativecases and216Evaassertions;5119776broadernativecalls and1325586earlycalls. No productionfix applied.
+
+[MQTT API invalid/inactive states](MQTT_API_INACTIVE.md): four scoped independent proofs close 122/122,112/112,115/115,406/406; caller replays and eleven From rows pass. General connected operations remain unreviewed.
+
+[MQTT wrappers/event processing](MQTT_API_WRAPPERS.md): scoped actual-body Publish510/510,Task228/228,ProcessEvents138/138; caller replays and seven From rows pass. Duplicate deprecated ProcessEvents declaration corrected only in isolated view; earlier conflicting termination evidence preserved. General connected operations remain unreviewed.
+
+[MQTT cleanup and transport](MQTT_TRANSPORT_IDLE.md): five scoped independent proofs74/74,319/319,54/54,88/88,15/15; caller replays and eleven From rows pass. TLS retained; WS/WSSenabled intransportprofile. General operations remain unreviewed.
+
+[MQTT transport errors](MQTT_TRANSPORT_ERRORS.md): five scoped independent proofs146/146,107/107,80/80,86/86,307/307; caller replays and ten From rows pass. Safe generated-spec mode resolves two translation failures without assuming callee behavior; effect calls proved unreachable. General operations remain unreviewed.
+
+[MQTT Connect](MQTT_CONNECT.md): error scopes496/496, original saved transition133/133, residual-loop unfolded325/325. Clock alias model removes implicit separation; nine From rows pass across error and unfolded scopes. General Connect remains unreviewed; six native saved fixtures fail linking.
+
+[MQTT lifecycle](MQTT_LIFECYCLE.md): Init53/58, resource-free Deinit130/139; byte model and actual volatile callback gaps remain. Combined6/6 and13/18; 1794 native source cases pass. Both functions remain unreviewed.
+
+[MQTT packet input](MQTT_PACKET_INPUT.md): scoped Receive260/260, empty dispatch579/579 and rejected PUBLISH prefix327/327; all closed-scope callers and eight From rows pass. One-byte dispatch575/584 and broader topic parsing retain documented gaps. Native dispatch/PUBLISH and read-only receive fixtures pass; writable receive fixtures fail linking.
+
+[MQTT CONNECT formatting and callback entry](MQTT_CONNECT_ENTRY.md): default invalid-version574/574, small buffers572/574 and563/574; literal dependencies remain open. Callback9/12 aggregate, combined4/11; application behavior unreviewed.1572906 native source cases pass.
+
+[MQTT-SN fixed-prefix parsing](MQTT_SN_PREFIX.md): short REGISTER49/49,REGACK50/50,PUBACK50/50; all callers and three From clauses pass. General42/49,41/50,41/50 with packed model gaps; 1587200 native source cases pass.
+
+[MQTT-SN header and flag-bearing prefixes](MQTT_SN_HEADER_FLAGS.md): short Header116/116,PUBLISH62/62,SUBACK57/57; all short callers and dependencies pass. General packed/union gaps remain; 2108416 native source cases pass.
+
+[MQTT-SN header and binary Will formatting](MQTT_SN_WILL_FORMAT.md): general31/52,55/79,55/79; zero43/52,69/79,69/79 retain packed/copy model gaps. All eighteen final From rows validate.2613952 scoped native source cases pass; NULL/zero source fails UBSan. Legacy FormatHeader registry entry demoted from reviewed Bytes to unreviewed Typed.
+
+[MQTT-SN control formatting](MQTT_SN_CONTROL_FORMAT.md): DISCONNECT general 71/84, zero 75/84; PINGRESP 62/71. Nine From rows and 524544 native source cases pass. Legacy PINGRESP registry entry demoted from reviewed Bytes to unreviewed Typed. Both remain independently open.
+
+[MQTT-SN string formatting](MQTT_SN_STRING_FORMAT.md): PINGREQ 56/85 general, 71/84 empty; Original Will-topic general results rejected: initialized by-value flags proves false at entry. Revised no-flag-init diagnostics remain open; empty Will scopes 87/96. All remain unreviewed; empty combined 4/4 each. Eighteen primary From rows and 1308416 native source cases pass. Copy-body diagnostics retain loop/From gaps. Never accept initialized(&flags) or initialized(&flags.all) on this by-value union under Typed: both make nonempty entry false assertions prove. Concrete Eva/native witnesses retained.
+
+[MQTT-SN REGISTER formatting](MQTT_SN_REGISTER_FORMAT.md): general 70/104, empty 85/104 retain packed/string-copy gaps. Six primary From rows and 784640 native source cases pass. Copy-body diagnostic remains unaccepted.
+
+[MQTT-SN CONNECT formatting](MQTT_SN_CONNECT_FORMAT.md): general 69/106, empty 71/106 retain packed/string-copy gaps. Six primary From rows and 784640 native source cases pass. Both injected flags-initialization requirements falsely prove entry false assertions; diagnostic candidates omit those predicates and remain unreviewed.
+
+[MQTT-SN SUBSCRIBE/UNSUBSCRIBE formatting](MQTT_SN_SUBSCRIPTION_FORMAT.md): original Typed counts rejected due to false initialization premise; explicit flags aliasing removes the specific false-property counterexamples. Rejected 198/206, combined 68/70 each; general 148/206 and 149/206. Fourteen primary From rows and 916610 native source cases pass. Both remain unreviewed.
+
+[MQTT-SN PUBLISH formatting](MQTT_SN_PUBLISH_FORMAT.md): general 133/190, rejected 180/190 remain unreviewed. Corrected rejected callers pass all20requirements/12assertions; general200requirementsValid. Nine primary From rows and 784705 native cases pass; positive payload-validity control remains open due Typed cast/allocation terms.
+
+[MQTT-SN fixed formatting](MQTT_SN_FIXED_FORMAT.md): six functions investigated, all remain independently open; eighteen From rows and 1315584 native cases pass. Legacy reviewed Bytes entries demoted to unreviewed Typed. SEARCHGW always writes radius zero; executable code unchanged.
+
+[MQTT-SN client identifier](MQTT_SN_IDENTIFIER.md): library-body89/89, combined27/27, all116requirements/77assertionsValid; separate kernel-unfolded caller validates4From. Modular40/42 remains open; rejected42/42 and15/15. Native90617 plus86274model-bodycasespass. Production and registry unchanged; function remains unreviewed.
+
+[MQTT-SN Will setter](MQTT_SN_WILL_SETTER.md): early143/143, caller70/70; payload-error library-body223/223, caller114/114; unfolded caller4FromValid. General120/143 untrusted: raw flag preservation falsely proves despite native0->0x30 witness and11Valid Eva requirements. Native6533954casespass. General and modular payload-error combined timeouts retained; no C/H/registry/model adoption.
+
+[MQTT-SN inactive APIs](MQTT_SN_API_INACTIVE.md): Subscribe109/109, Unsubscribe84/84, Ping91/91, Task24/24 independent; all callers and eight From clauses close. Original clock body inlined, implicit Typed separation retained. Nineteen corrected controls, 50 native fixtures pass; general functions remain unreviewed.
+
+[MQTT-SN publishing APIs](MQTT_SN_PUBLISH_API.md): scoped Publish331/331 and caller105/105; UpdateWillMessage114/114 and caller31/31. All208callerrequirements,198assertions,eightFromValid. Native39424inactive+2304invalidcases pass; native context-member aliases could not link and remain formal-caller-only. Ten controls pass.
+
+[MQTT-SN connection entry paths](MQTT_SN_CONNECTION_ENTRY.md): SearchGateway192/192, Connect195/195, Disconnect196/196; all123callergoals,294requirements,260assertions,11FromValid. Original clock/close bodies inlined. Instrumented native1376277cases and outside-scope abort control pass. Twenty-seven controls; general functions unreviewed.
+
+[MQTT-SN transport scopes](MQTT_SN_TRANSPORT_SCOPES.md): Establish27/27, Shutdown14/14, Save15/15, Close27/27; all34callergoals,87requirements,129assertions,threeFromValid. Eighteen controls and25nativebinaries43sourcecalls pass. Native partial Close fixtures could not link; readonly final retained.
+
+[MQTT-SN lifecycle](MQTT_SN_LIFECYCLE.md): Init56/61 independent,6/6 caller; actual private getter and TLS initializer retained. Deinit108/117 independent,12/17 caller; byte/frame and real volatile-callback gaps remain. All68callerrequirements,92assertions,sixFromValid; native3074cases,tencontrols pass. Both functions unresolved.
+
+[MQTT-SN predefined send defect](MQTT_SN_PREDEFINED_SEND.md): both functions skip formatting for matching nonzero predefined topics and send the old packet. Native393210 counterexamples plus12 controls; checked formal prefix and negative controls support the diagnosis, capture-model cast obligations remain. No production fix applied.
+
+[MQTT-SN topic insertion](MQTT_SN_TOPIC_ADD.md): oversized-name scope135/135 independent and69/69 combined; general modular134/135. Model diagnostics preserve exact copied-byte/initialization goals and remaining caller gaps. Native2692257cases and11controls pass; no production changes.
+
+[MQTT-SN null-socket transport](MQTT_SN_TRANSPORT_NULL.md): three scoped functions447/447 independent,27/27 combined,136callerrequirements,130assertions,fourFromValid. Actual socket bodies; native11264cases and18controls pass. General transport and implicit SOCKET_DEFAULT_MSG separation remain qualified.
+
+[MQTT-SN short response rejection](MQTT_SN_RESPONSE_SHORT.md): eight scoped handlers406/406 independent,115/115 combined,448callerrequirements,536assertions,eightFromValid. Actual parsers; native102525cases and32controls pass. First interval callers rejected for spurious uninitialized-read pruning. General packed/union processing remains open.
+
+[MQTT-SN short REGISTER/PUBLISH rejection](MQTT_SN_PAYLOAD_SHORT.md): two scoped handlers191/191 independent,41/41 combined,112callerrequirements,134assertions,twoFromValid. Actual parsers; native36909cases and8controls pass. Instrumented send sentinel and valid-packet controls retained; general processing remains open.
+
+[MQTT-SN malformed-header dispatch](MQTT_SN_DISPATCH_SHORT.md): 281/281 independent, 22/22 combined, 85 caller requirements, 103 assertions, two From Valid. Actual parser; 20,484 native cases and six controls pass. General dispatch remains open.
+
+[Modbus absent-callback wrappers](MODBUS_CALLBACK_ABSENT.md): eight functions, 171/171 independent, 38/38 combined, 346 caller requirements, 392 assertions and six From Valid. Native 7,864,320 absent-callback calls and 917,504 dispatch controls; 35 proof controls pass. Callback-enabled general proofs remain open.
+
+[Discovery state transitions](DISCOVERY_STATE_CLOCK.md): four callback-free scopes, 203/203 actual-body independent plus eight clock checks, 50/50 combined, 16 From Valid. Modular 190/195 remains open. Native 3,145,728 calls and 1,024 callback controls; 24 proof controls pass.
+
+[mDNS hostname renaming](MDNS_HOSTNAME.md): general72/94, no-suffix76/99 independent; both61/77 combined, FromUnknown. Native1,189,384 defined calls plus guarded numeric/capacity diagnostics. Conversion boundary, unchanged conflict names and small-capacity destination error documented; production unchanged.
+
+[Encoded DNS comparison](DNS_ENCODED_COMPARE.md): independent157/187, combined10/11; actual recursion and both From clauses validated in context. Native2,441,738 calls reproduce compression/binary-label mismatches. Complete safety remains open; production unchanged.
+
+[Reverse DNS generators](DNS_REVERSE.md): both WP paths abort on unbounded sprintf write range; Eva effects/output open. Native1,314,818 original-body calls pass. Production unchanged.
+
+[DNS cache lookup](DNS_FIND_ENTRY.md): null and general54/54 independent; null40/40 combined with FromValid, general47/52 with caller/dependency gaps. Native2,082,706 calls pass. Production unchanged.
+
+[Modbus MBAP formatters](MODBUS_MBAP_FORMAT.md): client39/52, server45/62 independent; caller2/2 and4/4 with FromValid, packed-model gaps remain. Server short scope63/63 independent and16/16 combined. Native1,572,948 calls pass; production unchanged.
+
+[Modbus failed-read initialization](MODBUS_READ_FAILURE.md): both register-read handlers reach a definite uninitialized value conversion after absent callbacks. Actual Invalid-read controls0/1; short scopes159/159 independent and14/14 combined. MSan origin reports plus guarded native checks; unstable sanitizer attempts preserved. Production unchanged.
+
+[Modbus read/write failed-read initialization](MODBUS_READWRITE_FAILURE.md): after two successful write phases, absent read callbacks leave value uninitialized before conversion. Invalid-read control0/1; short scope285/285 independent and18/18 combined. Native safe/guarded checks pass; production unchanged.
+
+[Modbus Mask Write absent-read scope](MODBUS_MASK_ABSENT.md): 248/248 independent,17/17 combined,65 caller requirements and2 From clauses valid;524309 native cases plus controls. General callbacks remain outside scope; production unchanged.
+
+[Modbus single-write rejection](MODBUS_SINGLE_WRITE_ABSENT.md): Reg168/168 independent,13/13 combined closed rejection scope; Coil241/243 and15/17 with byte-swap assertion/result/dependency gaps. Native2621468 calls plus controls; production unchanged.
+
+[Modbus write-response parsers](MODBUS_WRITE_RESPONSE.md): four targets,131/159 independent and8/8 combined; packed model opens remain. All135 caller requirements,27 assertions and4 From clauses valid; native3473552 calls. Production unchanged.
+
+[Modbus bit-response copy bounds](MODBUS_BIT_RESPONSE.md): two targets,126/152 independent and12/12 combined. Copy/model opens retained; all126 caller requirements,14 assertions and6 From clauses valid. Native523352 calls; low-level uint32-wrap behavior is outside checked public API quantity range. Production unchanged.
+
+[Modbus register-response loops](MODBUS_REGISTER_RESPONSE.md): three targets,189/231 independent and33/39 combined. All189 caller requirements and21 assertions valid; output From closes only in bounded unfolded callers. Native1376304 calls; production unchanged.
+
+[Modbus Mask Write response parser](MODBUS_MASK_RESPONSE.md):36/45 independent and2/2 combined, packed model gaps retained;42 caller requirements,7 assertions and1 From valid;983082 native calls. Production unchanged.
+
+[Modbus exception formatter](MODBUS_EXCEPTION_FORMAT.md): general67/93 andshort86/93 independent; byte/frame gaps remain. Actual diagnostic body included;10 caller requirements,10 assertions and15 From locations valid;851968 native calls. Production unchanged.
+
+[Modbus diagnostics](MODBUS_DIAGNOSTICS.md):23 DEBUG-enabled short-packet scopes857/857 independent and68/68 combined;92 caller requirements,115 assertions and23 From valid. Native400 short calls plus3 real logging controls. Payload processing remains open; production unchanged.
+
+[Modbus public API rejection](MODBUS_API_REJECTION.md):ten targets,full independent aborted on generated parser frame; 288/288 non-frame and120/120 combined. All54 caller requirements,74 assertions20 From valid;2877039 native calls and31 abort controls. Frame proof remains open; production unchanged.
+
+[IPv4 source-filter aggregation](IPV4_FILTER_DERIVE.md):target207/207,with helpers452/452 independent; combined 156/156. Eva800 requirements200 assertions2 target From valid;3029669 native calls. Capacity saturation and Typed/combined dependency qualifications retained; production unchanged.
+
+[Modbus bit-read failures](MODBUS_BIT_READ_ABSENT.md):general296/313 and310/327 independent,26/28 and29/31 combined; byte-model gaps retained. Short scopes640/640 independent,240/240 combined;259 caller requirements78 assertions20 From valid across all runs. Native1144160 includes embedded owners and callback controls. Production unchanged.
+
+[Modbus multiple-write failure scopes](MODBUS_MULTIPLE_WRITE_ABSENT.md): 717/717 general independent goals, 717/717 short independent and 272/272 short combined; general combined wall timeouts retained. Absent callbacks and model qualifications remain explicit. Native 672,294 calls. Production unchanged.
+
+[Fixed Modbus client requests](MODBUS_FIXED_REQUESTS.md): seven formatters retain packed-memory/byte/frame gaps; 49 From locations and native 1,376,262 calls pass. Production unchanged.
+
+[Variable Modbus client requests](MODBUS_VARIABLE_REQUESTS.md): three capacity-scoped formatters retain memory/copy/loop/frame gaps; bounded callers cover21From locations. Native1,186,073 valid-scope calls plus4separate outside-capacity diagnostics. Public APIs guard the oversized quantities. Production unchanged.
+
+[Response checker](MODBUS_CHECK_RESPONSE.md): short scope204/204; general175/204with29open. Native589,877calls. Production unchanged.
+
+[Connection entry](MODBUS_CONNECTION_ENTRY.md): five functions,386/386independent and63/63combined in explicit resource-free scopes. Native2,621,439calls plus7abort controls. Production unchanged.
+
+[NULL transport](MODBUS_TRANSPORT_NULL.md): Establish/Receive scoped proofs close; direct Send with NULL socket reaches a real invalid member access, confirmed by four sanitizer diagnostics. No fix applied.
+
+[Dispatcher](MODBUS_DISPATCH_SHORT.md): empty scope 1028/1028; recognized short headers retain 13 independent gaps. Ten short handler contracts prove 894/894; native 1,074,177 calls. Production unchanged.
+
+[Transaction entry](MODBUS_TRANSACTION_ENTRY.md): NULL-socket scopes 309/309 independent, helpers 227/227, combined 16/16; native 3,670,016 in-scope calls. Production unchanged.
+
+[Server entry](MODBUS_SERVER_ENTRY.md): four scopes440/440 independent,48/48combined,helper72/72; Typed qualifications retained. No-RTOS Stop preserves running in the constructed resource-free state. Production unchanged.
+
+[Server NULL transport](MODBUS_SERVER_TRANSPORT_NULL.md): Receive217/217independent,11/11combined with model qualifications; Send reaches a real NULL member access, confirmed by four sanitizer diagnostics. No fix applied.
+
+[Server event registration](MODBUS_SERVER_REGISTER_EVENTS.md): full state domain224/224independent,6/6combined with original TLS readiness helpers;11From and1,703,932native cases pass. Production unchanged.
+
+[Server tick](MODBUS_SERVER_TICK.md): sampled-clock resource-free scope110/111plus11/11split remainder,38/38combined; idle111/111and29/29. Native4,194,305cases. Model separation assumptions retained; production unchanged.
+
+[Server event processing](MODBUS_SERVER_PROCESS_EVENTS.md): resource-free scope 185/185 independent, 11/11 combined, three exact helpers 389/389; 1,310,717 native calls pass. Model qualifications retained; production unchanged.
+
+[Server connection acceptance](MODBUS_SERVER_ACCEPT.md): NULL/non-stream listener scope 110/110 independent, 15/15 combined; 393,216 native calls pass. Model qualifications retained; production unchanged.
+
+[Server deinitialization](MODBUS_SERVER_DEINIT.md): general 8/12 with four byte-model gaps, combined 7/7; NULL scope 6/6 independent and 4/4 combined. Native 393,217 calls pass. Production unchanged.
+
+[Role parsing](MODBUS_ROLE_PARSE.md): short inputs 236/236 independent and 9/9 combined; short-form 311/315 independent, 11/12 combined, byte-memory gaps remain. Native 247,744 calls; oversized values preserve old role and return success. Production unchanged.
+
+[Certificate callback entry](MODBUS_CERTIFICATE_ENTRY.md): non-leaf or empty-extension leaf scope 58/58 independent, 11/11 combined; 720,895 native calls pass. Model qualifications retained; production unchanged.
+
+[Server initialization](MODBUS_SERVER_INIT.md): NULL-argument scope 162/162 independent and 5/5 combined; general matched partitions 352/400 with memory/function-pointer gaps, symbolic combined 19/19. Native 393,219 calls pass. Production unchanged.
+
 ## Active batch
 
-Next: socketRegisterEvents, composing checked TCP/UDP/raw zero-mask event helpers and actual no-RTOS locks while preserving NULL sockets and unsupported socket types.
+Investigating modbusServerTask with all connections closed, NULL listener and absent tick callback, plus socketPoll with NULL descriptor sockets. Actual no-RTOS event/clock helpers; TLS remains enabled. Baselines pending.
 
 ## Continuation rules
 

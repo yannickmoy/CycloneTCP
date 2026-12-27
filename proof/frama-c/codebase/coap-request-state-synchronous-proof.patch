@@ -1,0 +1,70 @@
+--- a/coap/coap_client_misc.c
++++ b/coap/coap_client_misc.c
+@@ -356,10 +356,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&request->context);
++ requires \initialized(&request->context);
++ requires request->context==\null || \object_pointer(request->context);
++ requires \valid(&request->state);
++ requires \valid_read(&request->callback);
++ requires \initialized(&request->callback);
++ requires newState==COAP_REQ_STATE_TRANSMIT ==> \valid(&request->context->event);
++ requires request->callback==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from \nothing;
++ assigns request->state \from newState,indirect:request,indirect:newState,indirect:request->context,indirect:request->callback;
++ assigns request->context[0 .. (newState==COAP_REQ_STATE_TRANSMIT?0:-1)].event \from indirect:request,indirect:newState,indirect:request->context,indirect:request->callback;
++ ensures \result==NO_ERROR;
++ ensures request->state==(newState==COAP_REQ_STATE_TRANSMIT && (\base_addr(&request->state)==\base_addr(&request->context->event) && \offset(&request->state)==\offset(&request->context->event)) ? TRUE : newState);
++ ensures \initialized(&request->state);
++ ensures newState==COAP_REQ_STATE_TRANSMIT ==> request->context->event==TRUE;
++ ensures newState==COAP_REQ_STATE_TRANSMIT ==> \initialized(&request->context->event);
+ */
+ error_t coapClientChangeRequestState(CoapClientRequest *request,
+    CoapRequestState newState)
+@@ -395,6 +409,7 @@
+          newState == COAP_REQ_STATE_TIMEOUT ||
+          newState == COAP_REQ_STATE_CANCELED)
+       {
++         /*@ assert excluded_callback: \false; */
+          //Get the status of the request
+          if(newState == COAP_REQ_STATE_RESET)
+          {
+--- a/coap/coap_client_misc.h
++++ b/coap/coap_client_misc.h
+@@ -57,10 +57,24 @@
+ error_t coapClientProcessRequestEvents(CoapClientRequest *request);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&request->context);
++ requires \initialized(&request->context);
++ requires request->context==\null || \object_pointer(request->context);
++ requires \valid(&request->state);
++ requires \valid_read(&request->callback);
++ requires \initialized(&request->callback);
++ requires newState==COAP_REQ_STATE_TRANSMIT ==> \valid(&request->context->event);
++ requires request->callback==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from \nothing;
++ assigns request->state \from newState,indirect:request,indirect:newState,indirect:request->context,indirect:request->callback;
++ assigns request->context[0 .. (newState==COAP_REQ_STATE_TRANSMIT?0:-1)].event \from indirect:request,indirect:newState,indirect:request->context,indirect:request->callback;
++ ensures \result==NO_ERROR;
++ ensures request->state==(newState==COAP_REQ_STATE_TRANSMIT && (\base_addr(&request->state)==\base_addr(&request->context->event) && \offset(&request->state)==\offset(&request->context->event)) ? TRUE : newState);
++ ensures \initialized(&request->state);
++ ensures newState==COAP_REQ_STATE_TRANSMIT ==> request->context->event==TRUE;
++ ensures newState==COAP_REQ_STATE_TRANSMIT ==> \initialized(&request->context->event);
+ */
+ error_t coapClientChangeRequestState(CoapClientRequest *request,
+    CoapRequestState newState);

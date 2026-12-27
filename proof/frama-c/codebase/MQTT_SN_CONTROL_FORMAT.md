@@ -1,0 +1,23 @@
+# MQTT-SN DISCONNECT and PINGRESP formatting
+
+Both functions remain **unreviewed**. Actual Header and swap bodies are inlined without their old C/H contracts. Independent Typed proofs still leave packed-access, initialization, byte-value, frame and memmove-pointer obligations open. No production C/H or installed model is changed. The legacy PINGRESP registry entry is demoted from reviewed Bytes to unreviewed Typed after frozen runs; the pinned Bytes model is already known to be unreliable. Its automatic baseline success is not accepted. The DISCONNECT baseline timed out.
+
+| Candidate | Independent | Runtime checks | Combined | Caller requirements / assertions | From |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Disconnect-general | 71/84 | 39/42 | 5/6 | 6 / 42 | 3 Valid |
+| Disconnect-zero | 75/84 | 40/42 | 4/4 | 2 / 7 | 3 Valid |
+| PingResp-general | 62/71 | 36/38 | 4/4 | 1 / 6 | 3 Valid |
+
+The enabled MQTT-SN client profile uses C11, x86_64 little-endian packing and a 1024-byte maximum message. The general contracts require only a writable message. No incoming field or buffer initialization is required. All uint16_t duration values are retained. The separate zero-duration contract adds duration==0. DISCONNECT produces a two-byte packet without duration or a four-byte packet containing the big-endian duration, followed by a zero terminator. PINGRESP always produces a two-byte packet and terminator. Contracts specify exact length, header/payload bytes, initialization and write range; position and all other bytes are framed out. Source executable tokens and native preprocessing are identical in the isolated views.
+
+General DISCONNECT leaves 13 independent goals open: four postconditions, three packed writes, four frames and two memmove pointer requirements. Zero DISCONNECT and PINGRESP each leave nine: three byte/init postconditions, two packed writes, two frames and two memmove pointer requirements. The library memmove specification remains assumed. Even a zero-length call has pointer-admissibility requirements in the active C11 model. Remaining successes are conditional on unresolved obligations; no claim is made for checks WP skips, including alignment checks hidden by Typed casts.
+
+All explicit caller requirements and assertions pass. The general DISCONNECT caller includes zero, the entire nonzero uint16_t range and boundary values. The general postcondition connecting output duration bytes to the scalar remains Unknown in the combined report; the concrete caller assertions validate. Zero DISCONNECT and PINGRESP each pass all four combined goals in their explicit uninitialized-buffer caller contexts. These contextual results do not replace independent proofs. All nine target From rows validate, including duration as direct data and indirect branch control for DISCONNECT.
+
+Twelve controls and five strict caller compilations pass. False/wrong-result postconditions fail. Removing message validity fails an entry validity guard; removing the zero-duration condition fails the entry scope guard. Zero-scope effect checks exclude the duration store and extended-header block, and prove that copy counts are zero. The memmove calls and ordinary header/terminator/metadata writes remain reachable. Audits verify matching declaration/definition contracts, actual helper inlining without duplicate definitions, exactly one Typed model option, C11 and unchanged helper native preprocessing.
+
+Native ASan/UBSan tests pass 524,544 source cases using original DISCONNECT, PINGRESP, Header and swap bodies: every one of 65,536 duration values under eight patterns (524,288), plus 256 PINGRESP patterns. An independent byte-level wire oracle and complete message/canary comparison check output and frames, including arbitrary incoming length/position. O2 may optimize operations; these are source-case counts, not guaranteed runtime call counts. No helper replacements or ignored unresolved symbols are used.
+
+All frozen manifests match. Policy tests: 31 passed. Feature tests: 15 passed. The only registry modification is PINGRESP's reviewed/model pair, with before/after hashes and entries retained. No candidate C/H contracts are adopted.
+
+[Evidence and unresolved goals](mqtt-sn-control-format-results.json). Annotation-only patches: [DISCONNECT general](mqtt-sn-control-format-disconnect-general-proof.patch), [DISCONNECT zero](mqtt-sn-control-format-disconnect-zero-proof.patch), [PINGRESP](mqtt-sn-control-format-pingresp-general-proof.patch). Replay using verify_mqtt_sn_control_format.py and verify_mqtt_sn_control_format_native.py, with fresh output directories. Raw evidence: out-mqtt-sn-control-format-next and out-mqtt-sn-control-format-baseline.

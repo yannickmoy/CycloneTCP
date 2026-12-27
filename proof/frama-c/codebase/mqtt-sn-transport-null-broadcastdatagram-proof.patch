@@ -1,0 +1,40 @@
+--- a/mqtt_sn/mqtt_sn_client_transport.c
++++ b/mqtt_sn/mqtt_sn_client_transport.c
+@@ -281,10 +281,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->socket) && context->socket==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->socket;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures context->socket==\null;
+ */
+ error_t mqttSnClientBroadcastDatagram(MqttSnClientContext *context,
+    const IpAddr *destIpAddr, uint16_t destPort, const void *data,
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -71,10 +71,13 @@
+ void mqttSnClientCloseConnection(MqttSnClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->socket) && context->socket==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->socket;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures context->socket==\null;
+ */
+ error_t mqttSnClientBroadcastDatagram(MqttSnClientContext *context,
+    const IpAddr *destIpAddr, uint16_t destPort, const void *data,

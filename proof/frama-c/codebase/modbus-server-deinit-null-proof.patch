@@ -1,0 +1,26 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -563,12 +563,7 @@
+  * @param[in] context Pointer to the Modbus/TCP server context
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/*@ requires context==\null; terminates \true; exits \false; assigns \nothing; */
+ void modbusServerDeinit(ModbusServerContext *context)
+ {
+    //Make sure the Modbus/TCP server context is valid
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -426,6 +426,7 @@
+ 
+ void modbusServerTask(ModbusServerContext *context);
+ 
++/*@ requires context==\null; terminates \true; exits \false; assigns \nothing; */
+ void modbusServerDeinit(ModbusServerContext *context);
+ 
+ //C++ guard

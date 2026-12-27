@@ -1,0 +1,112 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -1181,10 +1181,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=2 && context->state!=6);
++ requires ((context!=\null) && context->state!=0) ==> (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null && \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ requires ((context!=\null) && context->state!=0) ==> \valid(&context->state);
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes !(context!=\null);
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior already_done:
++ assumes context!=\null && context->state==0;
++ assigns \result \from indirect:context,indirect:context->state;
++ ensures \result==NO_ERROR;
++ behavior wrong_state:
++ assumes (context!=\null) && context->state!=0;
++ assigns \result,context->state \from indirect:context,indirect:context->socket,indirect:context->tlsContext,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==0;
++ ensures \initialized(&context->state);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientDisconnect(ModbusClientContext *context)
+ {
+@@ -1200,6 +1216,15 @@
+    error = NO_ERROR;
+ 
+    //Gracefully disconnect from the Modbus/TCP server
++   /*@
++ loop invariant context->state!=2 && context->state!=6;
++ loop invariant context->state==\at(context->state,Pre);
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_WRONG_STATE;
++ loop invariant context->state==0 ==> error==NO_ERROR;
++ loop assigns error;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Check current state
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -296,6 +296,28 @@
+ error_t modbusClientGetExceptionCode(ModbusClientContext *context,
+    ModbusExceptionCode *exceptionCode);
+ 
++/*@
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=2 && context->state!=6);
++ requires ((context!=\null) && context->state!=0) ==> (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null && \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ requires ((context!=\null) && context->state!=0) ==> \valid(&context->state);
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes !(context!=\null);
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior already_done:
++ assumes context!=\null && context->state==0;
++ assigns \result \from indirect:context,indirect:context->state;
++ ensures \result==NO_ERROR;
++ behavior wrong_state:
++ assumes (context!=\null) && context->state!=0;
++ assigns \result,context->state \from indirect:context,indirect:context->socket,indirect:context->tlsContext,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==0;
++ ensures \initialized(&context->state);
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientDisconnect(ModbusClientContext *context);
+ error_t modbusClientClose(ModbusClientContext *context);
+ 
+--- a/modbus/modbus_client_transport.c
++++ b/modbus/modbus_client_transport.c
+@@ -253,12 +253,7 @@
+  * @param[in] context Pointer to the Modbus/TCP client context
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Actual helper body is analyzed. */
+ void modbusClientCloseConnection(ModbusClientContext *context)
+ {
+ #if (MODBUS_CLIENT_TLS_SUPPORT == ENABLED)
+--- a/modbus/modbus_client_transport.h
++++ b/modbus/modbus_client_transport.h
+@@ -65,12 +65,7 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t modbusClientShutdownConnection(ModbusClientContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Actual helper body is analyzed. */
+ void modbusClientCloseConnection(ModbusClientContext *context);
+ 
+ /*@

@@ -1,0 +1,88 @@
+--- a/modbus/modbus_server_transport.c
++++ b/modbus/modbus_server_transport.c
+@@ -171,10 +171,33 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \initialized(&connection->state);
++ requires connection->state!=MODBUS_CONNECTION_STATE_SHUTDOWN_TLS;
++ requires connection->state==MODBUS_CONNECTION_STATE_RECEIVE || connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX ==> \valid(&connection->state);
++ requires connection->state==MODBUS_CONNECTION_STATE_RECEIVE ==> \initialized(&connection->tlsContext) && (connection->tlsContext==\null || \object_pointer(connection->tlsContext));
++ requires connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX || (connection->state==MODBUS_CONNECTION_STATE_RECEIVE && connection->tlsContext==\null) ==> \initialized(&connection->socket) && connection->socket==\null;
++ terminates \true; exits \false;
++ behavior wrong:
++ assumes connection->state!=MODBUS_CONNECTION_STATE_RECEIVE && connection->state!=MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ assigns \result \from indirect:connection,indirect:connection->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures connection->state==\old(connection->state) && \initialized(&connection->state);
++ behavior receive_tls:
++ assumes connection->state==MODBUS_CONNECTION_STATE_RECEIVE && connection->tlsContext!=\null;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext;
++ ensures \result==NO_ERROR && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TLS;
++ ensures \initialized(&connection->state);
++ behavior receive_plain:
++ assumes connection->state==MODBUS_CONNECTION_STATE_RECEIVE && connection->tlsContext==\null;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->socket;
++ ensures \result==ERROR_INVALID_PARAMETER && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ ensures \initialized(&connection->state);
++ behavior shutdown_tx:
++ assumes connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->socket;
++ ensures \result==ERROR_INVALID_PARAMETER && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_RX;
++ ensures \initialized(&connection->state);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerShutdownConnection(ModbusClientConnection *connection)
+ {
+@@ -205,6 +228,7 @@
+    else if(connection->state == MODBUS_CONNECTION_STATE_SHUTDOWN_TLS)
+    {
+ #if (MODBUS_SERVER_TLS_SUPPORT == ENABLED)
++      /*@ assert excluded_tls_shutdown: \false; */
+       //Gracefully close TLS session
+       error = tlsShutdown(connection->tlsContext);
+ 
+--- a/modbus/modbus_server_transport.h
++++ b/modbus/modbus_server_transport.h
+@@ -50,10 +50,33 @@
+ void modbusServerAcceptConnection(ModbusServerContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \initialized(&connection->state);
++ requires connection->state!=MODBUS_CONNECTION_STATE_SHUTDOWN_TLS;
++ requires connection->state==MODBUS_CONNECTION_STATE_RECEIVE || connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX ==> \valid(&connection->state);
++ requires connection->state==MODBUS_CONNECTION_STATE_RECEIVE ==> \initialized(&connection->tlsContext) && (connection->tlsContext==\null || \object_pointer(connection->tlsContext));
++ requires connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX || (connection->state==MODBUS_CONNECTION_STATE_RECEIVE && connection->tlsContext==\null) ==> \initialized(&connection->socket) && connection->socket==\null;
++ terminates \true; exits \false;
++ behavior wrong:
++ assumes connection->state!=MODBUS_CONNECTION_STATE_RECEIVE && connection->state!=MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ assigns \result \from indirect:connection,indirect:connection->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures connection->state==\old(connection->state) && \initialized(&connection->state);
++ behavior receive_tls:
++ assumes connection->state==MODBUS_CONNECTION_STATE_RECEIVE && connection->tlsContext!=\null;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext;
++ ensures \result==NO_ERROR && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TLS;
++ ensures \initialized(&connection->state);
++ behavior receive_plain:
++ assumes connection->state==MODBUS_CONNECTION_STATE_RECEIVE && connection->tlsContext==\null;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->tlsContext,indirect:connection->socket;
++ ensures \result==ERROR_INVALID_PARAMETER && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ ensures \initialized(&connection->state);
++ behavior shutdown_tx:
++ assumes connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->socket;
++ ensures \result==ERROR_INVALID_PARAMETER && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_RX;
++ ensures \initialized(&connection->state);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerShutdownConnection(ModbusClientConnection *connection);
+ /*@

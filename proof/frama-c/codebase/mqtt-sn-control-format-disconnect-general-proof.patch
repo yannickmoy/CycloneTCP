@@ -1,0 +1,130 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -49,23 +49,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length)
+ {
+@@ -899,10 +882,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(message);
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..(duration!=0?4:2)],message->length \from duration,indirect:duration,indirect:message;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==(duration!=0?4:2);
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==(duration!=0?4:2);
++ ensures message->buffer[1]==MQTT_SN_MSG_TYPE_DISCONNECT;
++ ensures duration!=0 ==> message->buffer[2]==duration/256 && message->buffer[3]==duration%256;
+ */
+ error_t mqttSnFormatDisconnect(MqttSnMessage *message,
+    uint16_t duration)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -61,23 +61,6 @@
+ 
+ 
+ //MQTT-SN related functions
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length);
+ 
+@@ -286,10 +269,19 @@
+ error_t mqttSnFormatPingResp(MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(message);
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..(duration!=0?4:2)],message->length \from duration,indirect:duration,indirect:message;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==(duration!=0?4:2);
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==(duration!=0?4:2);
++ ensures message->buffer[1]==MQTT_SN_MSG_TYPE_DISCONNECT;
++ ensures duration!=0 ==> message->buffer[2]==duration/256 && message->buffer[3]==duration%256;
+ */
+ error_t mqttSnFormatDisconnect(MqttSnMessage *message,
+    uint16_t duration);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

@@ -1,0 +1,67 @@
+--- a/ipv4/ipv4.c
++++ b/ipv4/ipv4.c
+@@ -1932,12 +1932,13 @@
+  **/
+ 
+ /*@
+-   requires valid_read_string(str);
+-   requires \initialized(str + (0 .. strlen(str)));
+-   requires \valid(ipAddr);
+-   requires \separated(str + (0 .. strlen(str)), ipAddr);
+-   terminates \true;
+-   assigns *ipAddr;
++ requires \valid_read(str);
++ requires \initialized(str);
++ requires (uint8_t)*str<48 || (uint8_t)*str>57;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:str,indirect:*str;
++ ensures \result==ERROR_INVALID_SYNTAX;
+ */
+ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
+ {
+@@ -1946,23 +1947,14 @@
+    int_t value = -1;
+ 
+    //Parse input string
+-   /*@ loop invariant 0 <= i <= 4;
+-       loop invariant -1 <= value <= 255;
+-       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+-       loop invariant valid_read_string(str);
+-       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+-       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+-       loop invariant \forall integer k; 0 <= k <= \at(strlen(str),Pre) ==>
+-          \at(str,Pre)[k] == \at(str[k],Pre);
+-       loop invariant \initialized(str + (0 .. strlen(str)));
+-       loop assigns str, i, value, error, *ipAddr;
+-       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+-   */
++   
++   /*@ loop invariant first: str==\at(str,Pre) && i==0 && value== -1; loop assigns error; loop variant 0; */
+    while(1)
+    {
+       //Decimal digit found?
+       if(osIsdigit(*str))
+       {
++         /*@ assert excluded_digit: \false; */
+          //First digit to be decoded?
+          if(value < 0)
+          {
+--- a/ipv4/ipv4.h
++++ b/ipv4/ipv4.h
+@@ -575,6 +575,15 @@
+    const Ipv4PseudoHeader *pseudoHeader, uint16_t fragId, size_t fragOffset,
+    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
+ 
++/*@
++ requires \valid_read(str);
++ requires \initialized(str);
++ requires (uint8_t)*str<48 || (uint8_t)*str>57;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:str,indirect:*str;
++ ensures \result==ERROR_INVALID_SYNTAX;
++*/
+ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr);
+ /*@
+    requires str == \null || \valid(str + (0 .. 15));

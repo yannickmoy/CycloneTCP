@@ -1,0 +1,237 @@
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -1843,10 +1843,18 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->predefinedTopicTable) && \initialized(&context->predefinedTopicTableSize);
++ requires context->predefinedTopicTableSize==1 && \valid_read(context->predefinedTopicTable);
++ requires \initialized(&context->predefinedTopicTable[0].topicName) && \initialized(&context->predefinedTopicTable[0].topicId);
++ requires context->predefinedTopicTable[0].topicName==topicName;
++ requires context->predefinedTopicTable[0].topicId!=MQTT_SN_INVALID_TOPIC_ID;
++ requires valid_read_string(topicName) && \initialized(topicName+(0..strlen(topicName)));
++ requires \initialized(&context->message.length) && context->message.length==2;
++ requires \initialized(context->message.buffer+(0..1));
++ requires context->message.buffer[0]==2 && context->message.buffer[1]==MQTT_SN_MSG_TYPE_PINGRESP;
++ terminates \true;
++ exits \false;
+ */
+ error_t mqttSnClientSendUnsubscribe(MqttSnClientContext *context,
+    const char_t *topicName)
+@@ -1865,6 +1873,7 @@
+    //Check whether a predefined topic ID has been registered
+    topicId = mqttSnClientFindPredefTopicName(context, topicName);
+ 
++   /*@ assert diagnostic_lookup_found: topicId!=MQTT_SN_INVALID_TOPIC_ID; */
+    //Predefined topic ID found?
+    if(topicId != MQTT_SN_INVALID_TOPIC_ID)
+    {
+@@ -1886,11 +1895,13 @@
+          flags.topicIdType = MQTT_SN_NORMAL_TOPIC_NAME;
+       }
+ 
++      /*@ assert diagnostic_format_unreachable: \false; */
+       //Format UNSUBSCRIBE message
+       error = mqttSnFormatUnsubscribe(&context->message, flags,
+          context->msgId, topicId, topicName);
+    }
+ 
++   /*@ assert diagnostic_packet_type: context->message.buffer[1]==MQTT_SN_MSG_TYPE_PINGRESP; */
+    //Check status code
+    if(!error)
+    {
+--- a/mqtt_sn/mqtt_sn_client_message.h
++++ b/mqtt_sn/mqtt_sn_client_message.h
+@@ -414,10 +414,18 @@
+    const char_t *topicName, MqttSnQosLevel qos);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->predefinedTopicTable) && \initialized(&context->predefinedTopicTableSize);
++ requires context->predefinedTopicTableSize==1 && \valid_read(context->predefinedTopicTable);
++ requires \initialized(&context->predefinedTopicTable[0].topicName) && \initialized(&context->predefinedTopicTable[0].topicId);
++ requires context->predefinedTopicTable[0].topicName==topicName;
++ requires context->predefinedTopicTable[0].topicId!=MQTT_SN_INVALID_TOPIC_ID;
++ requires valid_read_string(topicName) && \initialized(topicName+(0..strlen(topicName)));
++ requires \initialized(&context->message.length) && context->message.length==2;
++ requires \initialized(context->message.buffer+(0..1));
++ requires context->message.buffer[0]==2 && context->message.buffer[1]==MQTT_SN_MSG_TYPE_PINGRESP;
++ terminates \true;
++ exits \false;
+ */
+ error_t mqttSnClientSendUnsubscribe(MqttSnClientContext *context,
+    const char_t *topicName);
+--- a/mqtt_sn/mqtt_sn_client_misc.c
++++ b/mqtt_sn/mqtt_sn_client_misc.c
+@@ -588,35 +588,6 @@
+  * @return Topic identifier
+  **/
+ 
+-/*@
+-   requires topicName != \null ==> \valid_read(context);
+-   requires topicName != \null ==> \initialized(&context->predefinedTopicTableSize);
+-   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(&context->predefinedTopicTable);
+-   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> valid_read_string(topicName);
+-   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \valid_read(context->predefinedTopicTable+j);
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized(&context->predefinedTopicTable[j].topicName);
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> valid_read_string(context->predefinedTopicTable[j].topicName);
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized((context->predefinedTopicTable[j].topicName)+(0 .. strlen(context->predefinedTopicTable[j].topicName)));
+-   requires topicName != \null ==> (\forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \initialized(&context->predefinedTopicTable[j].topicId));
+-   terminates \true;
+-   exits \false;
+-   behavior absent:
+-      assumes topicName == \null;
+-      assigns \result \from indirect:topicName;
+-      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
+-   behavior empty:
+-      assumes topicName != \null && context->predefinedTopicTableSize == 0;
+-      assigns \result \from indirect:topicName,indirect:context,indirect:context->predefinedTopicTableSize;
+-      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
+-   behavior search:
+-      assumes topicName != \null && context->predefinedTopicTableSize > 0;
+-      assigns \result \from context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName[0 .. ],indirect:context->predefinedTopicTableSize,indirect:context->predefinedTopicTable,indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName;
+-      ensures (\forall integer j; 0 <= j < context->predefinedTopicTableSize ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0) ==> \result == MQTT_SN_INVALID_TOPIC_ID;
+-      ensures \forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \result == context->predefinedTopicTable[j].topicId;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ uint16_t mqttSnClientFindPredefTopicName(MqttSnClientContext *context,
+    const char_t *topicName)
+ {
+@@ -633,6 +604,7 @@
+       //Loop through the list of predefined topics
+       /*@
+          loop invariant 0 <= i <= context->predefinedTopicTableSize;
++         loop invariant context->predefinedTopicTableSize==1 && context->predefinedTopicTable[0].topicName==topicName ==> i==0;
+          loop invariant topicId == MQTT_SN_INVALID_TOPIC_ID;
+          loop invariant \forall integer j; 0 <= j < i ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0;
+          loop assigns i,topicId;
+--- a/mqtt_sn/mqtt_sn_client_misc.h
++++ b/mqtt_sn/mqtt_sn_client_misc.h
+@@ -191,35 +191,6 @@
+ const char_t *mqttSnClientFindPredefTopicId(MqttSnClientContext *context,
+    uint16_t topicId);
+ 
+-/*@
+-   requires topicName != \null ==> \valid_read(context);
+-   requires topicName != \null ==> \initialized(&context->predefinedTopicTableSize);
+-   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(&context->predefinedTopicTable);
+-   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> valid_read_string(topicName);
+-   requires topicName != \null && context->predefinedTopicTableSize > 0 ==> \initialized(topicName+(0 .. strlen(topicName)));
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \valid_read(context->predefinedTopicTable+j);
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized(&context->predefinedTopicTable[j].topicName);
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> valid_read_string(context->predefinedTopicTable[j].topicName);
+-   requires \forall integer j; topicName != \null && 0 <= j < context->predefinedTopicTableSize && (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,topicName) != 0) ==> \initialized((context->predefinedTopicTable[j].topicName)+(0 .. strlen(context->predefinedTopicTable[j].topicName)));
+-   requires topicName != \null ==> (\forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \initialized(&context->predefinedTopicTable[j].topicId));
+-   terminates \true;
+-   exits \false;
+-   behavior absent:
+-      assumes topicName == \null;
+-      assigns \result \from indirect:topicName;
+-      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
+-   behavior empty:
+-      assumes topicName != \null && context->predefinedTopicTableSize == 0;
+-      assigns \result \from indirect:topicName,indirect:context,indirect:context->predefinedTopicTableSize;
+-      ensures \result == MQTT_SN_INVALID_TOPIC_ID;
+-   behavior search:
+-      assumes topicName != \null && context->predefinedTopicTableSize > 0;
+-      assigns \result \from context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicId,indirect:context,indirect:topicName,indirect:topicName[0 .. strlen(topicName)],indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName[0 .. ],indirect:context->predefinedTopicTableSize,indirect:context->predefinedTopicTable,indirect:context->predefinedTopicTable[0 .. context->predefinedTopicTableSize-1].topicName;
+-      ensures (\forall integer j; 0 <= j < context->predefinedTopicTableSize ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0) ==> \result == MQTT_SN_INVALID_TOPIC_ID;
+-      ensures \forall integer j; proofMqttSnFirstPredefName(context,topicName,j) ==> \result == context->predefinedTopicTable[j].topicId;
+-   complete behaviors;
+-   disjoint behaviors;
+-*/
+ uint16_t mqttSnClientFindPredefTopicName(MqttSnClientContext *context,
+    const char_t *topicName);
+ 
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -80,12 +80,6 @@
+    const IpAddr *destIpAddr, uint16_t destPort, const void *data,
+    size_t length);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttSnClientSendDatagram(MqttSnClientContext *context,
+    const void *data, size_t length);
+ 
+--- a/mqtt_sn/mqtt_sn_debug.c
++++ b/mqtt_sn/mqtt_sn_debug.c
+@@ -92,12 +92,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttSnDumpMessage(const uint8_t *message, size_t length)
+ {
+ #if (MQTT_SN_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
+--- a/mqtt_sn/mqtt_sn_debug.h
++++ b/mqtt_sn/mqtt_sn_debug.h
+@@ -41,12 +41,6 @@
+ #endif
+ 
+ //MQTT-SN related functions
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttSnDumpMessage(const uint8_t *message, size_t length);
+ 
+ /*@
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -234,33 +234,9 @@
+ */
+ error_t mqttSnFormatPubComp(MqttSnMessage *message, uint16_t msgId);
+ 
+-/*@
+-requires \valid(message);
+-   requires \initialized(&flags);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> valid_read_string(topicName);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+-   requires flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME && topicName != \null ==>
+-      strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnSubscribe)-sizeof(MqttSnExtHeader);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
+-*/
+ error_t mqttSnFormatSubscribe(MqttSnMessage *message, MqttSnFlags flags,
+    uint16_t msgId, uint16_t topicId, const char_t *topicName);
+ 
+-/*@
+-requires \valid(message);
+-   requires \initialized(&flags);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> valid_read_string(topicName);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \initialized(topicName + (0 .. strlen(topicName)));
+-   requires flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME && topicName != \null ==>
+-      strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE-sizeof(MqttSnUnsubscribe)-sizeof(MqttSnExtHeader);
+-   requires (flags.topicIdType == MQTT_SN_NORMAL_TOPIC_NAME || flags.topicIdType == MQTT_SN_SHORT_TOPIC_NAME) && topicName != \null ==> \separated(message,topicName + (0 .. strlen(topicName)));
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
+-*/
+ error_t mqttSnFormatUnsubscribe(MqttSnMessage *message, MqttSnFlags flags,
+    uint16_t msgId, uint16_t topicId, const char_t *topicName);
+ 

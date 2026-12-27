@@ -1,0 +1,196 @@
+--- a/modbus/modbus_client_misc.c
++++ b/modbus/modbus_client_misc.c
+@@ -215,16 +215,50 @@
+  **/
+ 
+ /*@
+-   requires \valid(context);
+-   requires \initialized(&context->responseAduLen);
+-   requires context->responseAduLen <= sizeof(context->responseAdu);
+-   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+-   requires \initialized(&context->requestAduLen);
+-   requires context->requestAduLen <= sizeof(context->requestAdu);
+-   requires \initialized(context->requestAdu + (0 .. context->requestAduLen-1));
+-   terminates \true;
+-   exits \false;
+-   assigns context->exceptionCode;
++ requires \valid_read(context);
++ requires \initialized(&context->requestAduLen);
++ requires context->requestAduLen>=8 ==> \initialized(&context->responseAduLen);
++ requires (context->requestAduLen>=8 && context->responseAduLen>=8) ==> \valid_read(&((const ModbusHeader *)context->requestAdu)->transactionId) && \valid_read(&((const ModbusHeader *)context->responseAdu)->transactionId) && \initialized(&((const ModbusHeader *)context->requestAdu)->transactionId) && \initialized(&((const ModbusHeader *)context->responseAdu)->transactionId);
++ requires ((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) ==> \initialized(&context->requestAdu[6]) && \initialized(&context->responseAdu[6]);
++ requires (((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) ==> \initialized(&context->requestAdu[7]) && \initialized(&context->responseAdu[7]);
++ requires ((((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)!=0) && context->responseAduLen>=9) ==> \valid(&context->exceptionCode) && \initialized(&context->responseAdu[8]);
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes !(context->requestAduLen>=8);
++ assigns \result \from indirect:context,indirect:context->requestAduLen;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior short_response:
++ assumes context->requestAduLen>=8 && context->responseAduLen<8;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior wrong_id:
++ assumes (context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId!=((const ModbusHeader *)context->responseAdu)->transactionId;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId;
++ ensures \result==ERROR_WRONG_IDENTIFIER;
++ behavior wrong_unit:
++ assumes ((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]!=context->responseAdu[6];
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6];
++ ensures \result==ERROR_UNEXPECTED_RESPONSE;
++ behavior wrong_function:
++ assumes (((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)!=(context->responseAdu[7]&127);
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==ERROR_UNEXPECTED_RESPONSE;
++ behavior normal:
++ assumes ((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)==0;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==NO_ERROR;
++ behavior short_exception:
++ assumes (((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)!=0) && context->responseAduLen<9;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior exception:
++ assumes ((((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)!=0) && context->responseAduLen>=9);
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ assigns context->exceptionCode \from context->responseAdu[8],indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==ERROR_EXCEPTION_RECEIVED;
++ ensures context->exceptionCode==(ModbusExceptionCode)\old(context->responseAdu[8]);
++ ensures \initialized(&context->exceptionCode);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientCheckResp(ModbusClientContext *context)
+ {
+@@ -440,23 +474,7 @@
+  * @return Pointer to the response PDU
+  **/
+ 
+-/*@
+-   requires \valid(context);
+-   requires \initialized(&context->responseAduLen);
+-   requires context->responseAduLen <= sizeof(context->responseAdu);
+-   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+-   requires \valid(length);
+-   requires \separated(context, length);
+-   terminates \true;
+-   exits \false;
+-   assigns *length \from context->responseAduLen,
+-      indirect:context->responseAduLen, indirect:context, indirect:length;
+-   assigns \result \from context;
+-   ensures \initialized(length);
+-   ensures \result == context->responseAdu + sizeof(ModbusHeader);
+-   ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?
+-    context->responseAduLen-sizeof(ModbusHeader) : 0);
+-*/
++/* Actual helper body is analyzed. */
+ void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length)
+ {
+    uint8_t *responsePdu;
+--- a/modbus/modbus_client_misc.h
++++ b/modbus/modbus_client_misc.h
+@@ -49,16 +49,50 @@
+ */
+ error_t modbusClientTransaction(ModbusClientContext *context);
+ /*@
+-   requires \valid(context);
+-   requires \initialized(&context->responseAduLen);
+-   requires context->responseAduLen <= sizeof(context->responseAdu);
+-   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+-   requires \initialized(&context->requestAduLen);
+-   requires context->requestAduLen <= sizeof(context->requestAdu);
+-   requires \initialized(context->requestAdu + (0 .. context->requestAduLen-1));
+-   terminates \true;
+-   exits \false;
+-   assigns context->exceptionCode;
++ requires \valid_read(context);
++ requires \initialized(&context->requestAduLen);
++ requires context->requestAduLen>=8 ==> \initialized(&context->responseAduLen);
++ requires (context->requestAduLen>=8 && context->responseAduLen>=8) ==> \valid_read(&((const ModbusHeader *)context->requestAdu)->transactionId) && \valid_read(&((const ModbusHeader *)context->responseAdu)->transactionId) && \initialized(&((const ModbusHeader *)context->requestAdu)->transactionId) && \initialized(&((const ModbusHeader *)context->responseAdu)->transactionId);
++ requires ((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) ==> \initialized(&context->requestAdu[6]) && \initialized(&context->responseAdu[6]);
++ requires (((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) ==> \initialized(&context->requestAdu[7]) && \initialized(&context->responseAdu[7]);
++ requires ((((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)!=0) && context->responseAduLen>=9) ==> \valid(&context->exceptionCode) && \initialized(&context->responseAdu[8]);
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes !(context->requestAduLen>=8);
++ assigns \result \from indirect:context,indirect:context->requestAduLen;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior short_response:
++ assumes context->requestAduLen>=8 && context->responseAduLen<8;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior wrong_id:
++ assumes (context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId!=((const ModbusHeader *)context->responseAdu)->transactionId;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId;
++ ensures \result==ERROR_WRONG_IDENTIFIER;
++ behavior wrong_unit:
++ assumes ((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]!=context->responseAdu[6];
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6];
++ ensures \result==ERROR_UNEXPECTED_RESPONSE;
++ behavior wrong_function:
++ assumes (((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)!=(context->responseAdu[7]&127);
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==ERROR_UNEXPECTED_RESPONSE;
++ behavior normal:
++ assumes ((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)==0;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==NO_ERROR;
++ behavior short_exception:
++ assumes (((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)!=0) && context->responseAduLen<9;
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior exception:
++ assumes ((((((context->requestAduLen>=8 && context->responseAduLen>=8) && ((const ModbusHeader *)context->requestAdu)->transactionId==((const ModbusHeader *)context->responseAdu)->transactionId) && context->requestAdu[6]==context->responseAdu[6]) && (context->requestAdu[7]&127)==(context->responseAdu[7]&127)) && (context->responseAdu[7]&128)!=0) && context->responseAduLen>=9);
++ assigns \result \from indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ assigns context->exceptionCode \from context->responseAdu[8],indirect:context,indirect:context->requestAduLen,indirect:context->responseAduLen,indirect:((const ModbusHeader *)context->requestAdu)->transactionId,indirect:((const ModbusHeader *)context->responseAdu)->transactionId,indirect:context->requestAdu[6],indirect:context->responseAdu[6],indirect:context->requestAdu[7],indirect:context->responseAdu[7];
++ ensures \result==ERROR_EXCEPTION_RECEIVED;
++ ensures context->exceptionCode==(ModbusExceptionCode)\old(context->responseAdu[8]);
++ ensures \initialized(&context->exceptionCode);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientCheckResp(ModbusClientContext *context);
+ 
+@@ -88,23 +122,7 @@
+    ensures \valid((uint8_t *) \result + (0 .. MODBUS_MAX_PDU_SIZE-1));
+ */
+ void *modbusClientGetRequestPdu(ModbusClientContext *context);
+-/*@
+-   requires \valid(context);
+-   requires \initialized(&context->responseAduLen);
+-   requires context->responseAduLen <= sizeof(context->responseAdu);
+-   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+-   requires \valid(length);
+-   requires \separated(context, length);
+-   terminates \true;
+-   exits \false;
+-   assigns *length \from context->responseAduLen,
+-      indirect:context->responseAduLen, indirect:context, indirect:length;
+-   assigns \result \from context;
+-   ensures \initialized(length);
+-   ensures \result == context->responseAdu + sizeof(ModbusHeader);
+-   ensures *length == (context->responseAduLen >= sizeof(ModbusHeader) ?
+-    context->responseAduLen-sizeof(ModbusHeader) : 0);
+-*/
++/* Actual helper body is analyzed. */
+ void *modbusClientGetResponsePdu(ModbusClientContext *context, size_t *length);
+ 
+ /*@
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -222,16 +222,7 @@
+ error_t modbusClientParseReadWriteMultipleRegsResp(ModbusClientContext *context,
+    uint_t readQuantity, uint16_t *readValue);
+ 
+-/*@
+-   requires \valid(context);
+-   requires \initialized(&context->responseAduLen);
+-   requires context->responseAduLen <= sizeof(context->responseAdu);
+-   requires \initialized(context->responseAdu + (0 .. context->responseAduLen-1));
+-   terminates \true;
+-   exits \false;
+-   assigns context->exceptionCode;
+-   ensures \result == ERROR_EXCEPTION_RECEIVED ==> \initialized(&context->exceptionCode);
+-*/
++/* Actual helper body is analyzed. */
+ error_t modbusClientParseExceptionResp(ModbusClientContext *context);
+ 
+ //C++ guard

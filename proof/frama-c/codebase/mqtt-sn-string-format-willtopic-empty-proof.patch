@@ -1,0 +1,154 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -49,23 +49,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length)
+ {
+@@ -218,19 +201,22 @@
+  **/
+ 
+ /*@
+-   requires \valid(message);
+-   requires valid_read_string(topicName);
+-   requires \initialized(topicName + (0 .. strlen(topicName)));
+-   requires topicName[0] != '\0' ==> \initialized(&flags);
+-   //Reserve the flags byte and the largest header; buffer has an extra NUL byte.
+-   requires strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE -
+-      sizeof(MqttSnWillTopic) - sizeof(MqttSnExtHeader);
+-   //The flags/string writes must preserve the nonempty source until strlen.
+-   requires topicName[0] != '\0' ==>
+-      \separated(message, topicName + (0 .. strlen(topicName)));
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(message);
++ requires \valid_read(topicName);
++ requires \initialized(topicName);
++ requires topicName[0]==0;
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..2],message->length \from indirect:message,indirect:topicName,indirect:topicName[0];
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==2;
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==(2==2?message->length:1);
++ ensures 2==4 ==> message->buffer[1]==message->length/256 && message->buffer[2]==message->length%256;
++ ensures message->buffer[2-1]==MQTT_SN_MSG_TYPE_WILLTOPIC;
+ */
+ error_t mqttSnFormatWillTopic(MqttSnMessage *message, MqttSnFlags flags,
+    const char_t *topicName)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -61,23 +61,6 @@
+ 
+ 
+ //MQTT-SN related functions
+-/*@
+-   requires \valid(message);
+-   requires length <= MQTT_SN_MAX_MSG_SIZE - sizeof(MqttSnExtHeader);
+-   requires \initialized(message->buffer + (0 .. length-1));
+-   terminates \true;
+-   exits \false;
+-   assigns message->buffer[0 .. length +
+-      (length + sizeof(MqttSnHeader) < UINT8_MAX ? sizeof(MqttSnHeader) : sizeof(MqttSnExtHeader))],
+-      message->length
+-      \from length, type, message->buffer[0 .. length-1],
+-      indirect:message, indirect:length;
+-   assigns \result \from \nothing;
+-   ensures \result == NO_ERROR;
+-   ensures message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   ensures \initialized(&message->length);
+-   ensures \initialized(message->buffer + (0 .. message->length));
+-*/
+ error_t mqttSnFormatHeader(MqttSnMessage *message, MqttSnMsgType type,
+    size_t length);
+ 
+@@ -111,19 +94,22 @@
+    uint16_t duration, const char_t *clientId);
+ 
+ /*@
+-   requires \valid(message);
+-   requires valid_read_string(topicName);
+-   requires \initialized(topicName + (0 .. strlen(topicName)));
+-   requires topicName[0] != '\0' ==> \initialized(&flags);
+-   //Reserve the flags byte and the largest header; buffer has an extra NUL byte.
+-   requires strlen(topicName) <= MQTT_SN_MAX_MSG_SIZE -
+-      sizeof(MqttSnWillTopic) - sizeof(MqttSnExtHeader);
+-   //The flags/string writes must preserve the nonempty source until strlen.
+-   requires topicName[0] != '\0' ==>
+-      \separated(message, topicName + (0 .. strlen(topicName)));
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(message);
++ requires \valid_read(topicName);
++ requires \initialized(topicName);
++ requires topicName[0]==0;
++ terminates \true;
++ exits \false;
++ assigns message->buffer[0..2],message->length \from indirect:message,indirect:topicName,indirect:topicName[0];
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures message->length==2;
++ ensures \initialized(&message->length);
++ ensures \initialized(message->buffer+(0..message->length));
++ ensures message->buffer[message->length]==0;
++ ensures message->buffer[0]==(2==2?message->length:1);
++ ensures 2==4 ==> message->buffer[1]==message->length/256 && message->buffer[2]==message->length%256;
++ ensures message->buffer[2-1]==MQTT_SN_MSG_TYPE_WILLTOPIC;
+ */
+ error_t mqttSnFormatWillTopic(MqttSnMessage *message, MqttSnFlags flags,
+    const char_t *topicName);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

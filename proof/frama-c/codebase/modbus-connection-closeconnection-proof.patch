@@ -1,0 +1,32 @@
+--- a/modbus/modbus_client_transport.c
++++ b/modbus/modbus_client_transport.c
+@@ -254,10 +254,9 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null && \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ terminates \true; exits \false;
++ assigns \nothing;
+ */
+ void modbusClientCloseConnection(ModbusClientContext *context)
+ {
+--- a/modbus/modbus_client_transport.h
++++ b/modbus/modbus_client_transport.h
+@@ -66,10 +66,9 @@
+ */
+ error_t modbusClientShutdownConnection(ModbusClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null && \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ terminates \true; exits \false;
++ assigns \nothing;
+ */
+ void modbusClientCloseConnection(ModbusClientContext *context);
+ 

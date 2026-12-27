@@ -1,0 +1,40 @@
+--- a/mqtt_sn/mqtt_sn_client_transport.c
++++ b/mqtt_sn/mqtt_sn_client_transport.c
+@@ -163,10 +163,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol);
++ requires context->transportProtocol!=MQTT_SN_TRANSPORT_PROTOCOL_DTLS;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->transportProtocol;
++ ensures \result==NO_ERROR;
++ ensures context->transportProtocol==\old(context->transportProtocol);
+ */
+ error_t mqttSnClientEstablishConnection(MqttSnClientContext *context)
+ {
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -49,10 +49,13 @@
+ */
+ error_t mqttSnClientOpenConnection(MqttSnClientContext *context, bool_t secure);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol);
++ requires context->transportProtocol!=MQTT_SN_TRANSPORT_PROTOCOL_DTLS;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->transportProtocol;
++ ensures \result==NO_ERROR;
++ ensures context->transportProtocol==\old(context->transportProtocol);
+ */
+ error_t mqttSnClientEstablishConnection(MqttSnClientContext *context);
+ /*@

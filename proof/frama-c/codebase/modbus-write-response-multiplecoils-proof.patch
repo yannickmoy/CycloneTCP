@@ -1,0 +1,42 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -830,10 +830,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=12 ==> \initialized(&((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode==15 ==> \initialized(&((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode==15 && (((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address ==> \initialized(&((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->quantityOfOutputs);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 11],indirect:address,indirect:quantity;
++ ensures \result==(context->responseAduLen>=12 ? (((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode==15 && (((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address && (((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->quantityOfOutputs & 255) << 8) | ((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->quantityOfOutputs & 65280) >> 8))==quantity ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseWriteMultipleCoilsResp(ModbusClientContext *context,
+    uint16_t address, uint_t quantity)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -187,10 +187,14 @@
+    uint16_t address, uint16_t value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=12 ==> \initialized(&((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode==15 ==> \initialized(&((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr);
++ requires context->responseAduLen>=12 && ((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode==15 && (((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address ==> \initialized(&((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->quantityOfOutputs);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 11],indirect:address,indirect:quantity;
++ ensures \result==(context->responseAduLen>=12 ? (((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->functionCode==15 && (((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 255) << 8) | ((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->startingAddr & 65280) >> 8))==address && (((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->quantityOfOutputs & 255) << 8) | ((((ModbusWriteMultipleCoilsResp *)(&context->responseAdu[7]))->quantityOfOutputs & 65280) >> 8))==quantity ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseWriteMultipleCoilsResp(ModbusClientContext *context,
+    uint16_t address, uint_t quantity);

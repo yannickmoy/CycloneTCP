@@ -1,0 +1,318 @@
+--- a/core/socket_misc.c
++++ b/core/socket_misc.c
+@@ -508,6 +508,18 @@
+  *   returned if the specified group address cannot be found
+  **/
+ 
++/*@
++ requires SOCKET_MAX_MULTICAST_GROUPS>0 ==> \valid_read(socket->multicastGroups+(0 .. SOCKET_MAX_MULTICAST_GROUPS-1));
++ requires SOCKET_MAX_MULTICAST_GROUPS>0 ==> \valid_read(groupAddr);
++ requires SOCKET_MAX_MULTICAST_GROUPS>0 ==> \initialized(&groupAddr->length);
++ requires \forall integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS ==> \initialized(&socket->multicastGroups[j].addr.length);
++ requires \forall integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[j].addr.length==4 && groupAddr->length==4 ==> \initialized(&socket->multicastGroups[j].addr.ipv4Addr) && \initialized(&groupAddr->ipv4Addr);
++ requires \forall integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[j].addr.length==16 && groupAddr->length==16 ==> \initialized(socket->multicastGroups[j].addr.ipv6Addr.b+(0 .. 15)) && \initialized(groupAddr->ipv6Addr.b+(0 .. 15));
++ terminates \true;
++ exits \false;
++ assigns \result \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,groupAddr[0 .. (SOCKET_MAX_MULTICAST_GROUPS>0?0:-1)],indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,indirect:groupAddr[0 .. (SOCKET_MAX_MULTICAST_GROUPS>0?0:-1)],indirect:groupAddr,indirect:socket,socket;
++ ensures \result==\null || (\exists integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && \result==&socket->multicastGroups[j]);
++*/
+ SocketMulticastGroup *socketFindMulticastGroupEntry(Socket *socket,
+    const IpAddr *groupAddr)
+ {
+@@ -519,8 +531,11 @@
+    group = NULL;
+ 
+    //Loop through multicast groups
+-   /*@ loop assigns i, group;
+-       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */
++   /*@ loop invariant 0<=i<=SOCKET_MAX_MULTICAST_GROUPS;
++       loop invariant group==\null;
++       loop invariant \initialized(&i) && \initialized(&group);
++       loop assigns i,group;
++       loop variant SOCKET_MAX_MULTICAST_GROUPS-i; */
+    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
+    {
+       //Compare group addresses
+@@ -651,6 +666,22 @@
+  *   returned if the specified IP address cannot be found
+  **/
+ 
++/*@
++ requires \valid_read(&group->numSources);
++ requires \initialized(&group->numSources);
++ requires group->numSources<=SOCKET_MAX_MULTICAST_SOURCES;
++ requires group->numSources<=INT32_MAX;
++ requires group->numSources>0 ==> \valid_read(group->sources+(0 .. group->numSources-1));
++ requires group->numSources>0 ==> \valid_read(srcAddr);
++ requires group->numSources>0 ==> \initialized(&srcAddr->length);
++ requires \forall integer j;0<=j<group->numSources ==> \initialized(&group->sources[j].length);
++ requires \forall integer j;0<=j<group->numSources && group->sources[j].length==4 && srcAddr->length==4 ==> \initialized(&group->sources[j].ipv4Addr) && \initialized(&srcAddr->ipv4Addr);
++ requires \forall integer j;0<=j<group->numSources && group->sources[j].length==16 && srcAddr->length==16 ==> \initialized(group->sources[j].ipv6Addr.b+(0 .. 15)) && \initialized(srcAddr->ipv6Addr.b+(0 .. 15));
++ terminates \true;
++ exits \false;
++ assigns \result \from group->numSources,group->sources[0 .. group->numSources-1],srcAddr[0 .. (group->numSources>0?0:-1)],indirect:group->numSources,indirect:group->sources[0 .. group->numSources-1],indirect:srcAddr[0 .. (group->numSources>0?0:-1)],indirect:srcAddr,indirect:group;
++ ensures -1<=\result<group->numSources;
++*/
+ int_t socketFindMulticastSrcAddr(SocketMulticastGroup *group,
+    const IpAddr *srcAddr)
+ {
+@@ -662,9 +693,11 @@
+    index = -1;
+ 
+    //Loop through the list of source addresses
+-   /*@ loop invariant 0 <= i <= group->numSources;
+-       loop assigns i, index;
+-       loop variant group->numSources - i; */
++   /*@ loop invariant 0<=i<=group->numSources;
++       loop invariant index==-1;
++       loop invariant \initialized(&i) && \initialized(&index);
++       loop assigns i,index;
++       loop variant group->numSources-i; */
+    for(i = 0; i < group->numSources; i++)
+    {
+       //Matching IP address?
+--- a/core/socket_misc.h
++++ b/core/socket_misc.h
+@@ -170,15 +170,16 @@
+    const IpAddr *groupAddr);
+ 
+ /*@
+-#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+-   requires \valid_read(socket);
+-   requires \valid_read(groupAddr) && \initialized(groupAddr);
+-   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
+-      \initialized(&socket->multicastGroups[k].addr);
+-#endif
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++ requires SOCKET_MAX_MULTICAST_GROUPS>0 ==> \valid_read(socket->multicastGroups+(0 .. SOCKET_MAX_MULTICAST_GROUPS-1));
++ requires SOCKET_MAX_MULTICAST_GROUPS>0 ==> \valid_read(groupAddr);
++ requires SOCKET_MAX_MULTICAST_GROUPS>0 ==> \initialized(&groupAddr->length);
++ requires \forall integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS ==> \initialized(&socket->multicastGroups[j].addr.length);
++ requires \forall integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[j].addr.length==4 && groupAddr->length==4 ==> \initialized(&socket->multicastGroups[j].addr.ipv4Addr) && \initialized(&groupAddr->ipv4Addr);
++ requires \forall integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[j].addr.length==16 && groupAddr->length==16 ==> \initialized(socket->multicastGroups[j].addr.ipv6Addr.b+(0 .. 15)) && \initialized(groupAddr->ipv6Addr.b+(0 .. 15));
++ terminates \true;
++ exits \false;
++ assigns \result \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,groupAddr[0 .. (SOCKET_MAX_MULTICAST_GROUPS>0?0:-1)],indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,indirect:groupAddr[0 .. (SOCKET_MAX_MULTICAST_GROUPS>0?0:-1)],indirect:groupAddr,indirect:socket,socket;
++ ensures \result==\null || (\exists integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && \result==&socket->multicastGroups[j]);
+ */
+ SocketMulticastGroup *socketFindMulticastGroupEntry(Socket *socket,
+    const IpAddr *groupAddr);
+@@ -234,18 +235,20 @@
+    const IpAddr *srcAddr);
+ 
+ /*@
+-#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
+-   requires \valid_read(group);
+-   requires \valid_read(srcAddr) && \initialized(srcAddr);
+-   requires \initialized(&group->numSources);
+-   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
+-   //The loop counter is int_t; uint_t is its corresponding unsigned type.
+-   requires group->numSources <= ((uint_t) -1) / 2;
+-   requires \initialized(group->sources + (0 .. group->numSources - 1));
+-#endif
+-   terminates \true;
+-   exits \false;
+-   assigns \nothing;
++ requires \valid_read(&group->numSources);
++ requires \initialized(&group->numSources);
++ requires group->numSources<=SOCKET_MAX_MULTICAST_SOURCES;
++ requires group->numSources<=INT32_MAX;
++ requires group->numSources>0 ==> \valid_read(group->sources+(0 .. group->numSources-1));
++ requires group->numSources>0 ==> \valid_read(srcAddr);
++ requires group->numSources>0 ==> \initialized(&srcAddr->length);
++ requires \forall integer j;0<=j<group->numSources ==> \initialized(&group->sources[j].length);
++ requires \forall integer j;0<=j<group->numSources && group->sources[j].length==4 && srcAddr->length==4 ==> \initialized(&group->sources[j].ipv4Addr) && \initialized(&srcAddr->ipv4Addr);
++ requires \forall integer j;0<=j<group->numSources && group->sources[j].length==16 && srcAddr->length==16 ==> \initialized(group->sources[j].ipv6Addr.b+(0 .. 15)) && \initialized(srcAddr->ipv6Addr.b+(0 .. 15));
++ terminates \true;
++ exits \false;
++ assigns \result \from group->numSources,group->sources[0 .. group->numSources-1],srcAddr[0 .. (group->numSources>0?0:-1)],indirect:group->numSources,indirect:group->sources[0 .. group->numSources-1],indirect:srcAddr[0 .. (group->numSources>0?0:-1)],indirect:srcAddr,indirect:group;
++ ensures -1<=\result<group->numSources;
+ */
+ int_t socketFindMulticastSrcAddr(SocketMulticastGroup *group,
+    const IpAddr *srcAddr);
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_multicast_lookup.py
+@@ -0,0 +1,93 @@
++"""Check active multicast group/source lookup bounds, termination and memory effects."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','general'],required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';(view/'core').mkdir(parents=True);target=run/'core__net.c/netSetMacAddr';profile=target.parent;fns=['socketFindMulticastGroupEntry','socketFindMulticastSrcAddr'];checked=args.scope=='general'
++specs={}
++for fn in fns:
++ source=fn.endswith('SrcAddr');count='group->numSources' if source else 'SOCKET_MAX_MULTICAST_GROUPS';query='srcAddr' if source else 'groupAddr';arr='group->sources' if source else 'socket->multicastGroups';addr=arr+'[j]'+('' if source else '.addr');q=query+'->';guard=count+'>0';lines=[]
++ if source:lines=[r' requires \valid_read(&group->numSources);',r' requires \initialized(&group->numSources);',' requires group->numSources<=SOCKET_MAX_MULTICAST_SOURCES;',' requires group->numSources<=INT32_MAX;']
++ lines+=[' requires '+guard+r' ==> \valid_read('+arr+'+(0 .. '+count+'-1));',' requires '+guard+r' ==> \valid_read('+query+');',' requires '+guard+r' ==> \initialized(&'+q+'length);',r' requires \forall integer j;0<=j<'+count+r' ==> \initialized(&'+addr+'.length);']
++ for width,field in [(4,'ipv4Addr'),(16,'ipv6Addr.b')]:
++  premise=r' requires \forall integer j;0<=j<'+count+' && '+addr+'.length=='+str(width)+' && '+q+'length=='+str(width)+' ==> '
++  if width==4:post=r'\initialized(&'+addr+'.'+field+r') && \initialized(&'+q+field+');'
++  else:post=r'\initialized('+addr+'.'+field+r'+(0 .. 15)) && \initialized('+q+field+'+(0 .. 15));'
++  lines.append(premise+post)
++ lines+=[r' terminates \true;',r' exits \false;']
++ region=arr+'[0 .. '+count+'-1]'+('' if source else '.addr');reads=[region,query+'[0 .. ('+guard+'?0:-1)]']
++ if source:reads=['group->numSources']+reads
++ lines+=[' assigns \\result \\from '+','.join(reads+['indirect:'+x for x in reads]+['indirect:'+query,'indirect:'+('group' if source else 'socket')]+([] if source else ['socket']))+';']
++ if source:lines+=[' ensures -1<=\\result<group->numSources;']
++ else:lines+=[r' ensures \result==\null || (\exists integer j;0<=j<SOCKET_MAX_MULTICAST_GROUPS && \result==&socket->multicastGroups[j]);']
++ specs[fn]='/*@\n'+'\n'.join(lines)+'\n*/\n'
++files=['core/socket_misc.c','core/socket_misc.h','core/net.h','core/ip.c','core/ip.h','core/socket.h','dhcp/dhcp_client.h'];redirects=['core/net.h','core/ip.h','core/socket.h','core/socket_misc.h','dhcp/dhcp_client.h']
++for file in files:
++ old=(r/file).read_text();s=old
++ if checked and file in ['core/socket_misc.c','core/socket_misc.h']:
++  for fn in fns:
++   signature=('int_t ' if fn.endswith('SrcAddr') else 'SocketMulticastGroup *')+fn+'(';i=s.index(signature)
++   if file.endswith('.h'):
++    start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+specs[fn]+s[i:]
++   else:s=s[:i]+specs[fn]+s[i:]
++ if checked and file=='core/socket_misc.c':
++  start=s.index('SocketMulticastGroup *socketFindMulticastGroupEntry(');end=s.index('void socketDeleteMulticastGroupEntry(',start);part=s[start:end];oldloop='/*@ loop assigns i, group;\n       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */';newloop=r'''/*@ loop invariant 0<=i<=SOCKET_MAX_MULTICAST_GROUPS;
++       loop invariant group==\null;
++       loop invariant \initialized(&i) && \initialized(&group);
++       loop assigns i,group;
++       loop variant SOCKET_MAX_MULTICAST_GROUPS-i; */''';assert oldloop in part;part=part.replace(oldloop,newloop);s=s[:start]+part+s[end:]
++  start=s.index('int_t socketFindMulticastSrcAddr(');part=s[start:];oldloop='/*@ loop invariant 0 <= i <= group->numSources;\n       loop assigns i, index;\n       loop variant group->numSources - i; */';newloop=r'''/*@ loop invariant 0<=i<=group->numSources;
++       loop invariant index==-1;
++       loop invariant \initialized(&i) && \initialized(&index);
++       loop assigns i,index;
++       loop variant group->numSources-i; */''';assert oldloop in part;s=s[:start]+part.replace(oldloop,newloop)
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ for header in redirects:s=s.replace('#include "'+header+'"','#include "'+str(view/header)+'"')
++ dest=view/file;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
++(view/'profile.h').write_text(''.join('#include "'+str(view/header)+'"\n' for header in ['core/net.h','core/ip.h','core/socket_misc.h']))
++for file in ['socket_misc.c','ip.c']:
++ a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P','-DSOCKET_MAX_MULTICAST_GROUPS=4'];a[-1]='core/'+file;old=subprocess.check_output(a);a[-1]=str(view/'core'/file);new=subprocess.check_output(a);assert old==new;v.write_json(w/(file+'.native.json'),{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r'''Socket socket;SocketMulticastGroup group;IpAddr query;int_t found;SocketMulticastGroup *match;
++ group.numSources=0;found=socketFindMulticastSrcAddr(&group,NULL);
++ /*@ assert empty_source: found==-1; */
++ /*@ assert count_only: !\initialized(&group.filterMode); */
++'''
++for name in ['query']+['group.sources['+str(i)+']' for i in range(4)]+['socket.multicastGroups['+str(i)+'].addr' for i in range(4)]:
++ body+=name+'.length=(size_t)Frama_C_unsigned_long_long_interval(0,SIZE_MAX);\n'
++ body+='if('+name+'.length==4){'+name+'.ipv4Addr=(uint32_t)Frama_C_unsigned_long_long_interval(0,UINT32_MAX);}\n'
++ body+='if('+name+'.length==16){'+''.join(name+'.ipv6Addr.b['+str(j)+']=(uint8_t)Frama_C_interval(0,UINT8_MAX);' for j in range(16))+'}\n'
++body+=r'''group.numSources=(uint_t)Frama_C_interval(0,4);
++ found=socketFindMulticastSrcAddr(&group,&query);
++ /*@ assert index_range: -1<=found<group.numSources; */
++ /*@ assert mode_unwritten: !\initialized(&group.filterMode); */
++ match=socketFindMulticastGroupEntry(&socket,&query);
++ /*@ assert member: match==\null || match==&socket.multicastGroups[0] || match==&socket.multicastGroups[1] || match==&socket.multicastGroups[2] || match==&socket.multicastGroups[3]; */
++ /*@ assert type_unwritten: !\initialized(&socket.type); */
++ /*@ assert deliberately_false: \false; */
++'''
++entry.write_text('#include "'+str(view/'core/socket_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\n_Static_assert(SOCKET_MAX_MULTICAST_GROUPS==4 && SOCKET_MAX_MULTICAST_SOURCES==4 && IPV4_SUPPORT==ENABLED && IPV6_SUPPORT==ENABLED,"Four active dual-stack group/source slots");\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'core/socket_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=','.join(fns)
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5' if checked else 'qed';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-no-filter-init','-wp-print','-wp-no-split-switch','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY,IP_ADDR_ANY,IP_ADDR_UNSPECIFIED']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c'];chain=fns+['ipCompAddr']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=','.join(chain)
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++for file in [str(view/'core/ip.c')]:a.insert(a.index('-then'),file);ev.insert(ev.index('-main'),file)
++a=[x+' -DSOCKET_MAX_MULTICAST_GROUPS=4 -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -DSOCKET_MAX_MULTICAST_GROUPS=4 -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in ev]
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.rglob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if checked:
++  helpers=list(a)
++  for flag in ['-wp-fct','-rte-initialized']:helpers[helpers.index(flag)+1]='ipCompAddr'
++  helpers[helpers.index('-wp-report-json')+1]=str(w/'helper/report.json');helpers[helpers.index('-wp-session')+1]=str(w/'helper/session');jobs.append(('helper',helpers))
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=','.join(chain+['proofEvaGeneratedEntry']);c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in chain+['proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_multicast_lookup_context.py
+@@ -0,0 +1,17 @@
++"""Replay a multicast caller with a separate call site for each source count."""
++import argparse,pathlib,json,sys,subprocess,re,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--proof-run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();proof=args.proof_run.resolve();w=args.out.resolve();w.mkdir();entry=w/'entry.c';body=(proof/'entry.c').read_text();i=body.index('group.numSources=(uint_t)Frama_C_interval(0,4);');j=body.index(' match=socketFindMulticastGroupEntry',i);part=''
++for n in range(5):part+='group.numSources='+str(n)+';found=socketFindMulticastSrcAddr(&group,&query);\n /*@ assert bounds_'+str(n)+': -1<=found<'+str(n)+'; */\n'
++body=body[:i]+part+body[j:];entry.write_text(body);extra={pathlib.Path(__file__),entry,proof/'entry.c',proof/'combined/command.json',proof/'eva/command.json'}|set((proof/'view').rglob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ for mode in ['eva','combined']:
++  d=w/mode;d.mkdir();(w/'eva').mkdir(exist_ok=True);a=json.load((proof/mode/'command.json').open());replacements={str(proof/'entry.c'):str(entry),str(proof/'eva/properties.csv'):str(w/'eva/properties.csv'),str(proof/'eva/eva.sav'):str(w/'eva/eva.sav'),str(proof/'combined/properties.csv'):str(w/'combined/properties.csv'),str(proof/'combined/report.json'):str(w/'combined/report.json'),str(proof/'combined/session'):str(w/'combined/session')};a=[replacements.get(x,x) for x in a]
++  try:v.command_run(a,d)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (d/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((d/'properties.csv').open(),delimiter='\t') if x['function'] in ['socketFindMulticastGroupEntry','socketFindMulticastSrcAddr','ipCompAddr','proofEvaGeneratedEntry']];v.write_json(d/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (d/'report.json').exists():
++   g=json.load((d/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(d/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True);print([x['goal'] for x in g if not x['passed']],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_multicast_lookup_native.py
+@@ -0,0 +1,65 @@
++"""Original dual-stack multicast lookup checks with four active group/source slots."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/socket_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(SOCKET_MAX_MULTICAST_GROUPS==4 && SOCKET_MAX_MULTICAST_SOURCES==4 && IPV4_SUPPORT==ENABLED && IPV6_SUPPORT==ENABLED,"Four active dual-stack group/source slots");
++static Socket sock,old_sock;static SocketMulticastGroup group,old_group;static IpAddr query,old_query;static unsigned long source_calls,group_calls,source_hits,group_hits,alias_cases;
++static int equal(const IpAddr *a,const IpAddr *b){
++ if(a->length!=b->length)return 0;
++ if(a->length==0)return 1;
++ if(a->length==4)return a->ipv4Addr==b->ipv4Addr;
++ if(a->length==16){for(unsigned j=0;j<16;j++)if(a->ipv6Addr.b[j]!=b->ipv6Addr.b[j])return 0;return 1;}
++ return 0;
++}
++static void address(IpAddr *a,size_t length,unsigned seed){
++ memset(a,(seed+17)&255,sizeof *a);a->length=length;
++ if(length==4)a->ipv4Addr=seed*65537U;
++ if(length==16)for(unsigned j=0;j<16;j++)a->ipv6Addr.b[j]=(uint8_t)(seed+(seed>>8)*j+j*j);
++}
++static size_t length(unsigned seed,unsigned mode,unsigned index){
++ switch(mode){
++ case 0:return (size_t)seed*65537U+(SIZE_MAX/UINT32_MAX)*(index&1);
++ case 1:return 0;
++ case 2:return 4;
++ case 3:return 16;
++ default:{const size_t lens[]={0,4,16,5,SIZE_MAX};return lens[(seed+index)%5];}
++ }
++}
++static void check(unsigned seed,unsigned mode){
++ memset(&sock,(seed+3)&255,sizeof sock);memset(&group,(seed+5)&255,sizeof group);
++ group.numSources=seed%5;
++ for(unsigned j=0;j<4;j++){address(&group.sources[j],length(seed,mode,j),seed+j);address(&sock.multicastGroups[j].addr,length(seed,mode,j),seed+j);}
++ if(seed&1){group.sources[2]=group.sources[0];sock.multicastGroups[2].addr=sock.multicastGroups[0].addr;}
++ address(&query,length(seed,mode,seed%4),seed+(seed%4));
++ const IpAddr *q=&query;
++ if(mode==6){q=&group.sources[seed%4];alias_cases++;}
++ if(mode==7){q=&sock.multicastGroups[seed%4].addr;alias_cases++;}
++ int expected=-1;for(unsigned j=0;j<group.numSources;j++)if(equal(&group.sources[j],q)){expected=(int)j;break;}
++ SocketMulticastGroup *expected_group=NULL;for(unsigned j=0;j<4;j++)if(equal(&sock.multicastGroups[j].addr,q)){expected_group=&sock.multicastGroups[j];break;}
++ memcpy(&old_sock,&sock,sizeof sock);memcpy(&old_group,&group,sizeof group);memcpy(&old_query,&query,sizeof query);
++ int actual=socketFindMulticastSrcAddr(&group,q);source_calls++;source_hits+=actual>=0;assert(actual==expected);assert(actual==-1 || (actual>=0 && (unsigned)actual<group.numSources));
++ SocketMulticastGroup *found=socketFindMulticastGroupEntry(&sock,q);group_calls++;group_hits+=found!=NULL;assert(found==expected_group);
++ assert(!memcmp(&sock,&old_sock,sizeof sock));assert(!memcmp(&group,&old_group,sizeof group));assert(!memcmp(&query,&old_query,sizeof query));
++}
++int main(void){
++ for(unsigned seed=0;seed<65536;seed++)for(unsigned mode=0;mode<8;mode++)check(seed,mode);
++ SocketMulticastGroup partial;partial.numSources=0;assert(socketFindMulticastSrcAddr(&partial,NULL)==-1);source_calls++;
++ IpAddr empty;empty.length=0;partial.numSources=4;for(unsigned j=0;j<4;j++)partial.sources[j].length=0;
++ assert(socketFindMulticastSrcAddr(&partial,&empty)==0);source_calls++;
++ Socket partial_socket;for(unsigned j=0;j<4;j++)partial_socket.multicastGroups[j].addr.length=0;
++ assert(socketFindMulticastGroupEntry(&partial_socket,&empty)==&partial_socket.multicastGroups[0]);group_calls++;
++ static const IpAddr readonly_query={.length=4,.ipv4Addr=UINT32_MAX};
++ assert(socketFindMulticastSrcAddr(&partial,&readonly_query)==-1);source_calls++;
++ assert(socketFindMulticastGroupEntry(&partial_socket,&readonly_query)==NULL);group_calls++;
++ printf("source_calls=%lu; group_calls=%lu; source_hits=%lu; group_hits=%lu; alias_cases=%lu; original bodies, exact earliest matches, full frames, dual-stack and partial inputs passed\n",source_calls,group_calls,source_hits,group_hits,alias_cases);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['-DSOCKET_MAX_MULTICAST_GROUPS=4','core/socket_misc.c','core/ip.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(source_calls|group_calls|source_hits|group_hits|alias_cases)=(\d+);',text)};assert len(counts)==5;v.write_json(w/'result.json',{**counts,'original_sources':True,'omitted_definitions':[],'traps':[]});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

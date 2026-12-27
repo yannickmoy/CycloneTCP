@@ -1,0 +1,42 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -572,10 +572,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->lockCallback);
++ requires connection->context->lockCallback==\null;
++ terminates \true;
++ exits \false;
++ assigns \nothing;
+ */
+ void modbusServerLock(ModbusClientConnection *connection)
+ {
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -100,10 +100,14 @@
+ void *modbusServerGetResponsePdu(ModbusClientConnection *connection);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->lockCallback);
++ requires connection->context->lockCallback==\null;
++ terminates \true;
++ exits \false;
++ assigns \nothing;
+ */
+ void modbusServerLock(ModbusClientConnection *connection);
+ /*@

@@ -1,0 +1,42 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -281,10 +281,11 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null ==> \valid_read(&context->running) && \initialized(&context->running);
++ requires context!=\null ==> context->running!=0;
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->running;
++ ensures \result==(context==\null?ERROR_INVALID_PARAMETER:ERROR_ALREADY_RUNNING);
+ */
+ error_t modbusServerStart(ModbusServerContext *context)
+ {
+@@ -305,6 +306,7 @@
+       return ERROR_ALREADY_RUNNING;
+    }
+ 
++   /*@ assert excluded_start: \false; */
+    //Start of exception handling block
+    do
+    {
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -421,6 +421,13 @@
+ error_t modbusServerInit(ModbusServerContext *context,
+    const ModbusServerSettings *settings);
+ 
++/*@
++ requires context!=\null ==> \valid_read(&context->running) && \initialized(&context->running);
++ requires context!=\null ==> context->running!=0;
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->running;
++ ensures \result==(context==\null?ERROR_INVALID_PARAMETER:ERROR_ALREADY_RUNNING);
++*/
+ error_t modbusServerStart(ModbusServerContext *context);
+ error_t modbusServerStop(ModbusServerContext *context);
+ 

@@ -1,0 +1,194 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -184,10 +184,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state) && \valid(&connection->timestamp);
++ requires \initialized(&connection->state) && connection->state!=1 && connection->state!=4;
++ requires \initialized(&connection->socket) && connection->socket==\null && \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires \initialized(&connection->context) && \object_pointer(connection->context) && \valid_read(&connection->context->closeCallback) && \initialized(&connection->context->closeCallback) && connection->context->closeCallback==\null;
++ requires \initialized(&systemTicks);
++ requires connection->state==2 ==> \initialized(&connection->requestAduPos);
++ requires connection->state==2 && connection->requestAduPos>=7 ==> \initialized(&connection->requestAduLen) && connection->requestAduPos<connection->requestAduLen && connection->requestAduPos<=MODBUS_MAX_ADU_SIZE;
++ requires connection->state==3 ==> \initialized(&connection->responseAduPos) && \initialized(&connection->responseAduLen) && connection->responseAduPos>=connection->responseAduLen;
++ terminates \true; exits \false;
++ assigns connection->timestamp \from systemTicks,indirect:connection;
++ assigns connection->state \from indirect:connection,indirect:connection->state,indirect:connection->context,indirect:connection->context->closeCallback,indirect:connection->socket,indirect:connection->tlsContext,indirect:connection->requestAduPos,indirect:connection->requestAduLen,indirect:connection->responseAduPos,indirect:connection->responseAduLen;
++ ensures connection->state==MODBUS_CONNECTION_STATE_CLOSED;
++ ensures \initialized(&connection->state) && \initialized(&connection->timestamp);
+ */
+ void modbusServerProcessConnectionEvents(ModbusClientConnection *connection)
+ {
+@@ -207,6 +216,7 @@
+    if(connection->state == MODBUS_CONNECTION_STATE_CONNECT_TLS)
+    {
+ #if (MODBUS_SERVER_TLS_SUPPORT == ENABLED)
++      /*@ assert excluded_handshake: \false; */
+       //Perform TLS handshake
+       error = modbusServerEstablishSecureConnection(connection);
+ 
+@@ -302,6 +312,7 @@
+       //Send Modbus response
+       if(connection->responseAduPos < connection->responseAduLen)
+       {
++      /*@ assert excluded_live_send: \false; */
+          //Send more data
+          error = modbusServerSendData(connection,
+             connection->responseAdu + connection->responseAduPos,
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -59,10 +59,19 @@
+    SocketEventDesc *eventDesc);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state) && \valid(&connection->timestamp);
++ requires \initialized(&connection->state) && connection->state!=1 && connection->state!=4;
++ requires \initialized(&connection->socket) && connection->socket==\null && \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires \initialized(&connection->context) && \object_pointer(connection->context) && \valid_read(&connection->context->closeCallback) && \initialized(&connection->context->closeCallback) && connection->context->closeCallback==\null;
++ requires \initialized(&systemTicks);
++ requires connection->state==2 ==> \initialized(&connection->requestAduPos);
++ requires connection->state==2 && connection->requestAduPos>=7 ==> \initialized(&connection->requestAduLen) && connection->requestAduPos<connection->requestAduLen && connection->requestAduPos<=MODBUS_MAX_ADU_SIZE;
++ requires connection->state==3 ==> \initialized(&connection->responseAduPos) && \initialized(&connection->responseAduLen) && connection->responseAduPos>=connection->responseAduLen;
++ terminates \true; exits \false;
++ assigns connection->timestamp \from systemTicks,indirect:connection;
++ assigns connection->state \from indirect:connection,indirect:connection->state,indirect:connection->context,indirect:connection->context->closeCallback,indirect:connection->socket,indirect:connection->tlsContext,indirect:connection->requestAduPos,indirect:connection->requestAduLen,indirect:connection->responseAduPos,indirect:connection->responseAduLen;
++ ensures connection->state==MODBUS_CONNECTION_STATE_CLOSED;
++ ensures \initialized(&connection->state) && \initialized(&connection->timestamp);
+ */
+ void modbusServerProcessConnectionEvents(ModbusClientConnection *connection);
+ 
+--- a/modbus/modbus_server_transport.c
++++ b/modbus/modbus_server_transport.c
+@@ -171,10 +171,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state);
++ requires \initialized(&connection->state) && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ terminates \true; exits \false;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->socket;
++ ensures \result==ERROR_INVALID_PARAMETER && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_RX;
++ ensures \initialized(&connection->state);
+ */
+ error_t modbusServerShutdownConnection(ModbusClientConnection *connection)
+ {
+@@ -245,10 +248,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state);
++ requires \initialized(&connection->context) && \object_pointer(connection->context) && \valid_read(&connection->context->closeCallback) && \initialized(&connection->context->closeCallback);
++ requires connection->context->closeCallback==\null;
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ terminates \true; exits \false;
++ assigns connection->state \from indirect:connection,indirect:connection->context,indirect:connection->context->closeCallback,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures connection->state==MODBUS_CONNECTION_STATE_CLOSED && \initialized(&connection->state);
+ */
+ void modbusServerCloseConnection(ModbusClientConnection *connection)
+ {
+@@ -339,10 +346,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->socket) && connection->socket==\null && \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires received!=\null ==> \valid(received);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes received==\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes received!=\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ assigns *received \from indirect:received,indirect:connection,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerReceiveData(ModbusClientConnection *connection,
+    void *data, size_t size, size_t *received, uint_t flags)
+--- a/modbus/modbus_server_transport.h
++++ b/modbus/modbus_server_transport.h
+@@ -50,17 +50,24 @@
+ void modbusServerAcceptConnection(ModbusServerContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state);
++ requires \initialized(&connection->state) && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_TX;
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ terminates \true; exits \false;
++ assigns connection->state,\result \from indirect:connection,indirect:connection->state,indirect:connection->socket;
++ ensures \result==ERROR_INVALID_PARAMETER && connection->state==MODBUS_CONNECTION_STATE_SHUTDOWN_RX;
++ ensures \initialized(&connection->state);
+ */
+ error_t modbusServerShutdownConnection(ModbusClientConnection *connection);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection) && \valid(&connection->state);
++ requires \initialized(&connection->context) && \object_pointer(connection->context) && \valid_read(&connection->context->closeCallback) && \initialized(&connection->context->closeCallback);
++ requires connection->context->closeCallback==\null;
++ requires \initialized(&connection->socket) && connection->socket==\null;
++ requires \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ terminates \true; exits \false;
++ assigns connection->state \from indirect:connection,indirect:connection->context,indirect:connection->context->closeCallback,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures connection->state==MODBUS_CONNECTION_STATE_CLOSED && \initialized(&connection->state);
+ */
+ void modbusServerCloseConnection(ModbusClientConnection *connection);
+ 
+@@ -74,10 +81,21 @@
+    const void *data, size_t length, size_t *written, uint_t flags);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->socket) && connection->socket==\null && \initialized(&connection->tlsContext) && connection->tlsContext==\null;
++ requires received!=\null ==> \valid(received);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes received==\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes received!=\null;
++ assigns \result \from indirect:connection,indirect:connection->socket,indirect:connection->tlsContext;
++ assigns *received \from indirect:received,indirect:connection,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerReceiveData(ModbusClientConnection *connection,
+    void *data, size_t size, size_t *received, uint_t flags);

@@ -1,0 +1,82 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -1249,10 +1249,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(connection);
++ requires \initialized(&connection->requestAduPos);
++ requires connection->requestAduPos>=7 ==> \initialized(&connection->requestAdu[0 .. 3]) && \initialized(&connection->requestAdu[6]);
++ terminates \true; exits \false;
++ ensures connection->responseAdu[7]==(uint8_t)(128|functionCode);
++ ensures connection->responseAdu[8]==(uint8_t)exceptionCode;
++ ensures \initialized(&connection->responseAdu[7 .. 8]);
++ behavior short_request:
++  assumes connection->requestAduPos<7;
++  assigns connection->responseAdu[7] \from functionCode,indirect:connection;
++  assigns connection->responseAdu[8] \from exceptionCode,indirect:connection;
++  assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior complete_request:
++  assumes connection->requestAduPos>=7;
++  assigns connection->responseAdu[0 .. 3] \from connection->requestAdu[0 .. 3],indirect:connection,indirect:connection->requestAduPos;
++  assigns connection->responseAdu[4 .. 5] \from indirect:connection,indirect:connection->requestAduPos;
++  assigns connection->responseAdu[6] \from connection->requestAdu[6],indirect:connection,indirect:connection->requestAduPos;
++  assigns connection->responseAdu[7] \from functionCode,indirect:connection;
++  assigns connection->responseAdu[8] \from exceptionCode,indirect:connection;
++  assigns connection->responseAduLen,connection->responseAduPos,connection->state \from indirect:connection,indirect:connection->requestAduPos;
++  assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++  ensures \result==NO_ERROR;
++  ensures \forall integer i; 0<=i<=3 ==> connection->responseAdu[i]==\old(connection->requestAdu[i]);
++  ensures connection->responseAdu[4]==0 && connection->responseAdu[5]==3 && connection->responseAdu[6]==\old(connection->requestAdu[6]);
++  ensures connection->responseAduLen==9 && connection->responseAduPos==0 && connection->state==MODBUS_CONNECTION_STATE_SEND;
++  ensures \initialized(&connection->responseAdu[0 .. 8]) && \initialized(&connection->responseAduLen) && \initialized(&connection->responseAduPos) && \initialized(&connection->state);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerFormatExceptionResp(ModbusClientConnection *connection,
+    ModbusFunctionCode functionCode, ModbusExceptionCode exceptionCode)
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -140,10 +140,34 @@
+    const ModbusReadWriteMultipleRegsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(connection);
++ requires \initialized(&connection->requestAduPos);
++ requires connection->requestAduPos>=7 ==> \initialized(&connection->requestAdu[0 .. 3]) && \initialized(&connection->requestAdu[6]);
++ terminates \true; exits \false;
++ ensures connection->responseAdu[7]==(uint8_t)(128|functionCode);
++ ensures connection->responseAdu[8]==(uint8_t)exceptionCode;
++ ensures \initialized(&connection->responseAdu[7 .. 8]);
++ behavior short_request:
++  assumes connection->requestAduPos<7;
++  assigns connection->responseAdu[7] \from functionCode,indirect:connection;
++  assigns connection->responseAdu[8] \from exceptionCode,indirect:connection;
++  assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior complete_request:
++  assumes connection->requestAduPos>=7;
++  assigns connection->responseAdu[0 .. 3] \from connection->requestAdu[0 .. 3],indirect:connection,indirect:connection->requestAduPos;
++  assigns connection->responseAdu[4 .. 5] \from indirect:connection,indirect:connection->requestAduPos;
++  assigns connection->responseAdu[6] \from connection->requestAdu[6],indirect:connection,indirect:connection->requestAduPos;
++  assigns connection->responseAdu[7] \from functionCode,indirect:connection;
++  assigns connection->responseAdu[8] \from exceptionCode,indirect:connection;
++  assigns connection->responseAduLen,connection->responseAduPos,connection->state \from indirect:connection,indirect:connection->requestAduPos;
++  assigns \result \from indirect:connection,indirect:connection->requestAduPos;
++  ensures \result==NO_ERROR;
++  ensures \forall integer i; 0<=i<=3 ==> connection->responseAdu[i]==\old(connection->requestAdu[i]);
++  ensures connection->responseAdu[4]==0 && connection->responseAdu[5]==3 && connection->responseAdu[6]==\old(connection->requestAdu[6]);
++  ensures connection->responseAduLen==9 && connection->responseAduPos==0 && connection->state==MODBUS_CONNECTION_STATE_SEND;
++  ensures \initialized(&connection->responseAdu[0 .. 8]) && \initialized(&connection->responseAduLen) && \initialized(&connection->responseAduPos) && \initialized(&connection->state);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerFormatExceptionResp(ModbusClientConnection *connection,
+    ModbusFunctionCode functionCode, ModbusExceptionCode exceptionCode);

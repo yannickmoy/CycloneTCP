@@ -1,0 +1,46 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -564,10 +564,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context==\null || \valid(context);
++ terminates \true; exits \false;
++ behavior absent:
++ assumes context==\null;
++ assigns \nothing;
++ behavior present:
++ assumes context!=\null;
++ assigns ((char*)context)[0 .. sizeof(ModbusServerContext)-1] \from indirect:context;
++ ensures \initialized((char*)context+(0 .. sizeof(ModbusServerContext)-1));
++ ensures \forall integer i; 0<=i<sizeof(ModbusServerContext) ==> ((char*)context)[i]==0;
++ complete behaviors; disjoint behaviors;
+ */
+ void modbusServerDeinit(ModbusServerContext *context)
+ {
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -426,6 +426,19 @@
+ 
+ void modbusServerTask(ModbusServerContext *context);
+ 
++/*@
++ requires context==\null || \valid(context);
++ terminates \true; exits \false;
++ behavior absent:
++ assumes context==\null;
++ assigns \nothing;
++ behavior present:
++ assumes context!=\null;
++ assigns ((char*)context)[0 .. sizeof(ModbusServerContext)-1] \from indirect:context;
++ ensures \initialized((char*)context+(0 .. sizeof(ModbusServerContext)-1));
++ ensures \forall integer i; 0<=i<sizeof(ModbusServerContext) ==> ((char*)context)[i]==0;
++ complete behaviors; disjoint behaviors;
++*/
+ void modbusServerDeinit(ModbusServerContext *context);
+ 
+ //C++ guard

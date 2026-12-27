@@ -1282,7 +1282,13 @@
     "file": "ipv4/ipv4_misc.c",
     "inline": [],
     "units": [],
-    "reviewed": true
+    "reviewed": true,
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "filter_init": false,
+    "review_reason": "Refined paired IPv4 error-counter contract: conditional fields only, ignored NULL inputs, full error/counter domains, exact modular increments including double update when selected counters coincide. Requires separate whole objects OR exact selected-counter address equality. Unrestricted overlap90/90 rejected after a pointer-frame model diagnostic; restricted90/90includes36RTE."
   },
   {
     "name": "ipv6GetAddrState",
@@ -1516,8 +1522,8 @@
     "file": "ipv4/ipv4.c",
     "inline": [],
     "units": [],
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "SMT"
   },
   {
@@ -1716,8 +1722,8 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatHeader",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "units": [
       "../Common/cpu_endian.c"
     ],
@@ -1728,14 +1734,14 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatPingResp",
-    "reviewed": true,
-    "model": "Bytes"
+    "reviewed": false,
+    "model": "Typed"
   },
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatSearchGw",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "Memory",
     "units": [
       "../Common/cpu_endian.c"
@@ -1747,8 +1753,8 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatRegAck",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "Memory",
     "units": [
       "../Common/cpu_endian.c"
@@ -1760,8 +1766,8 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatPubAck",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "Memory",
     "units": [
       "../Common/cpu_endian.c"
@@ -1773,8 +1779,8 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatPubRec",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "Memory",
     "units": [
       "../Common/cpu_endian.c"
@@ -1786,8 +1792,8 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatPubRel",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "Memory",
     "units": [
       "../Common/cpu_endian.c"
@@ -1799,8 +1805,8 @@
   {
     "file": "mqtt_sn/mqtt_sn_message.c",
     "name": "mqttSnFormatPubComp",
-    "reviewed": true,
-    "model": "Bytes",
+    "reviewed": false,
+    "model": "Typed",
     "strategy": "Memory",
     "units": [
       "../Common/cpu_endian.c"
@@ -2656,7 +2662,7 @@
     "file": "ipv6/ipv6.c",
     "name": "ipv6StringToAddr",
     "reviewed": false,
-    "model": "Bytes",
+    "model": "Typed",
     "strategy": "SMT",
     "units": [
       "../Common/cpu_endian.c"
@@ -2669,15 +2675,7 @@
     ],
     "split": false,
     "pruning": true,
-    "init_const": true,
-    "alias_vars": [
-      "IPV6_UNSPECIFIED_ADDR",
-      "IPV6_LOOPBACK_ADDR",
-      "IPV6_LINK_LOCAL_ALL_NODES_ADDR",
-      "IPV6_LINK_LOCAL_ALL_ROUTERS_ADDR",
-      "IPV6_LINK_LOCAL_ADDR_PREFIX",
-      "IPV6_SOLICITED_NODE_ADDR_PREFIX"
-    ]
+    "init_const": true
   },
   {
     "file": "ipv6/ipv6.c",
@@ -14480,5 +14478,105 @@
     "alias_vars": [
       "systemTicks"
     ]
+  },
+  {
+    "file": "core/net.c",
+    "name": "netStart",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "filter_init": false,
+    "inline": [
+      "osCreateTask"
+    ],
+    "units": [
+      "../Common/os_port_none.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/net_task_none.h"
+    ],
+    "alias_vars": [
+      "systemTicks",
+      "NET_DEFAULT_TX_ANCILLARY"
+    ],
+    "review_reason": "Only the actual no-RTOS constant-return backend. Callback argument is never invoked; pointer cast is retained but its value is unused by the backend. No task execution or concurrency guarantee."
+  },
+  {
+    "file": "web_socket/web_socket.c",
+    "name": "webSocketSetTimeout",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "filter_init": false,
+    "units": [
+      "core/socket.c",
+      "core/net.c",
+      "../Common/os_port_none.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/common_helpers.h"
+    ],
+    "alias_vars": [
+      "systemTicks",
+      "NET_DEFAULT_TX_ANCILLARY"
+    ],
+    "review_reason": "Actual socketSetTimeout and no-RTOS lock bodies; timeout propagation and bounded field effects, full timeout domain and partial initialization, no separation requirement."
+  },
+  {
+    "file": "tftp/tftp_client_misc.c",
+    "name": "tftpClientProcessAckPacket",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "filter_init": false,
+    "units": [
+      "../Common/cpu_endian.c"
+    ],
+    "review_reason": "General guarded ACK reads and exact transitions; actual swapInt16 separately proved2/2 and actual-body handler78/78. Little-endian baseline with TFTP_TRACE_LEVEL undefined and debug calls absent. Full argument domains, NULL short inputs, partial/read-only inactive contexts and packet aliases retained."
+  },
+  {
+    "file": "tftp/tftp_client_misc.c",
+    "name": "tftpClientProcessErrorPacket",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "filter_init": false,
+    "review_reason": "General guarded ERROR processing: exact error transition, state-only frame, actual conditional payload-tail read and initialization checks. Full argument domains; no separation or whole-object initialization; NULL packets for short/ignored and accepted length4..5 paths. TFTP_TRACE_LEVEL undefined, debug calls absent. Independent19/19 includes11RTE with no model hypothesis warning."
+  },
+  {
+    "file": "core/ethernet_misc.c",
+    "name": "ethUpdateErrorStats",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "filter_init": false,
+    "review_reason": "Enabled Ethernet error counters: conditional readable/writable initialized selected field only, full signed error domain, NULL or read-only ignored inputs, exact uint32 increment and selected-field frame. Custom29/29including9RTE, fullcaller21/21, threeFromValid."
+  },
+  {
+    "file": "core/ethernet_misc.c",
+    "name": "ethPadFrame",
+    "model": "Typed",
+    "strategy": "SMT",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "filter_init": false,
+    "inline": [
+      "netBufferAppend"
+    ],
+    "units": [
+      "core/net_mem.c"
+    ],
+    "review_reason": "General padding contract: conditional fields only, readonly/no-buffer sufficient path, full/inverted capacity no writes, successful count/length/size and initialization. Length separated only from written count/new descriptor. Actual append body78/78including34RTE; eight target From clauses and70callerpreconditions Valid. Exact zero-byte postconditions remain outside the adopted contract."
   }
 ]

@@ -1,0 +1,49 @@
+--- a/dns/dns_common.c
++++ b/dns/dns_common.c
+@@ -575,10 +575,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(buffer+(0 .. 15));
++ terminates \true;
++ exits \false;
++ assigns buffer[0 .. 15] \from ipv4Addr,indirect:buffer;
++ ensures 7<=strlen(buffer)<=15;
++ ensures \initialized(buffer+(0 .. strlen(buffer)));
+ */
+ void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer)
+ {
+--- a/dns/dns_common.h
++++ b/dns/dns_common.h
+@@ -338,18 +338,20 @@
+    uint_t level);
+ 
+ /*@
++ requires \valid(buffer+(0 .. 15));
++ terminates \true;
++ exits \false;
++ assigns buffer[0 .. 15] \from ipv4Addr,indirect:buffer;
++ ensures 7<=strlen(buffer)<=15;
++ ensures \initialized(buffer+(0 .. strlen(buffer)));
++*/
++void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer);
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void dnsGenerateIpv6ReverseName(const Ipv6Addr *ipv6Addr, char_t *buffer);
+ 
+ //C++ guard

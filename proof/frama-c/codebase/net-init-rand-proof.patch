@@ -1,0 +1,222 @@
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -1093,10 +1093,24 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(&context->randState);
++ requires \initialized(&context->randState.counter);
++ requires \valid_read(context->randSeed+(0 .. 9));
++ requires \initialized(context->randSeed+(0 .. 9));
++ requires \valid_read(&context->interfaces);
++ requires \initialized(&context->interfaces);
++ requires \object_pointer(context->interfaces);
++ requires \valid_read(&context->interfaces[0].eui64);
++ requires \initialized(context->interfaces[0].eui64.b+(0 .. 7));
++ terminates \true;
++ exits \false;
++ assigns context->randState.counter \from context->randState.counter,indirect:context;
++ assigns context->randState.s[0 .. 35] \from context->randState.counter,
++   context->randSeed[0 .. 9],context->interfaces[0].eui64.b[0 .. 7],
++   indirect:context,indirect:context->interfaces;
++ ensures context->randState.counter==(\old(context->randState.counter)+1)%65536;
++ ensures \initialized(&context->randState.counter);
++ ensures \initialized(context->randState.s+(0 .. 35));
+ */
+ void netInitRand(NetContext *context)
+ {
+@@ -1119,18 +1133,25 @@
+    osMemset(state->s, 0, 36);
+ 
+    //Let (s1, s2, ..., s93) = (K1, ..., K80, 0, ..., 0)
++   /*@ loop invariant 0<=i<=10; loop invariant \initialized(&i); loop invariant \initialized(state->s+(0 .. 35));
++       loop assigns i,state->s[0 .. 9]; loop variant 10-i; */
+    for(i = 0; i < 10; i++)
+    {
+       state->s[i] = context->randSeed[i];
+    }
+ 
+    //Load the 80-bit initialization vector
++   /*@ loop invariant 0<=i<=10; loop invariant \initialized(&i); loop invariant \initialized(state->s+(0 .. 35));
++       loop invariant \initialized(iv+(0 .. 9));
++       loop assigns i,state->s[12 .. 21]; loop variant 10-i; */
+    for(i = 0; i < 10; i++)
+    {
+       state->s[12 + i] = iv[i];
+    }
+ 
+    //Let (s94, s95, ..., s177) = (IV1, ..., IV80, 0, ..., 0)
++   /*@ loop invariant 11<=i<=22; loop invariant \initialized(&i); loop invariant \initialized(state->s+(0 .. 35));
++       loop assigns i,state->s[11 .. 21]; loop variant 22-i; */
+    for(i = 11; i < 22; i++)
+    {
+       state->s[i] = (state->s[i + 1] << 5) | (state->s[i] >> 3);
+@@ -1142,6 +1163,8 @@
+    NET_RAND_STATE_SET_BIT(state->s, 288, 1);
+ 
+    //The state is rotated over 4 full cycles, without generating key stream bit
++   /*@ loop invariant 0<=i<=1152; loop invariant \initialized(&i); loop invariant \initialized(state->s+(0 .. 35));
++       loop assigns i,state->s[0 .. 35]; loop variant 1152-i; */
+    for(i = 0; i < (4 * 288); i++)
+    {
+       netGenerateRandBit(state);
+--- a/core/net_misc.h
++++ b/core/net_misc.h
+@@ -292,12 +292,6 @@
+ #endif
+ systime_t netGetRemainingTime(NetTimer *timer);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void netInitRand(NetContext *context);
+ /*@
+    terminates \true;
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_init_rand.py
+@@ -0,0 +1,88 @@
++"""Verify initializer memory safety, counter update, initialization, frames and termination."""
++import argparse,pathlib,json,sys,shlex,re,subprocess,hashlib,csv,collections
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--scope',choices=['baseline','general'],required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();view=w/'view';(view/'core').mkdir(parents=True);target=run/'core__net.c/netSetMacAddr';profile=target.parent;fn='netInitRand';checked=args.scope=='general'
++spec=r'''/*@
++ requires \valid(&context->randState);
++ requires \initialized(&context->randState.counter);
++ requires \valid_read(context->randSeed+(0 .. 9));
++ requires \initialized(context->randSeed+(0 .. 9));
++ requires \valid_read(&context->interfaces);
++ requires \initialized(&context->interfaces);
++ requires \object_pointer(context->interfaces);
++ requires \valid_read(&context->interfaces[0].eui64);
++ requires \initialized(context->interfaces[0].eui64.b+(0 .. 7));
++ terminates \true;
++ exits \false;
++ assigns context->randState.counter \from context->randState.counter,indirect:context;
++ assigns context->randState.s[0 .. 35] \from context->randState.counter,
++   context->randSeed[0 .. 9],context->interfaces[0].eui64.b[0 .. 7],
++   indirect:context,indirect:context->interfaces;
++ ensures context->randState.counter==(\old(context->randState.counter)+1)%65536;
++ ensures \initialized(&context->randState.counter);
++ ensures \initialized(context->randState.s+(0 .. 35));
++*/
++'''
++files=['core/net_misc.c','core/net_misc.h','core/net.h'];redirects=['core/net.h','core/net_misc.h']
++for file in files:
++ old=(r/file).read_text();s=old
++ if checked and file in ['core/net_misc.c','core/net_misc.h']:
++  i=s.index('void '+fn+'(');start=s.rfind('/*@',0,i);end=s.index('*/',start)+2;assert not s[end:i].strip();s=s[:start]+(spec if file.endswith('.c') else '')+s[i:]
++ if checked and file=='core/net_misc.c':
++  start=s.index('void '+fn+'(');end=s.index('uint32_t netGenerateRand(',start);part=s[start:end]
++  positions=[(0,10,'state->s[0 .. 9]'),(0,10,'state->s[12 .. 21]'),(11,22,'state->s[11 .. 21]'),(0,1152,'state->s[0 .. 35]')]
++  loops=list(re.finditer(r'   for\(i = (?:0|11); i < (?:10|22|\(4 \* 288\)); i\+\+\)',part));assert len(loops)==4
++  for m,(lo,hi,frame) in reversed(list(zip(loops,positions))):
++   annotation='   /*@ loop invariant '+str(lo)+'<=i<='+str(hi)+r'; loop invariant \initialized(&i);'+r' loop invariant \initialized(state->s+(0 .. 35));'+'\n'
++   if frame=='state->s[12 .. 21]':annotation+=r'       loop invariant \initialized(iv+(0 .. 9));'+'\n'
++   annotation+='       loop assigns i,'+frame+'; loop variant '+str(hi)+'-i; */\n';part=part[:m.start()]+annotation+part[m.start():]
++  s=s[:start]+part+s[end:]
++ assert v.verify.tokens(old)==v.verify.tokens(s)
++ for header in redirects:s=s.replace('#include "'+header+'"','#include "'+str(view/header)+'"')
++ (view/file).write_text(s)
++(view/'profile.h').write_text(''.join('#include "'+str(view/header)+'"\n' for header in ['core/net.h','core/net_misc.h']))
++a=shlex.split((profile/'native-command.txt').read_text());a.remove('-fsyntax-only');a[1:1]=['-E','-P'];a[-1]='core/net_misc.c';old=subprocess.check_output(a);a[-1]=str(view/'core/net_misc.c');new=subprocess.check_output(a);assert old==new;v.write_json(w/'native.json',{'preprocessing_identical':True,'sha256':hashlib.sha256(new).hexdigest()})
++entry=w/'entry.c';body=r'''NetContext context;NetInterface iface;
++ context.interfaces=&iface;
++ context.randState.counter=(uint16_t)Frama_C_interval(0,UINT16_MAX);
++ uint16_t old_counter=context.randState.counter;
++'''
++for j in range(10):body+='context.randSeed['+str(j)+']=(uint8_t)Frama_C_interval(0,UINT8_MAX);\n'
++for j in range(8):body+='iface.eui64.b['+str(j)+']=(uint8_t)Frama_C_interval(0,UINT8_MAX);\n'
++body+=r'''netInitRand(&context);
++ /*@ assert increment: context.randState.counter==(old_counter+1)%65536; */
++ /*@ assert state_initialized: \initialized(context.randState.s+(0 .. 35)); */
++ /*@ assert entropy_unwritten: !\initialized(&context.entropy); */
++ /*@ assert running_unwritten: !\initialized(&context.running); */
++ /*@ assert count_unwritten: !\initialized(&context.numInterfaces); */
++ /*@ assert seed_suffix_unwritten: !\initialized(&context.randSeed[10]); */
++ /*@ assert deliberately_false: \false; */
++'''
++entry.write_text('#include "'+str(view/'core/net_misc.c')+'"\n#include <__fc_builtin.h>\n#include <stdint.h>\n_Static_assert(NET_RAND_SEED_SIZE>10 && sizeof(Eui64)==8,"Reviewed seed prefix and identifier extent");\nvoid proofEvaGeneratedEntry(void) {\n'+body+'\n}\n')
++wp_src=target/'command.txt';a=shlex.split(wp_src.read_text());a[a.index('core/net.c')]=str(view/'core/net_misc.c');a=[x for x in a if not x.endswith('/interfaces/callee-contracts.c')]
++for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=fn
++a[a.index('-wp-prover')+1]='alt-ergo,z3,cvc5' if checked else 'qed';i=a.index('-wp-strategy');del a[i:i+2];a[a.index('-wp-script')+1]='init';a[a.index('-wp-report-json')+1]=str(w/'independent/report.json');a[a.index('-wp-session')+1]=str(w/'independent/session');a+=['-wp-no-filter-init','-wp-print','-wp-no-split-switch','-wp-alias-vars','systemTicks,NET_DEFAULT_TX_ANCILLARY']
++eva_src=target/'eva/netSetMacAddr/command.txt';ev=shlex.split(eva_src.read_text());ev=[str(entry) if x.endswith('/entry.c') else x for x in ev];ev=[x for x in ev if not x.endswith('/interfaces/callee-contracts.c') and x!='core/ethernet.c'];chain=[fn,'netGenerateRandBit']
++for flag in ['-rte-select','-rte-initialized']:ev[ev.index(flag)+1]=','.join(chain)
++ev[ev.index('-report-csv')+1]=str(w/'eva/properties.csv');ev[ev.index('-save')+1]=str(w/'eva/eva.sav');i=ev.index('-eva');ev[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns','-eva-domains','cvalue,equality','-eva-equality-through-calls','all']
++a=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in a];ev=[x+' -include '+str(view/'profile.h') if x.startswith('-cpp-extra-args=') else x for x in ev]
++strategy=w/'helper-strategy.c';strategy.write_text(r'/*@ \wp::strategy InitBit: SMT, \tactic("Wp.split", \incontext(p: ((x == 0) || (x == 1))), \select(p), \children(SMT)); */'+'\n')
++extra={wp_src,eva_src,entry,pathlib.Path(__file__),strategy,run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'}|set(view.rglob('*.[ch]'));before=v.inputs(extra);v.write_json(w/'inputs-before.json',before);status={}
++try:
++ jobs=[('eva',ev),('independent',a)]
++ if checked:
++  helpers=list(a);helpers.insert(helpers.index('-then'),str(strategy));helpers+=['-wp-strategy','InitBit'];helpers[helpers.index('-wp-prover')+1]='tip,alt-ergo,z3,cvc5'
++  for flag in ['-wp-fct','-rte-initialized']:helpers[helpers.index(flag)+1]='netGenerateRandBit'
++  helpers[helpers.index('-wp-report-json')+1]=str(w/'helper/report.json');helpers[helpers.index('-wp-session')+1]=str(w/'helper/session');jobs.append(('helper',helpers))
++  c=['-no-eva','-lib-entry']+a[a.index('-wp'):];c.remove('-wp-rte');c.remove('-wp-print');c[c.index('-wp-fct')+1]=','.join(chain+['proofEvaGeneratedEntry']);c[c.index('-wp-report-json')+1]=str(w/'combined/report.json');c[c.index('-wp-session')+1]=str(w/'combined/session');c+=['-then','-report','-report-csv',str(w/'combined/properties.csv')];jobs.append(('combined',ev+['-then']+c))
++ for mode,cmd in jobs:
++  try:v.command_run(cmd,w/mode)
++  except (RuntimeError,subprocess.TimeoutExpired) as e:status[mode]=str(e)
++  if (w/mode/'properties.csv').exists():
++   rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in chain+['proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter(x['status'] for x in rs),flush=True)
++  if (w/mode/'report.json').exists():
++   g=json.load((w/mode/'report.json').open());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(mode,sum(x['passed'] for x in g),len(g),flush=True)
++   for x in g:
++    if not x['passed']:print(x['goal'],flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(w/'status.json',status);assert before==after
+--- /dev/null
++++ b/proof/frama-c/codebase/verify_net_init_rand_native.py
+@@ -0,0 +1,47 @@
++"""Original initializer field, counter, frame and input-dependency checks."""
++import argparse,pathlib,json,sys,shlex,re
++r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
++p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();w=args.out.resolve();w.mkdir();profile=run/'core__net.c';src=profile/'native-command.txt';control=w/'control.c';control.write_text(r'''#include "core/net.h"
++#include "core/net_misc.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++_Static_assert(NET_RAND_SEED_SIZE>10 && sizeof(Eui64)==8,"Reviewed seed prefix and identifier extent");
++static NetContext a,b,expected;static NetInterface iface,old_iface;static unsigned long calls,wraps,pairs;
++static void invoke(NetContext *p){
++ uint16_t previous=p->randState.counter;memcpy(&expected,p,sizeof expected);
++ netInitRand(p);calls++;wraps+=previous==UINT16_MAX;
++ assert(p->randState.counter==(uint16_t)(previous+1U));
++ expected.randState.counter=p->randState.counter;memcpy(expected.randState.s,p->randState.s,36);
++ assert(!memcmp(p,&expected,sizeof expected));
++}
++static void check(unsigned seed,unsigned mode){
++ memset(&a,(seed+mode)&255,sizeof a);memset(&b,~(seed+mode)&255,sizeof b);memset(&iface,(seed+5)&255,sizeof iface);
++ a.interfaces=&iface;b.interfaces=&iface;uint16_t counter=mode==0?(uint16_t)(seed*17U):mode==1?(uint16_t)~(seed*17U):UINT16_MAX;a.randState.counter=counter;b.randState.counter=counter;
++ for(unsigned j=0;j<10;j++)a.randSeed[j]=b.randSeed[j]=(uint8_t)(seed+(seed>>8)*j+j*j);
++ for(unsigned j=0;j<8;j++)iface.eui64.b[j]=(uint8_t)(seed*3+(mode+1)*j);
++ memcpy(&old_iface,&iface,sizeof iface);
++ invoke(&a);invoke(&b);pairs++;
++ assert(!memcmp(a.randState.s,b.randState.s,36));assert(!memcmp(&iface,&old_iface,sizeof iface));
++}
++int main(void){
++ for(unsigned seed=0;seed<2048;seed++)for(unsigned mode=0;mode<3;mode++)check(seed,mode);
++ for(unsigned k=0;k<2;k++){
++  NetContext partial;NetInterface partial_iface;
++  partial.interfaces=&partial_iface;partial.randState.counter=k?UINT16_MAX:0;
++  memset(&a,0,sizeof a);a.interfaces=&partial_iface;a.randState.counter=partial.randState.counter;
++  for(unsigned j=0;j<10;j++)partial.randSeed[j]=a.randSeed[j]=(uint8_t)(j+k*127);
++  for(unsigned j=0;j<8;j++)partial_iface.eui64.b[j]=(uint8_t)(j*17+k);
++  netInitRand(&partial);calls++;wraps+=k!=0;invoke(&a);
++  assert(partial.randState.counter==(k?0:1));assert(!memcmp(partial.randState.s,a.randState.s,36));
++ }
++ static const NetInterface readonly={.eui64={.b={0,1,2,3,4,5,6,7}}};
++ memset(&a,0,sizeof a);a.interfaces=(NetInterface *)&readonly;invoke(&a);
++ printf("calls=%lu; wraps=%lu; pairs=%lu; original bodies, counter bounds, state input dependencies, partial inputs and full context/interface frames passed\n",calls,wraps,pairs);
++}
++''');extra={src,control,pathlib.Path(__file__),run/'run-inputs.json',profile/'config/net_config.h'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
++try:
++ a=shlex.split(src.read_text());a.remove('-fsyntax-only');a[-1]=str(control);a+=['core/net_misc.c','-O1','-g','-fno-inline','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration','-Wl,--gc-sections','-o',str(w/'control')];v.command_run(a,w,'compile');v.command_run([str(w/'control')],w,'run');text=(w/'run.log').read_text();counts={key:int(value) for key,value in re.findall(r'(calls|wraps|pairs)=(\d+);',text)};assert len(counts)==3;v.write_json(w/'result.json',{**counts,'original_sources':True,'omitted_definitions':[],'traps':[]});print(text,flush=True)
++finally:
++ after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after

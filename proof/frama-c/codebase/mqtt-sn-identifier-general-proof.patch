@@ -1,0 +1,76 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -375,10 +375,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null && clientId!=\null ==> valid_read_string(clientId);
++ requires context!=\null && clientId!=\null ==> \initialized(clientId+(0 .. strlen(clientId)));
++ requires context!=\null && clientId!=\null && strlen(clientId)<=MQTT_SN_CLIENT_MAX_ID_LEN ==> \valid(context->clientId+(0 .. strlen(clientId)));
++ requires context!=\null && clientId!=\null && strlen(clientId)<=MQTT_SN_CLIENT_MAX_ID_LEN ==> \separated(context->clientId+(0 .. strlen(clientId)),clientId+(0 .. strlen(clientId)));
++ terminates \true;
++ exits \false;
++ behavior null_parameter:
++  assumes context==\null || clientId==\null;
++  assigns \result \from indirect:context,indirect:clientId;
++  ensures \result==ERROR_INVALID_PARAMETER;
++ behavior too_long:
++  assumes context!=\null && clientId!=\null;
++  assumes strlen(clientId)>MQTT_SN_CLIENT_MAX_ID_LEN;
++  assigns \result \from indirect:context,indirect:clientId,indirect:clientId[0 .. strlen(clientId)];
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior copied:
++  assumes context!=\null && clientId!=\null;
++  assumes strlen(clientId)<=MQTT_SN_CLIENT_MAX_ID_LEN;
++  assigns \result \from indirect:context,indirect:clientId,indirect:clientId[0 .. strlen(clientId)];
++  assigns context->clientId[0 .. strlen(clientId)] \from clientId[0 .. strlen(clientId)],indirect:clientId,indirect:context,indirect:clientId[0 .. strlen(clientId)];
++  ensures \result==NO_ERROR;
++  ensures strcmp(&context->clientId[0],clientId)==0;
++  ensures strlen(&context->clientId[0])==\old(strlen(clientId));
++  ensures \initialized(context->clientId+(0 .. \old(strlen(clientId))));
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnClientSetIdentifier(MqttSnClientContext *context,
+    const char_t *clientId)
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -408,6 +408,34 @@
+ error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context,
+    systime_t keepAlive);
+ 
++/*@
++ requires context!=\null && clientId!=\null ==> valid_read_string(clientId);
++ requires context!=\null && clientId!=\null ==> \initialized(clientId+(0 .. strlen(clientId)));
++ requires context!=\null && clientId!=\null && strlen(clientId)<=MQTT_SN_CLIENT_MAX_ID_LEN ==> \valid(context->clientId+(0 .. strlen(clientId)));
++ requires context!=\null && clientId!=\null && strlen(clientId)<=MQTT_SN_CLIENT_MAX_ID_LEN ==> \separated(context->clientId+(0 .. strlen(clientId)),clientId+(0 .. strlen(clientId)));
++ terminates \true;
++ exits \false;
++ behavior null_parameter:
++  assumes context==\null || clientId==\null;
++  assigns \result \from indirect:context,indirect:clientId;
++  ensures \result==ERROR_INVALID_PARAMETER;
++ behavior too_long:
++  assumes context!=\null && clientId!=\null;
++  assumes strlen(clientId)>MQTT_SN_CLIENT_MAX_ID_LEN;
++  assigns \result \from indirect:context,indirect:clientId,indirect:clientId[0 .. strlen(clientId)];
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior copied:
++  assumes context!=\null && clientId!=\null;
++  assumes strlen(clientId)<=MQTT_SN_CLIENT_MAX_ID_LEN;
++  assigns \result \from indirect:context,indirect:clientId,indirect:clientId[0 .. strlen(clientId)];
++  assigns context->clientId[0 .. strlen(clientId)] \from clientId[0 .. strlen(clientId)],indirect:clientId,indirect:context,indirect:clientId[0 .. strlen(clientId)];
++  ensures \result==NO_ERROR;
++  ensures strcmp(&context->clientId[0],clientId)==0;
++  ensures strlen(&context->clientId[0])==\old(strlen(clientId));
++  ensures \initialized(context->clientId+(0 .. \old(strlen(clientId))));
++ complete behaviors;
++ disjoint behaviors;
++*/
+ error_t mqttSnClientSetIdentifier(MqttSnClientContext *context,
+    const char_t *clientId);
+ 

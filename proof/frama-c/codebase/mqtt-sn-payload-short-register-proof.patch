@@ -1,0 +1,57 @@
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -382,10 +382,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires message->pos<=message->length && message->length-message->pos<sizeof(MqttSnRegister);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t mqttSnClientProcessRegister(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+--- a/mqtt_sn/mqtt_sn_client_message.h
++++ b/mqtt_sn/mqtt_sn_client_message.h
+@@ -93,10 +93,14 @@
+    const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires message->pos<=message->length && message->length-message->pos<sizeof(MqttSnRegister);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t mqttSnClientProcessRegister(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -399,12 +399,6 @@
+ */
+ error_t mqttSnParseWillMsgReq(const MqttSnMessage *message);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttSnParseRegister(const MqttSnMessage *message, uint16_t *msgId,
+    uint16_t *topicId, const char_t **topicName);
+ 

@@ -1,0 +1,64 @@
+--- a/dns_sd/dns_sd_responder_misc.c
++++ b/dns_sd/dns_sd_responder_misc.c
+@@ -50,10 +50,25 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(service);
++ requires \initialized(&service->context);
++ requires \valid_read(service->context);
++ requires \initialized(&service->context->stateChangeEvent);
++ requires service->context->stateChangeEvent==\null;
++ requires \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ assigns service->timestamp \from systemTicks,indirect:service;
++ ensures \initialized(&service->timestamp);
++ assigns service->timeout \from delay,indirect:service;
++ ensures \initialized(&service->timeout);
++ assigns service->retransmitCount \from indirect:service;
++ ensures \initialized(&service->retransmitCount);
++ assigns service->state \from newState,indirect:service;
++ ensures \initialized(&service->state);
++ ensures service->timeout==delay;
++ ensures service->retransmitCount==0;
++ ensures service->state==newState;
+ */
+ void dnsSdResponderChangeState(DnsSdResponderService *service,
+    MdnsState newState, systime_t delay)
+--- a/dns_sd/dns_sd_responder_misc.h
++++ b/dns_sd/dns_sd_responder_misc.h
+@@ -42,10 +42,25 @@
+ 
+ //DNS-SD responder related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(service);
++ requires \initialized(&service->context);
++ requires \valid_read(service->context);
++ requires \initialized(&service->context->stateChangeEvent);
++ requires service->context->stateChangeEvent==\null;
++ requires \initialized(&systemTicks);
++ terminates \true;
++ exits \false;
++ assigns service->timestamp \from systemTicks,indirect:service;
++ ensures \initialized(&service->timestamp);
++ assigns service->timeout \from delay,indirect:service;
++ ensures \initialized(&service->timeout);
++ assigns service->retransmitCount \from indirect:service;
++ ensures \initialized(&service->retransmitCount);
++ assigns service->state \from newState,indirect:service;
++ ensures \initialized(&service->state);
++ ensures service->timeout==delay;
++ ensures service->retransmitCount==0;
++ ensures service->state==newState;
+ */
+ void dnsSdResponderChangeState(DnsSdResponderService *service,
+    MdnsState newState, systime_t delay);

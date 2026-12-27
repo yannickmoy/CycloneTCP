@@ -1,0 +1,44 @@
+--- a/mqtt_sn/mqtt_sn_client_transport.c
++++ b/mqtt_sn/mqtt_sn_client_transport.c
+@@ -305,10 +305,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->socket) && context->socket==\null;
++ requires \initialized(&context->transportProtocol) && context->transportProtocol!=MQTT_SN_TRANSPORT_PROTOCOL_DTLS;
++ requires \initialized(&context->gwPort);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->transportProtocol;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures context->socket==\null;
+ */
+ error_t mqttSnClientSendDatagram(MqttSnClientContext *context,
+    const void *data, size_t length)
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -81,10 +81,15 @@
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->socket) && context->socket==\null;
++ requires \initialized(&context->transportProtocol) && context->transportProtocol!=MQTT_SN_TRANSPORT_PROTOCOL_DTLS;
++ requires \initialized(&context->gwPort);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->transportProtocol;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures context->socket==\null;
+ */
+ error_t mqttSnClientSendDatagram(MqttSnClientContext *context,
+    const void *data, size_t length);

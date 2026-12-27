@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "classification": "reverse_dns_variadic_unbounded_write_model_blocker",
+  "records": {
+    "dnsGenerateIpv4ReverseName": {
+      "independent": "tool_error: unbounded sprintf write range; no goal report",
+      "combined": "tool_error: same range; no goal report",
+      "eva_status_counts": {
+        "Valid": 23,
+        "Unknown": 8,
+        "Invalid or unreachable": 1
+      },
+      "caller_requirements_valid": 3,
+      "from": "Unknown",
+      "properties": {
+        "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/ipv4-first/eva/properties.json",
+        "sha256": "493ea84768f09e6da1cf79732c25c12dd4928e2cccb2720a6908a5c1d6fa8f6c"
+      },
+      "status": {
+        "independent": "command failed: exit 1",
+        "combined": "command failed: exit 1",
+        "inputs_unchanged": true
+      }
+    },
+    "dnsGenerateIpv6ReverseName": {
+      "independent": "tool_error: unbounded sprintf write range; no goal report",
+      "combined": "tool_error: same range; no goal report",
+      "eva_status_counts": {
+        "Valid": 52,
+        "Unknown": 13,
+        "Invalid or unreachable": 1
+      },
+      "caller_requirements_valid": 12,
+      "from": "Unknown",
+      "properties": {
+        "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/ipv6-first/eva/properties.json",
+        "sha256": "50c008035584e94a01ac82fb582d883ffe03dd30cbd768b0317cdaf29261669c"
+      },
+      "status": {
+        "independent": "command failed: exit 1",
+        "combined": "command failed: exit 1",
+        "inputs_unchanged": true
+      }
+    }
+  },
+  "audit": {
+    "strict_callers": 4,
+    "rows": [
+      {
+        "function": "dnsGenerateIpv4ReverseName",
+        "matching_contracts": 2,
+        "executable_tokens_and_native_preprocessing_unchanged": true,
+        "formatter_calls_retained": true,
+        "no_contract_merge": true
+      },
+      {
+        "function": "dnsGenerateIpv6ReverseName",
+        "matching_contracts": 2,
+        "executable_tokens_and_native_preprocessing_unchanged": true,
+        "formatter_calls_retained": true,
+        "no_contract_merge": true
+      }
+    ],
+    "qualification": "WP aborts before goal generation on the unbounded variadic sprintf write range. No successful positive/negative WP control or full safety certificate is claimed."
+  },
+  "native": {
+    "ipv4": 262144,
+    "ipv6": 1052674,
+    "original_target_and_libc": true,
+    "helper_replacements": [],
+    "scope": "Finite disjoint-buffer tests, arithmetic reference encoders, complete destination frames/canaries and source preservation; no network activity"
+  },
+  "report": "# Reverse DNS name generation: formatted-output model blocker\n\nBoth dnsGenerateIpv4ReverseName and dnsGenerateIpv6ReverseName remain unproved. Independent and combined WP stop before generating goal reports: the generated variadic sprintf specification has an unbounded buffer write range that WP rejects as Invalid infinite range buffer_2+(0..). This is a tool/model failure, not zero-goal success. No production C/H, target registry or installed model was changed.\n\nThe IPv4 candidate requires a writable 16-byte destination and specifies a terminated, initialized string of length 7..15. It accepts all uint32 addresses passed by value. The IPv6 candidate requires a writable 64-byte destination and sixteen readable initialized address bytes separated from that destination; it specifies the 32 reversed lowercase hexadecimal nibbles, 31 delimiters and final terminator. The separation requirement supports the intended old-address output and source preservation. Aliasing inputs are outside this candidate, not claimed erroneous. The mDNS caller uses reverseName arrays of exactly these capacities and separate source-address fields; this source inspection is not a proof of the complete caller.\n\n| Target | Eva Valid | Eva Unknown | Caller requirements | From | Independent / combined |\n| --- | ---: | ---: | ---: | --- | --- |\n| IPv4 | 23 | 8 | 3 Valid | Unknown | Both abort before goal export |\n| IPv6 | 52 | 13 | 12 Valid | Unknown | Both abort before goal export |\n\nEach caller has one deliberate terminal false assertion marked Invalid or unreachable. There are no other Invalid rows in the selected properties. IPv4 output assertions, frame, dependency and initialization/string postconditions remain Unknown. IPv6 additionally has unknown pointer arithmetic after sprintf, pointer-progress and source-preservation invariants, delimiter/nibble output posts and dependencies. Its initialized-output assertion may validate in the abstract model while exact output and memory effects remain open; no caller certificate is accepted. Typed also warns about IPv6 union accesses. The installed library declarations and Frama-C variadic-generated specifications remain explicit assumptions, with default termination/exits warnings.\n\nFour strict baseline/candidate caller compilations, two matching C/H contract audits, original formatter-call retention, unchanged executable-token/native-preprocessing checks, and correct header-selection checks pass. No successful positive/negative WP control is claimed: the same model error prevents ordinary proof generation. A future proof needs a justified format-aware bounded library model or another sound treatment of these variadic effects, with separate model validation.\n\nNative ASan/UBSan checks execute 262,144 IPv4 and 1,052,674 IPv6 calls using original production functions and libc, O1/no-inline, without helper replacements. The reference encoders use decimal arithmetic and nibble extraction rather than sprintf. IPv4 covers every 16-bit value in low, high, repeated and complemented half-word patterns. IPv6 covers every byte value at each position, every adjacent byte pair including the wraparound pair, all-zero input and read-only all-ones input. Complete output bytes including untouched suffixes, both surrounding canaries, and IPv6 source preservation are checked. All pass. This finite evidence does not establish universal safety or replace the missing formal proof. No network activity occurs.\n\nThe first native harness included dns_common.h before core/net.h and failed due to cyclic declarations; the corrected harness follows the project's include order. The failed compilation is retained. Both automatic baselines hit their wall limits. The profile enables DNS, mDNS, IPv4/IPv6 with C11 x86_64 little-endian and no RTOS. All frozen manifests match; 31 proof-policy and 15 feature tests pass.\n\nThe alternative patches add 43 clauses: ten requires, four terminates, four exits, four assigns, twelve ensures, seven loop invariants, one loop assigns and one loop variant. C/H contracts are duplicated; only the IPv6 candidate adds loop annotations. These are unaccepted diagnostic candidates.\n\nReplay verify_dns_reverse.py --family 4|6 --run out-dns-reverse-baseline --out FRESH. Native replay is verify_dns_reverse_native_ordered.py with the same --run and fresh --out. [Hashes, statuses and evidence](dns-reverse-results.json); raw directories out-dns-reverse-next and out-dns-reverse-baseline.\n",
+  "patches": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/dns-reverse-ipv4-proof.patch",
+      "sha256": "a83e2415f662d499d1c90bd103dd5264534be87d896dc8b2d62bdf49398f54e6"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/dns-reverse-ipv6-proof.patch",
+      "sha256": "127aae44ed35701245dd8689f128f8e959ba14e361e013da311a2a1a46b02379"
+    }
+  ],
+  "replay_drivers": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/verify_dns_reverse.py",
+      "sha256": "c356bb3e8abc6c0064d93ae5c7f6a2c986685c7dfff0ac4a08caa9c8314bb27d"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/verify_dns_reverse_native_ordered.py",
+      "sha256": "5a16945f83a7046e7ea82b5c18a4f9f06a352054456c676d245f847c99965d79"
+    }
+  ],
+  "manifests": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/audit-first/inputs-before.json",
+      "sha256": "4fc70baec45665001a4aff948044cb5d26a3329ed064f8ba150306f5f1f37f52"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/ipv4-first/inputs-before.json",
+      "sha256": "c0c275df8329a1d295dae737b172fef300000194b8ba7f368a2b6bae88a241f0"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/ipv6-first/inputs-before.json",
+      "sha256": "390716d1fb887cf8b4b8955713c142d478ace538efd7fc2a796be7361bc668a0"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/native-first/inputs-before.json",
+      "sha256": "b787ed9e9bbca8510807c646afabb91413ba466549e7a3fc765e62a421639e8b"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/native-second/inputs-before.json",
+      "sha256": "e78264d38f3b8a7b779b0fe76350c56e06af042f0dbef28f0d915ee1514843b9"
+    }
+  ],
+  "baseline_summary": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-baseline/summary.json",
+    "sha256": "03e94b0bb8eebc651f2124e28aa0507c41b001389b88965fd3a13c96e676e850"
+  },
+  "validation": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/validation/policy.log",
+      "sha256": "6bcefa93dd8109d11fbf82c109629a24e30a78d3d100e898a0181e87d7b73c2b"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-dns-reverse-next/validation/features.log",
+      "sha256": "238123c6392952234e844d1401fc434b48321493d6022d49d69c084d77504fa0"
+    }
+  ]
+}

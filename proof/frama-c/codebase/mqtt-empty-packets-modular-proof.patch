@@ -1,0 +1,104 @@
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -1703,10 +1703,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==192 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==0;
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
+ */
+ error_t mqttClientFormatPingReq(MqttClientContext *context)
+ {
+@@ -1743,10 +1754,21 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==224 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==0;
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
+ */
+ error_t mqttClientFormatDisconnect(MqttClientContext *context)
+ {
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -203,17 +203,39 @@
+    const char_t *topic);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==192 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==0;
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
+ */
+ error_t mqttClientFormatPingReq(MqttClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==224 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==0;
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE-1));
+ */
+ error_t mqttClientFormatDisconnect(MqttClientContext *context);
+ 

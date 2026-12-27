@@ -1,0 +1,22 @@
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -53,10 +53,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&webSocket->tlsInitParam) && \initialized(&webSocket->tlsInitParam);
++ requires \object_pointer(((MqttClientContext*)webSocket->tlsInitParam));
++ requires \valid_read(&((MqttClientContext*)webSocket->tlsInitParam)->callbacks.tlsInitCallback) && \initialized(&((MqttClientContext*)webSocket->tlsInitParam)->callbacks.tlsInitCallback);
++ requires \valid_function(((MqttClientContext*)webSocket->tlsInitParam)->callbacks.tlsInitCallback);
++ requires tlsContext==\null || \object_pointer(tlsContext);
++ requires \object_pointer((const char*)webSocket->tlsInitParam);
++ terminates \false;
++ exits \true;
++ // Application callback effects and return behavior are unspecified.
+ */
+ error_t mqttClientWebSocketTlsInitCallback(WebSocket *webSocket,
+    TlsContext *tlsContext)

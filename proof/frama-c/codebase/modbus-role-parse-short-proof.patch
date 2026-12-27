@@ -1,0 +1,38 @@
+--- a/modbus/modbus_server_security.c
++++ b/modbus/modbus_server_security.c
+@@ -127,10 +127,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<=1;
++ requires data==\null || \object_pointer(data);
++ requires length>0 ==> \valid_read(data) && \initialized(data);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length,indirect:data,indirect:data[0 .. length-1];
++ ensures \result==ERROR_INVALID_TAG;
+ */
+ error_t modbusServerParseRoleOid(ModbusClientConnection *connection,
+    const uint8_t *data, size_t length)
+--- a/modbus/modbus_server_security.h
++++ b/modbus/modbus_server_security.h
+@@ -51,10 +51,12 @@
+ 
+ //Modbus/TCP server related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<=1;
++ requires data==\null || \object_pointer(data);
++ requires length>0 ==> \valid_read(data) && \initialized(data);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length,indirect:data,indirect:data[0 .. length-1];
++ ensures \result==ERROR_INVALID_TAG;
+ */
+ error_t modbusServerParseRoleOid(ModbusClientConnection *connection,
+    const uint8_t *data, size_t length);

@@ -1,0 +1,22 @@
+# Exception response formatter: PDU writes before header rejection
+
+modbusServerFormatExceptionResp remains unproved in both the general and short-header scopes. The source always writes its two PDU bytes before calling the MBAP formatter. A requestAduPos below7 then returns ERROR_INVALID_LENGTH, preserving the header/state while retaining those PDU writes. Complete requests produce a nine-byte ADU, reset response position and enter SEND state. Production C/H and the registry are unchanged.
+
+| Scope | Independent WP | Generated RTE | Combined WP |
+| --- | ---: | ---: | ---: |
+| general | 67/93 | 30/42 | 6/9 |
+| short | 86/93 | 40/42 | 25/27 |
+
+The contracts require a writable connection, initialized requestAduPos, and initialized request transaction/protocol bytes0..3 plus unit byte6 only when position>=7. General scope covers all size_t positions and full unsigned32-bit enum values. PDU bytes are uint8(128|functionCode) and uint8(exceptionCode), including normal C truncation of wide values. Accepted behavior copies transaction/protocol/unit fields, emits wire length3, and sets responseAduLen9, responseAduPos0 and SEND. Short behavior lists only the two PDU-byte writes and the error result. Neither scope is accepted as fully proved: even the short scope keeps seven independent obligations open around byte writes, initialization and frames.
+
+Actual response-pointer, MBAP formatter, swapInt16 and modbusDumpResponsePdu bodies are included and kernel-inlined with their temporary interface contracts removed. The diagnostic body is a no-op in the existing profile, not a supplied stub. Its feature branch is preserved, and separate/native-amalgamated preprocessing comparisons validate all four helper bodies plus the target without changing trace configuration. Debug-enabled diagnostic behavior is outside this profile.
+
+All ten target caller requirements, ten positive assertions and fifteen From locations validate across the two alternative callers. General combined status retains three Unknown postconditions (two PDU bytes and quantified copied header), and short retains the two PDU-byte postconditions. Short has32 Dead excluded-header properties, which are not positive coverage of accepted formatting. Only the deliberately false terminal assertion is Invalid in each caller. Packed-memory and byte/word alias warnings remain visible, and passing obligations stay conditional on open premises.
+
+Native GCC ASan/UBSan tests execute851,968 calls through original targets, helpers and diagnostic source. They cover all256x256 PDU-byte pairs, all16-bit transaction/protocol patterns, request positions0..7 andSIZE_MAX, and four wide-enum patterns including the high bit. Whole-connection expected frames check unchanged unrelated fields, the two pre-rejection PDU writes and all accepted header/state changes. No network activity occurs and no independent proof is inferred from native coverage.
+
+Three controls pass: a false result postcondition stays open, an assertion excluding accepted-header processing proves under the short scope, and it becomes unproved when the short-position restriction is removed. Four strict caller compilations, two matching C/H contract audits, original helper token/inlining checks, separate/amalgamated native preprocessing checks and frozen input comparisons pass.
+
+The first formal setup failed before proof because extracted helper ordering exposed an undeclared endian call and missing trace macros. The second corrected those but omitted the original diagnostic body; Eva rejected the generated empty diagnostic assigns and the attempted combined runs. Its independent54/105 and69/105 results are retained as incomplete diagnostics, not accepted evidence. Including the original diagnostic body resolves that setup issue in the third runs reported here. All failed attempts remain recorded. The automatic baseline hits its wall limit. Thirty-one proof-policy and fifteen feature tests pass. The profile enables the Modbus server with baseline default TLS, C11 x86_64 little-endian and no RTOS.
+
+Replay verify_modbus_exception_format_debug.py --mode general|short --run out-modbus-exception-format-baseline --out FRESH. Native replay uses verify_modbus_exception_native.py with the same --run and fresh --out. [Goals, properties, controls and hashes](modbus-exception-format-results.json); raw directories out-modbus-exception-format-next and out-modbus-exception-format-baseline.

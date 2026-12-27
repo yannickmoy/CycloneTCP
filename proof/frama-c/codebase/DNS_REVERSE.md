@@ -1,0 +1,22 @@
+# Reverse DNS name generation: formatted-output model blocker
+
+Both dnsGenerateIpv4ReverseName and dnsGenerateIpv6ReverseName remain unproved. Independent and combined WP stop before generating goal reports: the generated variadic sprintf specification has an unbounded buffer write range that WP rejects as Invalid infinite range buffer_2+(0..). This is a tool/model failure, not zero-goal success. No production C/H, target registry or installed model was changed.
+
+The IPv4 candidate requires a writable 16-byte destination and specifies a terminated, initialized string of length 7..15. It accepts all uint32 addresses passed by value. The IPv6 candidate requires a writable 64-byte destination and sixteen readable initialized address bytes separated from that destination; it specifies the 32 reversed lowercase hexadecimal nibbles, 31 delimiters and final terminator. The separation requirement supports the intended old-address output and source preservation. Aliasing inputs are outside this candidate, not claimed erroneous. The mDNS caller uses reverseName arrays of exactly these capacities and separate source-address fields; this source inspection is not a proof of the complete caller.
+
+| Target | Eva Valid | Eva Unknown | Caller requirements | From | Independent / combined |
+| --- | ---: | ---: | ---: | --- | --- |
+| IPv4 | 23 | 8 | 3 Valid | Unknown | Both abort before goal export |
+| IPv6 | 52 | 13 | 12 Valid | Unknown | Both abort before goal export |
+
+Each caller has one deliberate terminal false assertion marked Invalid or unreachable. There are no other Invalid rows in the selected properties. IPv4 output assertions, frame, dependency and initialization/string postconditions remain Unknown. IPv6 additionally has unknown pointer arithmetic after sprintf, pointer-progress and source-preservation invariants, delimiter/nibble output posts and dependencies. Its initialized-output assertion may validate in the abstract model while exact output and memory effects remain open; no caller certificate is accepted. Typed also warns about IPv6 union accesses. The installed library declarations and Frama-C variadic-generated specifications remain explicit assumptions, with default termination/exits warnings.
+
+Four strict baseline/candidate caller compilations, two matching C/H contract audits, original formatter-call retention, unchanged executable-token/native-preprocessing checks, and correct header-selection checks pass. No successful positive/negative WP control is claimed: the same model error prevents ordinary proof generation. A future proof needs a justified format-aware bounded library model or another sound treatment of these variadic effects, with separate model validation.
+
+Native ASan/UBSan checks execute 262,144 IPv4 and 1,052,674 IPv6 calls using original production functions and libc, O1/no-inline, without helper replacements. The reference encoders use decimal arithmetic and nibble extraction rather than sprintf. IPv4 covers every 16-bit value in low, high, repeated and complemented half-word patterns. IPv6 covers every byte value at each position, every adjacent byte pair including the wraparound pair, all-zero input and read-only all-ones input. Complete output bytes including untouched suffixes, both surrounding canaries, and IPv6 source preservation are checked. All pass. This finite evidence does not establish universal safety or replace the missing formal proof. No network activity occurs.
+
+The first native harness included dns_common.h before core/net.h and failed due to cyclic declarations; the corrected harness follows the project's include order. The failed compilation is retained. Both automatic baselines hit their wall limits. The profile enables DNS, mDNS, IPv4/IPv6 with C11 x86_64 little-endian and no RTOS. All frozen manifests match; 31 proof-policy and 15 feature tests pass.
+
+The alternative patches add 43 clauses: ten requires, four terminates, four exits, four assigns, twelve ensures, seven loop invariants, one loop assigns and one loop variant. C/H contracts are duplicated; only the IPv6 candidate adds loop annotations. These are unaccepted diagnostic candidates.
+
+Replay verify_dns_reverse.py --family 4|6 --run out-dns-reverse-baseline --out FRESH. Native replay is verify_dns_reverse_native_ordered.py with the same --run and fresh --out. [Hashes, statuses and evidence](dns-reverse-results.json); raw directories out-dns-reverse-next and out-dns-reverse-baseline.

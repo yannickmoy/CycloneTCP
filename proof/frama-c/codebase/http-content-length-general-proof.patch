@@ -1,0 +1,73 @@
+--- a/http/http_client_misc.c
++++ b/http/http_client_misc.c
+@@ -586,10 +586,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->chunkedEncoding);
++ requires \initialized(&context->chunkedEncoding);
++ terminates \true;
++ exits \false;
++ behavior bypass:
++  assumes context->chunkedEncoding!=0;
++  assigns \result \from indirect:context,indirect:context->chunkedEncoding;
++  ensures \result==NO_ERROR;
++ behavior parse:
++  assumes context->chunkedEncoding==0;
++  requires \valid(&context->bodyLen);
++  requires valid_read_string(value);
++  requires \initialized(value+(0 .. strlen(value)));
++  assigns context->bodyLen \from indirect:context,indirect:context->chunkedEncoding,indirect:value[0 .. strlen(value)];
++  assigns __fc_errno \from __fc_errno,indirect:context,indirect:context->chunkedEncoding,indirect:value[0 .. strlen(value)];
++  assigns \result \from indirect:context,indirect:context->chunkedEncoding,indirect:value[0 .. strlen(value)];
++  ensures \initialized(&context->bodyLen);
++  ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t httpClientParseContentLengthField(HttpClientContext *context,
+    const char_t *value)
+--- a/http/http_client_misc.h
++++ b/http/http_client_misc.h
+@@ -126,10 +126,26 @@
+    const char_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->chunkedEncoding);
++ requires \initialized(&context->chunkedEncoding);
++ terminates \true;
++ exits \false;
++ behavior bypass:
++  assumes context->chunkedEncoding!=0;
++  assigns \result \from indirect:context,indirect:context->chunkedEncoding;
++  ensures \result==NO_ERROR;
++ behavior parse:
++  assumes context->chunkedEncoding==0;
++  requires \valid(&context->bodyLen);
++  requires valid_read_string(value);
++  requires \initialized(value+(0 .. strlen(value)));
++  assigns context->bodyLen \from indirect:context,indirect:context->chunkedEncoding,indirect:value[0 .. strlen(value)];
++  assigns __fc_errno \from __fc_errno,indirect:context,indirect:context->chunkedEncoding,indirect:value[0 .. strlen(value)];
++  assigns \result \from indirect:context,indirect:context->chunkedEncoding,indirect:value[0 .. strlen(value)];
++  ensures \initialized(&context->bodyLen);
++  ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t httpClientParseContentLengthField(HttpClientContext *context,
+    const char_t *value);
+--- /dev/null
++++ b/proof/frama-c/codebase/http-content-length-profile.h
+@@ -0,0 +1,4 @@
++#include "core/net.h"
++#include <errno.h>
++#include "http/http_client.h"
++#include "http/http_client_misc.h"

@@ -1,0 +1,237 @@
+--- a/ipv4/ipv4_multicast.c
++++ b/ipv4/ipv4_multicast.c
+@@ -420,18 +420,39 @@
+  **/
+ 
+ /*@
+-   requires \valid(entry);
+-   requires \valid_read(group);
+-   requires \separated(entry, group);
+-   requires \initialized(&entry->srcFilterMode);
+-   requires \initialized(&entry->srcFilter.numSources);
+-   requires entry->srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
+-   requires \initialized(&group->filterMode);
+-   requires \initialized(&group->numSources);
+-   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
+-   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
+-   requires \initialized(group->sources + (0 .. group->numSources - 1));
+-   terminates \true;
++ requires \valid(entry) && \valid_read(group);
++ requires \separated(entry,group);
++ requires \initialized(&entry->srcFilterMode) && \initialized(&entry->srcFilter.numSources);
++ requires entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ requires \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ requires \initialized(&group->filterMode) && \initialized(&group->numSources);
++ requires group->numSources<=SOCKET_MAX_MULTICAST_SOURCES;
++ requires \forall integer k; 0<=k<group->numSources ==> \initialized(&group->sources[k].length) && \initialized(&group->sources[k].ipv4Addr);
++ terminates \true; exits \false;
++ assigns entry->srcFilterMode, entry->srcFilter \from entry->srcFilterMode, entry->srcFilter, group->filterMode, group->numSources, group->sources[0..group->numSources-1], indirect:entry, indirect:group, indirect:entry->srcFilterMode, indirect:entry->srcFilter, indirect:group->filterMode, indirect:group->numSources, indirect:group->sources[0..group->numSources-1];
++ ensures entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ ensures \initialized(&entry->srcFilterMode) && \initialized(&entry->srcFilter.numSources);
++ behavior mode_0_0:
++ assumes entry->srcFilterMode==0 && group->filterMode==0;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==0;
++ behavior mode_0_1:
++ assumes entry->srcFilterMode==0 && group->filterMode==1;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==0;
++ behavior mode_1_0:
++ assumes entry->srcFilterMode==1 && group->filterMode==0;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==0;
++ behavior mode_1_1:
++ assumes entry->srcFilterMode==1 && group->filterMode==1;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==1;
++ behavior other_modes:
++ assumes entry->srcFilterMode>1 || group->filterMode>1;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==\old(entry->srcFilterMode);
++ complete behaviors; disjoint behaviors;
+ */
+ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+    SocketMulticastGroup *group)
+@@ -448,9 +469,12 @@
+       //If all records have a filter mode of INCLUDE, then the filter mode of
+       //the interface record is INCLUDE, and the source list of the interface
+       //record is the union of the source lists of all the socket records
+-      /*@ loop invariant 0 <= i <= group->numSources;
+-          loop variant group->numSources - i;
+-      */
++      /*@ loop invariant 0<=i<=group->numSources;
++ loop invariant entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ loop invariant \initialized(&entry->srcFilter.numSources);
++ loop invariant \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ loop assigns i,entry->srcFilter;
++ loop variant group->numSources-i; */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv4AddSrcAddr(&entry->srcFilter, group->sources[i].ipv4Addr);
+@@ -461,9 +485,12 @@
+    {
+       //The source list of the interface record is the intersection of the
+       //source lists of all socket records in EXCLUDE mode
+-      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
+-          loop variant entry->srcFilter.numSources - i;
+-      */
++      /*@ loop invariant 0<=i<=entry->srcFilter.numSources;
++ loop invariant entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ loop invariant \initialized(&entry->srcFilter.numSources);
++ loop invariant \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ loop assigns i,entry->srcFilter;
++ loop variant entry->srcFilter.numSources-i; */
+       for(i = 0; i < entry->srcFilter.numSources; )
+       {
+          IpAddr srcAddr;
+@@ -488,9 +515,12 @@
+    {
+       //Remove the source addresses that appear in any socket record in INCLUDE
+       //mode
+-      /*@ loop invariant 0 <= i <= group->numSources;
+-          loop variant group->numSources - i;
+-      */
++      /*@ loop invariant 0<=i<=group->numSources;
++ loop invariant entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ loop invariant \initialized(&entry->srcFilter.numSources);
++ loop invariant \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ loop assigns i,entry->srcFilter;
++ loop variant group->numSources-i; */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv4RemoveSrcAddr(&entry->srcFilter, group->sources[i].ipv4Addr);
+@@ -509,9 +539,12 @@
+       srcFilter.numSources = 0;
+ 
+       //Copy the source addresses that appear in the per-socket record
+-      /*@ loop invariant 0 <= i <= group->numSources;
+-          loop variant group->numSources - i;
+-      */
++      /*@ loop invariant 0<=i<=group->numSources;
++ loop invariant srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ loop invariant \initialized(&srcFilter.numSources);
++ loop invariant \forall integer k; 0<=k<srcFilter.numSources ==> \initialized(&srcFilter.sources[k]);
++ loop assigns i,srcFilter;
++ loop variant group->numSources-i; */
+       for(i = 0; i < group->numSources; i++)
+       {
+          ipv4AddSrcAddr(&srcFilter, group->sources[i].ipv4Addr);
+@@ -519,16 +552,32 @@
+ 
+       //Remove the source addresses that appear in any socket record in INCLUDE
+       //mode
+-      /*@ loop invariant 0 <= i <= entry->srcFilter.numSources;
+-          loop variant entry->srcFilter.numSources - i;
+-      */
++      /*@ loop invariant 0<=i<=entry->srcFilter.numSources;
++ loop invariant srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ loop invariant \initialized(&srcFilter.numSources);
++ loop invariant \forall integer k; 0<=k<srcFilter.numSources ==> \initialized(&srcFilter.sources[k]);
++ loop assigns i,srcFilter;
++ loop variant entry->srcFilter.numSources-i; */
+       for(i = 0; i < entry->srcFilter.numSources; i++)
+       {
+          ipv4RemoveSrcAddr(&srcFilter, entry->srcFilter.sources[i]);
+       }
+ 
+       //Save the resulting per-interface record
+-      entry->srcFilter = srcFilter;
++      /*@ assert source_count: srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES; */
++/*@ assert source_cell_0: srcFilter.numSources>0 ==> \initialized(&srcFilter.sources[0]); */
++/*@ assert source_cell_1: srcFilter.numSources>1 ==> \initialized(&srcFilter.sources[1]); */
++/*@ assert source_cell_2: srcFilter.numSources>2 ==> \initialized(&srcFilter.sources[2]); */
++/*@ assert source_cell_3: srcFilter.numSources>3 ==> \initialized(&srcFilter.sources[3]);
++*/
++entry->srcFilter = srcFilter;
++/*@ assert copied_count: entry->srcFilter.numSources==srcFilter.numSources; */
++/*@ assert copied_cell_0: entry->srcFilter.numSources>0 ==> \initialized(&entry->srcFilter.sources[0]); */
++/*@ assert copied_cell_1: entry->srcFilter.numSources>1 ==> \initialized(&entry->srcFilter.sources[1]); */
++/*@ assert copied_cell_2: entry->srcFilter.numSources>2 ==> \initialized(&entry->srcFilter.sources[2]); */
++/*@ assert copied_cell_3: entry->srcFilter.numSources>3 ==> \initialized(&entry->srcFilter.sources[3]);
++*/
++
+    }
+    else
+    {
+@@ -944,6 +993,9 @@
+    requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+    terminates \true;
+    exits \false;
++   assigns list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1] \from list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1], srcAddr, indirect:list, indirect:list->numSources, indirect:list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1], indirect:srcAddr;
++   ensures list->numSources<=IPV4_MAX_MULTICAST_SOURCES && \initialized(&list->numSources);
++   ensures \forall integer k; 0<=k<list->numSources ==> \initialized(&list->sources[k]);
+    behavior duplicate:
+       assumes \exists integer k; 0 <= k < list->numSources && list->sources[k] == srcAddr;
+       assigns \result \from indirect: list, indirect: list->numSources,
+@@ -1027,6 +1079,8 @@
+    requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+    terminates \true;
+    exits \false;
++   ensures list->numSources<=IPV4_MAX_MULTICAST_SOURCES && \initialized(&list->numSources);
++   ensures \forall integer k; 0<=k<list->numSources ==> \initialized(&list->sources[k]);
+    behavior absent:
+       assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
+       assigns \nothing;
+--- a/ipv4/ipv4_multicast.h
++++ b/ipv4/ipv4_multicast.h
+@@ -55,6 +55,41 @@
+ */
+ void ipv4UpdateMulticastFilter(NetInterface *interface, Ipv4Addr groupAddr);
+ 
++/*@
++ requires \valid(entry) && \valid_read(group);
++ requires \separated(entry,group);
++ requires \initialized(&entry->srcFilterMode) && \initialized(&entry->srcFilter.numSources);
++ requires entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ requires \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ requires \initialized(&group->filterMode) && \initialized(&group->numSources);
++ requires group->numSources<=SOCKET_MAX_MULTICAST_SOURCES;
++ requires \forall integer k; 0<=k<group->numSources ==> \initialized(&group->sources[k].length) && \initialized(&group->sources[k].ipv4Addr);
++ terminates \true; exits \false;
++ assigns entry->srcFilterMode, entry->srcFilter \from entry->srcFilterMode, entry->srcFilter, group->filterMode, group->numSources, group->sources[0..group->numSources-1], indirect:entry, indirect:group, indirect:entry->srcFilterMode, indirect:entry->srcFilter, indirect:group->filterMode, indirect:group->numSources, indirect:group->sources[0..group->numSources-1];
++ ensures entry->srcFilter.numSources<=IPV4_MAX_MULTICAST_SOURCES;
++ ensures \initialized(&entry->srcFilterMode) && \initialized(&entry->srcFilter.numSources);
++ behavior mode_0_0:
++ assumes entry->srcFilterMode==0 && group->filterMode==0;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==0;
++ behavior mode_0_1:
++ assumes entry->srcFilterMode==0 && group->filterMode==1;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==0;
++ behavior mode_1_0:
++ assumes entry->srcFilterMode==1 && group->filterMode==0;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==0;
++ behavior mode_1_1:
++ assumes entry->srcFilterMode==1 && group->filterMode==1;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==1;
++ behavior other_modes:
++ assumes entry->srcFilterMode>1 || group->filterMode>1;
++ ensures \forall integer k; 0<=k<entry->srcFilter.numSources ==> \initialized(&entry->srcFilter.sources[k]);
++ ensures entry->srcFilterMode==\old(entry->srcFilterMode);
++ complete behaviors; disjoint behaviors;
++*/
+ void ipv4DeriveInterfaceState(Ipv4FilterEntry *entry,
+    SocketMulticastGroup *group);
+ 
+@@ -183,6 +218,9 @@
+    requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+    terminates \true;
+    exits \false;
++   assigns list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1] \from list->numSources, list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1], srcAddr, indirect:list, indirect:list->numSources, indirect:list->sources[0 .. IPV4_MAX_MULTICAST_SOURCES - 1], indirect:srcAddr;
++   ensures list->numSources<=IPV4_MAX_MULTICAST_SOURCES && \initialized(&list->numSources);
++   ensures \forall integer k; 0<=k<list->numSources ==> \initialized(&list->sources[k]);
+    behavior duplicate:
+       assumes \exists integer k; 0 <= k < list->numSources && list->sources[k] == srcAddr;
+       assigns \result \from indirect: list, indirect: list->numSources,
+@@ -227,6 +265,8 @@
+    requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+    terminates \true;
+    exits \false;
++   ensures list->numSources<=IPV4_MAX_MULTICAST_SOURCES && \initialized(&list->numSources);
++   ensures \forall integer k; 0<=k<list->numSources ==> \initialized(&list->sources[k]);
+    behavior absent:
+       assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
+       assigns \nothing;

@@ -1,0 +1,3510 @@
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-format-eui64-general-candidate/profile.h
+@@ -0,0 +1,2 @@
++/*@ logic integer networkHexNibble(integer n) = n<10?48+n:55+n; */
++#include "proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/net.h"
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/net_misc.h
+@@ -0,0 +1,332 @@
++/**
++ * @file net_misc.h
++ * @brief Helper functions for TCP/IP stack
++ *
++ * @section License
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * Copyright (C) 2010-2026 Oryx Embedded SARL. All rights reserved.
++ *
++ * This file is part of CycloneTCP Open.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
++ *
++ * @author Oryx Embedded SARL (www.oryx-embedded.com)
++ * @version 2.6.8
++ **/
++
++#ifndef _NET_MISC_H
++#define _NET_MISC_H
++
++//Forward declaration of NetTxAncillary structure
++struct _NetTxAncillary;
++#define NetTxAncillary struct _NetTxAncillary
++
++//Forward declaration of NetRxAncillary structure
++struct _NetRxAncillary;
++#define NetRxAncillary struct _NetRxAncillary
++
++//Dependencies
++#include "core/net.h"
++#include "proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/ethernet.h"
++#include "core/ip.h"
++
++//Get a given bit of the PRNG internal state
++#define NET_RAND_GET_BIT(s, n) ((s[(n - 1) / 8] >> ((n - 1) % 8)) & 1)
++
++//Set a given bit of the PRNG internal state
++#define NET_RAND_STATE_SET_BIT(s, n, v) s[(n - 1) / 8] = \
++   (s[(n - 1) / 8] & ~(1 << ((n - 1) % 8))) | (v) << ((n - 1) % 8)
++
++//C++ guard
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++
++/**
++ * @brief Link change callback
++ **/
++
++typedef void (*NetLinkChangeCallback)(NetInterface *interface,
++   bool_t linkState, void *param);
++
++
++/**
++ * @brief Link change callback entry
++ **/
++
++typedef struct
++{
++   NetInterface *interface;
++   NetLinkChangeCallback callback;
++   void *param;
++} NetLinkChangeCallbackEntry;
++
++
++/**
++ * @brief Timer callback
++ **/
++
++typedef void (*NetTimerCallback)(void *param);
++
++
++/**
++ * @brief Timer callback entry
++ **/
++
++typedef struct
++{
++   systime_t timerValue;
++   systime_t timerPeriod;
++   NetTimerCallback callback;
++   void *param;
++} NetTimerCallbackEntry;
++
++
++/**
++ * @brief Timestamp
++ **/
++
++typedef struct
++{
++   uint32_t s;
++   uint32_t ns;
++} NetTimestamp;
++
++
++/**
++ * @brief Additional options passed to the stack (TX path)
++ **/
++
++struct _NetTxAncillary
++{
++#if (UDP_SUPPORT == ENABLED)
++   bool_t noChecksum;   ///<Disable UDP checksum generation
++#endif
++   uint8_t ttl;         ///<Time-to-live value
++   uint8_t tos;         ///<Type-of-service value
++   bool_t dontFrag;     ///<Do not fragment the IP packet
++   bool_t dontRoute;    ///<Do not send the packet via a router
++   bool_t routerAlert;  ///<Add an IP Router Alert option
++#if (ETH_SUPPORT == ENABLED)
++   MacAddr srcMacAddr;  ///<Source MAC address
++   MacAddr destMacAddr; ///<Destination MAC address
++#endif
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   int8_t vlanPcp;      ///<VLAN priority (802.1Q)
++   int8_t vlanDei;      ///<Drop eligible indicator
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   int8_t vmanPcp;      ///<VMAN priority (802.1ad)
++   int8_t vmanDei;      ///<Drop eligible indicator
++#endif
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   uint8_t port;        ///<Egress port identifier
++   uint32_t ports;      ///<Egress port map
++   bool_t override;     ///<Override port state
++#endif
++#if (ETH_TIMESTAMP_SUPPORT == ENABLED)
++   int32_t timestampId; ///<Unique identifier for hardware time stamping
++#endif
++};
++
++
++/**
++ * @brief Additional options passed to the stack (RX path)
++ **/
++
++struct _NetRxAncillary
++{
++   uint8_t ttl;              ///<Time-to-live value
++   uint8_t tos;              ///<Type-of-service value
++#if (ETH_SUPPORT == ENABLED)
++   MacAddr srcMacAddr;       ///<Source MAC address
++   MacAddr destMacAddr;      ///<Destination MAC address
++   uint16_t ethType;         ///<Ethernet type field
++#endif
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   uint8_t port;             ///<Ingress port identifier
++#endif
++#if (ETH_TIMESTAMP_SUPPORT == ENABLED)
++   NetTimestamp timestamp;   ///<Captured time stamp
++#endif
++   bool_t reassembled;       ///<Reassembled IP packet
++   bool_t routerAlert;       ///<IP Router Alert option present
++   bool_t ignoreTcpChecksum; ///<Disable TCP checksum verification
++   bool_t ignoreUdpChecksum; ///<Disable UDP checksum verification
++};
++
++
++/**
++ * @brief Timer
++ **/
++
++typedef struct
++{
++   bool_t running;
++   systime_t startTime;
++   systime_t interval;
++} NetTimer;
++
++
++/**
++ * @brief Pseudo-random number generator state
++ **/
++
++typedef struct
++{
++   uint16_t counter;
++   uint8_t s[36];
++} NetRandState;
++
++
++//Global constants
++extern const NetTxAncillary NET_DEFAULT_TX_ANCILLARY;
++extern const NetRxAncillary NET_DEFAULT_RX_ANCILLARY;
++
++//TCP/IP stack related functions
++/* Detailed contract: core/net_misc.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
++error_t netAttachLinkChangeCallback(NetContext *context,
++   NetInterface *interface, NetLinkChangeCallback callback, void *param);
++
++/* Detailed contract: core/net_misc.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
++error_t netDetachLinkChangeCallback(NetContext *context,
++   NetInterface *interface, NetLinkChangeCallback callback, void *param);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++void netProcessLinkChange(NetInterface *interface);
++
++/* Detailed contract: core/net_misc.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
++error_t netAttachTimerCallback(NetContext *context, systime_t period,
++   NetTimerCallback callback, void *param);
++
++/* Detailed contract: core/net_misc.c. Imported after complete structure
++ * definitions by --contract-interfaces. */
++error_t netDetachTimerCallback(NetContext *context, NetTimerCallback callback,
++  void *param);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++void netTick(NetContext *context);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid(timer);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns timer->startTime \from systemTicks,indirect:timer;
++   assigns timer->interval \from interval,indirect:timer;
++   assigns timer->running \from indirect:timer;
++   ensures \initialized(&timer->startTime);
++   ensures timer->interval == interval;
++   ensures \initialized(&timer->interval);
++   ensures timer->running == TRUE;
++   ensures \initialized(&timer->running);
++*/
++#endif
++void netStartTimer(NetTimer *timer, systime_t interval);
++/*@
++   requires valid: \valid(timer);
++   terminates \true;
++   exits \false;
++   assigns timer->running \from indirect: timer;
++   ensures stopped: timer->running == FALSE;
++   ensures \initialized(&timer->running);
++*/
++void netStopTimer(NetTimer *timer);
++bool_t netTimerRunning(NetTimer *timer);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(timer);
++   requires \initialized(&timer->running);
++   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
++   ensures \result == FALSE || \result == TRUE;
++   ensures timer->running == 0 ==> \result == FALSE;
++   ensures timer->running != 0 && timer->interval == 0 ==> \result == TRUE;
++*/
++#endif
++bool_t netTimerExpired(NetTimer *timer);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(timer);
++   requires \initialized(&timer->running);
++   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
++   requires \initialized(&systemTicks);
++   terminates \true;
++   exits \false;
++   assigns \result \from timer->startTime,timer->interval,systemTicks,indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
++   ensures timer->running == 0 ==> \result == 0;
++   ensures timer->running != 0 ==> 0 <= \result <= timer->interval;
++*/
++#endif
++systime_t netGetRemainingTime(NetTimer *timer);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++void netInitRand(NetContext *context);
++/*@
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
++*/
++uint32_t netGenerateRand(NetContext *context);
++/*@
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
++*/
++uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max);
++/*@
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
++*/
++void netGenerateRandData(NetContext *context, uint8_t *data, size_t length);
++/*@
++   terminates \true;
++   exits \false;
++   // Field-level contract follows the definition after NetContext is complete.
++*/
++uint32_t netGenerateRandBit(NetRandState *state);
++
++//C++ guard
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/net.h
+@@ -0,0 +1,1324 @@
++/**
++ * @file net.h
++ * @brief TCP/IP stack core
++ *
++ * @section License
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * Copyright (C) 2010-2026 Oryx Embedded SARL. All rights reserved.
++ *
++ * This file is part of CycloneTCP Open.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
++ *
++ * @author Oryx Embedded SARL (www.oryx-embedded.com)
++ * @version 2.6.8
++ **/
++
++#ifndef _NET_H
++#define _NET_H
++
++//Forward declaration of NetContext structure
++struct _NetContext;
++#define NetContext struct _NetContext
++
++//Forward declaration of NetInterface structure
++struct _NetInterface;
++#define NetInterface struct _NetInterface
++
++//Dependencies
++#include "os_port.h"
++#include "net_config.h"
++#include "core/net_legacy.h"
++#include "core/net_mem.h"
++#include "proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/net_misc.h"
++#include "core/nic.h"
++#include "proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/ethernet.h"
++#include "core/ip.h"
++#include "ipv4/ipv4.h"
++#include "ipv4/ipv4_frag.h"
++#include "ipv4/ipv4_routing.h"
++#include "ipv4/icmp.h"
++#include "ipv4/arp.h"
++#include "ipv4/auto_ip.h"
++#include "igmp/igmp_host.h"
++#include "igmp/igmp_router.h"
++#include "igmp/igmp_snooping.h"
++#include "dhcp/dhcp_client.h"
++#include "dhcp/dhcp_server.h"
++#include "nat/nat.h"
++#include "ipv6/ipv6.h"
++#include "ipv6/ipv6_frag.h"
++#include "ipv6/ipv6_routing.h"
++#include "ipv6/icmpv6.h"
++#include "ipv6/ndp.h"
++#include "ipv6/ndp_router_adv.h"
++#include "ipv6/slaac.h"
++#include "mld/mld_node.h"
++#include "dhcpv6/dhcpv6_client.h"
++#include "dns/dns_client.h"
++#include "mdns/mdns_responder.h"
++#include "mdns/mdns_common.h"
++#include "dns_sd/dns_sd_responder.h"
++#include "ppp/ppp.h"
++#include "cpu_endian.h"
++#include "error.h"
++
++
++/*
++ * CycloneTCP Open is licensed under GPL version 2. In particular:
++ *
++ * - If you link your program to CycloneTCP Open, the result is a derivative
++ *   work that can only be distributed under the same GPL license terms.
++ *
++ * - If additions or changes to CycloneTCP Open are made, the result is a
++ *   derivative work that can only be distributed under the same license terms.
++ *
++ * - The GPL license requires that you make the source code available to
++ *   whoever you make the binary available to.
++ *
++ * - If you sell or distribute a hardware product that runs CycloneTCP Open,
++ *   the GPL license requires you to provide public and full access to all
++ *   source code on a nondiscriminatory basis.
++ *
++ * If you fully understand and accept the terms of the GPL license, then edit
++ * the os_port_config.h header and add the following directive:
++ *
++ * #define GPL_LICENSE_TERMS_ACCEPTED
++ */
++
++#ifndef GPL_LICENSE_TERMS_ACCEPTED
++   #error Before compiling CycloneTCP Open, you must accept the terms of the GPL license
++#endif
++
++//Version string
++#define CYCLONE_TCP_VERSION_STRING "2.6.8"
++//Major version
++#define CYCLONE_TCP_MAJOR_VERSION 2
++//Minor version
++#define CYCLONE_TCP_MINOR_VERSION 6
++//Revision number
++#define CYCLONE_TCP_REV_NUMBER 8
++
++//RTOS support
++#ifndef NET_RTOS_SUPPORT
++   #define NET_RTOS_SUPPORT ENABLED
++#elif (NET_RTOS_SUPPORT != ENABLED && NET_RTOS_SUPPORT != DISABLED)
++   #error NET_RTOS_SUPPORT parameter is not valid
++#endif
++
++//Network interface statistics support
++#ifndef NET_IF_STATS_SUPPORT
++#if (MIB2_SUPPORT == ENABLED || IF_MIB_SUPPORT == ENABLED)
++   #define NET_IF_STATS_SUPPORT ENABLED
++#else
++   #define NET_IF_STATS_SUPPORT DISABLED
++#endif
++#elif (NET_IF_STATS_SUPPORT != ENABLED && NET_IF_STATS_SUPPORT != DISABLED)
++   #error NET_IF_STATS_SUPPORT parameter is not valid
++#endif
++
++//Loopback interface support
++#ifndef NET_LOOPBACK_IF_SUPPORT
++   #define NET_LOOPBACK_IF_SUPPORT DISABLED
++#elif (NET_LOOPBACK_IF_SUPPORT != ENABLED && NET_LOOPBACK_IF_SUPPORT != DISABLED)
++   #error NET_LOOPBACK_IF_SUPPORT parameter is not valid
++#endif
++
++//Maximum number of link change callback functions that can be registered
++#ifndef NET_MAX_LINK_CHANGE_CALLBACKS
++   #define NET_MAX_LINK_CHANGE_CALLBACKS 6
++#elif (NET_MAX_LINK_CHANGE_CALLBACKS < 1)
++   #error NET_MAX_LINK_CHANGE_CALLBACKS parameter is not valid
++#endif
++
++//Maximum number of timer callback functions that can be registered
++#ifndef NET_MAX_TIMER_CALLBACKS
++   #define NET_MAX_TIMER_CALLBACKS 6
++#elif (NET_MAX_TIMER_CALLBACKS < 1)
++   #error NET_MAX_TIMER_CALLBACKS parameter is not valid
++#endif
++
++//Maximum length of interface name
++#ifndef NET_MAX_IF_NAME_LEN
++   #define NET_MAX_IF_NAME_LEN 8
++#elif (NET_MAX_IF_NAME_LEN < 6)
++   #error NET_MAX_IF_NAME_LEN parameter is not valid
++#endif
++
++//Maximum length of host name
++#ifndef NET_MAX_HOSTNAME_LEN
++   #define NET_MAX_HOSTNAME_LEN 24
++#elif (NET_MAX_HOSTNAME_LEN < 1)
++   #error NET_MAX_HOSTNAME_LEN parameter is not valid
++#endif
++
++//Size of the seed
++#ifndef NET_RAND_SEED_SIZE
++   #define NET_RAND_SEED_SIZE 16
++#elif (NET_RAND_SEED_SIZE < 10)
++   #error NET_RAND_SEED_SIZE parameter is not valid
++#endif
++
++//Stack size required to run the TCP/IP task
++#ifndef NET_TASK_STACK_SIZE
++   #define NET_TASK_STACK_SIZE 650
++#elif (NET_TASK_STACK_SIZE < 1)
++   #error NET_TASK_STACK_SIZE parameter is not valid
++#endif
++
++//Priority at which the TCP/IP task should run
++#ifndef NET_TASK_PRIORITY
++   #define NET_TASK_PRIORITY OS_TASK_PRIORITY_HIGH
++#endif
++
++//TCP/IP stack tick interval
++#ifndef NET_TICK_INTERVAL
++   #define NET_TICK_INTERVAL 100
++#elif (NET_TICK_INTERVAL < 10)
++   #error NET_TICK_INTERVAL parameter is not valid
++#endif
++
++//Get system tick count
++#ifndef netGetSystemTickCount
++   #define netGetSystemTickCount() osGetSystemTime()
++#endif
++
++//Network interface statistics
++#if (NET_IF_STATS_SUPPORT == ENABLED)
++   #define NET_IF_STATS_SET_TIME_TICKS(name, value) interface->ifStats.name = value
++   #define NET_IF_STATS_INC_COUNTER32(name, value) interface->ifStats.name += value
++   #define NET_IF_STATS_INC_COUNTER64(name, value) interface->ifStats.name += value
++#else
++   #define NET_IF_STATS_SET_TIME_TICKS(name, value)
++   #define NET_IF_STATS_INC_COUNTER32(name, value)
++   #define NET_IF_STATS_INC_COUNTER64(name, value)
++#endif
++
++//C++ guard
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++
++/**
++ * @brief Network interface statistics
++ **/
++
++typedef struct
++{
++   uint32_t lastChange;
++   uint64_t inOctets;
++   uint64_t inUcastPkts;
++   uint32_t inNUcastPkts;
++   uint64_t inMulticastPkts;
++   uint64_t inBroadcastPkts;
++   uint32_t inUnknownProtos;
++   uint32_t inDiscards;
++   uint32_t inErrors;
++   uint64_t outOctets;
++   uint64_t outUcastPkts;
++   uint32_t outNUcastPkts;
++   uint64_t outMulticastPkts;
++   uint64_t outBroadcastPkts;
++   uint32_t outDiscards;
++   uint32_t outErrors;
++} NetIfStats;
++
++
++/**
++ * @brief Network interface
++ **/
++
++struct _NetInterface
++{
++   NetContext *netContext;                        ///<TCP/IP stack context
++   uint_t index;                                  ///<Zero-based index
++   uint32_t id;                                   ///<A unique number identifying the interface
++   Eui64 eui64;                                   ///<EUI-64 interface identifier
++   char_t name[NET_MAX_IF_NAME_LEN + 1];          ///<A unique name identifying the interface
++   char_t hostname[NET_MAX_HOSTNAME_LEN + 1];     ///<Host name
++   const NicDriver *nicDriver;                    ///<NIC driver
++   const SpiDriver *spiDriver;                    ///<Underlying SPI driver
++   const UartDriver *uartDriver;                  ///<Underlying UART driver
++   const ExtIntDriver *extIntDriver;              ///<External interrupt line driver
++   uint8_t nicContext[NIC_CONTEXT_SIZE];          ///<Driver specific context
++   OsEvent nicTxEvent;                            ///<Network controller TX event
++   bool_t nicEvent;                               ///<A NIC event is pending
++   NicLinkState adminLinkState;                   ///<Administrative link state
++   bool_t linkState;                              ///<Link state
++   uint32_t linkSpeed;                            ///<Link speed
++   NicDuplexMode duplexMode;                      ///<Duplex mode
++   bool_t configured;                             ///<Configuration done
++   systime_t initialRto;                          ///<TCP initial retransmission timeout
++#if (ETH_SUPPORT == ENABLED)
++   const PhyDriver *phyDriver;                    ///<Ethernet PHY driver
++   uint8_t phyAddr;                               ///<PHY address
++   bool_t phyEvent;                               ///<A PHY event is pending
++   const SwitchDriver *switchDriver;              ///<Ethernet switch driver
++   const SmiDriver *smiDriver;                    ///<SMI driver
++   MacAddr macAddr;                               ///<Link-layer address
++   MacFilterEntry macAddrFilter[MAC_ADDR_FILTER_SIZE]; ///<MAC filter table
++   bool_t promiscuous;                            ///<Promiscuous mode
++   bool_t acceptAllMulticast;                     ///<Accept all frames with a multicast destination address
++#endif
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   uint16_t vlanId;                               ///<VLAN identifier (802.1Q)
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   uint16_t vmanId;                               ///<VMAN identifier (802.1ad)
++#endif
++#if (ETH_LLC_SUPPORT == ENABLED)
++   LlcRxCallback llcRxCallback;                   ///<LLC frame received callback (802.2)
++   void *llcRxParam;                              ///<Callback parameter
++#endif
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   uint8_t port;                                  ///<Switch port identifier
++#endif
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || \
++   ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   NetInterface *parent;                          ///<Interface on top of which the virtual interface runs
++#endif
++#if (PPP_SUPPORT == ENABLED)
++   PppContext *pppContext;                        ///<PPP context
++#endif
++#if (IPV4_SUPPORT == ENABLED)
++   Ipv4Context ipv4Context;                       ///<IPv4 context
++#endif
++#if (IPV4_SUPPORT == ENABLED && IPV4_STATS_SUPPORT == ENABLED)
++   IpIfStats ipv4IfStats;                         ///<Per-interface IPv4 statistics
++#endif
++#if (IPV4_SUPPORT == ENABLED && ETH_SUPPORT == ENABLED)
++   bool_t enableArp;                              ///<Enable address resolution using ARP
++   systime_t arpReachableTime;                    ///<ARP reachable time
++   systime_t arpProbeTimeout;                     ///<ARP probe timeout
++   ArpCacheEntry arpCache[ARP_CACHE_SIZE];        ///<ARP cache
++#endif
++#if (IPV4_SUPPORT == ENABLED && IGMP_HOST_SUPPORT == ENABLED)
++   IgmpHostContext igmpHostContext;               ///<IGMP host context
++#endif
++#if (IPV4_SUPPORT == ENABLED && IGMP_ROUTER_SUPPORT == ENABLED)
++   IgmpRouterContext *igmpRouterContext;          ///<IGMP router context
++#endif
++#if (IPV4_SUPPORT == ENABLED && IGMP_SNOOPING_SUPPORT == ENABLED)
++   IgmpSnoopingContext *igmpSnoopingContext;      ///<IGMP snooping switch context
++#endif
++#if (IPV4_SUPPORT == ENABLED && AUTO_IP_SUPPORT == ENABLED)
++   AutoIpContext *autoIpContext;                  ///<Auto-IP context
++#endif
++#if (IPV4_SUPPORT == ENABLED && DHCP_CLIENT_SUPPORT == ENABLED)
++   DhcpClientContext *dhcpClientContext;          ///<DHCP client context
++#endif
++#if (IPV4_SUPPORT == ENABLED && DHCP_SERVER_SUPPORT == ENABLED)
++   DhcpServerContext *dhcpServerContext;          ///<DHCP server context
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++   Ipv6Context ipv6Context;                       ///<IPv6 context
++#endif
++#if (IPV6_SUPPORT == ENABLED && IPV6_STATS_SUPPORT == ENABLED)
++   IpIfStats ipv6IfStats;                         ///<Per-interface IPv6 statistics
++#endif
++#if (IPV6_SUPPORT == ENABLED && NDP_SUPPORT == ENABLED)
++   NdpContext ndpContext;                         ///<NDP context
++#endif
++#if (IPV6_SUPPORT == ENABLED && NDP_ROUTER_ADV_SUPPORT == ENABLED)
++   NdpRouterAdvContext *ndpRouterAdvContext;      ///<RA service context
++#endif
++#if (IPV6_SUPPORT == ENABLED && MLD_NODE_SUPPORT == ENABLED)
++   MldNodeContext mldNodeContext;                 ///<MLD node context
++#endif
++#if (IPV6_SUPPORT == ENABLED && SLAAC_SUPPORT == ENABLED)
++   SlaacContext *slaacContext;                    ///<SLAAC context
++#endif
++#if (IPV6_SUPPORT == ENABLED && DHCPV6_CLIENT_SUPPORT == ENABLED)
++   Dhcpv6ClientContext *dhcpv6ClientContext;      ///<DHCPv6 client context
++#endif
++#if (MDNS_RESPONDER_SUPPORT == ENABLED)
++   MdnsResponderContext *mdnsResponderContext;    ///<mDNS responder context
++#endif
++#if (DNS_SD_RESPONDER_SUPPORT == ENABLED)
++   DnsSdResponderContext *dnsSdResponderContext;  ///<DNS-SD responder context
++#endif
++#if (NET_IF_STATS_SUPPORT == ENABLED)
++   NetIfStats ifStats;                            ///<Network interface statistics
++#endif
++};
++
++
++/**
++ * @brief TCP/IP stack settings
++ **/
++
++typedef struct
++{
++   OsTaskParameters task;    ///<Task parameters
++   NetInterface *interfaces; ///<Network interfaces
++   uint_t numInterfaces;     ///<Number of network interfaces
++} NetSettings;
++
++
++/**
++ * @brief TCP/IP stack context
++ **/
++
++struct _NetContext
++{
++   bool_t running;                       ///<Operational state of the TCP/IP stack
++   bool_t stop;                          ///<Stop request
++   OsMutex mutex;                        ///<Mutex preventing simultaneous access to the TCP/IP stack
++   OsEvent event;                        ///<Event object to receive notifications from drivers
++   OsTaskParameters taskParams;          ///<Task parameters
++   OsTaskId taskId;                      ///<Task identifier
++   uint32_t entropy;
++   systime_t timestamp;
++   uint8_t randSeed[NET_RAND_SEED_SIZE]; ///<Random seed
++   NetRandState randState;               ///<Pseudo-random number generator state
++   NetInterface *interfaces;             ///<Network interfaces
++   uint_t numInterfaces;                 ///<Number of network interfaces
++   NetLinkChangeCallbackEntry linkChangeCallbacks[NET_MAX_LINK_CHANGE_CALLBACKS];
++   NetTimerCallbackEntry timerCallbacks[NET_MAX_TIMER_CALLBACKS];
++   systime_t nicTickCounter;             ///<Tick counter to handle periodic operations
++   Socket socketTable[SOCKET_MAX_COUNT]; ///<Socket table
++#if (PPP_SUPPORT == ENABLED)
++   systime_t pppTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && ETH_SUPPORT == ENABLED)
++   systime_t arpTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && IPV4_FRAG_SUPPORT == ENABLED)
++   systime_t ipv4FragTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && IPV4_ROUTING_SUPPORT == ENABLED)
++   Ipv4RoutingTableEntry ipv4RoutingTable[IPV4_ROUTING_TABLE_SIZE];
++#endif
++#if (IPV4_SUPPORT == ENABLED && (IGMP_HOST_SUPPORT == ENABLED || \
++   IGMP_ROUTER_SUPPORT == ENABLED || IGMP_SNOOPING_SUPPORT == ENABLED))
++   systime_t igmpTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && AUTO_IP_SUPPORT == ENABLED)
++   systime_t autoIpTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && DHCP_CLIENT_SUPPORT == ENABLED)
++   systime_t dhcpClientTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && DHCP_SERVER_SUPPORT == ENABLED)
++   systime_t dhcpServerTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && NAT_SUPPORT == ENABLED)
++   NatContext *natContext;               ///<NAT context
++   systime_t natTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && IPV4_IPSEC_SUPPORT == ENABLED)
++   void *ipsecContext;                   ///<IPsec context
++   void *ikeContext;                     ///<IKE context
++#endif
++#if (IPV6_SUPPORT == ENABLED && IPV6_FRAG_SUPPORT == ENABLED)
++   systime_t ipv6FragTickCounter;
++#endif
++#if (IPV6_SUPPORT == ENABLED && IPV6_ROUTING_SUPPORT == ENABLED)
++   Ipv6RoutingTableEntry ipv6RoutingTable[IPV6_ROUTING_TABLE_SIZE];
++#endif
++#if (IPV6_SUPPORT == ENABLED && MLD_NODE_SUPPORT == ENABLED)
++   systime_t mldTickCounter;
++#endif
++#if (IPV6_SUPPORT == ENABLED && NDP_SUPPORT == ENABLED)
++   systime_t ndpTickCounter;
++#endif
++#if (IPV6_SUPPORT == ENABLED && NDP_ROUTER_ADV_SUPPORT == ENABLED)
++   systime_t ndpRouterAdvTickCounter;
++#endif
++#if (IPV6_SUPPORT == ENABLED && DHCPV6_CLIENT_SUPPORT == ENABLED)
++   systime_t dhcpv6ClientTickCounter;
++#endif
++#if (TCP_SUPPORT == ENABLED)
++   systime_t tcpTickCounter;
++#endif
++#if (UDP_SUPPORT == ENABLED)
++   UdpRxCallbackEntry udpCallbackTable[UDP_CALLBACK_TABLE_SIZE];
++#endif
++#if (DNS_CLIENT_SUPPORT == ENABLED || MDNS_CLIENT_SUPPORT == ENABLED || \
++   NBNS_CLIENT_SUPPORT == ENABLED || LLMNR_CLIENT_SUPPORT == ENABLED)
++   systime_t dnsTickCounter;
++   DnsCacheEntry dnsCache[DNS_CACHE_SIZE];
++#endif
++#if (MDNS_RESPONDER_SUPPORT == ENABLED)
++   systime_t mdnsResponderTickCounter;
++#endif
++#if (DNS_SD_RESPONDER_SUPPORT == ENABLED)
++   systime_t dnsSdResponderTickCounter;
++#endif
++#if (IPV4_SUPPORT == ENABLED && IPV4_STATS_SUPPORT == ENABLED)
++   IpSystemStats ipv4SystemStats;        ///<System-wide IPv4 statistics
++#endif
++#if (IPV4_SUPPORT == ENABLED && ICMP_STATS_SUPPORT == ENABLED)
++   IcmpStats icmpStats;                  ///<ICMP statistics
++#endif
++#if (IPV6_SUPPORT == ENABLED && IPV6_STATS_SUPPORT == ENABLED)
++   IpSystemStats ipv6SystemStats;        ///<System-wide IPv6 statistics
++#endif
++#if (IPV6_SUPPORT == ENABLED && ICMPV6_STATS_SUPPORT == ENABLED)
++   IcmpStats icmpv6Stats;                ///<ICMPv6 statistics
++#endif
++};
++
++
++/*@
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   // Reflexive reachability through any finite number of parent links.
++   // This definition permits cycles; traversal is bounded by numInterfaces.
++   // Keep reachability structural: validity and pointer safety are separate
++   // requirements, so allocating unrelated locals does not change this relation.
++   inductive nicParentReachable{L}(NetInterface *root, NetInterface *node) {
++      case nic_parent_self{L}:
++         \forall NetInterface *root; nicParentReachable(root, root);
++      case nic_parent_step{L}:
++         \forall NetInterface *root, *node;
++            nicParentReachable(root, node) && node->parent != \null ==>
++            nicParentReachable(root, node->parent);
++   }
++
++   predicate nicParentChain{L}(NetInterface *root, NetInterface *pool,
++      integer count) =
++      \forall NetInterface *node; nicParentReachable(root, node) ==>
++         (\exists integer k; 0 <= k < count && node == pool + k);
++
++   // Allocation-dependent pointer checks are kept outside the structural
++   // predicate. Pool validity and initialization are required separately.
++   predicate nicParentPointersSafe{L}(NetInterface *root) =
++      \forall NetInterface *node; nicParentReachable(root, node) ==>
++         ((node->parent == \null || \object_pointer(node->parent)) &&
++          (node->nicDriver == \null || \object_pointer(node->nicDriver)));
++#endif
++*/
++
++
++/*@
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   predicate nicLogicalZero{L}(NetInterface *node) =
++      \forall integer k; 0<=k<6 ==> node->macAddr.b[k]==0;
++#endif
++
++   // Exact number of parent steps taken while addresses remain unspecified.
++   // This relation permits cycles and does not assume storage validity.
++   inductive nicLogicalReached{L}(NetInterface *root, NetInterface *node, integer steps) {
++      case nic_logical_self{L}:
++         \forall NetInterface *root; nicLogicalReached(root,root,0);
++#if (ETH_VLAN_SUPPORT == ENABLED)
++      case nic_logical_step{L}:
++         \forall NetInterface *root,*node; \forall integer steps;
++            steps>=0 && nicLogicalReached(root,node,steps) &&
++            nicLogicalZero(node) && node->parent!=\null ==>
++            nicLogicalReached(root,node->parent,steps+1);
++#endif
++   }
++*/
++
++//TCP/IP stack related functions
++void netGetDefaultSettings(NetSettings *settings);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netInit(NetContext *context, const NetSettings *settings);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(context);
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++*/
++#endif
++void netLock(NetContext *context);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires \valid_read(context);
++   terminates \true;
++   exits \false;
++   assigns \nothing;
++*/
++#endif
++void netUnlock(NetContext *context);
++
++/*@
++#if defined(_OS_PORT_NONE_H) && (NET_RTOS_SUPPORT == DISABLED)
++ requires context!=\null ==> \valid_read(&context->running);
++ requires context!=\null ==> \initialized(&context->running);
++ requires (context!=\null && context->running==0) ==> \valid(&context->running);
++ requires (context!=\null && context->running==0) ==> \valid(&context->stop);
++ requires (context!=\null && context->running==0) ==> \valid(&context->taskId);
++ requires (context!=\null && context->running==0) ==> \object_pointer(&context->taskParams);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context[0 .. (context!=\null?0:-1)].running;
++ assigns context[0 .. ((context!=\null && context->running==0)?0:-1)].running,context[0 .. ((context!=\null && context->running==0)?0:-1)].stop,context[0 .. ((context!=\null && context->running==0)?0:-1)].taskId \from indirect:context,indirect:context[0 .. (context!=\null?0:-1)].running;
++ ensures context==\null ==> \result==ERROR_INVALID_PARAMETER;
++ ensures context!=\null && \old(context->running)!=0 ==> \result==ERROR_ALREADY_RUNNING;
++ ensures (context!=\null && \old(context->running)==0) ==> \result==NO_ERROR;
++ ensures (context!=\null && \old(context->running)==0) ==> context->running==TRUE;
++ ensures (context!=\null && \old(context->running)==0) ==> \initialized(&context->running);
++ ensures (context!=\null && \old(context->running)==0) ==> context->stop==FALSE;
++ ensures (context!=\null && \old(context->running)==0) ==> \initialized(&context->stop);
++ ensures (context!=\null && \old(context->running)==0) ==> context->taskId==1;
++ ensures (context!=\null && \old(context->running)==0) ==> \initialized(&context->taskId);
++#else
++ terminates \false;
++ exits \true;
++ //Other task backends remain unproved.
++#endif
++*/
++error_t netStart(NetContext *context);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netSeedRand(NetContext *context, const uint8_t *seed, size_t length);
++/*@
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&context->running);
++   requires \initialized(context->randState.s + (0 .. 35));
++   requires \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context;
++   assigns \result \from context->randState.s[0 .. 35],context->entropy,indirect:context;
++   ensures \initialized(context->randState.s + (0 .. 35));
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
++uint32_t netGetRand(NetContext *context);
++/*@
++#if defined(_OS_PORT_NONE_H)
++   requires \valid(context);
++   requires \initialized(&context->running);
++   requires max > min ==> \initialized(context->randState.s + (0 .. 35));
++   requires max > min ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   behavior fallback:
++      assumes max <= min;
++      assigns \result \from min,indirect:min,indirect:max;
++      ensures \result == min;
++   behavior generated:
++      assumes max > min;
++      assigns context->randState.s[0 .. 35] \from context->randState.s[0 .. 35],indirect:context,indirect:min,indirect:max;
++      assigns \result \from context->randState.s[0 .. 35],context->entropy,min,max,indirect:context,indirect:min,indirect:max;
++      ensures min <= \result <= max;
++      ensures \initialized(context->randState.s + (0 .. 35));
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
++uint32_t netGetRandRange(NetContext *context, uint32_t min, uint32_t max);
++/*@
++#if defined(_OS_PORT_NONE_H)
++   requires \valid_read(context);
++   requires \initialized(&context->running);
++   requires length > 0 ==> \valid(context);
++   requires length > 0 ==> \valid(data + (0 .. length - 1));
++   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   requires length > 0 ==> \initialized(&context->entropy);
++   terminates \true;
++   exits \false;
++   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
++      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
++         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
++         indirect:context, indirect:data, indirect:length;
++   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
++   ensures \initialized(data + (0 .. length - 1));
++#else
++   terminates \false;
++   exits \true;
++#endif
++*/
++void netGetRandData(NetContext *context, uint8_t *data, size_t length);
++
++NetContext *netGetDefaultContext(void);
++NetInterface *netGetDefaultInterface(NetContext *context);
++
++#if defined(_OS_PORT_NONE_H) && (ETH_SUPPORT == ENABLED)
++/*@
++   requires interface != \null && macAddr != \null ==> \valid_read(&interface->netContext);
++   requires interface != \null && macAddr != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && macAddr != \null ==> \valid_read(interface->netContext);
++   requires interface != \null && macAddr != \null ==> \valid(&interface->macAddr);
++   requires interface != \null && macAddr != \null ==> \valid(&interface->eui64);
++   requires interface != \null && macAddr != \null ==> \valid_read(macAddr);
++   requires interface != \null && macAddr != \null ==> \initialized(macAddr);
++   requires interface != \null && macAddr != \null ==> \initialized(macAddr->b+(0..5));
++   //Only the structure assignment requires exact self-copy or disjoint objects.
++   requires interface != \null && macAddr != \null ==> (macAddr==&interface->macAddr || \separated(macAddr,&interface->macAddr));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface==\null || macAddr==\null;
++      assigns \result \from indirect:interface,indirect:macAddr;
++      ensures \result==ERROR_INVALID_PARAMETER;
++   behavior copy:
++      assumes interface != \null && macAddr != \null;
++      assigns interface->macAddr \from *macAddr,indirect:interface,indirect:macAddr,indirect:interface->netContext;
++      assigns interface->eui64.b[0..7] \from macAddr->b[0..5],indirect:interface,indirect:macAddr,indirect:interface->netContext;
++      assigns \result \from indirect:interface,indirect:macAddr;
++      ensures \result==NO_ERROR;
++      ensures \initialized(&interface->macAddr);
++      ensures \initialized(interface->eui64.b+(0..7));
++      ensures \forall integer k;0<=k<6 ==> interface->macAddr.b[k]==\old(macAddr->b[k]);
++      ensures interface->eui64.b[0]==(\old(macAddr->b[0])^2);
++      ensures interface->eui64.b[3]==255 && interface->eui64.b[4]==254;
++      //When source and EUI output overlap, later reads observe earlier writes.
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[1]==\old(macAddr->b[1]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[2]==\old(macAddr->b[2]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[5]==\old(macAddr->b[3]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[6]==\old(macAddr->b[4]);
++      ensures \separated(macAddr,&interface->eui64) ==> interface->eui64.b[7]==\old(macAddr->b[5]);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetMacAddr(NetInterface *interface, const MacAddr *macAddr);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netGetMacAddr(NetInterface *interface, MacAddr *macAddr);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && eui64 != \null ==> \valid_read(&interface->netContext);
++   requires interface != \null && eui64 != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && eui64 != \null ==> \valid_read(interface->netContext);
++   requires interface != \null && eui64 != \null ==> \valid(&interface->eui64);
++   requires interface != \null && eui64 != \null ==> \valid_read(eui64);
++   requires interface != \null && eui64 != \null ==> \initialized(eui64);
++   //Structure assignment permits exact self-copy or disjoint objects.
++   requires interface != \null && eui64 != \null ==> (eui64 == &interface->eui64 || \separated(eui64,&interface->eui64));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || eui64 == \null;
++      assigns \result \from indirect:interface,indirect:eui64;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior copy:
++      assumes interface != \null && eui64 != \null;
++      assigns interface->eui64 \from *eui64,indirect:interface,indirect:eui64,indirect:interface->netContext;
++      assigns \result \from indirect:interface,indirect:eui64;
++      ensures \result == NO_ERROR;
++      ensures \initialized(&interface->eui64);
++      ensures \forall integer k;0<=k<8 ==> interface->eui64.b[k]==\old(eui64->b[k]);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetEui64(NetInterface *interface, const Eui64 *eui64);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netGetEui64(NetInterface *interface, Eui64 *eui64);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null ==> \valid(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->id \from id, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->id == id;
++      ensures \initialized(&interface->id);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetInterfaceId(NetInterface *interface, uint32_t id);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && name != \null ==> valid_read_string(name);
++   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \initialized(&interface->netContext);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \valid(interface->netContext);
++   //strcpy requires disjoint source/destination regions on the copying path.
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->name + (0 .. strlen(name)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || name == \null;
++      assigns \result \from indirect:interface, indirect:name;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior too_long:
++      assumes interface != \null && name != \null && strlen(name) > NET_MAX_IF_NAME_LEN;
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior copy:
++      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN;
++      assigns { interface->name[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_IF_NAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == NO_ERROR;
++      ensures \initialized(interface->name + (0 .. \old(strlen(name))));
++      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->name[k] == \old(name[k]);
++      ensures interface->name[\old(strlen(name))] == 0;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetInterfaceName(NetInterface *interface, const char_t *name);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && name != \null ==> valid_read_string(name);
++   requires interface != \null && name != \null ==> \initialized(name + (0 .. strlen(name)));
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \initialized(&interface->netContext);
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \valid(interface->netContext);
++   //strcpy requires disjoint source/destination regions on the copying path.
++   requires interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN ==> \separated(name + (0 .. strlen(name)), interface->hostname + (0 .. strlen(name)));
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || name == \null;
++      assigns \result \from indirect:interface, indirect:name;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior too_long:
++      assumes interface != \null && name != \null && strlen(name) > NET_MAX_HOSTNAME_LEN;
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == ERROR_INVALID_LENGTH;
++   behavior copy:
++      assumes interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN;
++      assigns { interface->hostname[k] | integer k; interface != \null && name != \null && strlen(name) <= NET_MAX_HOSTNAME_LEN && 0 <= k <= strlen(name) } \from name[0 .. strlen(name)], indirect:interface, indirect:name, indirect:interface->netContext, indirect:name[0 .. strlen(name)];
++      assigns \result \from indirect:interface, indirect:name, indirect:name[0 .. strlen(name)];
++      ensures \result == NO_ERROR;
++      ensures \initialized(interface->hostname + (0 .. \old(strlen(name))));
++      ensures \forall integer k; 0 <= k <= \old(strlen(name)) ==> interface->hostname[k] == \old(name[k]);
++      ensures interface->hostname[\old(strlen(name))] == 0;
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetHostname(NetInterface *interface, const char_t *name);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   requires interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface);
++   requires interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \initialized(&interface->netContext);
++   requires interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface, indirect:vlanId;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior rejected_value:
++      assumes interface != \null && ((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK);
++      assigns \result \from indirect:interface, indirect:vlanId;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && !((vlanId & VLAN_VID_MASK) == VLAN_VID_MASK);
++      assigns interface->vlanId \from vlanId, indirect:interface, indirect:vlanId;
++      assigns \result \from indirect:interface, indirect:vlanId;
++      ensures \result == NO_ERROR;
++      ensures interface->vlanId == vlanId;
++      ensures \initialized(&interface->vlanId);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetVlanId(NetInterface *interface, uint16_t vlanId);
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   requires interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface);
++   requires interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \initialized(&interface->netContext);
++   requires interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK) ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface, indirect:vmanId;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior rejected_value:
++      assumes interface != \null && ((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK);
++      assigns \result \from indirect:interface, indirect:vmanId;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && !((vmanId & VLAN_VID_MASK) == VLAN_VID_MASK);
++      assigns interface->vmanId \from vmanId, indirect:interface, indirect:vmanId;
++      assigns \result \from indirect:interface, indirect:vmanId;
++      ensures \result == NO_ERROR;
++      ensures interface->vmanId == vmanId;
++      ensures \initialized(&interface->vmanId);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetVmanId(NetInterface *interface, uint16_t vmanId);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires interface != \null ==> \valid(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->parent \from physicalInterface, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->parent == physicalInterface;
++      ensures \initialized(&interface->parent);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetParentInterface(NetInterface *interface,
++   NetInterface *physicalInterface);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->nicDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->nicDriver == driver;
++      ensures \initialized(&interface->nicDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetDriver(NetInterface *interface, const NicDriver *driver);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->phyDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->phyDriver == driver;
++      ensures \initialized(&interface->phyDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetPhyDriver(NetInterface *interface, const PhyDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && !(phyAddr >= 32) ==> \valid(interface);
++   requires interface != \null && !(phyAddr >= 32) ==> \initialized(&interface->netContext);
++   requires interface != \null && !(phyAddr >= 32) ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface, indirect:phyAddr;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior rejected_value:
++      assumes interface != \null && (phyAddr >= 32);
++      assigns \result \from indirect:interface, indirect:phyAddr;
++      ensures \result == ERROR_OUT_OF_RANGE;
++   behavior success:
++      assumes interface != \null && !(phyAddr >= 32);
++      assigns interface->phyAddr \from phyAddr, indirect:interface, indirect:phyAddr;
++      assigns \result \from indirect:interface, indirect:phyAddr;
++      ensures \result == NO_ERROR;
++      ensures interface->phyAddr == phyAddr;
++      ensures \initialized(&interface->phyAddr);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetPhyAddr(NetInterface *interface, uint8_t phyAddr);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->switchDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->switchDriver == driver;
++      ensures \initialized(&interface->switchDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetSwitchDriver(NetInterface *interface, const SwitchDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   requires interface != \null ==> \valid(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->port \from port, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->port == port;
++      ensures \initialized(&interface->port);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetSwitchPort(NetInterface *interface, uint8_t port);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->smiDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->smiDriver == driver;
++      ensures \initialized(&interface->smiDriver);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from \nothing;
++   ensures \result == ERROR_NOT_IMPLEMENTED;
++#endif
++*/
++#endif
++error_t netSetSmiDriver(NetInterface *interface, const SmiDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->spiDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->spiDriver == driver;
++      ensures \initialized(&interface->spiDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetSpiDriver(NetInterface *interface, const SpiDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->uartDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->uartDriver == driver;
++      ensures \initialized(&interface->uartDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetUartDriver(NetInterface *interface, const UartDriver *driver);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface != \null && driver != \null ==> \valid(interface);
++   requires interface != \null && driver != \null ==> \initialized(&interface->netContext);
++   requires interface != \null && driver != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null || driver == \null;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null && driver != \null;
++      assigns interface->extIntDriver \from driver, indirect:interface, indirect:driver;
++      assigns \result \from indirect:interface, indirect:driver;
++      ensures \result == NO_ERROR;
++      ensures interface->extIntDriver == driver;
++      ensures \initialized(&interface->extIntDriver);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++error_t netSetExtIntDriver(NetInterface *interface, const ExtIntDriver *driver);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netSetLinkState(NetInterface *interface, bool_t linkState);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   requires interface != \null ==> \initialized(&interface->linkState);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == FALSE;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->linkState, indirect:interface;
++      ensures \result == \old(interface->linkState);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++bool_t netGetLinkState(NetInterface *interface);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   requires interface != \null ==> \initialized(&interface->linkSpeed);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == NIC_LINK_SPEED_UNKNOWN;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->linkSpeed, indirect:interface;
++      ensures \result == \old(interface->linkSpeed);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++uint_t netGetLinkSpeed(NetInterface *interface);
++#if defined(_OS_PORT_NONE_H)
++/*@
++   requires interface == \null || \valid_read(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   requires interface != \null ==> \initialized(&interface->duplexMode);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == NIC_UNKNOWN_DUPLEX_MODE;
++   behavior success:
++      assumes interface != \null;
++      assigns \result \from interface->duplexMode, indirect:interface;
++      ensures \result == \old(interface->duplexMode);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#endif
++NicDuplexMode netGetDuplexMode(NetInterface *interface);
++
++#if defined(_OS_PORT_NONE_H)
++/*@
++#if (ETH_SUPPORT == ENABLED)
++   requires interface != \null ==> \valid(interface);
++   requires interface != \null ==> \initialized(&interface->netContext);
++   requires interface != \null ==> \valid(interface->netContext);
++   terminates \true;
++   exits \false;
++   behavior null_interface:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->promiscuous \from enable, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->promiscuous == enable;
++      ensures \initialized(&interface->promiscuous);
++   complete behaviors;
++   disjoint behaviors;
++#else
++   terminates \true;
++   exits \false;
++   assigns \result \from indirect:interface;
++   ensures \result == (interface == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
++#endif
++*/
++#endif
++error_t netEnablePromiscuousMode(NetInterface *interface, bool_t enable);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netConfigInterface(NetInterface *interface);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netStartInterface(NetInterface *interface);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t netStopInterface(NetInterface *interface);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++void netTask(NetContext *context);
++
++//C++ guard
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/ethernet.h
+@@ -0,0 +1,389 @@
++/**
++ * @file ethernet.h
++ * @brief Ethernet
++ *
++ * @section License
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * Copyright (C) 2010-2026 Oryx Embedded SARL. All rights reserved.
++ *
++ * This file is part of CycloneTCP Open.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
++ *
++ * @author Oryx Embedded SARL (www.oryx-embedded.com)
++ * @version 2.6.8
++ **/
++
++#ifndef _ETHERNET_H
++#define _ETHERNET_H
++
++//Dependencies
++#include "core/net.h"
++
++//Ethernet support
++#ifndef ETH_SUPPORT
++   #define ETH_SUPPORT ENABLED
++#elif (ETH_SUPPORT != ENABLED && ETH_SUPPORT != DISABLED)
++   #error ETH_SUPPORT parameter is not valid
++#endif
++
++//Virtual interface support
++#ifndef ETH_VIRTUAL_IF_SUPPORT
++   #define ETH_VIRTUAL_IF_SUPPORT DISABLED
++#elif (ETH_VIRTUAL_IF_SUPPORT != ENABLED && ETH_VIRTUAL_IF_SUPPORT != DISABLED)
++   #error ETH_VIRTUAL_IF_SUPPORT parameter is not valid
++#endif
++
++//VLAN support (IEEE 802.1Q)
++#ifndef ETH_VLAN_SUPPORT
++   #define ETH_VLAN_SUPPORT DISABLED
++#elif (ETH_VLAN_SUPPORT != ENABLED && ETH_VLAN_SUPPORT != DISABLED)
++   #error ETH_VLAN_SUPPORT parameter is not valid
++#endif
++
++//VMAN support (IEEE 802.1ad)
++#ifndef ETH_VMAN_SUPPORT
++   #define ETH_VMAN_SUPPORT DISABLED
++#elif (ETH_VMAN_SUPPORT != ENABLED && ETH_VMAN_SUPPORT != DISABLED)
++   #error ETH_VMAN_SUPPORT parameter is not valid
++#endif
++
++//LLC support (IEEE 802.2)
++#ifndef ETH_LLC_SUPPORT
++   #define ETH_LLC_SUPPORT DISABLED
++#elif (ETH_LLC_SUPPORT != ENABLED && ETH_LLC_SUPPORT != DISABLED)
++   #error ETH_LLC_SUPPORT parameter is not valid
++#endif
++
++//Switch port tagging
++#ifndef ETH_PORT_TAGGING_SUPPORT
++   #define ETH_PORT_TAGGING_SUPPORT DISABLED
++#elif (ETH_PORT_TAGGING_SUPPORT != ENABLED && ETH_PORT_TAGGING_SUPPORT != DISABLED)
++   #error ETH_PORT_TAGGING_SUPPORT parameter is not valid
++#endif
++
++//Size of tags used for switch port tagging
++#ifndef ETH_PORT_TAG_SIZE
++   #define ETH_PORT_TAG_SIZE 4
++#elif (ETH_PORT_TAG_SIZE < 0)
++   #error ETH_PORT_TAG_SIZE parameter is not valid
++#endif
++
++//Hardware time stamping support
++#ifndef ETH_TIMESTAMP_SUPPORT
++   #define ETH_TIMESTAMP_SUPPORT DISABLED
++#elif (ETH_TIMESTAMP_SUPPORT != ENABLED && ETH_TIMESTAMP_SUPPORT != DISABLED)
++   #error ETH_TIMESTAMP_SUPPORT parameter is not valid
++#endif
++
++//Size of the MAC address filter
++#ifndef MAC_ADDR_FILTER_SIZE
++   #define MAC_ADDR_FILTER_SIZE 12
++#elif (MAC_ADDR_FILTER_SIZE < 1)
++   #error MAC_ADDR_FILTER_SIZE parameter is not valid
++#endif
++
++//CRC32 calculation using a pre-calculated lookup table
++#ifndef ETH_FAST_CRC_SUPPORT
++   #define ETH_FAST_CRC_SUPPORT DISABLED
++#elif (ETH_FAST_CRC_SUPPORT != ENABLED && ETH_FAST_CRC_SUPPORT != DISABLED)
++   #error ETH_FAST_CRC_SUPPORT parameter is not valid
++#endif
++
++//Minimum Ethernet frame size
++#define ETH_MIN_FRAME_SIZE 64
++//Maximum Ethernet frame size
++#define ETH_MAX_FRAME_SIZE 1518
++//Ethernet header size
++#define ETH_HEADER_SIZE 14
++//Ethernet CRC field size
++#define ETH_CRC_SIZE 4
++//Ethernet maximum transmission unit
++#define ETH_MTU 1500
++
++//VLAN tag control information
++#define VLAN_PCP_POS 13
++#define VLAN_DEI_POS 12
++#define VLAN_VID_POS 0
++#define VLAN_PCP_MASK 0xE000
++#define VLAN_DEI_MASK 0x1000
++#define VLAN_VID_MASK 0x0FFF
++
++//Copy MAC address
++#define macCopyAddr(destMacAddr, srcMacAddr) osMemcpy(destMacAddr, srcMacAddr, sizeof(MacAddr))
++
++//Compare MAC addresses
++#define macCompAddr(macAddr1, macAddr2) (!osMemcmp(macAddr1, macAddr2, sizeof(MacAddr)))
++
++//Determine whether a MAC address is a group address
++#define macIsMulticastAddr(macAddr) (((macAddr)->b[0] & 0x01) != 0)
++
++//Copy EUI-64 address
++#define eui64CopyAddr(destEui64Addr, srcEui64Addr) osMemcpy(destEui64Addr, srcEui64Addr, sizeof(Eui64))
++
++//Compare EUI-64 addresses
++#define eui64CompAddr(eui64Addr1, eui64Addr2) (!osMemcmp(eui64Addr1, eui64Addr2, sizeof(Eui64)))
++
++//C++ guard
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++
++/**
++ * @brief MAC address flags
++ **/
++
++typedef enum
++{
++   MAC_ADDR_FLAG_MULTICAST = 0x01,
++   MAC_ADDR_FLAG_LOCAL     = 0x02
++} MacAddrFlags;
++
++
++/**
++ * @brief Ethernet Type field
++ **/
++
++typedef enum
++{
++   ETH_TYPE_IPV4            = 0x0800,
++   ETH_TYPE_ARP             = 0x0806,
++   ETH_TYPE_RARP            = 0x8035,
++   ETH_TYPE_VLAN            = 0x8100,
++   ETH_TYPE_IPV6            = 0x86DD,
++   ETH_TYPE_PPPOE_DISCOVERY = 0x8863,
++   ETH_TYPE_PPPOE_SESSION   = 0x8864,
++   ETH_TYPE_EAPOL           = 0x888E,
++   ETH_TYPE_VMAN            = 0x88A8,
++   ETH_TYPE_LLDP            = 0x88CC,
++   ETH_TYPE_PTP             = 0x88F7
++} EthType;
++
++
++//CC-RX, CodeWarrior or Win32 compiler?
++#if defined(__CCRX__)
++   #pragma pack
++#elif defined(__CWCC__) || defined(_WIN32)
++   #pragma pack(push, 1)
++#endif
++
++
++/**
++ * @brief MAC address
++ **/
++
++typedef __packed_struct
++{
++   __packed_union
++   {
++      uint8_t b[6];
++      uint16_t w[3];
++   };
++} MacAddr;
++
++
++/**
++ * @brief EUI-64 identifier
++ **/
++
++typedef __packed_struct
++{
++   __packed_union
++   {
++      uint8_t b[8];
++      uint16_t w[4];
++      uint32_t dw[2];
++   };
++} Eui64;
++
++
++/**
++ * @brief Ethernet frame header
++ **/
++
++typedef __packed_struct
++{
++   MacAddr destAddr; //0-5
++   MacAddr srcAddr;  //6-11
++   uint16_t type;    //12-13
++   uint8_t data[];   //14
++} EthHeader;
++
++
++/**
++ * @brief LLC header
++ **/
++
++typedef __packed_struct
++{
++   uint8_t dsap;    //0
++   uint8_t ssap;    //1
++   uint8_t control; //2
++} LlcHeader;
++
++
++/**
++ * @brief VLAN tag
++ **/
++
++typedef __packed_struct
++{
++   uint16_t tci;  //0-1
++   uint16_t type; //2-3
++} VlanTag;
++
++
++//CC-RX, CodeWarrior or Win32 compiler?
++#if defined(__CCRX__)
++   #pragma unpack
++#elif defined(__CWCC__) || defined(_WIN32)
++   #pragma pack(pop)
++#endif
++
++
++/**
++ * @brief MAC filter table entry
++ **/
++
++typedef struct
++{
++   MacAddr addr;    ///<MAC address
++   uint_t refCount; ///<Reference count for the current entry
++   bool_t addFlag;
++   bool_t deleteFlag;
++} MacFilterEntry;
++
++
++/**
++ * @brief LLC frame received callback
++ **/
++
++typedef void (*LlcRxCallback)(NetInterface *interface, EthHeader *header,
++   const uint8_t *data, size_t length, NetRxAncillary *ancillary, void *param);
++
++
++//Ethernet related constants
++extern const MacAddr MAC_UNSPECIFIED_ADDR;
++extern const MacAddr MAC_BROADCAST_ADDR;
++extern const Eui64 EUI64_UNSPECIFIED_ADDR;
++
++//Ethernet related functions
++/*@ terminates \true; exits \false; */
++error_t ethInit(NetInterface *interface);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++void ethProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
++   NetRxAncillary *ancillary);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
++   uint16_t type, NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
++
++/* Detailed contract: core/ethernet.c; imported after complete types. */
++error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr);
++/* Full field-level behaviors are on the definition in core/ethernet.c and are
++ * exported by the proof contract-interface generator after types are complete. */
++error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr);
++
++error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
++   void *param);
++
++error_t ethDetachLlcRxCallback(NetInterface *interface);
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++NetBuffer *ethAllocBuffer(size_t length, size_t *offset);
++
++/*@
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(macAddr);
++   requires \separated(macAddr, str + (0 .. strlen(str)));
++   terminates \true;
++   exits \false;
++   assigns macAddr->b[0 .. 5];
++   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
++*/
++error_t macStringToAddr(const char_t *str, MacAddr *macAddr);
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++char_t *macAddrToString(const MacAddr *macAddr, char_t *str);
++void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId);
++
++void ethDumpHeader(const EthHeader *ethHeader);
++
++/*@
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(eui64);
++   requires \separated(eui64, str + (0 .. strlen(str)));
++   terminates \true;
++   exits \false;
++   assigns eui64->b[0 .. 7];
++   ensures \result == NO_ERROR ==> \initialized(eui64->b + (0 .. 7));
++*/
++error_t eui64StringToAddr(const char_t *str, Eui64 *eui64);
++/*@
++ requires \valid_read(eui64->b+(0 .. 7));
++ requires \initialized(eui64->b+(0 .. 7));
++ requires str!=\null ==> \valid(str+(0 .. 23));
++ terminates \true;
++ exits \false;
++ behavior internal:
++  assumes str==\null;
++  //No bounded frame specified for private static storage.
++ ensures \valid(\result+(0 .. 23));
++ ensures \initialized(\result+(0 .. 23));
++ ensures \result[23]==0;
++ behavior provided:
++  assumes str!=\null;
++ assigns \result \from str,indirect:str;
++ assigns str[0 .. 23] \from eui64->b[0 .. 7],indirect:eui64,indirect:str;
++ ensures \result==str;
++ ensures \valid(\result+(0 .. 23));
++ ensures \initialized(\result+(0 .. 23));
++ ensures \result[23]==0;
++ complete behaviors;
++ disjoint behaviors;
++*/
++char_t *eui64AddrToString(const Eui64 *eui64, char_t *str);
++
++//C++ guard
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+--- /dev/null
++++ b/proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/ethernet.c
+@@ -0,0 +1,1448 @@
++/**
++ * @file ethernet.c
++ * @brief Ethernet
++ *
++ * @section License
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * Copyright (C) 2010-2026 Oryx Embedded SARL. All rights reserved.
++ *
++ * This file is part of CycloneTCP Open.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, write to the Free Software Foundation,
++ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
++ *
++ * @author Oryx Embedded SARL (www.oryx-embedded.com)
++ * @version 2.6.8
++ **/
++
++//Switch to the appropriate trace level
++#define TRACE_LEVEL ETH_TRACE_LEVEL
++
++//Dependencies
++#include "core/net.h"
++#include "core/nic.h"
++#include "proof/frama-c/codebase/ethernet-format-eui64-general-candidate/core/ethernet.h"
++#include "core/ethernet_misc.h"
++#include "core/socket.h"
++#include "core/raw_socket.h"
++#include "core/tcp_timer.h"
++#include "ipv4/arp.h"
++#include "ipv4/ipv4.h"
++#include "ipv6/ipv6.h"
++#include "debug.h"
++
++//Check TCP/IP stack configuration
++#if (ETH_SUPPORT == ENABLED)
++
++//Unspecified MAC address
++const MacAddr MAC_UNSPECIFIED_ADDR = {{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}};
++//Broadcast MAC address
++const MacAddr MAC_BROADCAST_ADDR = {{{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}};
++
++
++/**
++ * @brief Ethernet related initialization
++ * @param[in] interface Underlying network interface
++ * @return Error code
++ **/
++
++/*@
++   requires \valid(interface);
++   terminates \true;
++   exits \false;
++   assigns ((unsigned char *)interface->macAddrFilter)[0 .. sizeof(interface->macAddrFilter)-1] \from indirect:interface;
++   assigns \result \from \nothing;
++   ensures \result == NO_ERROR;
++   ensures \initialized(((unsigned char *)interface->macAddrFilter) + (0 .. sizeof(interface->macAddrFilter)-1));
++   ensures \forall integer i; 0 <= i < sizeof(interface->macAddrFilter) ==> ((unsigned char *)interface->macAddrFilter)[i] == 0;
++*/
++error_t ethInit(NetInterface *interface)
++{
++   //Clear the MAC filter table contents
++   osMemset(interface->macAddrFilter, 0,
++      sizeof(interface->macAddrFilter));
++
++   //Successful initialization
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Process an incoming Ethernet frame
++ * @param[in] interface Underlying network interface
++ * @param[in] frame Incoming Ethernet frame to process
++ * @param[in] length Total frame length
++ * @param[in] ancillary Additional options passed to the stack along with
++ *   the packet
++ **/
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++void ethProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
++   NetRxAncillary *ancillary)
++{
++   error_t error;
++   uint_t i;
++   uint16_t type;
++   uint8_t *data;
++   EthHeader *header;
++   NetContext *context;
++   NetInterface *virtualInterface;
++
++#if (IPV6_SUPPORT == ENABLED)
++   NetBuffer1 buffer;
++#endif
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   uint8_t port = 0;
++#endif
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   uint16_t vlanId = 0;
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   uint16_t vmanId = 0;
++#endif
++
++   //Initialize status code
++   error = NO_ERROR;
++
++   //Initialize variables
++   type = 0;
++   data = NULL;
++   header = NULL;
++
++   //Point to the TCP/IP stack context
++   context = interface->netContext;
++
++   //Start of exception handling block
++   do
++   {
++      //Check whether the CRC is included in the received frame
++      if(!interface->nicDriver->autoCrcStrip)
++      {
++         uint32_t crc;
++
++         //Perform CRC verification
++         error = ethCheckCrc(interface, frame, length);
++         //CRC error?
++         if(error)
++         {
++            break;
++         }
++
++         //Retrieve CRC value
++         crc = LOAD32BE(frame + length - ETH_CRC_SIZE);
++         //Gather entropy
++         context->entropy += crc;
++
++         //Strip CRC field from Ethernet frame
++         length -= ETH_CRC_SIZE;
++      }
++
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++      //Check whether port tagging is supported by the switch
++      if(interface->switchDriver != NULL &&
++         interface->switchDriver->untagFrame != NULL)
++      {
++         //Decode VLAN tag (SMSC switches) or tail tag (Micrel switches)
++         error = interface->switchDriver->untagFrame(interface, &frame,
++            &length, ancillary);
++         //Any error to report?
++         if(error)
++         {
++            break;
++         }
++      }
++#endif
++
++      //Point to the beginning of the frame
++      header = (EthHeader *) frame;
++
++      //Total number of octets received on the interface
++      NET_IF_STATS_INC_COUNTER64(inOctets, length);
++
++      //Malformed Ethernet frame?
++      if(length < sizeof(EthHeader))
++      {
++         //Drop the received frame
++         error = ERROR_INVALID_LENGTH;
++         break;
++      }
++
++      //Debug message
++      TRACE_DEBUG("Ethernet frame received (%" PRIuSIZE " bytes)...\r\n", length);
++      //Dump Ethernet header contents for debugging purpose
++      ethDumpHeader(header);
++
++#if defined(ETH_FRAME_FORWARD_HOOK)
++      ETH_FRAME_FORWARD_HOOK(interface, header, length);
++#endif
++
++      //Retrieve the value of the EtherType field
++      type = ntohs(header->type);
++
++      //Point to the data payload
++      data = header->data;
++      //Calculate the length of the data payload
++      length -= sizeof(EthHeader);
++
++#if (ETH_VMAN_SUPPORT == ENABLED)
++      //VMAN tag found?
++      if(type == ETH_TYPE_VMAN)
++      {
++         //Decode VMAN tag
++         error = ethDecodeVlanTag(data, length, &vmanId, &type);
++         //Any error to report?
++         if(error)
++         {
++            break;
++         }
++
++         //Advance data pointer over the VMAN tag
++         data += sizeof(VlanTag);
++         length -= sizeof(VlanTag);
++      }
++#endif
++
++#if (ETH_VLAN_SUPPORT == ENABLED)
++      //VLAN tag found?
++      if(type == ETH_TYPE_VLAN)
++      {
++         //Decode VLAN tag
++         error = ethDecodeVlanTag(data, length, &vlanId, &type);
++         //Any error to report?
++         if(error)
++         {
++            break;
++         }
++
++         //Advance data pointer over the VLAN tag
++         data += sizeof(VlanTag);
++         length -= sizeof(VlanTag);
++      }
++#endif
++
++      //End of exception handling block
++   } while(0);
++
++   //Invalid frame received?
++   if(error)
++   {
++      //Update Ethernet statistics
++      ethUpdateErrorStats(interface, error);
++      //Drop the received frame
++      return;
++   }
++
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   //Dump VLAN identifier
++   if(vlanId != 0)
++   {
++      TRACE_DEBUG("  VLAN Id = %" PRIu16 "\r\n", vlanId);
++   }
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   //Dump VMAN identifier
++   if(vmanId != 0)
++   {
++      TRACE_DEBUG("  VMAN Id = %" PRIu16 "\r\n", vmanId);
++   }
++#endif
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   //Dump switch port identifier
++   if(ancillary->port != 0)
++   {
++      TRACE_DEBUG("  Switch Port = %" PRIu8 "\r\n", ancillary->port);
++   }
++#endif
++
++   //802.1Q allows a single physical interface to be bound to multiple
++   //virtual interfaces
++   for(i = 0; i < context->numInterfaces; i++)
++   {
++      //Point to the current interface
++      virtualInterface = &context->interfaces[i];
++
++      //Check whether the current virtual interface is attached to the
++      //physical interface where the packet was received
++      if(nicGetPhysicalInterface(virtualInterface) != interface)
++      {
++         continue;
++      }
++
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++      //Retrieve switch port identifier
++      port = nicGetSwitchPort(virtualInterface);
++
++      //Check switch port identifier
++      if(port != 0 && port != ancillary->port)
++      {
++         continue;
++      }
++#endif
++#if (ETH_VLAN_SUPPORT == ENABLED)
++      //Check VLAN identifier
++      if((nicGetVlanId(virtualInterface) & VLAN_VID_MASK) != vlanId)
++      {
++         continue;
++      }
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++      //Check VMAN identifier
++      if((nicGetVmanId(virtualInterface) & VLAN_VID_MASK) != vmanId)
++      {
++         continue;
++      }
++#endif
++
++#if (IPV4_SUPPORT == ENABLED && IGMP_ROUTER_SUPPORT == ENABLED)
++      //Trap IGMP packets when IGMP router is enabled
++      if(virtualInterface->igmpRouterContext != NULL &&
++         ethTrapIgmpPacket(header, data, length))
++      {
++         //Forward the packet to the IGMP router
++         error = NO_ERROR;
++      }
++      else
++#endif
++#if (IPV4_SUPPORT == ENABLED && IGMP_SNOOPING_SUPPORT == ENABLED)
++      //Trap IGMP packets when IGMP snooping is enabled
++      if(virtualInterface->igmpSnoopingContext != NULL &&
++         ethTrapIgmpPacket(header, data, length))
++      {
++         //Forward the packet to the IGMP snooping switch
++         error = NO_ERROR;
++      }
++      else
++#endif
++      {
++         //The host must silently discards an incoming frame whose destination
++         //address does not correspond to the physical interface through which
++         //it was received
++         error = ethCheckDestAddr(virtualInterface, &header->destAddr);
++      }
++
++      //Valid destination address?
++      if(!error)
++      {
++         //Save source and destination MAC addresses
++         ancillary->srcMacAddr = header->srcAddr;
++         ancillary->destMacAddr = header->destAddr;
++
++         //Save the value of the EtherType field
++         ancillary->ethType = type;
++
++         //Update Ethernet statistics
++         ethUpdateInStats(virtualInterface, &header->destAddr);
++
++#if (ETH_LLC_SUPPORT == ENABLED)
++         //Values of 1500 and below mean that it is used to indicate the size
++         //of the payload in octets
++         if(type <= ETH_MTU && type <= length)
++         {
++            //Any registered callback?
++            if(virtualInterface->llcRxCallback != NULL)
++            {
++               //Process incoming LLC frame
++               virtualInterface->llcRxCallback(virtualInterface, header, data,
++                  type, ancillary, virtualInterface->llcRxParam);
++            }
++         }
++#endif
++
++#if (RAW_SOCKET_SUPPORT == ENABLED)
++         //Allow raw sockets to process Ethernet packets
++         rawSocketProcessEthPacket(virtualInterface, data, length, ancillary);
++#endif
++         //Check Ethernet type field
++         switch(type)
++         {
++#if (IPV4_SUPPORT == ENABLED)
++         //ARP packet received?
++         case ETH_TYPE_ARP:
++            //Process incoming ARP packet
++            arpProcessPacket(virtualInterface, (ArpPacket *) data, length);
++            //Continue processing
++            break;
++
++         //IPv4 packet received?
++         case ETH_TYPE_IPV4:
++            //Process incoming IPv4 packet
++            ipv4ProcessPacket(virtualInterface, (Ipv4Header *) data, length,
++               ancillary);
++            //Continue processing
++            break;
++#endif
++#if (IPV6_SUPPORT == ENABLED)
++         //IPv6 packet received?
++         case ETH_TYPE_IPV6:
++            //The incoming Ethernet frame fits in a single chunk
++            buffer.chunkCount = 1;
++            buffer.maxChunkCount = 1;
++            buffer.chunk[0].address = data;
++            buffer.chunk[0].length = (uint16_t) length;
++            buffer.chunk[0].size = 0;
++
++            //Process incoming IPv6 packet
++            ipv6ProcessPacket(virtualInterface, (NetBuffer *) &buffer, 0,
++               ancillary);
++            //Continue processing
++            break;
++#endif
++         //Unknown packet received?
++         default:
++            //Drop the received frame
++            error = ERROR_INVALID_PROTOCOL;
++            break;
++         }
++      }
++
++      //Invalid frame received?
++      if(error)
++      {
++         //Update Ethernet statistics
++         ethUpdateErrorStats(virtualInterface, error);
++      }
++   }
++}
++
++
++/**
++ * @brief Send an Ethernet frame
++ * @param[in] interface Underlying network interface
++ * @param[in] destAddr MAC address of the destination host
++ * @param[in] type Ethernet type
++ * @param[in] buffer Multi-part buffer containing the payload
++ * @param[in] offset Offset to the first payload byte
++ * @param[in] ancillary Additional options passed to the stack along with
++ *   the packet
++ * @return Error code
++ **/
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++error_t ethSendFrame(NetInterface *interface, const MacAddr *destAddr,
++   uint16_t type, NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
++{
++   error_t error;
++   uint32_t crc;
++   size_t length;
++   EthHeader *header;
++   NetInterface *physicalInterface;
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   uint8_t port;
++#endif
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   uint16_t vlanId;
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   uint16_t vmanId;
++#endif
++
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   //Get the switch port identifier assigned to the interface
++   port = nicGetSwitchPort(interface);
++
++   //Port separation mode?
++   if(port != 0)
++   {
++      //Force the destination port
++      ancillary->port = port;
++   }
++#endif
++
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   //Get the VLAN identifier assigned to the interface
++   vlanId = nicGetVlanId(interface);
++
++   //Valid VLAN identifier?
++   if(vlanId != 0)
++   {
++      //The VLAN tag is inserted in the Ethernet frame
++      error = ethEncodeVlanTag(buffer, &offset, vlanId, ancillary->vlanPcp,
++         ancillary->vlanDei, type);
++      //Any error to report?
++      if(error)
++      {
++         return error;
++      }
++
++      //A distinct EtherType has been allocated for use in the TPID field
++      type = ETH_TYPE_VLAN;
++   }
++#endif
++
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   //Get the VMAN identifier assigned to the interface
++   vmanId = nicGetVmanId(interface);
++
++   //Valid VMAN identifier?
++   if(vmanId != 0)
++   {
++      //The VMAN tag is inserted in the Ethernet frame
++      error = ethEncodeVlanTag(buffer, &offset, vmanId, ancillary->vmanPcp,
++         ancillary->vmanDei, type);
++      //Any error to report?
++      if(error)
++      {
++         return error;
++      }
++
++      //A distinct EtherType has been allocated for use in the TPID field
++      type = ETH_TYPE_VMAN;
++   }
++#endif
++
++   //If the source address is not specified, then use the MAC address of the
++   //interface as source address
++   if(macCompAddr(&ancillary->srcMacAddr, &MAC_UNSPECIFIED_ADDR))
++   {
++      NetInterface *logicalInterface;
++
++      //Point to the logical interface
++      logicalInterface = nicGetLogicalInterface(interface);
++      //Get the MAC address of the interface
++      ancillary->srcMacAddr = logicalInterface->macAddr;
++   }
++
++   //Sanity check
++   if(offset < sizeof(EthHeader))
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Make room for the Ethernet header
++   offset -= sizeof(EthHeader);
++   //Calculate the length of the frame
++   length = netBufferGetLength(buffer) - offset;
++
++   //Point to the beginning of the frame
++   header = netBufferAt(buffer, offset, 0);
++
++   //Format Ethernet header
++   header->destAddr = *destAddr;
++   header->srcAddr = ancillary->srcMacAddr;
++   header->type = htons(type);
++
++   //Update Ethernet statistics
++   ethUpdateOutStats(interface, &header->destAddr, length);
++
++   //Debug message
++   TRACE_DEBUG("Sending Ethernet frame (%" PRIuSIZE " bytes)...\r\n", length);
++   //Dump Ethernet header contents for debugging purpose
++   ethDumpHeader(header);
++
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   //Dump VLAN identifier
++   if(vlanId != 0)
++   {
++      TRACE_DEBUG("  VLAN Id = %" PRIu16 "\r\n", vlanId);
++   }
++#endif
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   //Dump VMAN identifier
++   if(vmanId != 0)
++   {
++      TRACE_DEBUG("  VMAN Id = %" PRIu16 "\r\n", vmanId);
++   }
++#endif
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   //Dump switch port identifier
++   if(ancillary->port != 0)
++   {
++      TRACE_DEBUG("  Switch Port = %" PRIu8 "\r\n", ancillary->port);
++   }
++#endif
++
++   //Point to the physical interface
++   physicalInterface = nicGetPhysicalInterface(interface);
++
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   //Check whether port tagging is supported by the switch
++   if(physicalInterface->switchDriver != NULL &&
++      physicalInterface->switchDriver->tagFrame != NULL)
++   {
++      //Add VLAN tag (SMSC switches) or tail tag (Micrel switches)
++      error = physicalInterface->switchDriver->tagFrame(physicalInterface,
++         buffer, &offset, ancillary);
++      //Any error to report?
++      if(error)
++      {
++         return error;
++      }
++
++      //Recalculate the length of the frame
++      length = netBufferGetLength(buffer) - offset;
++   }
++#endif
++
++   //Valid NIC driver?
++   if(physicalInterface->nicDriver != NULL)
++   {
++      //Automatic padding not supported by hardware?
++      if(!physicalInterface->nicDriver->autoPadding)
++      {
++         //The host controller should manually add padding to the packet before
++         //transmitting it
++         error = ethPadFrame(buffer, &length);
++         //Any error to report?
++         if(error)
++         {
++            return error;
++         }
++      }
++
++      //CRC calculation not supported by hardware?
++      if(!physicalInterface->nicDriver->autoCrcCalc)
++      {
++         //Compute CRC over the header and payload
++         crc = ethCalcCrcEx(buffer, offset, length);
++         //Convert from host byte order to little-endian byte order
++         crc = htole32(crc);
++
++         //Append the calculated CRC value
++         error = netBufferAppend(buffer, &crc, sizeof(crc));
++         //Any error to report?
++         if(error)
++         {
++            return error;
++         }
++
++         //Adjust the length of the frame
++         length += sizeof(crc);
++      }
++   }
++
++   //Forward the frame to the physical interface
++   error = nicSendPacket(physicalInterface, buffer, offset, ancillary);
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Add a unicast/multicast address to the MAC filter table
++ * @param[in] interface Underlying network interface
++ * @param[in] macAddr MAC address to accept
++ * @return Error code
++ **/
++
++/*@
++   requires \valid(interface);
++   requires \valid_read(macAddr);
++   requires \initialized(macAddr->b + (0 .. 5));
++   requires \initialized(&interface->nicDriver);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[k].refCount);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[k].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
++   // Hardware effects use an explicit abstraction only in opted-in profiles.
++   terminates interface->nicDriver == \null;
++   behavior no_driver:
++      assumes interface->nicDriver == \null;
++      exits \false;
++      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         \result
++         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
++         macAddr->b[0 .. 5], indirect:interface, indirect:macAddr;
++      ensures \result == NO_ERROR || \result == ERROR_FAILURE;
++   behavior driver:
++      assumes interface->nicDriver != \null;
++      exits \true;
++#ifdef FRAMAC_NIC_REGISTER_MODEL
++      // Ordinary writes from this body plus the assumed abstract device effects.
++      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         proofNicDeviceState, \result;
++#endif
++   complete behaviors;
++   disjoint behaviors;
++*/
++error_t ethAcceptMacAddr(NetInterface *interface, const MacAddr *macAddr)
++{
++   uint_t i;
++   MacFilterEntry *entry;
++   MacFilterEntry *firstFreeEntry;
++
++   //Keep track of the first free entry
++   firstFreeEntry = NULL;
++
++   //Go through the MAC filter table
++   /*@
++      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++      loop invariant interface->nicDriver == \at(interface->nicDriver, Pre);
++      loop invariant firstFreeEntry == \null ||
++         (\exists integer k; 0 <= k < i && firstFreeEntry == &interface->macAddrFilter[k]);
++      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
++         \initialized(&interface->macAddrFilter[k].refCount);
++      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
++         interface->macAddrFilter[k].refCount > 0 ==>
++         \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
++      loop assigns i, entry, firstFreeEntry,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount;
++      loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
++   for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
++   {
++      //Point to the current entry
++      entry = &interface->macAddrFilter[i];
++
++      //Valid entry?
++      if(entry->refCount > 0)
++      {
++         //Check whether the table already contains the specified MAC address
++         if(macCompAddr(&entry->addr, macAddr))
++         {
++            //Increment the reference count
++            entry->refCount++;
++            //No error to report
++            return NO_ERROR;
++         }
++      }
++      else
++      {
++         //Keep track of the first free entry
++         if(firstFreeEntry == NULL)
++         {
++            firstFreeEntry = entry;
++         }
++      }
++   }
++
++   //Check whether the multicast filter table is full
++   if(firstFreeEntry == NULL)
++   {
++      //A new entry cannot be added
++      return ERROR_FAILURE;
++   }
++
++   //@ assert \valid(firstFreeEntry);
++   //Add a new entry to the table
++   firstFreeEntry->addr = *macAddr;
++   //Initialize the reference count
++   firstFreeEntry->refCount = 1;
++
++   //Force the network interface controller to add the current
++   //entry to its MAC filter table
++   firstFreeEntry->addFlag = TRUE;
++   firstFreeEntry->deleteFlag = FALSE;
++
++   //@ assert driver_preserved: interface->nicDriver == \at(interface->nicDriver, Pre);
++   //Update the MAC filter table
++   nicUpdateMacAddrFilter(interface);
++
++   //Clear the flag
++   firstFreeEntry->addFlag = FALSE;
++
++   //No error to report
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Remove a unicast/multicast address from the MAC filter table
++ * @param[in] interface Underlying network interface
++ * @param[in] macAddr MAC address to drop
++ * @return Error code
++ **/
++
++/*@
++   requires \valid(interface);
++   requires \valid_read(macAddr);
++   requires \initialized(macAddr->b + (0 .. 5));
++   requires \initialized(&interface->nicDriver);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
++      \initialized(&interface->macAddrFilter[k].refCount);
++   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
++      interface->macAddrFilter[k].refCount > 0 ==>
++      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
++   // The general hardware path inherits termination and effects from callbacks.
++   terminates interface->nicDriver == \null;
++   behavior no_driver:
++      assumes interface->nicDriver == \null;
++      exits \false;
++      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
++         \result
++         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr.b[0 .. 5],
++         macAddr->b[0 .. 5], MAC_UNSPECIFIED_ADDR.b[0 .. 5],
++         indirect:interface, indirect:macAddr;
++      ensures \result == NO_ERROR || \result == ERROR_ADDRESS_NOT_FOUND;
++   behavior driver:
++      assumes interface->nicDriver != \null;
++      exits \true;
++      // A concrete driver contract is needed to bound callback write effects.
++   complete behaviors;
++   disjoint behaviors;
++*/
++error_t ethDropMacAddr(NetInterface *interface, const MacAddr *macAddr)
++{
++   uint_t i;
++   MacFilterEntry *entry;
++
++   //Go through the MAC filter table
++   /*@
++      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
++      for no_driver: loop assigns i, entry,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
++         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr;
++      loop variant MAC_ADDR_FILTER_SIZE - i;
++   */
++   for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
++   {
++      //Point to the current entry
++      entry = &interface->macAddrFilter[i];
++
++      //Valid entry?
++      if(entry->refCount > 0)
++      {
++         //Specified MAC address found?
++         if(macCompAddr(&entry->addr, macAddr))
++         {
++            //Decrement the reference count
++            entry->refCount--;
++
++            //Remove the entry if the reference count drops to zero
++            if(entry->refCount == 0)
++            {
++               //Force the network interface controller to remove the current
++               //entry from its MAC filter table
++               entry->deleteFlag = TRUE;
++
++               //Update the MAC filter table
++               nicUpdateMacAddrFilter(interface);
++
++               //Clear the flag
++               entry->deleteFlag = FALSE;
++               //Remove the multicast address from the list
++               entry->addr = MAC_UNSPECIFIED_ADDR;
++            }
++
++            //No error to report
++            return NO_ERROR;
++         }
++      }
++   }
++
++   //The specified MAC address does not exist
++   return ERROR_ADDRESS_NOT_FOUND;
++}
++
++
++/**
++ * @brief Register LLC frame received callback
++ * @param[in] interface Underlying network interface
++ * @param[in] callback Callback function to be called when a LLC frame is received
++ * @param[in] param Callback function parameter (optional)
++ * @return Error code
++ **/
++
++#if (ETH_LLC_SUPPORT == ENABLED)
++/*@
++   requires interface != \null ==> \valid(interface);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->llcRxCallback \from callback, indirect:interface;
++      assigns interface->llcRxParam \from param, indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->llcRxCallback == callback;
++      ensures interface->llcRxParam == param;
++      ensures \initialized(&interface->llcRxCallback);
++      ensures \initialized(&interface->llcRxParam);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#else
++/*@ terminates \true;
++    exits \false;
++    assigns \result \from \nothing;
++    ensures \result == ERROR_NOT_IMPLEMENTED;
++*/
++#endif
++error_t ethAttachLlcRxCallback(NetInterface *interface, LlcRxCallback callback,
++   void *param)
++{
++#if (ETH_LLC_SUPPORT == ENABLED)
++   //Check parameters
++   if(interface == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Register LLC frame received callback
++   interface->llcRxCallback = callback;
++   //This opaque pointer will be directly passed to the callback function
++   interface->llcRxParam = param;
++
++   //Successful processing
++   return NO_ERROR;
++#else
++   //Not implemented
++   return ERROR_NOT_IMPLEMENTED;
++#endif
++}
++
++
++/**
++ * @brief Unregister LLC frame received callback
++ * @param[in] interface Underlying network interface
++ * @return Error code
++ **/
++
++#if (ETH_LLC_SUPPORT == ENABLED)
++/*@
++   requires interface != \null ==> \valid(interface);
++   terminates \true;
++   exits \false;
++   behavior invalid:
++      assumes interface == \null;
++      assigns \result \from indirect:interface;
++      ensures \result == ERROR_INVALID_PARAMETER;
++   behavior success:
++      assumes interface != \null;
++      assigns interface->llcRxCallback \from indirect:interface;
++      assigns interface->llcRxParam \from indirect:interface;
++      assigns \result \from indirect:interface;
++      ensures \result == NO_ERROR;
++      ensures interface->llcRxCallback == \null;
++      ensures interface->llcRxParam == \null;
++      ensures \initialized(&interface->llcRxCallback);
++      ensures \initialized(&interface->llcRxParam);
++   complete behaviors;
++   disjoint behaviors;
++*/
++#else
++/*@ terminates \true;
++    exits \false;
++    assigns \result \from \nothing;
++    ensures \result == ERROR_NOT_IMPLEMENTED;
++*/
++#endif
++error_t ethDetachLlcRxCallback(NetInterface *interface)
++{
++#if (ETH_LLC_SUPPORT == ENABLED)
++   //Check parameters
++   if(interface == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Unregister LLC frame received callback
++   interface->llcRxCallback = NULL;
++   interface->llcRxParam = 0;
++
++   //Successful processing
++   return NO_ERROR;
++#else
++   //Not implemented
++   return ERROR_NOT_IMPLEMENTED;
++#endif
++}
++
++
++/**
++ * @brief Allocate a buffer to hold an Ethernet frame
++ * @param[in] length Desired payload length
++ * @param[out] offset Offset to the first byte of the payload
++ * @return The function returns a pointer to the newly allocated
++ *   buffer. If the system is out of resources, NULL is returned
++ **/
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++NetBuffer *ethAllocBuffer(size_t length, size_t *offset)
++{
++   size_t n;
++   NetBuffer *buffer;
++
++   //Ethernet frame overhead
++   n = sizeof(EthHeader);
++
++#if (ETH_VLAN_SUPPORT == ENABLED)
++   //VLAN tagging overhead (802.1Q)
++   n += sizeof(VlanTag);
++#endif
++
++#if (ETH_VMAN_SUPPORT == ENABLED)
++   //VMAN tagging overhead (802.1ad)
++   n += sizeof(VlanTag);
++#endif
++
++#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
++   //Switch port tagging overhead
++   n += ETH_PORT_TAG_SIZE;
++#endif
++
++   //Allocate a buffer to hold the Ethernet header and the payload
++   buffer = netBufferAlloc(length + n);
++   //Failed to allocate buffer?
++   if(buffer == NULL)
++   {
++      return NULL;
++   }
++
++   //Offset to the first byte of the payload
++   *offset = n;
++
++   //Return a pointer to the freshly allocated buffer
++   return buffer;
++}
++
++
++/**
++ * @brief Convert a string representation of a MAC address to a binary MAC address
++ * @param[in] str NULL-terminated string representing the MAC address
++ * @param[out] macAddr Binary representation of the MAC address
++ * @return Error code
++ **/
++
++/*@
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(macAddr);
++   requires \separated(macAddr, str + (0 .. strlen(str)));
++   terminates \true;
++   exits \false;
++   assigns macAddr->b[0 .. 5];
++   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
++*/
++error_t macStringToAddr(const char_t *str, MacAddr *macAddr)
++{
++   error_t error;
++   int_t i = 0;
++   int_t value = -1;
++
++   //Parse input string
++   /*@ loop invariant 0 <= i <= 6;
++       loop invariant -1 <= value <= 255;
++       loop invariant \initialized(macAddr->b + (0 .. i - 1));
++       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
++       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
++       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
++       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
++       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
++       loop assigns str, i, value, error, macAddr->b[0 .. 5];
++       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
++   */
++   while(1)
++   {
++      //Hexadecimal digit found?
++      if(isxdigit((uint8_t) *str))
++      {
++         /*@ assert ('0' <= *str <= '9') || ('A' <= *str <= 'F') ||
++                     ('a' <= *str <= 'f'); */
++         //First digit to be decoded?
++         if(value < 0)
++         {
++            value = 0;
++         }
++
++         //Update the value of the current byte
++         if(osIsdigit(*str))
++         {
++            value = (value * 16) + (*str - '0');
++         }
++         else if(osIsupper(*str))
++         {
++            value = (value * 16) + (*str - 'A' + 10);
++         }
++         else
++         {
++            value = (value * 16) + (*str - 'a' + 10);
++         }
++
++         //Check resulting value
++         if(value > 0xFF)
++         {
++            //The conversion failed
++            error = ERROR_INVALID_SYNTAX;
++            break;
++         }
++      }
++      //Dash or colon separator found?
++      else if((*str == '-' || *str == ':') && i < 6)
++      {
++         //Each separator must be preceded by a valid number
++         if(value < 0)
++         {
++            //The conversion failed
++            error = ERROR_INVALID_SYNTAX;
++            break;
++         }
++
++         //Save the current byte
++         macAddr->b[i++] = value;
++         //@ assert \initialized(&macAddr->b[i - 1]);
++         //@ assert \initialized(macAddr->b + (0 .. i - 1));
++         //Prepare to decode the next byte
++         value = -1;
++      }
++      //End of string detected?
++      else if(*str == '\0' && i == 5)
++      {
++         //The NULL character must be preceded by a valid number
++         if(value < 0)
++         {
++            //The conversion failed
++            error = ERROR_INVALID_SYNTAX;
++         }
++         else
++         {
++            //Save the last byte of the MAC address
++            macAddr->b[i] = value;
++            //The conversion succeeded
++            error = NO_ERROR;
++         }
++
++         //We are done
++         break;
++      }
++      //Invalid character...
++      else
++      {
++         //The conversion failed
++         error = ERROR_INVALID_SYNTAX;
++         break;
++      }
++
++      //@ assert -1 <= value <= 255;
++      //Point to the next character
++      //@ assert *str != 0;
++      str++;
++   }
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Convert a MAC address to a dash delimited string
++ * @param[in] macAddr Pointer to the MAC address
++ * @param[out] str NULL-terminated string representing the MAC address
++ * @return Pointer to the formatted string
++ **/
++
++/*@
++   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
++   terminates \false;
++   exits \true;
++   //Write effects remain unresolved; no bounded assigns guarantee.
++*/
++char_t *macAddrToString(const MacAddr *macAddr, char_t *str)
++{
++   static char_t buffer[24];
++
++   //The str parameter is optional
++   if(str == NULL)
++   {
++      str = buffer;
++   }
++
++   //Format MAC address
++   osSprintf(str, "%02" PRIX8 "-%02" PRIX8 "-%02" PRIX8
++      "-%02" PRIX8 "-%02" PRIX8 "-%02" PRIX8,
++      macAddr->b[0], macAddr->b[1], macAddr->b[2],
++      macAddr->b[3], macAddr->b[4], macAddr->b[5]);
++
++   //Return a pointer to the formatted string
++   return str;
++}
++
++
++/**
++ * @brief Map a MAC address to the IPv6 modified EUI-64 identifier
++ * @param[in] macAddr Host MAC address
++ * @param[out] interfaceId IPv6 modified EUI-64 identifier
++ **/
++
++/*@
++   requires \valid_read(macAddr);
++   requires \initialized(&macAddr->b[0]) &&
++      \initialized(&macAddr->b[1]) &&
++      \initialized(&macAddr->b[2]) &&
++      \initialized(&macAddr->b[3]) &&
++      \initialized(&macAddr->b[4]) &&
++      \initialized(&macAddr->b[5]);
++   requires \valid(interfaceId);
++   requires \separated(macAddr, interfaceId);
++   assigns interfaceId->b[0 .. 7];
++*/
++void macAddrToEui64(const MacAddr *macAddr, Eui64 *interfaceId)
++{
++   //Copy the Organization Unique Identifier (OUI)
++   interfaceId->b[0] = macAddr->b[0];
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[1] = macAddr->b[1];
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[2] = macAddr->b[2];
++   //@ assert \initialized(macAddr->b + (0 .. 5));
++
++   //The middle 16 bits are given the value 0xFFFE
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[3] = 0xFF;
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[4] = 0xFE;
++
++   //Copy the right-most 24 bits of the MAC address
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[5] = macAddr->b[3];
++   //@ assert \initialized(macAddr->b + (0 .. 5));
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[6] = macAddr->b[4];
++   //@ assert \initialized(macAddr->b + (0 .. 5));
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[7] = macAddr->b[5];
++
++   //Modified EUI-64 format interface identifiers are
++   //formed by inverting the Universal/Local bit
++   //@ assert \initialized(&interfaceId->b[0]);
++   interfaceId->b[0] ^= MAC_ADDR_FLAG_LOCAL;
++}
++
++
++/**
++ * @brief Dump Ethernet header for debugging purpose
++ * @param[in] ethHeader Pointer to the Ethernet header
++ **/
++
++#if TRACE_LEVEL < TRACE_LEVEL_DEBUG
++/*@
++   assigns \nothing;
++*/
++#endif
++void ethDumpHeader(const EthHeader *ethHeader)
++{
++   //Dump Ethernet header contents
++   TRACE_DEBUG("  Dest Addr = %s\r\n", macAddrToString(&ethHeader->destAddr, NULL));
++   TRACE_DEBUG("  Src Addr = %s\r\n", macAddrToString(&ethHeader->srcAddr, NULL));
++   TRACE_DEBUG("  Type = 0x%04" PRIX16 "\r\n", ntohs(ethHeader->type));
++}
++
++#endif
++#if (ETH_SUPPORT == ENABLED || IPV6_SUPPORT == ENABLED)
++
++//Unspecified EUI-64 address
++const Eui64 EUI64_UNSPECIFIED_ADDR = {{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}};
++
++
++/**
++ * @brief Convert a string representation of an EUI-64 address to a binary EUI-64 address
++ * @param[in] str NULL-terminated string representing the EUI-64 address
++ * @param[out] eui64 Binary representation of the EUI-64 address
++ * @return Error code
++ **/
++
++/*@
++   requires valid_read_string(str);
++   requires \initialized(str + (0 .. strlen(str)));
++   requires \valid(eui64);
++   requires \separated(eui64, str + (0 .. strlen(str)));
++   terminates \true;
++   exits \false;
++   assigns eui64->b[0 .. 7];
++   ensures \result == NO_ERROR ==> \initialized(eui64->b + (0 .. 7));
++*/
++error_t eui64StringToAddr(const char_t *str, Eui64 *eui64)
++{
++   error_t error;
++   int_t i = 0;
++   int_t value = -1;
++
++   //Parse input string
++   /*@ loop invariant 0 <= i <= 8;
++       loop invariant -1 <= value <= 255;
++       loop invariant \initialized(eui64->b + (0 .. i - 1));
++       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
++       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
++       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
++       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
++       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
++       loop assigns str, i, value, error, eui64->b[0 .. 7];
++       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
++   */
++   while(1)
++   {
++      //Hexadecimal digit found?
++      if(isxdigit((uint8_t) *str))
++      {
++         /*@ assert ('0' <= *str <= '9') || ('A' <= *str <= 'F') ||
++                     ('a' <= *str <= 'f'); */
++         //First digit to be decoded?
++         if(value < 0)
++         {
++            value = 0;
++         }
++
++         //Update the value of the current byte
++         if(osIsdigit(*str))
++         {
++            value = (value * 16) + (*str - '0');
++         }
++         else if(osIsupper(*str))
++         {
++            value = (value * 16) + (*str - 'A' + 10);
++         }
++         else
++         {
++            value = (value * 16) + (*str - 'a' + 10);
++         }
++
++         //Check resulting value
++         if(value > 0xFF)
++         {
++            //The conversion failed
++            error = ERROR_INVALID_SYNTAX;
++            break;
++         }
++      }
++      //Dash or colon separator found?
++      else if((*str == '-' || *str == ':') && i < 8)
++      {
++         //Each separator must be preceded by a valid number
++         if(value < 0)
++         {
++            //The conversion failed
++            error = ERROR_INVALID_SYNTAX;
++            break;
++         }
++
++         //Save the current byte
++         eui64->b[i++] = value;
++         //@ assert \initialized(&eui64->b[i - 1]);
++         //@ assert \initialized(eui64->b + (0 .. i - 1));
++         //Prepare to decode the next byte
++         value = -1;
++      }
++      //End of string detected?
++      else if(*str == '\0' && i == 7)
++      {
++         //The NULL character must be preceded by a valid number
++         if(value < 0)
++         {
++            //The conversion failed
++            error = ERROR_INVALID_SYNTAX;
++         }
++         else
++         {
++            //Save the last byte of the EUI-64 address
++            eui64->b[i] = value;
++            //The conversion succeeded
++            error = NO_ERROR;
++         }
++
++         //We are done
++         break;
++      }
++      //Invalid character...
++      else
++      {
++         //The conversion failed
++         error = ERROR_INVALID_SYNTAX;
++         break;
++      }
++
++      //@ assert -1 <= value <= 255;
++      //Point to the next character
++      //@ assert *str != 0;
++      str++;
++   }
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Convert an EUI-64 address to a dash delimited string
++ * @param[in] eui64 Pointer to the EUI-64 address
++ * @param[out] str NULL-terminated string representing the EUI-64 address
++ * @return Pointer to the formatted string
++ **/
++
++/*@
++ requires \valid_read(eui64->b+(0 .. 7));
++ requires \initialized(eui64->b+(0 .. 7));
++ requires str!=\null ==> \valid(str+(0 .. 23));
++ terminates \true;
++ exits \false;
++ behavior internal:
++  assumes str==\null;
++  //No bounded frame specified for private static storage.
++ ensures \valid(\result+(0 .. 23));
++ ensures \initialized(\result+(0 .. 23));
++ ensures \result[23]==0;
++ behavior provided:
++  assumes str!=\null;
++ assigns \result \from str,indirect:str;
++ assigns str[0 .. 23] \from eui64->b[0 .. 7],indirect:eui64,indirect:str;
++ ensures \result==str;
++ ensures \valid(\result+(0 .. 23));
++ ensures \initialized(\result+(0 .. 23));
++ ensures \result[23]==0;
++ complete behaviors;
++ disjoint behaviors;
++*/
++char_t *eui64AddrToString(const Eui64 *eui64, char_t *str)
++{
++   static char_t buffer[32];
++
++   //The str parameter is optional
++   if(str == NULL)
++   {
++      str = buffer;
++   }
++
++   //Format EUI-64 identifier
++   osSprintf(str, "%02" PRIX8 "-%02" PRIX8 "-%02" PRIX8 "-%02" PRIX8
++      "-%02" PRIX8 "-%02" PRIX8 "-%02" PRIX8 "-%02" PRIX8,
++      eui64->b[0], eui64->b[1], eui64->b[2], eui64->b[3],
++      eui64->b[4], eui64->b[5], eui64->b[6], eui64->b[7]);
++
++   //Return a pointer to the formatted string
++   return str;
++}
++
++#endif

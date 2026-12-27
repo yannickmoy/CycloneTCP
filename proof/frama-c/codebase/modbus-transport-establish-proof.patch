@@ -1,0 +1,52 @@
+--- a/core/socket.h
++++ b/core/socket.h
+@@ -672,12 +672,7 @@
+ error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
+    uint16_t localPort);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Actual helper body is analyzed. */
+ error_t socketConnect(Socket *socket, const IpAddr *remoteIpAddr,
+    uint16_t remotePort);
+ 
+--- a/modbus/modbus_client_transport.c
++++ b/modbus/modbus_client_transport.c
+@@ -162,10 +162,11 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->socket);
++ requires \initialized(&context->socket) && context->socket==\null;
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->socket;
++ ensures \result==ERROR_INVALID_PARAMETER;
+ */
+ error_t modbusClientEstablishConnection(ModbusClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort)
+--- a/modbus/modbus_client_transport.h
++++ b/modbus/modbus_client_transport.h
+@@ -50,10 +50,11 @@
+ error_t modbusClientOpenConnection(ModbusClientContext *context);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->socket);
++ requires \initialized(&context->socket) && context->socket==\null;
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->socket;
++ ensures \result==ERROR_INVALID_PARAMETER;
+ */
+ error_t modbusClientEstablishConnection(ModbusClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort);

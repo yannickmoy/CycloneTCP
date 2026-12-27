@@ -1,0 +1,98 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -646,10 +646,34 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteSingleCoilReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) ==> \initialized(&request->outputAddr) && \initialized(&request->outputValue);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \valid_read(connection);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \valid_read(connection->context);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context->lockCallback);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> connection->context->lockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context->unlockCallback);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> connection->context->unlockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context->writeCoilCallback);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> connection->context->writeCoilCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++  assumes length<sizeof(ModbusWriteSingleCoilReq);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_value:
++  assumes length>=sizeof(ModbusWriteSingleCoilReq);
++  assumes !(request->outputValue==HTONS(0xFF00) || request->outputValue==0);
++  assigns \result \from indirect:length,indirect:request,indirect:request->outputValue;
++  ensures \result==ERROR_INVALID_VALUE;
++ behavior absent_write:
++  assumes length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0);
++  assigns \result \from indirect:length,indirect:connection,indirect:connection->context,
++   indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,
++   indirect:connection->context->writeCoilCallback,indirect:request,indirect:request->outputValue;
++  ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteSingleCoilReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleCoilReq *request, size_t length)
+@@ -685,6 +709,7 @@
+       return ERROR_INVALID_VALUE;
+    }
+ 
++   /*@ assert wire_value_accepted: request->outputValue==HTONS(0xFF00) || request->outputValue==0; */
+    //Lock access to Modbus table
+    modbusServerLock(connection);
+    //Force the coil to the desired ON/OFF state
+@@ -698,6 +723,7 @@
+       return error;
+    }
+ 
++   /*@ assert excluded_response: \false; */
+    //Point to the Modbus response PDU
+    response = modbusServerGetResponsePdu(connection);
+ 
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -86,10 +86,34 @@
+    const ModbusReadInputRegsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteSingleCoilReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) ==> \initialized(&request->outputAddr) && \initialized(&request->outputValue);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \valid_read(connection);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \valid_read(connection->context);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context->lockCallback);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> connection->context->lockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context->unlockCallback);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> connection->context->unlockCallback==\null;
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> \initialized(&connection->context->writeCoilCallback);
++ requires length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0) ==> connection->context->writeCoilCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++  assumes length<sizeof(ModbusWriteSingleCoilReq);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_value:
++  assumes length>=sizeof(ModbusWriteSingleCoilReq);
++  assumes !(request->outputValue==HTONS(0xFF00) || request->outputValue==0);
++  assigns \result \from indirect:length,indirect:request,indirect:request->outputValue;
++  ensures \result==ERROR_INVALID_VALUE;
++ behavior absent_write:
++  assumes length>=sizeof(ModbusWriteSingleCoilReq) && (request->outputValue==HTONS(0xFF00) || request->outputValue==0);
++  assigns \result \from indirect:length,indirect:connection,indirect:connection->context,
++   indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,
++   indirect:connection->context->writeCoilCallback,indirect:request,indirect:request->outputValue;
++  ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteSingleCoilReq(ModbusClientConnection *connection,
+    const ModbusWriteSingleCoilReq *request, size_t length);

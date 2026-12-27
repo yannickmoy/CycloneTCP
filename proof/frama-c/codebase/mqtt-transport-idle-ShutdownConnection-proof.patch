@@ -1,0 +1,38 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -59,10 +59,12 @@
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
+ */
+ error_t mqttClientShutdownConnection(MqttClientContext *context);
+ 
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -346,10 +346,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context->settings.transportProtocol!=1 && context->settings.transportProtocol!=2 && context->settings.transportProtocol!=3 && context->settings.transportProtocol!=4);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
+ */
+ error_t mqttClientShutdownConnection(MqttClientContext *context)
+ {

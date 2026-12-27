@@ -1,0 +1,854 @@
+--- a/modbus/modbus_debug.c
++++ b/modbus/modbus_debug.c
+@@ -97,10 +97,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<1;
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpRequestPdu(const void *pdu, size_t length)
+ {
+@@ -114,6 +114,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Retrieve function code
+    functionCode = *((uint8_t *) pdu);
+@@ -218,10 +220,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<1;
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpResponsePdu(const void *pdu, size_t length)
+ {
+@@ -235,6 +237,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Retrieve function code
+    functionCode = *((uint8_t *) pdu);
+@@ -348,10 +352,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadCoilsReq(const ModbusReadCoilsReq *request,
+    size_t length)
+@@ -361,6 +365,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Starting Address = %" PRIu16 "\r\n", ntohs(request->startingAddr));
+@@ -379,10 +385,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadCoilsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadCoilsResp(const ModbusReadCoilsResp *response,
+    size_t length)
+@@ -392,6 +398,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusReadCoilsResp);
+@@ -413,10 +421,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadDiscreteInputsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadDiscreteInputsReq(const ModbusReadDiscreteInputsReq *request,
+    size_t length)
+@@ -426,6 +434,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Starting Address = %" PRIu16 "\r\n", ntohs(request->startingAddr));
+@@ -444,10 +454,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadDiscreteInputsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadDiscreteInputsResp(const ModbusReadDiscreteInputsResp *response,
+    size_t length)
+@@ -457,6 +467,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusReadDiscreteInputsResp);
+@@ -478,10 +490,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadHoldingRegsReq(const ModbusReadHoldingRegsReq *request,
+    size_t length)
+@@ -491,6 +503,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Starting Address = %" PRIu16 "\r\n", ntohs(request->startingAddr));
+@@ -509,10 +523,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadHoldingRegsResp(const ModbusReadHoldingRegsResp *response,
+    size_t length)
+@@ -522,6 +536,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusReadHoldingRegsResp);
+@@ -543,10 +559,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadInputRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadInputRegsReq(const ModbusReadInputRegsReq *request,
+    size_t length)
+@@ -556,6 +572,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Starting Address = %" PRIu16 "\r\n", ntohs(request->startingAddr));
+@@ -574,10 +592,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadInputRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadInputRegsResp(const ModbusReadInputRegsResp *response,
+    size_t length)
+@@ -587,6 +605,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusReadInputRegsResp);
+@@ -608,10 +628,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleCoilReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleCoilReq(const ModbusWriteSingleCoilReq *request,
+    size_t length)
+@@ -621,6 +641,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Output Address = %" PRIu16 "\r\n", ntohs(request->outputAddr));
+@@ -639,10 +661,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleCoilResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleCoilResp(const ModbusWriteSingleCoilResp *response,
+    size_t length)
+@@ -652,6 +674,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump response PDU
+    TRACE_DEBUG("  Output Address = %" PRIu16 "\r\n", ntohs(response->outputAddr));
+@@ -670,10 +694,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleRegReq(const ModbusWriteSingleRegReq *request,
+    size_t length)
+@@ -683,6 +707,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Register Address = %" PRIu16 "\r\n", ntohs(request->regAddr));
+@@ -701,10 +727,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleRegResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleRegResp(const ModbusWriteSingleRegResp *response,
+    size_t length)
+@@ -714,6 +740,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump response PDU
+    TRACE_DEBUG("  Register Address = %" PRIu16 "\r\n", ntohs(response->regAddr));
+@@ -732,10 +760,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleCoilsReq(const ModbusWriteMultipleCoilsReq *request,
+    size_t length)
+@@ -745,6 +773,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusWriteMultipleCoilsReq);
+@@ -768,10 +798,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleCoilsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleCoilsResp(const ModbusWriteMultipleCoilsResp *response,
+    size_t length)
+@@ -781,6 +811,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump response PDU
+    TRACE_DEBUG("  Starting Address = %" PRIu16 "\r\n", ntohs(response->startingAddr));
+@@ -799,10 +831,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleRegsReq(const ModbusWriteMultipleRegsReq *request,
+    size_t length)
+@@ -812,6 +844,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusWriteMultipleRegsReq);
+@@ -835,10 +869,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleRegsResp(const ModbusWriteMultipleRegsResp *response,
+    size_t length)
+@@ -848,6 +882,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump response PDU
+    TRACE_DEBUG("  Starting Address = %" PRIu16 "\r\n", ntohs(response->startingAddr));
+@@ -866,10 +902,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusMaskWriteRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpMaskWriteRegReq(const ModbusMaskWriteRegReq *request,
+    size_t length)
+@@ -879,6 +915,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump request PDU
+    TRACE_DEBUG("  Reference Address = %" PRIu16 "\r\n", ntohs(request->referenceAddr));
+@@ -898,10 +936,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusMaskWriteRegResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpMaskWriteRegResp(const ModbusMaskWriteRegResp *response,
+    size_t length)
+@@ -911,6 +949,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Dump response PDU
+    TRACE_DEBUG("  Reference Address = %" PRIu16 "\r\n", ntohs(response->referenceAddr));
+@@ -930,10 +970,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadWriteMultipleRegsReq(const ModbusReadWriteMultipleRegsReq *request,
+    size_t length)
+@@ -943,6 +983,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusReadWriteMultipleRegsReq);
+@@ -968,10 +1010,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadWriteMultipleRegsResp(const ModbusReadWriteMultipleRegsResp *response,
+    size_t length)
+@@ -981,6 +1023,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Calculate the length of the data field
+    length -= sizeof(ModbusReadWriteMultipleRegsResp);
+@@ -1002,10 +1046,10 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusExceptionResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpExceptionResp(const ModbusExceptionResp *response,
+    size_t length)
+@@ -1018,6 +1062,8 @@
+    {
+       return ERROR_INVALID_LENGTH;
+    }
++   /*@ assert excluded_payload: \false; */
++
+ 
+    //Get the description of the exception code
+    if(response->exceptionCode < arraysize(modbusExceptionCodeLabel))
+--- a/modbus/modbus_debug.h
++++ b/modbus/modbus_debug.h
+@@ -42,205 +42,205 @@
+ 
+ //Modbus/TCP related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<1;
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpRequestPdu(const void *pdu, size_t length);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<1;
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpResponsePdu(const void *pdu, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadCoilsReq(const ModbusReadCoilsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadCoilsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadCoilsResp(const ModbusReadCoilsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadDiscreteInputsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadDiscreteInputsReq(const ModbusReadDiscreteInputsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadDiscreteInputsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadDiscreteInputsResp(const ModbusReadDiscreteInputsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadHoldingRegsReq(const ModbusReadHoldingRegsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadHoldingRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadHoldingRegsResp(const ModbusReadHoldingRegsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadInputRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadInputRegsReq(const ModbusReadInputRegsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadInputRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadInputRegsResp(const ModbusReadInputRegsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleCoilReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleCoilReq(const ModbusWriteSingleCoilReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleCoilResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleCoilResp(const ModbusWriteSingleCoilResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleRegReq(const ModbusWriteSingleRegReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteSingleRegResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteSingleRegResp(const ModbusWriteSingleRegResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleCoilsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleCoilsReq(const ModbusWriteMultipleCoilsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleCoilsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleCoilsResp(const ModbusWriteMultipleCoilsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleRegsReq(const ModbusWriteMultipleRegsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusWriteMultipleRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpWriteMultipleRegsResp(const ModbusWriteMultipleRegsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusMaskWriteRegReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpMaskWriteRegReq(const ModbusMaskWriteRegReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusMaskWriteRegResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpMaskWriteRegResp(const ModbusMaskWriteRegResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadWriteMultipleRegsReq(const ModbusReadWriteMultipleRegsReq *request,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusReadWriteMultipleRegsResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpReadWriteMultipleRegsResp(const ModbusReadWriteMultipleRegsResp *response,
+    size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length<sizeof(ModbusExceptionResp);
++ terminates \true; exits \false;
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t modbusDumpExceptionResp(const ModbusExceptionResp *response,
+    size_t length);

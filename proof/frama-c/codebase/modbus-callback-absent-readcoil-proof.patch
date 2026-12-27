@@ -1,0 +1,44 @@
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -629,10 +629,15 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->readCoilCallback);
++ requires connection->context->readCoilCallback==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:connection,indirect:connection->context,indirect:connection->context->readCoilCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
+ */
+ error_t modbusServerReadCoil(ModbusClientConnection *connection,
+    uint16_t address, bool_t *state)
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -115,10 +115,15 @@
+ void modbusServerUnlock(ModbusClientConnection *connection);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&connection->context->readCoilCallback);
++ requires connection->context->readCoilCallback==\null;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:connection,indirect:connection->context,indirect:connection->context->readCoilCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
+ */
+ error_t modbusServerReadCoil(ModbusClientConnection *connection,
+    uint16_t address, bool_t *state);

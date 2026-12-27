@@ -325,10 +325,30 @@ error_t webSocketRegisterTlsInitCallback(WebSocket *webSocket,
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H)
+ requires webSocket!=\null ==> \valid(&webSocket->timeout);
+ requires webSocket!=\null ==> \valid_read(&webSocket->socket);
+ requires webSocket!=\null ==> \initialized(&webSocket->socket);
+ requires webSocket!=\null ==> webSocket->socket==\null || \object_pointer(webSocket->socket);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \valid(&webSocket->socket->timeout);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \valid_read(&webSocket->socket->netContext);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \initialized(&webSocket->socket->netContext);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \valid_read(webSocket->socket->netContext);
+ terminates \true;
+ exits \false;
+ assigns \result \from indirect:webSocket;
+ assigns webSocket[0 .. (webSocket!=\null?0:-1)].timeout \from timeout,indirect:webSocket;
+ assigns webSocket->socket[0 .. ((webSocket!=\null && webSocket->socket!=\null)?0:-1)].timeout \from timeout,indirect:webSocket,indirect:webSocket[0 .. (webSocket!=\null?0:-1)].socket;
+ ensures \result==(webSocket==\null?ERROR_INVALID_PARAMETER:NO_ERROR);
+ ensures webSocket!=\null ==> webSocket->timeout==timeout;
+ ensures webSocket!=\null ==> \initialized(&webSocket->timeout);
+ ensures (webSocket!=\null && webSocket->socket!=\null) ==> webSocket->socket->timeout==timeout;
+ ensures (webSocket!=\null && webSocket->socket!=\null) ==> \initialized(&webSocket->socket->timeout);
+#else
+ terminates \false;
+ exits \true;
+ //Other lock backends remain unproved.
+#endif
 */
 error_t webSocketSetTimeout(WebSocket *webSocket, systime_t timeout)
 {

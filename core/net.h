@@ -556,10 +556,31 @@ void netLock(NetContext *context);
 void netUnlock(NetContext *context);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+#if defined(_OS_PORT_NONE_H) && (NET_RTOS_SUPPORT == DISABLED)
+ requires context!=\null ==> \valid_read(&context->running);
+ requires context!=\null ==> \initialized(&context->running);
+ requires (context!=\null && context->running==0) ==> \valid(&context->running);
+ requires (context!=\null && context->running==0) ==> \valid(&context->stop);
+ requires (context!=\null && context->running==0) ==> \valid(&context->taskId);
+ requires (context!=\null && context->running==0) ==> \object_pointer(&context->taskParams);
+ terminates \true;
+ exits \false;
+ assigns \result \from indirect:context,indirect:context[0 .. (context!=\null?0:-1)].running;
+ assigns context[0 .. ((context!=\null && context->running==0)?0:-1)].running,context[0 .. ((context!=\null && context->running==0)?0:-1)].stop,context[0 .. ((context!=\null && context->running==0)?0:-1)].taskId \from indirect:context,indirect:context[0 .. (context!=\null?0:-1)].running;
+ ensures context==\null ==> \result==ERROR_INVALID_PARAMETER;
+ ensures context!=\null && \old(context->running)!=0 ==> \result==ERROR_ALREADY_RUNNING;
+ ensures (context!=\null && \old(context->running)==0) ==> \result==NO_ERROR;
+ ensures (context!=\null && \old(context->running)==0) ==> context->running==TRUE;
+ ensures (context!=\null && \old(context->running)==0) ==> \initialized(&context->running);
+ ensures (context!=\null && \old(context->running)==0) ==> context->stop==FALSE;
+ ensures (context!=\null && \old(context->running)==0) ==> \initialized(&context->stop);
+ ensures (context!=\null && \old(context->running)==0) ==> context->taskId==1;
+ ensures (context!=\null && \old(context->running)==0) ==> \initialized(&context->taskId);
+#else
+ terminates \false;
+ exits \true;
+ //Other task backends remain unproved.
+#endif
 */
 error_t netStart(NetContext *context);
 

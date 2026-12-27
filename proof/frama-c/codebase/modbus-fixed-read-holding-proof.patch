@@ -1,0 +1,66 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -133,10 +133,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->transactionId) && \initialized(&context->unitId);
++ requires \initialized(&systemTicks);
++ terminates \true; exits \false;
++ assigns context->requestAdu[0 .. 11] \from context->transactionId,context->unitId,address,quantity,indirect:context;
++ assigns context->transactionId \from context->transactionId,indirect:context;
++ assigns context->requestAduLen,context->requestAduPos,context->state \from indirect:context;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ assigns \result \from indirect:context;
++ ensures result_ok: \result==NO_ERROR;
++ ensures context->transactionId==(uint16_t)(\old(context->transactionId)+1);
++ ensures context->requestAduLen==12;
++ ensures context->requestAduPos==0 && context->state==MODBUS_CLIENT_STATE_SENDING;
++ ensures \initialized(&context->transactionId) && \initialized(&context->requestAduLen) && \initialized(&context->requestAduPos) && \initialized(&context->state) && \initialized(&context->timestamp);
++ ensures \initialized(context->requestAdu+(0 .. 11));
++ ensures context->requestAdu[0]==context->transactionId/256 && context->requestAdu[1]==context->transactionId%256;
++ ensures context->requestAdu[2]==0 && context->requestAdu[3]==0 && context->requestAdu[4]==0 && context->requestAdu[5]==6 && context->requestAdu[6]==context->unitId;
++ ensures context->requestAdu[7]==3;
++ ensures context->requestAdu[8]==address/256 && context->requestAdu[9]==address%256;
++ ensures context->requestAdu[10]==((uint16_t) quantity)/256 && context->requestAdu[11]==((uint16_t) quantity)%256;
+ */
+ error_t modbusClientFormatReadHoldingRegsReq(ModbusClientContext *context,
+    uint16_t address, uint_t quantity)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -60,10 +60,26 @@
+    uint16_t address, uint_t quantity);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid(context);
++ requires \initialized(&context->transactionId) && \initialized(&context->unitId);
++ requires \initialized(&systemTicks);
++ terminates \true; exits \false;
++ assigns context->requestAdu[0 .. 11] \from context->transactionId,context->unitId,address,quantity,indirect:context;
++ assigns context->transactionId \from context->transactionId,indirect:context;
++ assigns context->requestAduLen,context->requestAduPos,context->state \from indirect:context;
++ assigns context->timestamp \from systemTicks,indirect:context;
++ assigns \result \from indirect:context;
++ ensures result_ok: \result==NO_ERROR;
++ ensures context->transactionId==(uint16_t)(\old(context->transactionId)+1);
++ ensures context->requestAduLen==12;
++ ensures context->requestAduPos==0 && context->state==MODBUS_CLIENT_STATE_SENDING;
++ ensures \initialized(&context->transactionId) && \initialized(&context->requestAduLen) && \initialized(&context->requestAduPos) && \initialized(&context->state) && \initialized(&context->timestamp);
++ ensures \initialized(context->requestAdu+(0 .. 11));
++ ensures context->requestAdu[0]==context->transactionId/256 && context->requestAdu[1]==context->transactionId%256;
++ ensures context->requestAdu[2]==0 && context->requestAdu[3]==0 && context->requestAdu[4]==0 && context->requestAdu[5]==6 && context->requestAdu[6]==context->unitId;
++ ensures context->requestAdu[7]==3;
++ ensures context->requestAdu[8]==address/256 && context->requestAdu[9]==address%256;
++ ensures context->requestAdu[10]==((uint16_t) quantity)/256 && context->requestAdu[11]==((uint16_t) quantity)%256;
+ */
+ error_t modbusClientFormatReadHoldingRegsReq(ModbusClientContext *context,
+    uint16_t address, uint_t quantity);

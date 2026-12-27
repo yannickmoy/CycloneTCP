@@ -1,0 +1,94 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -1032,10 +1032,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&request->referenceAddr) && \initialized(&request->andMask) && \initialized(&request->orMask);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \valid_read(connection);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \valid_read(connection->context);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->lockCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->lockCallback==\null;
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->unlockCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->unlockCallback==\null;
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->readHoldingRegCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->readHoldingRegCallback==\null;
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->readRegCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->readRegCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++  assumes length<sizeof(ModbusMaskWriteRegReq);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior absent_read:
++  assumes length>=sizeof(ModbusMaskWriteRegReq);
++  assigns \result \from indirect:length, indirect:connection, indirect:connection->context,
++   indirect:connection->context->lockCallback, indirect:connection->context->unlockCallback,
++   indirect:connection->context->readHoldingRegCallback, indirect:connection->context->readRegCallback;
++  ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t modbusServerProcessMaskWriteRegReq(ModbusClientConnection *connection,
+    const ModbusMaskWriteRegReq *request, size_t length)
+@@ -1069,6 +1091,7 @@
+    //Check status code
+    if(!error)
+    {
++      /*@ assert excluded_write: \false; */
+       //Apply AND mask and OR mask
+       value = (value & andMask) | (orMask & ~andMask);
+       //Write register value
+@@ -1084,6 +1107,7 @@
+       return error;
+    }
+ 
++   /*@ assert excluded_response: \false; */
+    //Point to the Modbus response PDU
+    response = modbusServerGetResponsePdu(connection);
+ 
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -122,10 +122,32 @@
+    const ModbusWriteMultipleRegsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \valid_read(request);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&request->referenceAddr) && \initialized(&request->andMask) && \initialized(&request->orMask);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \valid_read(connection);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \valid_read(connection->context);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->lockCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->lockCallback==\null;
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->unlockCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->unlockCallback==\null;
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->readHoldingRegCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->readHoldingRegCallback==\null;
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> \initialized(&connection->context->readRegCallback);
++ requires length>=sizeof(ModbusMaskWriteRegReq) ==> connection->context->readRegCallback==\null;
++ terminates \true; exits \false;
++ behavior short_request:
++  assumes length<sizeof(ModbusMaskWriteRegReq);
++  assigns \result \from indirect:length;
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior absent_read:
++  assumes length>=sizeof(ModbusMaskWriteRegReq);
++  assigns \result \from indirect:length, indirect:connection, indirect:connection->context,
++   indirect:connection->context->lockCallback, indirect:connection->context->unlockCallback,
++   indirect:connection->context->readHoldingRegCallback, indirect:connection->context->readRegCallback;
++  ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t modbusServerProcessMaskWriteRegReq(ModbusClientConnection *connection,
+    const ModbusMaskWriteRegReq *request, size_t length);

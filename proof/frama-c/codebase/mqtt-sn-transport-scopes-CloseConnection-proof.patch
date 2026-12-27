@@ -1,0 +1,40 @@
+--- a/mqtt_sn/mqtt_sn_client_transport.c
++++ b/mqtt_sn/mqtt_sn_client_transport.c
+@@ -239,10 +239,13 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol);
++ requires \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ requires context->transportProtocol==MQTT_SN_TRANSPORT_PROTOCOL_DTLS ==> \valid_read(&context->dtlsContext) && \initialized(&context->dtlsContext) && context->dtlsContext==\null;
++ terminates \true;
++ exits \false;
++ assigns \nothing;
++ ensures context->transportProtocol==\old(context->transportProtocol);
+ */
+ void mqttSnClientCloseConnection(MqttSnClientContext *context)
+ {
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -63,10 +63,13 @@
+ */
+ error_t mqttSnClientShutdownConnection(MqttSnClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol);
++ requires \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null;
++ requires context->transportProtocol==MQTT_SN_TRANSPORT_PROTOCOL_DTLS ==> \valid_read(&context->dtlsContext) && \initialized(&context->dtlsContext) && context->dtlsContext==\null;
++ terminates \true;
++ exits \false;
++ assigns \nothing;
++ ensures context->transportProtocol==\old(context->transportProtocol);
+ */
+ void mqttSnClientCloseConnection(MqttSnClientContext *context);
+ 

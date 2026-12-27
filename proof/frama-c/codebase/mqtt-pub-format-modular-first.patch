@@ -1,0 +1,900 @@
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -1302,12 +1302,299 @@
+  **/
+ 
+ /*@
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==64 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++*/
++error_t mqttClientFormatPubAck(MqttClientContext *context, uint16_t packetId)
++{
++   error_t error;
++   size_t n;
++
++   //Make room for the fixed header
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //The variable header contains the Packet Identifier from the PUBLISH
++   //packet that is being acknowledged
++   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, packetId);
++
++   //Failed to serialize Packet Identifier field?
++   if(error)
++   {
++      return error;
++   }
++
++   //Calculate the length of the variable header and the payload
++   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
++
++   //The fixed header will be encoded in reverse order
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //Prepend the variable header and the payload with the fixed header
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBACK,
++      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
++
++   //Failed to serialize fixed header?
++   if(error)
++   {
++      return error;
++   }
++
++   //Point to the first byte of the MQTT packet
++   context->packet = context->buffer + n;
++   //Calculate the length of the MQTT packet
++   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Format PUBREC packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] packetId Packet identifier
++ * @return Error code
++ **/
++
++/*@
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==80 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++*/
++error_t mqttClientFormatPubRec(MqttClientContext *context, uint16_t packetId)
++{
++   error_t error;
++   size_t n;
++
++   //Make room for the fixed header
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //The variable header contains the Packet Identifier from the PUBLISH
++   //packet that is being acknowledged
++   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, packetId);
++
++   //Failed to serialize Packet Identifier field?
++   if(error)
++   {
++      return error;
++   }
++
++   //Calculate the length of the variable header and the payload
++   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
++
++   //The fixed header will be encoded in reverse order
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //Prepend the variable header and the payload with the fixed header
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBREC,
++      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
++
++   //Failed to serialize fixed header?
++   if(error)
++   {
++      return error;
++   }
++
++   //Point to the first byte of the MQTT packet
++   context->packet = context->buffer + n;
++   //Calculate the length of the MQTT packet
++   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Format PUBREL packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] packetId Packet identifier
++ * @return Error code
++ **/
++
++/*@
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==98 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++*/
++error_t mqttClientFormatPubRel(MqttClientContext *context, uint16_t packetId)
++{
++   error_t error;
++   size_t n;
++
++   //Make room for the fixed header
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //The variable header contains the same Packet Identifier as the PUBREC
++   //packet that is being acknowledged
++   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, packetId);
++
++   //Failed to serialize Packet Identifier field?
++   if(error)
++   {
++      return error;
++   }
++
++   //Calculate the length of the variable header and the payload
++   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
++
++   //The fixed header will be encoded in reverse order
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //Prepend the variable header and the payload with the fixed header
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBREL,
++      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
++
++   //Failed to serialize fixed header?
++   if(error)
++   {
++      return error;
++   }
++
++   //Point to the first byte of the MQTT packet
++   context->packet = context->buffer + n;
++   //Calculate the length of the MQTT packet
++   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Format PUBCOMP packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] packetId Packet identifier
++ * @return Error code
++ **/
++
++/*@
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==112 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++*/
++error_t mqttClientFormatPubComp(MqttClientContext *context, uint16_t packetId)
++{
++   error_t error;
++   size_t n;
++
++   //Make room for the fixed header
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //The variable header contains the same Packet Identifier as the PUBREL
++   //packet that is being acknowledged
++   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, packetId);
++
++   //Failed to serialize Packet Identifier field?
++   if(error)
++   {
++      return error;
++   }
++
++   //Calculate the length of the variable header and the payload
++   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
++
++   //The fixed header will be encoded in reverse order
++   n = MQTT_MAX_HEADER_SIZE;
++
++   //Prepend the variable header and the payload with the fixed header
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBCOMP,
++      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
++
++   //Failed to serialize fixed header?
++   if(error)
++   {
++      return error;
++   }
++
++   //Point to the first byte of the MQTT packet
++   context->packet = context->buffer + n;
++   //Calculate the length of the MQTT packet
++   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Format SUBSCRIBE packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] topic Topic filter
++ * @param[in] qos Maximum QoS level at which the server can send application
++ *   messages to the client
++ * @return Error code
++ **/
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPubAck(MqttClientContext *context, uint16_t packetId)
++error_t mqttClientFormatSubscribe(MqttClientContext *context,
++   const char_t *topic, MqttQosLevel qos)
+ {
+    error_t error;
+    size_t n;
+@@ -1315,12 +1602,42 @@
+    //Make room for the fixed header
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //The variable header contains the Packet Identifier from the PUBLISH
+-   //packet that is being acknowledged
++   //Each time a client sends a new SUBSCRIBE packet it must assign it
++   //a currently unused packet identifier
++   if(context->packetId < UINT16_MAX)
++   {
++      context->packetId++;
++   }
++   else
++   {
++      context->packetId = 1;
++   }
++
++   //Write Packet Identifier to the output buffer
+    error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, packetId);
+-
+-   //Failed to serialize Packet Identifier field?
++      &n, context->packetId);
++
++   //Failed to serialize data?
++   if(error)
++   {
++      return error;
++   }
++
++   //Write the Topic Filter to the output buffer
++   error = mqttSerializeString(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, topic, osStrlen(topic));
++
++   //Failed to serialize data?
++   if(error)
++   {
++      return error;
++   }
++
++   //Write the Requested QoS to the output buffer
++   error = mqttSerializeByte(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, qos);
++
++   //Failed to serialize data?
+    if(error)
+    {
+       return error;
+@@ -1333,8 +1650,8 @@
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+    //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBACK,
+-      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_SUBSCRIBE,
++      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
+ 
+    //Failed to serialize fixed header?
+    if(error)
+@@ -1353,9 +1670,9 @@
+ 
+ 
+ /**
+- * @brief Format PUBREC packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] packetId Packet identifier
++ * @brief Format UNSUBSCRIBE packet
++ * @param[in] context Pointer to the MQTT client context
++ * @param[in] topic Topic filter
+  * @return Error code
+  **/
+ 
+@@ -1365,7 +1682,8 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPubRec(MqttClientContext *context, uint16_t packetId)
++error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
++   const char_t *topic)
+ {
+    error_t error;
+    size_t n;
+@@ -1373,12 +1691,32 @@
+    //Make room for the fixed header
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //The variable header contains the Packet Identifier from the PUBLISH
+-   //packet that is being acknowledged
++   //Each time a client sends a new UNSUBSCRIBE packet it must assign it
++   //a currently unused packet identifier
++   if(context->packetId < UINT16_MAX)
++   {
++      context->packetId++;
++   }
++   else
++   {
++      context->packetId = 1;
++   }
++
++   //Write Packet Identifier to the output buffer
+    error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, packetId);
+-
+-   //Failed to serialize Packet Identifier field?
++      &n, context->packetId);
++
++   //Failed to serialize data?
++   if(error)
++   {
++      return error;
++   }
++
++   //Write the Topic Filter to the output buffer
++   error = mqttSerializeString(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
++      &n, topic, osStrlen(topic));
++
++   //Failed to serialize data?
+    if(error)
+    {
+       return error;
+@@ -1391,8 +1729,8 @@
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+    //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBREC,
+-      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_UNSUBSCRIBE,
++      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
+ 
+    //Failed to serialize fixed header?
+    if(error)
+@@ -1411,9 +1749,8 @@
+ 
+ 
+ /**
+- * @brief Format PUBREL packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] packetId Packet identifier
++ * @brief Format PINGREQ packet
++ * @param[in] context Pointer to the MQTT client context
+  * @return Error code
+  **/
+ 
+@@ -1423,34 +1760,17 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPubRel(MqttClientContext *context, uint16_t packetId)
++error_t mqttClientFormatPingReq(MqttClientContext *context)
+ {
+    error_t error;
+    size_t n;
+-
+-   //Make room for the fixed header
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //The variable header contains the same Packet Identifier as the PUBREC
+-   //packet that is being acknowledged
+-   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, packetId);
+-
+-   //Failed to serialize Packet Identifier field?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Calculate the length of the variable header and the payload
+-   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+ 
+    //The fixed header will be encoded in reverse order
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBREL,
+-      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
++   //The PINGREQ packet does not contain any variable header nor payload
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PINGREQ,
++      FALSE, MQTT_QOS_LEVEL_0, FALSE, 0);
+ 
+    //Failed to serialize fixed header?
+    if(error)
+@@ -1461,7 +1781,7 @@
+    //Point to the first byte of the MQTT packet
+    context->packet = context->buffer + n;
+    //Calculate the length of the MQTT packet
+-   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
++   context->packetLen = MQTT_MAX_HEADER_SIZE - n;
+ 
+    //Successful processing
+    return NO_ERROR;
+@@ -1469,9 +1789,8 @@
+ 
+ 
+ /**
+- * @brief Format PUBCOMP packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] packetId Packet identifier
++ * @brief Format DISCONNECT packet
++ * @param[in] context Pointer to the MQTT client context
+  * @return Error code
+  **/
+ 
+@@ -1481,243 +1800,16 @@
+    exits \false;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientFormatPubComp(MqttClientContext *context, uint16_t packetId)
++error_t mqttClientFormatDisconnect(MqttClientContext *context)
+ {
+    error_t error;
+    size_t n;
+-
+-   //Make room for the fixed header
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //The variable header contains the same Packet Identifier as the PUBREL
+-   //packet that is being acknowledged
+-   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, packetId);
+-
+-   //Failed to serialize Packet Identifier field?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Calculate the length of the variable header and the payload
+-   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+ 
+    //The fixed header will be encoded in reverse order
+    n = MQTT_MAX_HEADER_SIZE;
+ 
+-   //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PUBCOMP,
+-      FALSE, MQTT_QOS_LEVEL_0, FALSE, context->packetLen);
+-
+-   //Failed to serialize fixed header?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Point to the first byte of the MQTT packet
+-   context->packet = context->buffer + n;
+-   //Calculate the length of the MQTT packet
+-   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+-
+-/**
+- * @brief Format SUBSCRIBE packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] topic Topic filter
+- * @param[in] qos Maximum QoS level at which the server can send application
+- *   messages to the client
+- * @return Error code
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+-error_t mqttClientFormatSubscribe(MqttClientContext *context,
+-   const char_t *topic, MqttQosLevel qos)
+-{
+-   error_t error;
+-   size_t n;
+-
+-   //Make room for the fixed header
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //Each time a client sends a new SUBSCRIBE packet it must assign it
+-   //a currently unused packet identifier
+-   if(context->packetId < UINT16_MAX)
+-   {
+-      context->packetId++;
+-   }
+-   else
+-   {
+-      context->packetId = 1;
+-   }
+-
+-   //Write Packet Identifier to the output buffer
+-   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, context->packetId);
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Write the Topic Filter to the output buffer
+-   error = mqttSerializeString(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, topic, osStrlen(topic));
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Write the Requested QoS to the output buffer
+-   error = mqttSerializeByte(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, qos);
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Calculate the length of the variable header and the payload
+-   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+-
+-   //The fixed header will be encoded in reverse order
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_SUBSCRIBE,
+-      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
+-
+-   //Failed to serialize fixed header?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Point to the first byte of the MQTT packet
+-   context->packet = context->buffer + n;
+-   //Calculate the length of the MQTT packet
+-   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+-
+-/**
+- * @brief Format UNSUBSCRIBE packet
+- * @param[in] context Pointer to the MQTT client context
+- * @param[in] topic Topic filter
+- * @return Error code
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+-error_t mqttClientFormatUnsubscribe(MqttClientContext *context,
+-   const char_t *topic)
+-{
+-   error_t error;
+-   size_t n;
+-
+-   //Make room for the fixed header
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //Each time a client sends a new UNSUBSCRIBE packet it must assign it
+-   //a currently unused packet identifier
+-   if(context->packetId < UINT16_MAX)
+-   {
+-      context->packetId++;
+-   }
+-   else
+-   {
+-      context->packetId = 1;
+-   }
+-
+-   //Write Packet Identifier to the output buffer
+-   error = mqttSerializeShort(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, context->packetId);
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Write the Topic Filter to the output buffer
+-   error = mqttSerializeString(context->buffer, MQTT_CLIENT_BUFFER_SIZE,
+-      &n, topic, osStrlen(topic));
+-
+-   //Failed to serialize data?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Calculate the length of the variable header and the payload
+-   context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+-
+-   //The fixed header will be encoded in reverse order
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //Prepend the variable header and the payload with the fixed header
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_UNSUBSCRIBE,
+-      FALSE, MQTT_QOS_LEVEL_1, FALSE, context->packetLen);
+-
+-   //Failed to serialize fixed header?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Point to the first byte of the MQTT packet
+-   context->packet = context->buffer + n;
+-   //Calculate the length of the MQTT packet
+-   context->packetLen += MQTT_MAX_HEADER_SIZE - n;
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+-
+-/**
+- * @brief Format PINGREQ packet
+- * @param[in] context Pointer to the MQTT client context
+- * @return Error code
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+-error_t mqttClientFormatPingReq(MqttClientContext *context)
+-{
+-   error_t error;
+-   size_t n;
+-
+-   //The fixed header will be encoded in reverse order
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //The PINGREQ packet does not contain any variable header nor payload
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_PINGREQ,
++   //The DISCONNECT packet does not contain any variable header nor payload
++   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_DISCONNECT,
+       FALSE, MQTT_QOS_LEVEL_0, FALSE, 0);
+ 
+    //Failed to serialize fixed header?
+@@ -1735,44 +1827,4 @@
+    return NO_ERROR;
+ }
+ 
+-
+-/**
+- * @brief Format DISCONNECT packet
+- * @param[in] context Pointer to the MQTT client context
+- * @return Error code
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+-error_t mqttClientFormatDisconnect(MqttClientContext *context)
+-{
+-   error_t error;
+-   size_t n;
+-
+-   //The fixed header will be encoded in reverse order
+-   n = MQTT_MAX_HEADER_SIZE;
+-
+-   //The DISCONNECT packet does not contain any variable header nor payload
+-   error = mqttSerializeHeader(context->buffer, &n, MQTT_PACKET_TYPE_DISCONNECT,
+-      FALSE, MQTT_QOS_LEVEL_0, FALSE, 0);
+-
+-   //Failed to serialize fixed header?
+-   if(error)
+-   {
+-      return error;
+-   }
+-
+-   //Point to the first byte of the MQTT packet
+-   context->packet = context->buffer + n;
+-   //Calculate the length of the MQTT packet
+-   context->packetLen = MQTT_MAX_HEADER_SIZE - n;
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+ #endif
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -156,31 +156,83 @@
+    MqttPublishInfo *publishInfo);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==64 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
+ */
+ error_t mqttClientFormatPubAck(MqttClientContext *context, uint16_t packetId);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==80 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
+ */
+ error_t mqttClientFormatPubRec(MqttClientContext *context, uint16_t packetId);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==98 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
+ */
+ error_t mqttClientFormatPubRel(MqttClientContext *context, uint16_t packetId);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \object_pointer(&context->buffer[0]);
++ requires \valid(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
++ requires \valid(&context->packet) && \valid(&context->packetLen);
++ terminates \true;
++ exits \false;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-2],context->packetLen \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE-1] \from indirect:context;
++ assigns context->buffer[MQTT_MAX_HEADER_SIZE .. MQTT_MAX_HEADER_SIZE+1] \from packetId,indirect:context;
++ assigns context->packet \from context,indirect:context;
++ assigns \result \from \nothing;
++ ensures \result==NO_ERROR;
++ ensures context->packet==context->buffer+MQTT_MAX_HEADER_SIZE-2;
++ ensures context->packetLen==4;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE-2]==112 && context->buffer[MQTT_MAX_HEADER_SIZE-1]==2;
++ ensures context->buffer[MQTT_MAX_HEADER_SIZE]==((packetId>>8)&255) && context->buffer[MQTT_MAX_HEADER_SIZE+1]==(packetId&255);
++ ensures \initialized(&context->packet) && \initialized(&context->packetLen);
++ ensures \initialized(context->buffer+(MQTT_MAX_HEADER_SIZE-2 .. MQTT_MAX_HEADER_SIZE+1));
+ */
+ error_t mqttClientFormatPubComp(MqttClientContext *context, uint16_t packetId);
+ 

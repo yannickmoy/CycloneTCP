@@ -1,0 +1,98 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -1120,10 +1120,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusReadWriteMultipleRegsReq)+2;
++ requires \valid_read(request);
++ requires \initialized(&request->functionCode) && \initialized(&request->readStartingAddr) && \initialized(&request->quantityToRead) && \initialized(&request->writeStartingAddr) && \initialized(&request->quantityToWrite) && \initialized(&request->writeByteCount);
++ requires request->quantityToRead==HTONS(1) && request->quantityToWrite==HTONS(1) && request->writeByteCount==2;
++ requires \valid_read(&request->writeRegValue[0]) && \initialized(&request->writeRegValue[0]);
++ requires \valid(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&proofWriteCount) && proofWriteCount==0;
++ requires \initialized(&connection->context->writeRegCallback);
++ requires connection->context->writeRegCallback==proofWriteSuccess;
++ requires \initialized(&connection->context->lockCallback);
++ requires connection->context->lockCallback==\null;
++ requires \initialized(&connection->context->unlockCallback);
++ requires connection->context->unlockCallback==\null;
++ requires \initialized(&connection->context->readHoldingRegCallback);
++ requires connection->context->readHoldingRegCallback==\null;
++ requires \initialized(&connection->context->readRegCallback);
++ requires connection->context->readRegCallback==\null;
++ terminates \true; exits \false;
+ */
+ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusReadWriteMultipleRegsReq *request, size_t length)
+@@ -1193,6 +1209,7 @@
+    modbusServerLock(connection);
+ 
+    //Consistency check (first phase)
++   /*@ loop invariant 0<=i<=writeQuantity<=121; loop assigns i,error,proofWriteCount; loop variant writeQuantity-i; */
+    for(i = 0; i < writeQuantity && !error; i++)
+    {
+       //Validate register address
+@@ -1201,6 +1218,7 @@
+    }
+ 
+    //Commit changes (second phase)
++   /*@ loop invariant 0<=i<=writeQuantity<=121; loop assigns i,error,proofWriteCount; loop variant writeQuantity-i; */
+    for(i = 0; i < writeQuantity && !error; i++)
+    {
+       //Write the value of the current register
+@@ -1209,11 +1227,15 @@
+    }
+ 
+    //Read the specified number of registers
++   /*@ loop invariant 0<=i<=readQuantity<=125; loop assigns i,error,value,connection->responseAdu[7 .. 258]; loop variant readQuantity-i; */
+    for(i = 0; i < readQuantity && !error; i++)
+    {
+       //Retrieve the value of the current register
+       error = modbusServerReadHoldingReg(connection, readAddress + i, &value);
+ 
++      /*@ assert writes_completed: proofWriteCount==2; */
++      /*@ assert read_failed: error==ERROR_INVALID_ADDRESS; */
++      /*@ assert output_uninitialized: !\initialized(&value); */
+       //Convert the value to network byte order
+       response->readRegValue[i] = htons(value);
+    }
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -131,10 +131,26 @@
+    const ModbusMaskWriteRegReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusReadWriteMultipleRegsReq)+2;
++ requires \valid_read(request);
++ requires \initialized(&request->functionCode) && \initialized(&request->readStartingAddr) && \initialized(&request->quantityToRead) && \initialized(&request->writeStartingAddr) && \initialized(&request->quantityToWrite) && \initialized(&request->writeByteCount);
++ requires request->quantityToRead==HTONS(1) && request->quantityToWrite==HTONS(1) && request->writeByteCount==2;
++ requires \valid_read(&request->writeRegValue[0]) && \initialized(&request->writeRegValue[0]);
++ requires \valid(connection);
++ requires \initialized(&connection->context);
++ requires \valid_read(connection->context);
++ requires \initialized(&proofWriteCount) && proofWriteCount==0;
++ requires \initialized(&connection->context->writeRegCallback);
++ requires connection->context->writeRegCallback==proofWriteSuccess;
++ requires \initialized(&connection->context->lockCallback);
++ requires connection->context->lockCallback==\null;
++ requires \initialized(&connection->context->unlockCallback);
++ requires connection->context->unlockCallback==\null;
++ requires \initialized(&connection->context->readHoldingRegCallback);
++ requires connection->context->readHoldingRegCallback==\null;
++ requires \initialized(&connection->context->readRegCallback);
++ requires connection->context->readRegCallback==\null;
++ terminates \true; exits \false;
+ */
+ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusReadWriteMultipleRegsReq *request, size_t length);

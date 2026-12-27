@@ -1,0 +1,116 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -918,10 +918,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteMultipleRegsReq) ==> \valid_read(&request->byteCount) && \initialized(&request->byteCount);
++ requires (length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) ==> \valid_read(&request->startingAddr) && \valid_read(&request->quantityOfRegs) && \initialized(&request->startingAddr) && \initialized(&request->quantityOfRegs);
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \valid_read(connection) && \initialized(&connection->context) && \valid_read(connection->context);
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \valid_read(&request->regValue[0]) && \initialized(&request->regValue[0]);
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \initialized(&connection->context->lockCallback) && connection->context->lockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \initialized(&connection->context->unlockCallback) && connection->context->unlockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \initialized(&connection->context->writeRegCallback) && connection->context->writeRegCallback==\null;
++ requires length<sizeof(ModbusWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes length<sizeof(ModbusWriteMultipleRegsReq);
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior truncated:
++ assumes length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)<request->byteCount;
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_fields:
++ assumes (length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && (((uint16_t) SWAPINT16(request->quantityOfRegs))<1 || ((uint16_t) SWAPINT16(request->quantityOfRegs))>123 || request->byteCount!=(((uint16_t) SWAPINT16(request->quantityOfRegs))*2));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfRegs;
++ ensures \result==ERROR_INVALID_VALUE;
++ behavior absent_write:
++ assumes ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfRegs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->writeRegCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleRegsReq *request, size_t length)
+@@ -954,6 +976,8 @@
+    address = ntohs(request->startingAddr);
+    //Get the number of registers
+    quantity = ntohs(request->quantityOfRegs);
++   /*@ assert decoded_quantity: quantity==((uint16_t) SWAPINT16(request->quantityOfRegs)); */
++
+ 
+    //The number of registers must be in range 1 to 123
+    if(quantity < 1 || quantity > 123)
+@@ -971,6 +995,7 @@
+    modbusServerLock(connection);
+ 
+    //Consistency check (first phase)
++   /*@ loop invariant 0<=i<=1; loop invariant i<=quantity; loop invariant i==0 ==> error==NO_ERROR; loop invariant i==1 ==> error==ERROR_INVALID_ADDRESS; loop assigns i,error; loop variant 1-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
+       //Validate register address
+@@ -978,9 +1003,12 @@
+          ntohs(request->regValue[i]), FALSE);
+    }
+ 
++   /*@ assert validation_failed: error==ERROR_INVALID_ADDRESS; */
+    //Commit changes (second phase)
++   /*@ loop invariant i==0; loop invariant error==ERROR_INVALID_ADDRESS; loop assigns i,error; loop variant quantity-i; */
+    for(i = 0; i < quantity && !error; i++)
+    {
++      /*@ assert excluded_commit: \false; */
+       //Write the value of the current register
+       error = modbusServerWriteReg(connection, address + i,
+          ntohs(request->regValue[i]), TRUE);
+@@ -995,6 +1023,7 @@
+       return error;
+    }
+ 
++   /*@ assert excluded_response: \false; */
+    //Point to the Modbus response PDU
+    response = modbusServerGetResponsePdu(connection);
+ 
+--- a/modbus/modbus_server_pdu.h
++++ b/modbus/modbus_server_pdu.h
+@@ -113,10 +113,32 @@
+    const ModbusWriteMultipleCoilsReq *request, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires length>=sizeof(ModbusWriteMultipleRegsReq) ==> \valid_read(&request->byteCount) && \initialized(&request->byteCount);
++ requires (length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) ==> \valid_read(&request->startingAddr) && \valid_read(&request->quantityOfRegs) && \initialized(&request->startingAddr) && \initialized(&request->quantityOfRegs);
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \valid_read(connection) && \initialized(&connection->context) && \valid_read(connection->context);
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \valid_read(&request->regValue[0]) && \initialized(&request->regValue[0]);
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \initialized(&connection->context->lockCallback) && connection->context->lockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \initialized(&connection->context->unlockCallback) && connection->context->unlockCallback==\null;
++ requires ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2)) ==> \initialized(&connection->context->writeRegCallback) && connection->context->writeRegCallback==\null;
++ requires length<sizeof(ModbusWriteMultipleRegsReq);
++ terminates \true; exits \false;
++ behavior short_request:
++ assumes length<sizeof(ModbusWriteMultipleRegsReq);
++ assigns \result \from indirect:length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior truncated:
++ assumes length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)<request->byteCount;
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior invalid_fields:
++ assumes (length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && (((uint16_t) SWAPINT16(request->quantityOfRegs))<1 || ((uint16_t) SWAPINT16(request->quantityOfRegs))>123 || request->byteCount!=(((uint16_t) SWAPINT16(request->quantityOfRegs))*2));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfRegs;
++ ensures \result==ERROR_INVALID_VALUE;
++ behavior absent_write:
++ assumes ((length>=sizeof(ModbusWriteMultipleRegsReq) && length-sizeof(ModbusWriteMultipleRegsReq)>=request->byteCount) && 1<=((uint16_t) SWAPINT16(request->quantityOfRegs)) && ((uint16_t) SWAPINT16(request->quantityOfRegs))<=123 && request->byteCount==(((uint16_t) SWAPINT16(request->quantityOfRegs))*2));
++ assigns \result \from indirect:length,indirect:request,indirect:request->byteCount,indirect:request->quantityOfRegs,indirect:connection,indirect:connection->context,indirect:connection->context->lockCallback,indirect:connection->context->unlockCallback,indirect:connection->context->writeRegCallback;
++ ensures \result==ERROR_INVALID_ADDRESS;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerProcessWriteMultipleRegsReq(ModbusClientConnection *connection,
+    const ModbusWriteMultipleRegsReq *request, size_t length);

@@ -1,0 +1,128 @@
+--- a/mqtt_sn/mqtt_sn_message.c
++++ b/mqtt_sn/mqtt_sn_message.c
+@@ -1627,18 +1627,34 @@
+  **/
+ 
+ /*@
+-requires \valid_read(message);
+-   requires \initialized(&message->pos) && \initialized(&message->length);
+-   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   requires \initialized(message->buffer + (message->pos .. message->length-1));
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(flags);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(msgId);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(topicId);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(returnCode);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \separated(message,flags,msgId,topicId,returnCode);
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)<6;
++ terminates \true;
++ exits \false;
++ behavior short_prefix:
++ assumes (size_t)(message->length-message->pos)<6;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior available_prefix:
++ assumes (size_t)(message->length-message->pos)>=6;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==NO_ERROR;
++ assigns *flags \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:flags;
++ ensures \initialized(flags);
++ assigns *msgId \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:msgId;
++ ensures \initialized(msgId);
++ assigns *topicId \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:topicId;
++ ensures \initialized(topicId);
++ assigns *returnCode \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:returnCode;
++ ensures \initialized(returnCode);
++ ensures flags->all==\old(message->buffer[message->pos]);
++ ensures *topicId==256*\old(message->buffer[message->pos+1])+\old(message->buffer[message->pos+2]);
++ ensures *msgId==256*\old(message->buffer[message->pos+3])+\old(message->buffer[message->pos+4]);
++ ensures *returnCode==(MqttSnReturnCode)\old(message->buffer[message->pos+5]);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParseSubAck(const MqttSnMessage *message, MqttSnFlags *flags,
+    uint16_t *msgId, uint16_t *topicId, MqttSnReturnCode *returnCode)
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -518,18 +518,34 @@
+ error_t mqttSnParsePubComp(const MqttSnMessage *message, uint16_t *msgId);
+ 
+ /*@
+-requires \valid_read(message);
+-   requires \initialized(&message->pos) && \initialized(&message->length);
+-   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   requires \initialized(message->buffer + (message->pos .. message->length-1));
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(flags);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(msgId);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(topicId);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(returnCode);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \separated(message,flags,msgId,topicId,returnCode);
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires (size_t)(message->length-message->pos)<6;
++ terminates \true;
++ exits \false;
++ behavior short_prefix:
++ assumes (size_t)(message->length-message->pos)<6;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
++ behavior available_prefix:
++ assumes (size_t)(message->length-message->pos)>=6;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==NO_ERROR;
++ assigns *flags \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:flags;
++ ensures \initialized(flags);
++ assigns *msgId \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:msgId;
++ ensures \initialized(msgId);
++ assigns *topicId \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:topicId;
++ ensures \initialized(topicId);
++ assigns *returnCode \from message->buffer[message->pos .. message->pos+5],indirect:message,indirect:message->pos,indirect:message->length,indirect:returnCode;
++ ensures \initialized(returnCode);
++ ensures flags->all==\old(message->buffer[message->pos]);
++ ensures *topicId==256*\old(message->buffer[message->pos+1])+\old(message->buffer[message->pos+2]);
++ ensures *msgId==256*\old(message->buffer[message->pos+3])+\old(message->buffer[message->pos+4]);
++ ensures *returnCode==(MqttSnReturnCode)\old(message->buffer[message->pos+5]);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttSnParseSubAck(const MqttSnMessage *message, MqttSnFlags *flags,
+    uint16_t *msgId, uint16_t *topicId, MqttSnReturnCode *returnCode);
+--- a/../Common/cpu_endian.h
++++ b/../Common/cpu_endian.h
+@@ -462,12 +462,6 @@
+ #endif
+ 
+ //Byte order conversion functions
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value);
+ /*@
+    terminates \true;
+--- a/../Common/cpu_endian.c
++++ b/../Common/cpu_endian.c
+@@ -36,12 +36,6 @@
+  * @return 16-bit value with byte order swapped
+  **/
+ 
+-/*@
+-   terminates \true;
+-   exits \false;
+-   assigns \result \from value;
+-   ensures \result == (uint16_t) SWAPINT16(value);
+-*/
+ uint16_t swapInt16(uint16_t value)
+ {
+    return SWAPINT16(value);

@@ -1,0 +1,129 @@
+--- a/mqtt/mqtt_client_packet.h
++++ b/mqtt/mqtt_client_packet.h
+@@ -42,10 +42,32 @@
+ 
+ //MQTT client related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (1) ==> \valid_read(&context->packetLen) && \initialized(&context->packetLen);
++ requires (context->packetLen!=0) ==> \valid_read(&context->packetPos) && \initialized(&context->packetPos);
++ requires ((context->packetLen==0 || context->packetPos<context->packetLen)) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires ((context->packetLen==0 || context->packetPos<context->packetLen)) ==> context->settings.transportProtocol!=1;
++ requires ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \valid_read(&context->packet) && \initialized(&context->packet);
++ requires ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \object_pointer(context->packet) && context->packetPos<=\block_length(context->packet)-\offset(context->packet) && \object_pointer(context->packet+context->packetPos);
++ requires ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \valid(&context->packetPos);
++ terminates \true;
++ exits \false;
++ behavior complete:
++ assumes context->packetLen!=0 && context->packetPos>=context->packetLen;
++ assigns \result \from indirect:context,indirect:context->packetLen,indirect:context->packetPos;
++ ensures \result==NO_ERROR;
++ ensures context->packetPos==\old(context->packetPos);
++ behavior header_error:
++ assumes context->packetLen==0;
++ assigns \result \from indirect:context,indirect:context->packetLen,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ behavior payload_error:
++ assumes (context->packetLen!=0 && context->packetPos<context->packetLen);
++ assigns \result \from indirect:context,indirect:context->packetLen,indirect:context->packetPos,indirect:context->settings.transportProtocol;
++ assigns context->packetPos \from context->packetPos,indirect:context,indirect:context->packetLen,indirect:context->packetPos,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->packetPos==\old(context->packetPos);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientReceivePacket(MqttClientContext *context);
+ /*@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -83,12 +83,6 @@
+ error_t mqttClientSendData(MqttClientContext *context,
+    const void *data, size_t length, size_t *written, uint_t flags);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientReceiveData(MqttClientContext *context,
+    void *data, size_t size, size_t *received, uint_t flags);
+ 
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -564,12 +564,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientReceiveData(MqttClientContext *context,
+    void *data, size_t size, size_t *received, uint_t flags)
+ {
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -71,10 +71,32 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (1) ==> \valid_read(&context->packetLen) && \initialized(&context->packetLen);
++ requires (context->packetLen!=0) ==> \valid_read(&context->packetPos) && \initialized(&context->packetPos);
++ requires ((context->packetLen==0 || context->packetPos<context->packetLen)) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires ((context->packetLen==0 || context->packetPos<context->packetLen)) ==> context->settings.transportProtocol!=1;
++ requires ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \valid_read(&context->packet) && \initialized(&context->packet);
++ requires ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \object_pointer(context->packet) && context->packetPos<=\block_length(context->packet)-\offset(context->packet) && \object_pointer(context->packet+context->packetPos);
++ requires ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \valid(&context->packetPos);
++ terminates \true;
++ exits \false;
++ behavior complete:
++ assumes context->packetLen!=0 && context->packetPos>=context->packetLen;
++ assigns \result \from indirect:context,indirect:context->packetLen,indirect:context->packetPos;
++ ensures \result==NO_ERROR;
++ ensures context->packetPos==\old(context->packetPos);
++ behavior header_error:
++ assumes context->packetLen==0;
++ assigns \result \from indirect:context,indirect:context->packetLen,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ behavior payload_error:
++ assumes (context->packetLen!=0 && context->packetPos<context->packetLen);
++ assigns \result \from indirect:context,indirect:context->packetLen,indirect:context->packetPos,indirect:context->settings.transportProtocol;
++ assigns context->packetPos \from context->packetPos,indirect:context,indirect:context->packetLen,indirect:context->packetPos,indirect:context->settings.transportProtocol;
++ ensures \result==ERROR_INVALID_PROTOCOL;
++ ensures context->packetPos==\old(context->packetPos);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientReceivePacket(MqttClientContext *context)
+ {
+@@ -86,6 +108,20 @@
+    error = NO_ERROR;
+ 
+    //Receive incoming packet
++ /*@
++ loop invariant (1) ==> \valid_read(&context->packetLen) && \initialized(&context->packetLen);
++ loop invariant (context->packetLen!=0) ==> \valid_read(&context->packetPos) && \initialized(&context->packetPos);
++ loop invariant ((context->packetLen==0 || context->packetPos<context->packetLen)) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ loop invariant ((context->packetLen==0 || context->packetPos<context->packetLen)) ==> context->settings.transportProtocol!=1;
++ loop invariant ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \valid_read(&context->packet) && \initialized(&context->packet);
++ loop invariant ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \object_pointer(context->packet) && context->packetPos<=\block_length(context->packet)-\offset(context->packet) && \object_pointer(context->packet+context->packetPos);
++ loop invariant ((context->packetLen!=0 && context->packetPos<context->packetLen)) ==> \valid(&context->packetPos);
++ loop invariant \initialized(&error) && error==NO_ERROR;
++ loop invariant context->packetLen==\at(context->packetLen,Pre);
++ loop invariant context->packetLen!=0 ==> context->packetPos==\at(context->packetPos,Pre);
++ loop assigns error,n,value,(&context->packetPos)[0..(\at(context->packetLen,Pre)!=0 && \at(context->packetPos,Pre)<\at(context->packetLen,Pre)?0:-1)];
++ loop variant 0;
++ */
+    while(1)
+    {
+       //Packet header is being received?

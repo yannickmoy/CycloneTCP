@@ -1,0 +1,318 @@
+--- a/mqtt_sn/mqtt_sn_client.c
++++ b/mqtt_sn/mqtt_sn_client.c
+@@ -1700,113 +1700,145 @@
+  **/
+ 
+ /*@
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=9);
++ requires ((context!=\null) && context->state!=0) ==> (\valid(&context->state));
++ requires ((context!=\null) && context->state!=0) ==> (\valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol));
++ requires ((context!=\null) && context->state!=0) ==> (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires ((context!=\null) && context->state!=0) ==> (context->transportProtocol==MQTT_SN_TRANSPORT_PROTOCOL_DTLS ==> \valid_read(&context->dtlsContext) && \initialized(&context->dtlsContext) && context->dtlsContext==\null);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes !(context!=\null);
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior already_done:
++ assumes context!=\null;
++ assumes context->state==0;
++ assigns \result \from indirect:context,indirect:context->state;
++ ensures \result==NO_ERROR;
++ ensures context->state==\old(context->state);
++ behavior wrong_state:
++ assumes (context!=\null) && context->state!=0;
++ assigns \result \from indirect:context,indirect:context->state;
++ assigns context->state \from indirect:context,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTED;
++ ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
++*/
++error_t mqttSnClientDisconnect(MqttSnClientContext *context,
++   systime_t duration)
++{
++   error_t error;
++   systime_t time;
++
++   //Make sure the MQTT-SN client context is valid
++   if(context == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Initialize status code
++   error = NO_ERROR;
++
++   //Disconnect procedure
++   /*@
++ loop invariant context->state!=3 && context->state!=4 && context->state!=9;
++ loop invariant context->state==\at(context->state,Pre);
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_WRONG_STATE;
++ loop invariant context->state==0 ==> error==NO_ERROR;
++ loop assigns error,time;
++ loop variant error==NO_ERROR?1:0;
++ */
++   while(!error)
++   {
++      //Get current time
++      time = osGetSystemTime();
++
++      //Check current state
++      if(context->state == MQTT_SN_CLIENT_STATE_ACTIVE)
++      {
++         //Save current time
++         context->startTime = time;
++
++         //The DISCONNECT message is sent by a client to indicate that it
++         //wants to close the connection
++         error = mqttSnClientSendDisconnect(context, duration / 1000);
++      }
++      else if(context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ)
++      {
++         //Check whether the timeout has elapsed
++         if(timeCompare(time, context->startTime + context->timeout) >= 0)
++         {
++            //Terminate DTLS connection
++            mqttSnClientShutdownConnection(context);
++
++            //Report a timeout error
++            error = ERROR_TIMEOUT;
++         }
++         else if(timeCompare(time, context->retransmitStartTime +
++            MQTT_SN_CLIENT_RETRY_TIMEOUT) >= 0)
++         {
++            //If the retry timer times out and the expected gateway's reply
++            //is not received, the client retransmits the message
++            error = mqttSnClientSendDisconnect(context, duration / 1000);
++         }
++         else
++         {
++            //Wait for the gateway's reply
++            error = mqttSnClientProcessEvents(context, MQTT_SN_CLIENT_TICK_INTERVAL);
++         }
++      }
++      else if(context->state == MQTT_SN_CLIENT_STATE_DISCONNECTING)
++      {
++         //Terminate DTLS connection
++         error = mqttSnClientShutdownConnection(context);
++         //Close network connection
++         mqttSnClientCloseConnection(context);
++
++         //The connection is closed
++         context->state = MQTT_SN_CLIENT_STATE_DISCONNECTED;
++      }
++      else if(context->state == MQTT_SN_CLIENT_STATE_DISCONNECTED)
++      {
++         //The MQTT-SN client is disconnected
++         break;
++      }
++      else
++      {
++         //Invalid state
++         error = ERROR_WRONG_STATE;
++      }
++   }
++
++   //Any error to report?
++   if(error != NO_ERROR && error != ERROR_WOULD_BLOCK)
++   {
++      //Close network connection
++      mqttSnClientCloseConnection(context);
++      //Update MQTT-SN client state
++      context->state = MQTT_SN_CLIENT_STATE_DISCONNECTED;
++   }
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Release MQTT-SN client context
++ * @param[in] context Pointer to the MQTT-SN client context
++ **/
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttSnClientDisconnect(MqttSnClientContext *context,
+-   systime_t duration)
+-{
+-   error_t error;
+-   systime_t time;
+-
+-   //Make sure the MQTT-SN client context is valid
+-   if(context == NULL)
+-   {
+-      return ERROR_INVALID_PARAMETER;
+-   }
+-
+-   //Initialize status code
+-   error = NO_ERROR;
+-
+-   //Disconnect procedure
+-   while(!error)
+-   {
+-      //Get current time
+-      time = osGetSystemTime();
+-
+-      //Check current state
+-      if(context->state == MQTT_SN_CLIENT_STATE_ACTIVE)
+-      {
+-         //Save current time
+-         context->startTime = time;
+-
+-         //The DISCONNECT message is sent by a client to indicate that it
+-         //wants to close the connection
+-         error = mqttSnClientSendDisconnect(context, duration / 1000);
+-      }
+-      else if(context->state == MQTT_SN_CLIENT_STATE_SENDING_REQ)
+-      {
+-         //Check whether the timeout has elapsed
+-         if(timeCompare(time, context->startTime + context->timeout) >= 0)
+-         {
+-            //Terminate DTLS connection
+-            mqttSnClientShutdownConnection(context);
+-
+-            //Report a timeout error
+-            error = ERROR_TIMEOUT;
+-         }
+-         else if(timeCompare(time, context->retransmitStartTime +
+-            MQTT_SN_CLIENT_RETRY_TIMEOUT) >= 0)
+-         {
+-            //If the retry timer times out and the expected gateway's reply
+-            //is not received, the client retransmits the message
+-            error = mqttSnClientSendDisconnect(context, duration / 1000);
+-         }
+-         else
+-         {
+-            //Wait for the gateway's reply
+-            error = mqttSnClientProcessEvents(context, MQTT_SN_CLIENT_TICK_INTERVAL);
+-         }
+-      }
+-      else if(context->state == MQTT_SN_CLIENT_STATE_DISCONNECTING)
+-      {
+-         //Terminate DTLS connection
+-         error = mqttSnClientShutdownConnection(context);
+-         //Close network connection
+-         mqttSnClientCloseConnection(context);
+-
+-         //The connection is closed
+-         context->state = MQTT_SN_CLIENT_STATE_DISCONNECTED;
+-      }
+-      else if(context->state == MQTT_SN_CLIENT_STATE_DISCONNECTED)
+-      {
+-         //The MQTT-SN client is disconnected
+-         break;
+-      }
+-      else
+-      {
+-         //Invalid state
+-         error = ERROR_WRONG_STATE;
+-      }
+-   }
+-
+-   //Any error to report?
+-   if(error != NO_ERROR && error != ERROR_WOULD_BLOCK)
+-   {
+-      //Close network connection
+-      mqttSnClientCloseConnection(context);
+-      //Update MQTT-SN client state
+-      context->state = MQTT_SN_CLIENT_STATE_DISCONNECTED;
+-   }
+-
+-   //Return status code
+-   return error;
+-}
+-
+-
+-/**
+- * @brief Release MQTT-SN client context
+- * @param[in] context Pointer to the MQTT-SN client context
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttSnClientDeinit(MqttSnClientContext *context)
+ {
+    //Make sure the MQTT-SN client context is valid
+--- a/mqtt_sn/mqtt_sn_client.h
++++ b/mqtt_sn/mqtt_sn_client.h
+@@ -522,6 +522,35 @@
+ 
+ error_t mqttSnClientTask(MqttSnClientContext *context, systime_t timeout);
+ 
++/*@
++ requires (context!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null) ==> (context->state!=3 && context->state!=4 && context->state!=9);
++ requires ((context!=\null) && context->state!=0) ==> (\valid(&context->state));
++ requires ((context!=\null) && context->state!=0) ==> (\valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol));
++ requires ((context!=\null) && context->state!=0) ==> (\valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires ((context!=\null) && context->state!=0) ==> (context->transportProtocol==MQTT_SN_TRANSPORT_PROTOCOL_DTLS ==> \valid_read(&context->dtlsContext) && \initialized(&context->dtlsContext) && context->dtlsContext==\null);
++ terminates \true;
++ exits \false;
++ behavior invalid:
++ assumes !(context!=\null);
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior already_done:
++ assumes context!=\null;
++ assumes context->state==0;
++ assigns \result \from indirect:context,indirect:context->state;
++ ensures \result==NO_ERROR;
++ ensures context->state==\old(context->state);
++ behavior wrong_state:
++ assumes (context!=\null) && context->state!=0;
++ assigns \result \from indirect:context,indirect:context->state;
++ assigns context->state \from indirect:context,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==MQTT_SN_CLIENT_STATE_DISCONNECTED;
++ ensures \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
++*/
+ error_t mqttSnClientDisconnect(MqttSnClientContext *context,
+    systime_t duration);
+ 
+--- a/mqtt_sn/mqtt_sn_client_transport.c
++++ b/mqtt_sn/mqtt_sn_client_transport.c
+@@ -238,12 +238,6 @@
+  * @param[in] context Pointer to the MQTT-SN client context
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttSnClientCloseConnection(MqttSnClientContext *context)
+ {
+ #if (MQTT_SN_CLIENT_DTLS_SUPPORT == ENABLED)
+--- a/mqtt_sn/mqtt_sn_client_transport.h
++++ b/mqtt_sn/mqtt_sn_client_transport.h
+@@ -62,12 +62,6 @@
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+ error_t mqttSnClientShutdownConnection(MqttSnClientContext *context);
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttSnClientCloseConnection(MqttSnClientContext *context);
+ 
+ /*@

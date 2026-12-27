@@ -1,0 +1,42 @@
+--- a/modbus/modbus_client_pdu.c
++++ b/modbus/modbus_client_pdu.c
+@@ -731,10 +731,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=12 ==> \initialized(&((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=12 && ((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode==5 ==> \initialized(&((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr);
++ requires context->responseAduLen>=12 && ((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode==5 && (((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 255) << 8) | ((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 65280) >> 8))==address ==> \initialized(&((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputValue);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 11],indirect:address,indirect:value;
++ ensures \result==(context->responseAduLen>=12 ? (((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode==5 && (((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 255) << 8) | ((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 65280) >> 8))==address && (((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputValue & 255) << 8) | ((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputValue & 65280) >> 8))==(value ? 65280 : 0) ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseWriteSingleCoilResp(ModbusClientContext *context,
+    uint16_t address, bool_t value)
+--- a/modbus/modbus_client_pdu.h
++++ b/modbus/modbus_client_pdu.h
+@@ -169,10 +169,14 @@
+    uint_t quantity, uint16_t *value);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \initialized(&context->responseAduLen);
++ requires context->responseAduLen>=12 ==> \initialized(&((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode);
++ requires context->responseAduLen>=12 && ((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode==5 ==> \initialized(&((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr);
++ requires context->responseAduLen>=12 && ((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode==5 && (((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 255) << 8) | ((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 65280) >> 8))==address ==> \initialized(&((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputValue);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->responseAduLen,indirect:context->responseAdu[7 .. 11],indirect:address,indirect:value;
++ ensures \result==(context->responseAduLen>=12 ? (((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->functionCode==5 && (((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 255) << 8) | ((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputAddr & 65280) >> 8))==address && (((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputValue & 255) << 8) | ((((ModbusWriteSingleCoilResp *)(&context->responseAdu[7]))->outputValue & 65280) >> 8))==(value ? 65280 : 0) ? NO_ERROR : ERROR_INVALID_RESPONSE) : ERROR_INVALID_LENGTH);
+ */
+ error_t modbusClientParseWriteSingleCoilResp(ModbusClientContext *context,
+    uint16_t address, bool_t value);

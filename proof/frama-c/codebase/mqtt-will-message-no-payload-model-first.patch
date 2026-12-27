@@ -1,0 +1,182 @@
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -593,10 +593,84 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null && topic!=\null ==> valid_read_string(topic);
++ requires context!=\null && topic!=\null ==> \initialized(topic+(0 .. strlen(topic)));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN ==> \valid(context->settings.willMessage.topic+(0 .. strlen(topic)));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN ==> \separated(context->settings.willMessage.topic+(0 .. strlen(topic)),topic+(0 .. strlen(topic)));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && (length==0 || (message!=\null && length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN)) ==> \valid(&context->settings.willMessage.length);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && (length==0 || (message!=\null && length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN)) ==> \valid(&context->settings.willMessage.qos);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && (length==0 || (message!=\null && length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN)) ==> \valid(&context->settings.willMessage.retain);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> valid_read_or_empty((char*)message,length);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> \initialized((char*)message+(0 .. length-1));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> valid_or_empty(&context->settings.willMessage.payload[0],length);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> \separated(context->settings.willMessage.payload+(0 .. length-1),(char*)message+(0 .. length-1));
++ requires no_payload_copy: context==\null || topic==\null || strlen(topic)>MQTT_CLIENT_MAX_WILL_TOPIC_LEN || length==0 || message==\null || length>MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN;
++ terminates \true;
++ exits \false;
++ behavior null_parameter:
++  assumes context==\null || topic==\null;
++  assigns \result \from indirect:context,indirect:topic;
++  ensures \result==ERROR_INVALID_PARAMETER;
++ behavior topic_long:
++  assumes context!=\null && topic!=\null && strlen(topic)>MQTT_CLIENT_MAX_WILL_TOPIC_LEN;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior payload_null:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && length>0 && message==\null;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  ensures \result==ERROR_INVALID_PARAMETER;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++ behavior payload_long:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && message!=\null && length>MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  ensures \result==ERROR_INVALID_LENGTH;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++ behavior zero_payload:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && length==0;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  assigns context->settings.willMessage.length \from length,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.qos \from qos,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.retain \from retain,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  ensures \result==NO_ERROR;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++  ensures context->settings.willMessage.length==length;
++  ensures \initialized(&context->settings.willMessage.length);
++  ensures context->settings.willMessage.qos==qos;
++  ensures \initialized(&context->settings.willMessage.qos);
++  ensures context->settings.willMessage.retain==retain;
++  ensures \initialized(&context->settings.willMessage.retain);
++ behavior copied_payload:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  assigns context->settings.willMessage.length \from length,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.qos \from qos,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.retain \from retain,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.payload[0 .. length-1] \from ((char*)message)[0 .. length-1],topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  ensures \result==NO_ERROR;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++  ensures context->settings.willMessage.length==length;
++  ensures \initialized(&context->settings.willMessage.length);
++  ensures context->settings.willMessage.qos==qos;
++  ensures \initialized(&context->settings.willMessage.qos);
++  ensures context->settings.willMessage.retain==retain;
++  ensures \initialized(&context->settings.willMessage.retain);
++  ensures \initialized(context->settings.willMessage.payload+(0 .. length-1));
++  ensures \forall integer k;0<=k<length && \separated((char*)message+k,context->settings.willMessage.topic+(0 .. \old(strlen(topic)))) ==> ((char*)context->settings.willMessage.payload)[k]==\old(((char*)message)[k]);
++  ensures \forall integer k,j;0<=k<length && 0<=j<=\old(strlen(topic)) && (char*)message+k==&context->settings.willMessage.topic[j] ==> ((char*)context->settings.willMessage.payload)[k]==\old(topic[j]);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic,
+    const void *message, size_t length, MqttQosLevel qos, bool_t retain)
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -562,10 +562,84 @@
+    const char_t *username, const char_t *password);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \true;
+-   exits \false;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null && topic!=\null ==> valid_read_string(topic);
++ requires context!=\null && topic!=\null ==> \initialized(topic+(0 .. strlen(topic)));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN ==> \valid(context->settings.willMessage.topic+(0 .. strlen(topic)));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN ==> \separated(context->settings.willMessage.topic+(0 .. strlen(topic)),topic+(0 .. strlen(topic)));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && (length==0 || (message!=\null && length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN)) ==> \valid(&context->settings.willMessage.length);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && (length==0 || (message!=\null && length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN)) ==> \valid(&context->settings.willMessage.qos);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && (length==0 || (message!=\null && length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN)) ==> \valid(&context->settings.willMessage.retain);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> valid_read_or_empty((char*)message,length);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> \initialized((char*)message+(0 .. length-1));
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> valid_or_empty(&context->settings.willMessage.payload[0],length);
++ requires context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null ==> \separated(context->settings.willMessage.payload+(0 .. length-1),(char*)message+(0 .. length-1));
++ requires no_payload_copy: context==\null || topic==\null || strlen(topic)>MQTT_CLIENT_MAX_WILL_TOPIC_LEN || length==0 || message==\null || length>MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN;
++ terminates \true;
++ exits \false;
++ behavior null_parameter:
++  assumes context==\null || topic==\null;
++  assigns \result \from indirect:context,indirect:topic;
++  ensures \result==ERROR_INVALID_PARAMETER;
++ behavior topic_long:
++  assumes context!=\null && topic!=\null && strlen(topic)>MQTT_CLIENT_MAX_WILL_TOPIC_LEN;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  ensures \result==ERROR_INVALID_LENGTH;
++ behavior payload_null:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && length>0 && message==\null;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  ensures \result==ERROR_INVALID_PARAMETER;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++ behavior payload_long:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && message!=\null && length>MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  ensures \result==ERROR_INVALID_LENGTH;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++ behavior zero_payload:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && length==0;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  assigns context->settings.willMessage.length \from length,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.qos \from qos,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.retain \from retain,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  ensures \result==NO_ERROR;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++  ensures context->settings.willMessage.length==length;
++  ensures \initialized(&context->settings.willMessage.length);
++  ensures context->settings.willMessage.qos==qos;
++  ensures \initialized(&context->settings.willMessage.qos);
++  ensures context->settings.willMessage.retain==retain;
++  ensures \initialized(&context->settings.willMessage.retain);
++ behavior copied_payload:
++  assumes context!=\null && topic!=\null && strlen(topic)<=MQTT_CLIENT_MAX_WILL_TOPIC_LEN && 0<length<=MQTT_CLIENT_MAX_WILL_PAYLOAD_LEN && message!=\null;
++  assigns \result \from indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.topic[0 .. strlen(topic)] \from topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)];
++  assigns context->settings.willMessage.length \from length,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.qos \from qos,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.retain \from retain,indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  assigns context->settings.willMessage.payload[0 .. length-1] \from ((char*)message)[0 .. length-1],topic[0 .. strlen(topic)],indirect:context,indirect:topic,indirect:topic[0 .. strlen(topic)],indirect:message,indirect:length;
++  ensures \result==NO_ERROR;
++  ensures strlen(&context->settings.willMessage.topic[0])==\old(strlen(topic));
++  ensures \initialized(context->settings.willMessage.topic+(0 .. \old(strlen(topic))));
++  ensures \forall integer k;0<=k<=\old(strlen(topic)) ==> context->settings.willMessage.topic[k]==\old(topic[k]);
++  ensures context->settings.willMessage.length==length;
++  ensures \initialized(&context->settings.willMessage.length);
++  ensures context->settings.willMessage.qos==qos;
++  ensures \initialized(&context->settings.willMessage.qos);
++  ensures context->settings.willMessage.retain==retain;
++  ensures \initialized(&context->settings.willMessage.retain);
++  ensures \initialized(context->settings.willMessage.payload+(0 .. length-1));
++  ensures \forall integer k;0<=k<length && \separated((char*)message+k,context->settings.willMessage.topic+(0 .. \old(strlen(topic)))) ==> ((char*)context->settings.willMessage.payload)[k]==\old(((char*)message)[k]);
++  ensures \forall integer k,j;0<=k<length && 0<=j<=\old(strlen(topic)) && (char*)message+k==&context->settings.willMessage.topic[j] ==> ((char*)context->settings.willMessage.payload)[k]==\old(topic[j]);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic,
+    const void *message, size_t length, MqttQosLevel qos, bool_t retain);

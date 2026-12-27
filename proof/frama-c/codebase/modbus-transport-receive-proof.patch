@@ -1,0 +1,86 @@
+--- a/core/socket.h
++++ b/core/socket.h
+@@ -725,21 +725,11 @@
+ */
+ error_t socketSendMsg(Socket *socket, const SocketMsg *message, uint_t flags);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Actual helper body is analyzed. */
+ error_t socketReceive(Socket *socket, void *data, size_t size,
+    size_t *received, uint_t flags);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/* Actual helper body is analyzed. */
+ error_t socketReceiveFrom(Socket *socket, IpAddr *srcIpAddr, uint16_t *srcPort,
+    void *data, size_t size, size_t *received, uint_t flags);
+ 
+--- a/modbus/modbus_client_transport.c
++++ b/modbus/modbus_client_transport.c
+@@ -330,10 +330,23 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->socket);
++ requires \initialized(&context->socket) && context->socket==\null;
++ requires \valid_read(&context->tlsContext);
++ requires \initialized(&context->tlsContext) && context->tlsContext==\null;
++ requires received!=\null ==> \valid(received);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes received==\null;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes received!=\null;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->tlsContext;
++ assigns *received \from indirect:received,indirect:context,indirect:context->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReceiveData(ModbusClientContext *context, void *data,
+    size_t size, size_t *received, uint_t flags)
+--- a/modbus/modbus_client_transport.h
++++ b/modbus/modbus_client_transport.h
+@@ -83,10 +83,23 @@
+    size_t length, size_t *written, uint_t flags);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&context->socket);
++ requires \initialized(&context->socket) && context->socket==\null;
++ requires \valid_read(&context->tlsContext);
++ requires \initialized(&context->tlsContext) && context->tlsContext==\null;
++ requires received!=\null ==> \valid(received);
++ terminates \true; exits \false;
++ behavior no_output:
++ assumes received==\null;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior output:
++ assumes received!=\null;
++ assigns \result \from indirect:context,indirect:context->socket,indirect:context->tlsContext;
++ assigns *received \from indirect:received,indirect:context,indirect:context->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientReceiveData(ModbusClientContext *context, void *data,
+    size_t size, size_t *received, uint_t flags);

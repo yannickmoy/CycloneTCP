@@ -1,0 +1,181 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -66,12 +66,6 @@
+ */
+ error_t mqttClientShutdownConnection(MqttClientContext *context);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttClientCloseConnection(MqttClientContext *context);
+ 
+ /*@
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -423,12 +423,6 @@
+  * @param[in] context Pointer to the MQTT client context
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttClientCloseConnection(MqttClientContext *context)
+ {
+    //TCP transport protocol?
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -41,14 +41,6 @@
+ #endif
+ 
+ //MQTT client related functions
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+ 
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -49,14 +49,6 @@
+  * @param[in] newState New state to switch to
+  **/
+ 
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState)
+ {
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -683,10 +683,24 @@
+ */
+ error_t mqttClientDisconnect(MqttClientContext *context);
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context!=\null) ==> (context->settings.transportProtocol==1 || context->settings.transportProtocol==2 ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires (context!=\null) ==> (context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ requires (context!=\null) ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior null_context:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior closing:
++ assumes context!=\null;
++ assigns \result \from indirect:context;
++ assigns context->state \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures context->state==0 && \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
+ */
+ error_t mqttClientClose(MqttClientContext *context);
+ 
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -1713,40 +1713,54 @@
+  **/
+ 
+ /*@
++ requires (context!=\null) ==> \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires (context!=\null) ==> (context->settings.transportProtocol==1 || context->settings.transportProtocol==2 ==> \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires (context!=\null) ==> (context->settings.transportProtocol==2 ==> \valid_read(&context->tlsContext) && \initialized(&context->tlsContext) && context->tlsContext==\null);
++ requires (context!=\null) ==> \valid(&context->state);
++ terminates \true;
++ exits \false;
++ behavior null_context:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior closing:
++ assumes context!=\null;
++ assigns \result \from indirect:context;
++ assigns context->state \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures context->state==0 && \initialized(&context->state);
++ complete behaviors;
++ disjoint behaviors;
++*/
++error_t mqttClientClose(MqttClientContext *context)
++{
++   //Make sure the MQTT client context is valid
++   if(context == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Close connection
++   mqttClientCloseConnection(context);
++   //Update MQTT client state
++   mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
++
++   //Successful processing
++   return NO_ERROR;
++}
++
++
++/**
++ * @brief Release MQTT client context
++ * @param[in] context Pointer to the MQTT client context
++ **/
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t mqttClientClose(MqttClientContext *context)
+-{
+-   //Make sure the MQTT client context is valid
+-   if(context == NULL)
+-   {
+-      return ERROR_INVALID_PARAMETER;
+-   }
+-
+-   //Close connection
+-   mqttClientCloseConnection(context);
+-   //Update MQTT client state
+-   mqttClientChangeState(context, MQTT_CLIENT_STATE_DISCONNECTED);
+-
+-   //Successful processing
+-   return NO_ERROR;
+-}
+-
+-
+-/**
+- * @brief Release MQTT client context
+- * @param[in] context Pointer to the MQTT client context
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void mqttClientDeinit(MqttClientContext *context)
+ {
+    //Make sure the MQTT client context is valid

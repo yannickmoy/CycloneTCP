@@ -1,0 +1,134 @@
+--- a/mqtt/mqtt_client_transport.h
++++ b/mqtt/mqtt_client_transport.h
+@@ -100,12 +100,6 @@
+ */
+ error_t mqttClientWaitForData(MqttClientContext *context, systime_t timeout);
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientSaveSession(MqttClientContext *context);
+ 
+ //C++ guard
+--- a/mqtt/mqtt_client_transport.c
++++ b/mqtt/mqtt_client_transport.c
+@@ -772,12 +772,6 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ error_t mqttClientSaveSession(MqttClientContext *context)
+ {
+    error_t error;
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -41,14 +41,6 @@
+ #endif
+ 
+ //MQTT client related functions
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState);
+ 
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -49,14 +49,6 @@
+  * @param[in] newState New state to switch to
+  **/
+ 
+-/*@
+-   requires \valid(context);
+-   terminates \true;
+-   exits \false;
+-   assigns context->state \from newState, indirect: context;
+-   ensures \initialized(&context->state);
+-   ensures context->state == newState;
+-*/
+ void mqttClientChangeState(MqttClientContext *context,
+    MqttClientState newState)
+ {
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -592,10 +592,19 @@
+    NetInterface *interface);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires serverIpAddr!=\null;
++ requires \valid(&context->state) && \initialized(&context->state);
++ requires context->state==9;
++ requires \valid(&context->packetType);
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires context->settings.transportProtocol!=2;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ assigns context->state,context->packetType \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ ensures \result==NO_ERROR;
++ ensures context->state==3 && \initialized(&context->state);
++ ensures context->packetType==MQTT_PACKET_TYPE_INVALID && \initialized(&context->packetType);
+ */
+ error_t mqttClientConnect(MqttClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession);
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -706,10 +706,19 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires serverIpAddr!=\null;
++ requires \valid(&context->state) && \initialized(&context->state);
++ requires context->state==9;
++ requires \valid(&context->packetType);
++ requires \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ requires context->settings.transportProtocol!=2;
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ assigns context->state,context->packetType \from indirect:context,indirect:serverIpAddr,indirect:context->state,indirect:context->settings.transportProtocol;
++ ensures \result==NO_ERROR;
++ ensures context->state==3 && \initialized(&context->state);
++ ensures context->packetType==MQTT_PACKET_TYPE_INVALID && \initialized(&context->packetType);
+ */
+ error_t mqttClientConnect(MqttClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession)
+@@ -726,6 +735,17 @@
+    error = NO_ERROR;
+ 
+    //Establish network connection
++   /*@
++ loop invariant \initialized(&context->state);
++ loop invariant context->state==9 || context->state==3;
++ loop invariant \valid(&context->state) && \valid(&context->packetType);
++ loop invariant \valid_read(&context->settings.transportProtocol) && \initialized(&context->settings.transportProtocol);
++ loop invariant context->settings.transportProtocol!=2;
++ loop invariant context->state==3 ==> context->packetType==MQTT_PACKET_TYPE_INVALID && \initialized(&context->packetType);
++ loop invariant \initialized(&error) && error==NO_ERROR;
++ loop assigns error,context->state,context->packetType;
++ loop variant context->state==9?1:0;
++ */
+    while(!error)
+    {
+       //Check current state

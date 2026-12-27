@@ -1,0 +1,35 @@
+# Encoded DNS comparison: functional mismatches and unresolved proof
+
+dnsCompareEncodedName remains unproved. Original-body native checks reproduce unequal results for equivalent compressed names and equal results for differing binary labels. Production C/H, target registry and installed library models are unchanged.
+
+| Candidate | Independent WP | Generated RTE | Combined Eva/WP | Caller requirements | From |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Bounded active byte spans, actual recursion | 157/187 | 48/64 | 10/11 | 90 Valid | Both Valid |
+
+The candidate preserves null, one-past, arbitrary count and depth inputs on inactive paths. Active paths require readable initialized bytes after the 12-byte header, positions inside their supplied lengths, and lengths at most SIZE_MAX minus 63. Header bytes may remain uninitialized. The depth limit is four. The loop decreases remaining lengths and recursive calls decrease the remaining depth. Independent termination and recursive-measure goals pass, but thirty obligations remain open, including loop preservation, initialized byte reads, pointer validity, integer bounds, recursive requirements and strncasecmp string requirements. The passing obligations do not establish complete safety while these premises remain unresolved.
+
+The caller uses actual recursion with five Eva recursive unrolls. Ninety external call requirements, six recursive requirements in this context, fifteen positive assertions and both From clauses validate. The one unresolved positive assertion compares A with a: the installed bodyless strncasecmp specification does not supply the needed functional postcondition. The only Invalid or unreachable property is the deliberate final false assertion; one Dead initialization property belongs to an unreachable branch and is not counted as positive evidence. Eva reports 199 Valid, one Unknown, one Invalid and one Dead; combined analysis reports 206 Valid with the same other statuses.
+
+Typed emits packed-header to byte-pointer compatibility warnings and hidden subterm definitions. The library call retains the installed specification and generated default termination/exits warnings. Neither the finite caller nor the independently passing subset is accepted as a general certificate. No alternate memory-model result is substituted.
+
+## Reproduced behavior
+
+Compression pointers may represent an entire name or its trailing labels and refer to a prior occurrence. [RFC 1035 section 4.1.4](https://www.rfc-editor.org/rfc/rfc1035.html#section-4.1.4). Six backward-root comparisons and 762 backward compressed-tail comparisons decode to equal names but return opposite nonzero comparison results in the two directions. For example, an uncompressed root at offset 12 compares unequal to a pointer at offset 20 referring back to a root at offset 12. The implementation compares the zero tag against the compression tag before resolving the pointer.
+
+DNS labels can contain arbitrary binary octets, subject to length restrictions; applications may impose their own additional restrictions. [RFC 2181 section 11](https://www.rfc-editor.org/rfc/rfc2181.html#section-11). Labels encoded as 03 61 00 62 00 and 03 61 00 63 00 compare equal here because strncasecmp stops at the embedded NUL. The independent label decoder compares all label bytes with ASCII case folding and distinguishes them. The original parser accepts both encodings.
+
+The mDNS callers include known-answer suppression and resource-record comparison, with parsing/bounds checks before comparison. This investigation establishes local functional mismatches, not network reachability or remote impact. Future implementation work should resolve compression before comparing termination tags and compare the exact label lengths with explicit ASCII folding. No executable fix was applied.
+
+## Native and control evidence
+
+The final native run executes 2,441,738 calls using original comparator/parser bodies and libc, O1/no-inline, ASan/UBSan, and no replacement helpers. An independent iterative decoder checks label sequences. Coverage includes all 65,536 two-byte prefixes at three lengths, six depths and both directions, 16,129 ordinary ASCII label pairs, 65,536 embedded-NUL pairs, null/one-past guards, aliases and self-cycles. Of the embedded-NUL pairs, 65,228 differ after case folding but compare equal. There are 135,570 decoder/parser-accepted prefix comparisons. The prefix matrix permits forward pointers; its 396 root mismatches are diagnostic parser-accepted inputs, not evidence that every prefix represents a well-formed DNS packet.
+
+The final counter compression_mismatches=1158 comprises 396 prefix-root and 762 backward-tail mismatches. Six additional backward-root mismatches are counted separately (1164 total compression mismatches). The first native run used forward pointers in its tail cases; it is retained as diagnostic evidence and superseded by the backward-pointer run for that claim. No enormous message allocation or network operation occurs.
+
+Five accepted controls cover a false postcondition (0/1), positive loop measures (2/2), a zero loop measure (1/2), positive recursive/loop measures (3/3), and a zero recursive measure (2/3, exact recursive goal open). An initial @variant recursive control selected only loop goals and therefore did not test recursion. Its unexpected success is preserved. The corrected @decreases run selected the recursive goal and two loop dependencies; its checker initially expected only one scheduled goal and failed. A separate read-only audit validates all three exact goals and hashes the complete reports. These failed control attempts are not silently discarded.
+
+Two strict baseline/candidate caller compilations, matching definition/declaration contracts, unchanged executable token/native preprocessing checks, and retained recursion/library-call audits pass. The first two formal attempts accidentally merged an older header contract and are excluded from the intended theorem. The final driver uses quoted-header include priority and confirms that no contract merge occurs. All attempts remain available.
+
+The automatic baseline hit its wall limit. The final profile uses C11 x86_64 little-endian, size_t64/uint32, IPv4/IPv6, no RTOS and the original packed DNS representation. Frozen manifests match. Thirty-one proof-policy and fifteen feature tests pass. The annotation patch adds forty clauses: twelve requires, two each terminates/decreases/exits, four assumes, four assigns, two ensures, two complete and two disjoint behavior clauses, six loop invariants, one loop assigns and one loop variant. C/H contracts are duplicated consistently.
+
+Replay verify_dns_encoded_compare_quoted.py --run out-dns-encoded-compare-baseline --out FRESH; native replay uses verify_dns_encoded_compare_native_backward.py with the same arguments. [Exact goals, hashes and evidence](dns-encoded-compare-results.json); raw directories out-dns-encoded-compare-next and out-dns-encoded-compare-baseline.

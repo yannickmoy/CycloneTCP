@@ -1,0 +1,65 @@
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -761,10 +761,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires message->pos<=message->length && message->length-message->pos<sizeof(MqttSnSubAck);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t mqttSnClientProcessSubAck(MqttSnClientContext *context,
+    const MqttSnMessage *message)
+--- a/mqtt_sn/mqtt_sn_client_message.h
++++ b/mqtt_sn/mqtt_sn_client_message.h
+@@ -156,10 +156,14 @@
+    const MqttSnMessage *message);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(message);
++ requires \initialized(&message->pos) && \initialized(&message->length);
++ requires message->pos<=sizeof(message->buffer);
++ requires message->pos<=message->length && message->length-message->pos<sizeof(MqttSnSubAck);
++ terminates \true;
++ exits \false;
++ assigns \result \from indirect:message,indirect:message->pos,indirect:message->length;
++ ensures \result==ERROR_INVALID_LENGTH;
+ */
+ error_t mqttSnClientProcessSubAck(MqttSnClientContext *context,
+    const MqttSnMessage *message);
+--- a/mqtt_sn/mqtt_sn_message.h
++++ b/mqtt_sn/mqtt_sn_message.h
+@@ -517,20 +517,6 @@
+ */
+ error_t mqttSnParsePubComp(const MqttSnMessage *message, uint16_t *msgId);
+ 
+-/*@
+-requires \valid_read(message);
+-   requires \initialized(&message->pos) && \initialized(&message->length);
+-   requires message->pos <= message->length <= MQTT_SN_MAX_MSG_SIZE;
+-   requires \initialized(message->buffer + (message->pos .. message->length-1));
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(flags);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(msgId);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(topicId);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \valid(returnCode);
+-   requires message->length-message->pos >= sizeof(MqttSnSubAck) ==> \separated(message,flags,msgId,topicId,returnCode);
+-   terminates \false;
+-   exits \true;
+-   //Effects remain open; this pass checks RTE and callee requirements.
+-*/
+ error_t mqttSnParseSubAck(const MqttSnMessage *message, MqttSnFlags *flags,
+    uint16_t *msgId, uint16_t *topicId, MqttSnReturnCode *returnCode);
+ 
