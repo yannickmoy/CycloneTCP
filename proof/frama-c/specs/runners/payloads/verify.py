@@ -94,7 +94,10 @@ def check_source(common):
         expected = approved_baseline.expected_dependency_source(ROOT, name)
         if tokens(expected) != tokens(source.read_text(errors='surrogateescape')):
             raise RuntimeError('Executable tokens changed in dependency: ' + name)
-    changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h', ':(exclude)proof/**'], cwd=ROOT)
+    # Fix records contain historical source copies and regression fixtures;
+    # they are not production files from the pinned upstream tree.
+    changed = output(['git', 'diff', '--name-only', BASE, '--', '*.c', '*.h',
+                      ':(exclude)proof/**', ':(exclude)fixes/**'], cwd=ROOT)
     # Further proof batches may annotate other production files. Every changed
     # C/header file must still have exactly the upstream tokens plus the pinned, authorized fixes.
     checked = {'http/http_common.c', 'http/http_common.h'} | set(changed.splitlines())

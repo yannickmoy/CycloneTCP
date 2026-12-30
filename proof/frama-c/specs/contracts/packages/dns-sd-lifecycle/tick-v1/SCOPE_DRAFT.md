@@ -1,0 +1,11 @@
+# Tick candidate scope, before assessment
+
+The primary interface guards only the actual unconditional prefix: nonNULL context interface/count reads, the first list-pointer read when count is positive, and the actual volatile-clock helper's initialization requirement. A NULL interface pointee is allowed when unused. These requirements intentionally do not claim a sufficient general active-path safety domain.
+
+The overlapping quiet behavior is explicitly narrower: each visited slot has only the required name/state fields readable and initialized, and is inactive, in an unhandled state (including WAITING), INIT with running==0, or IDLE with conflict==0. The mutable count/list and later-slot fields are not imposed as global whole-array initialization requirements: a real callback can truncate or redirect the traversal before later reads. A field-validity versus object-pointer-formation issue may remain; no full-object initialization bridge is added.
+
+Quiet/empty/NULL scopes promise no writes and ordinary termination, subject to proving their actual clock/helper, loop and pointer obligations. Nonempty active paths retain unbounded effects and conditional termination; no callback, lifetime, state/clock equality, successful send or network-delivery assumption is introduced. There is deliberately no postcondition that overwrites a callback's actual result with a requested state. Active-path field/write/call requirements remain explicit unresolved obligations until actual checks justify them.
+
+The exact prior osGetSystemTime and empty no-RTOS mutex candidate text is reused with fresh independent checks; no prior result is accepted or imported. osGetSystemTime has only initialized-read and result dependency clauses, not equality to another sample. All other helper C/H and loops remain original. Actual netTick is an ordinary caller diagnostic, with other enabled protocol callees and callbacks retained as limitations. Missing specifications and source-selection boundaries must be reported, not filled by successful providers.
+
+Both full independent WP and actual-body Eva/From→WP are planned, plus selected quiet/early projections, checked negative controls and broad finite native state/callback cases. Old diagnostic and other lifecycle packages remain historical. No substantive proof/native program for this candidate has run yet.

@@ -1,0 +1,22 @@
+function slaacDeinit:
+  contract:
+    requires containing_context: context == \null || \valid(context);
+    requires reached_net: context != \null ==> \initialized(&context->netContext) && \valid_read(context->netContext);
+    requires reached_interface: context != \null ==> \initialized(&context->interface);
+    requires attachment_storage: context != \null ==> \valid(&context->interface->slaacContext);
+    requires detach_alias: context != \null ==> \separated(context, &context->interface->slaacContext);
+    terminates \true;
+    exits \false;
+    behavior absent:
+     assumes context == \null;
+     assigns \nothing;
+    behavior present:
+     assumes context != \null;
+     assigns *context, context->interface->slaacContext \from indirect:context, indirect:context->netContext, indirect:context->interface;
+     ensures detached: \at(context->interface,Pre)->slaacContext == \null;
+     ensures zero_pointers: context->netContext == \null && context->interface == \null;
+     ensures zero_flags: context->manualDnsConfig == 0 && context->running == 0 && context->configUpdated == 0;
+     ensures zero_callbacks: context->linkChangeEvent == \null && context->parseRouterAdvCallback == \null;
+     ensures init_fields: \initialized(&context->netContext) && \initialized(&context->interface) && \initialized(&context->manualDnsConfig) && \initialized(&context->running) && \initialized(&context->configUpdated) && \initialized(&context->linkChangeEvent) && \initialized(&context->parseRouterAdvCallback);
+    complete behaviors;
+    disjoint behaviors;

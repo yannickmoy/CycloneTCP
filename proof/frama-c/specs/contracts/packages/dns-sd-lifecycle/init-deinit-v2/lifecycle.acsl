@@ -1,0 +1,104 @@
+function dnsSdResponderInit:
+  contract:
+    requires interface_readable: (context != \null && settings != \null) ==> (\valid_read(&settings->interface));
+    requires interface_initialized: (context != \null && settings != \null) ==> (\initialized(&settings->interface));
+    requires services_readable: (context != \null && settings != \null && settings->interface != \null) ==> (\valid_read(&settings->services));
+    requires services_initialized: (context != \null && settings != \null && settings->interface != \null) ==> (\initialized(&settings->services));
+    requires count_readable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null) ==> (\valid_read(&settings->numServices));
+    requires count_initialized: (context != \null && settings != \null && settings->interface != \null && settings->services != \null) ==> (\initialized(&settings->numServices));
+    requires context_writable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid(context));
+    requires service_array_writable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid(settings->services + (0 .. settings->numServices - 1)));
+    requires numAnnouncements_readable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid_read(&settings->numAnnouncements));
+    requires numAnnouncements_initialized: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\initialized(&settings->numAnnouncements));
+    requires ttl_readable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid_read(&settings->ttl));
+    requires ttl_initialized: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\initialized(&settings->ttl));
+    requires stateChangeEvent_readable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid_read(&settings->stateChangeEvent));
+    requires stateChangeEvent_initialized: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\initialized(&settings->stateChangeEvent));
+    requires network_pointer_readable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid_read(&settings->interface->netContext));
+    requires network_pointer_initialized: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\initialized(&settings->interface->netContext));
+    requires network_helper_domain: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid_read(settings->interface->netContext));
+    requires attachment_writable: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\valid(&settings->interface->dnsSdResponderContext));
+    requires context_separated_interface: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->interface));
+    requires context_separated_numServices: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->numServices));
+    requires context_separated_services: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->services));
+    requires context_separated_numAnnouncements: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->numAnnouncements));
+    requires context_separated_ttl: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->ttl));
+    requires context_separated_stateChangeEvent: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->stateChangeEvent));
+    requires context_separated_network_pointer: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->interface->netContext));
+    requires context_separated_services: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, settings->services + (0 .. settings->numServices - 1)));
+    requires context_separated_attachment: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(context, &settings->interface->dnsSdResponderContext));
+    requires services_separated_attachment: (context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0) ==> (\separated(settings->services + (0 .. settings->numServices - 1), &settings->interface->dnsSdResponderContext));
+    terminates \true;
+    exits \false;
+    ensures status_set: \result == NO_ERROR || \result == ERROR_INVALID_PARAMETER;
+    behavior null_args:
+      assumes context == \null || settings == \null;
+      assigns \nothing;
+      ensures rejected: \result == ERROR_INVALID_PARAMETER;
+    behavior null_interface:
+      assumes context != \null && settings != \null && settings->interface == \null;
+      assigns \nothing;
+      ensures rejected: \result == ERROR_INVALID_PARAMETER;
+    behavior null_services:
+      assumes context != \null && settings != \null && settings->interface != \null && settings->services == \null;
+      assigns \nothing;
+      ensures rejected: \result == ERROR_INVALID_PARAMETER;
+    behavior zero_count:
+      assumes context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices == 0;
+      assigns \nothing;
+      ensures rejected: \result == ERROR_INVALID_PARAMETER;
+    behavior initialized:
+      assumes context != \null && settings != \null && settings->interface != \null && settings->services != \null && settings->numServices > 0;
+      assigns *context \from settings->interface, settings->numServices, settings->services, settings->numAnnouncements, settings->ttl, settings->stateChangeEvent, settings->interface->netContext, indirect: context, settings, indirect: settings, indirect: settings->interface, indirect: settings->services, indirect: settings->numServices;
+      assigns settings->services[0 .. settings->numServices - 1] \from context, indirect: context, settings, settings->services, settings->numServices, settings->interface, indirect: settings, indirect: settings->interface, indirect: settings->services, indirect: settings->numServices;
+      assigns settings->interface->dnsSdResponderContext \from context, indirect: context, settings, settings->interface, settings->services, settings->numServices, indirect: settings, indirect: settings->interface, indirect: settings->services, indirect: settings->numServices;
+      ensures success: \result == NO_ERROR;
+      ensures context_initialized: \initialized(context);
+      ensures copied_interface: context->interface == \old(settings->interface);
+      ensures copied_numServices: context->numServices == \old(settings->numServices);
+      ensures copied_services: context->services == \old(settings->services);
+      ensures copied_numAnnouncements: context->numAnnouncements == \old(settings->numAnnouncements);
+      ensures copied_ttl: context->ttl == \old(settings->ttl);
+      ensures copied_stateChangeEvent: context->stateChangeEvent == \old(settings->stateChangeEvent);
+      ensures copied_network: context->netContext == \old(settings->interface->netContext);
+      ensures suspended: context->running == 0;
+      ensures attached: \old(settings->interface)->dnsSdResponderContext == context;
+      ensures service_initialization: \forall integer j; 0 <= j < \old(settings->numServices) ==> \initialized(&\old(settings->services)[j]);
+      ensures service_backpointers: \forall integer j; 0 <= j < \old(settings->numServices) ==> \old(settings->services)[j].context == context;
+      ensures service_states: \forall integer j; 0 <= j < \old(settings->numServices) ==> \old(settings->services)[j].state == MDNS_STATE_INIT;
+      ensures empty_names: \forall integer j; 0 <= j < \old(settings->numServices) ==> (\old(settings->services)[j].instanceName[0] == 0 && \old(settings->services)[j].serviceName[0] == 0);
+      ensures empty_metadata: \forall integer j; 0 <= j < \old(settings->numServices) ==> \old(settings->services)[j].metadataLen == 0;
+    complete behaviors null_args, null_interface, null_services, zero_count, initialized;
+    disjoint behaviors null_args, null_interface, null_services, zero_count, initialized;
+function dnsSdResponderDeinit:
+  contract:
+    requires context_writable: context != \null ==> \valid(context);
+    requires network_initialized: context != \null ==> \initialized(&context->netContext);
+    requires interface_initialized: context != \null ==> \initialized(&context->interface);
+    requires network_helper_domain: context != \null ==> \valid_read(context->netContext);
+    requires attachment_writable: context != \null ==> \valid(&context->interface->dnsSdResponderContext);
+    requires detach_does_not_clobber_context: context != \null ==> \separated(context, &context->interface->dnsSdResponderContext);
+    terminates \true;
+    exits \false;
+    behavior absent:
+      assumes context == \null;
+      assigns \nothing;
+    behavior cleared:
+      assumes context != \null;
+      assigns ((unsigned char *)context)[0 .. sizeof(*context)-1] \from indirect: context, context->netContext, context->interface, indirect: context->netContext, indirect: context->interface;
+      assigns context->interface->dnsSdResponderContext \from indirect: context, context->netContext, context->interface, indirect: context->netContext, indirect: context->interface;
+      ensures detached: \old(context->interface)->dnsSdResponderContext == \null;
+      ensures bytes_initialized: \initialized((unsigned char *)context + (0 .. sizeof(*context)-1));
+      ensures zero_bytes: \forall integer k; 0 <= k < sizeof(*context) ==> ((unsigned char *)context)[k] == 0;
+    complete behaviors absent, cleared;
+    disjoint behaviors absent, cleared;
+function osAcquireMutex:
+  contract:
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+function osReleaseMutex:
+  contract:
+    terminates \true;
+    exits \false;
+    assigns \nothing;

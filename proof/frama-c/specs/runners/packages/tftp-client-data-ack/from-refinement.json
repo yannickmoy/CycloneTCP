@@ -1,0 +1,41 @@
+{
+  "state": "prepared after closed initial phases",
+  "target_contract_change": false,
+  "callee": "socketSendTo",
+  "current_clause": "behavior absent_count: assigns *written \\from \\nothing;",
+  "proposed_clause": "behavior absent_count: assigns *written \\from indirect:written;",
+  "rationale": "The first reached Eva/From obstruction is an unvalidated indirect dependency for this output. Actual code branches on written != NULL and selects *written through that pointer before checking socket. The numeric value is constant zero; explicit indirect pointer dependence widens the dependency set without imposing new inputs or a value/initialization bridge.",
+  "source": "core/socket.c:socketSendTo, initial written != NULL branch",
+  "affected_consumers": [
+    "proofSocketNull",
+    "tftpClientSendDataPacket",
+    "tftpClientSendAckPacket",
+    "other canonical socketSendTo callers pending root integration/invalidation"
+  ],
+  "scope": "Lane-local candidate revision only, not project-wide reuse or independent helper closure. Actual helper translation/prover/model obligations remain, and full active socket requirements remain unfinished.",
+  "validation_plan": "One successor contract revision after initial freezes close. Re-materialize C/H, prove matched import consumption and unchanged bodies, repeat setup diagnostics, fresh final Eva\u2192WP and independent target/helper schedules. Preserve both raw From records and all incomplete attempts.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "producer": {
+    "argv": [
+      "/usr/bin/python3",
+      "../tmp/tftp-client-data-ack-drafts/prepare_from_revision_v2.py"
+    ],
+    "cwd": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP",
+    "sha256": "502616ef453fb9944f48bda9961d015d670ad9379dea1bdaec366e8705dff159",
+    "old_inputs_unchanged": true
+  },
+  "changes": {
+    "socketSendTo.acsl.in": {
+      "before": "b53916327ace0d596581ddee41dcedad49298d0c5553281d23516a40d4f368e6",
+      "after": "479cc9687277887bc9a8a662e62e524aa5f0dc299e8b5b16b4dfefdc065ca7ec",
+      "diff": "--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/contracts/packages/tftp-client-data-ack/socketSendTo.acsl.in\n+++ /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/contracts/packages/tftp-client-data-ack/v2/socketSendTo.acsl.in\n@@ -9,7 +9,7 @@\n   ensures error: \\result == ERROR_INVALID_PARAMETER;\n  behavior absent_count:\n   assumes socket == \\null && written != \\null;\n-  assigns *written \\from \\nothing;\n+  assigns *written \\from indirect:written;\n   assigns \\result \\from indirect:socket, indirect:written;\n   ensures error: \\result == ERROR_INVALID_PARAMETER;\n   ensures zero: *written == 0;\n"
+    }
+  },
+  "initial_seal_sha256": "96a9e49b7de31dd38203472374e4fb8d0f8be40da93f3de0b5d4b374846874c9",
+  "initial_sealed_files": 2026,
+  "target_templates_unchanged": true,
+  "revision": 2,
+  "source_refinement_count": 1
+}

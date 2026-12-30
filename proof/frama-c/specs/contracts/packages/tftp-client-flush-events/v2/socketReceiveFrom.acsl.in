@@ -1,0 +1,19 @@
+function socketReceiveFrom:
+  contract:
+requires count: received != \null ==> \valid(received);
+ terminates socket == \null;
+ exits !\old(socket == \null);
+ behavior absent_no_count:
+  assumes socket == \null && received == \null;
+  assigns \result \from indirect:socket, indirect:received;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior absent_count:
+  assumes socket == \null && received != \null;
+  assigns *received \from indirect:received;
+  assigns \result \from indirect:socket, indirect:received;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+  ensures count_zero: *received == 0;
+ behavior active:
+  assumes socket != \null;
+ complete behaviors;
+ disjoint behaviors;

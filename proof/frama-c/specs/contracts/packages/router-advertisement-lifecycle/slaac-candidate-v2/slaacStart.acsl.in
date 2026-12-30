@@ -1,0 +1,27 @@
+function slaacStart:
+  contract:
+    requires containing_context: context == \null || \valid_read(context);
+    requires reached_net: context != \null ==> \initialized(&context->netContext) && \valid_read(context->netContext);
+    requires reached_interface: context != \null ==> \initialized(&context->interface) && \valid_read(context->interface);
+    requires reached_manual: context != \null ==> \initialized(&context->manualDnsConfig);
+    requires manual_scope: context != \null ==> context->manualDnsConfig != 0;
+    requires reached_link: context != \null ==> \initialized(&context->interface->linkState);
+    requires link_down_scope: context != \null ==> context->interface->linkState == 0;
+    requires reached_lifetimes: \forall integer k; context != \null && 0 <= k < 3 ==> \initialized(&context->interface->ipv6Context.addrList[k].validLifetime);
+    requires guarded_permanent: \forall integer k; context != \null && 0 <= k < 3 && context->interface->ipv6Context.addrList[k].validLifetime > 0 ==> \initialized(&context->interface->ipv6Context.addrList[k].permanent);
+    requires preserve_addresses: \forall integer k; context != \null && 0 <= k < 3 && context->interface->ipv6Context.addrList[k].validLifetime > 0 ==> context->interface->ipv6Context.addrList[k].permanent != 0;
+    requires running_storage: context != \null ==> \valid(&context->running);
+    requires running_alias: context != \null ==> \separated(&context->running, context->interface, context->netContext);
+    terminates \true;
+    exits \false;
+    behavior absent:
+     assumes context == \null;
+     assigns \result \from indirect:context;
+     ensures null_error: \result == ERROR_INVALID_PARAMETER;
+    behavior present:
+     assumes context != \null;
+     assigns \result, context->running \from indirect:context, indirect:context->netContext, indirect:context->interface, indirect:context->manualDnsConfig, indirect:context->interface->linkState, indirect:context->interface->ipv6Context.addrList[0 .. 2].validLifetime, indirect:context->interface->ipv6Context.addrList[0 .. 2].permanent;
+     ensures started: \result == NO_ERROR && context->running == TRUE;
+     ensures initialized_running: \initialized(&context->running);
+    complete behaviors;
+    disjoint behaviors;

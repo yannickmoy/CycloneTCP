@@ -1,0 +1,23 @@
+[
+  {
+    "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/send-goodbye-v1/baseline.py",
+    "before_sha256": "32a1b8b03074df427b2b740dbdabc89877f70f1245fb27a257fda2cd3a918ec8",
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/init-deinit-v1/baseline.py",
+    "after_sha256": "f55ff082d32aef012efa8ecb0b09ab87cec585043abb5c001ff15b3649c559ba",
+    "diff": "--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/send-goodbye-v1/baseline.py\n+++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/init-deinit-v1/baseline.py\n@@ -33,9 +33,9 @@\n     if out.exists() or root == out or root in out.parents or specs == out or specs in out.parents:\n         raise ValueError('Use a fresh external evidence output, outside project/source directories')\n     profile = json.loads((HERE / 'profile.json').read_text())\n-    identity = 'dns_sd/dns_sd_responder_misc.c:' + args.target + ':1'\n-    if identity not in profile['targets']:\n-        raise ValueError('Unprepared target: ' + identity)\n+    identities = ['dns_sd/dns_sd_responder.c:' + target + ':1' for target in args.target]\n+    if len(identities)!=len(set(identities)) or any(identity not in profile['targets'] for identity in identities):\n+        raise ValueError('Unprepared or duplicate target')\n     codebase = root / 'proof/frama-c/codebase'\n     sys.path.insert(0, str(codebase))\n     spec = importlib.util.spec_from_file_location('verify_response_body', codebase / 'verify_response_body.py')\n@@ -45,10 +45,10 @@\n         raise ValueError('Local proof helper resolves a different project root')\n     os.environ['PATH'] = str(root.parent / '.proof-tools/bin') + ':/home/moy/.opam/default/bin:' + os.environ['PATH']\n     out.mkdir(parents=True)\n-    write(out / 'selection.json', [identity])\n-    write(out / 'target-overrides.json', [dict(file='dns_sd/dns_sd_responder_misc.c', name=args.target,\n+    write(out / 'selection.json', identities)\n+    write(out / 'target-overrides.json', [dict(file='dns_sd/dns_sd_responder.c', name=target,\n         model='Typed', strategy='DnsParseSMT', units=['proof/frama-c/codebase/strategies/dns_parse.c'],\n-        model_headers=[], split=False, pruning=True, inline=[], init_const=True, variant_with_terminates=True)])\n+        model_headers=[], split=False, pruning=True, inline=[], init_const=True, variant_with_terminates=True) for target in args.target])\n     command = [sys.executable, '-B', str(codebase / 'verify_codebase.py'), '--all-codebase', '--individual',\n         '--selection-file', str(out / 'selection.json'), '--target-overrides', str(out / 'target-overrides.json'),\n         '--out', str(out / 'run'), '--jobs', '1', '--prover-jobs', '1', '--timeout', '1',\n@@ -97,6 +97,6 @@\n if __name__ == '__main__':\n     parser = argparse.ArgumentParser(description=__doc__)\n     parser.add_argument('--root', type=Path, required=True)\n-    parser.add_argument('--target', required=True)\n+    parser.add_argument('--target', action='append', required=True)\n     parser.add_argument('--out', type=Path, required=True)\n     run(parser.parse_args())\n"
+  },
+  {
+    "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/send-goodbye-v1/capture.py",
+    "before_sha256": "1fcaf9fdb716e272e0ff2b131defc2b9df01ed2ff804047668fb3eb5fa060367",
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/init-deinit-v1/capture.py",
+    "after_sha256": "1fcaf9fdb716e272e0ff2b131defc2b9df01ed2ff804047668fb3eb5fa060367",
+    "diff": ""
+  },
+  {
+    "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/send-goodbye-v1/full_runtime_capture02.py",
+    "before_sha256": "7c590628aa72e917e53745a31693fdd4c9caf50a2a4acf25acc2b4f0d6c73963",
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/init-deinit-v1/full_runtime_capture02.py",
+    "after_sha256": "7c590628aa72e917e53745a31693fdd4c9caf50a2a4acf25acc2b4f0d6c73963",
+    "diff": ""
+  }
+]

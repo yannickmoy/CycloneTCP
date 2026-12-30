@@ -1,0 +1,46 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v2/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v3/read_reports.py
+@@ -17,7 +17,7 @@
+ HELPERS=['osGetSystemTime','ipv6GetLinkLocalAddrState']
+ WRAPPERS=['proofClock','proofGetter','proofTick','proofLink','proofOrdinaryTick','proofNegative','proofFalseClock','proofFalseGetter','proofFalseTick','proofFalseLink','proofFalseSeparation']
+ def read_stage(d,wrapper):
+- s={'name':d.name,'wrapper_exit':wrapper['exit'],'reports':{},'warnings':[]}
++ s={'name':d.name,'wrapper_exit':wrapper['exit'],'reports':{},'warnings':[],'wp_requested':'-wp' in wrapper['argv']}
+  status=d/'analysis.status.json';s['analysis_status']=json.loads(status.read_text()) if status.exists() else None
+  log=d/'analysis.log';s['analysis_log_sha256']=sha(log) if log.exists() else None
+  if log.exists():
+@@ -44,7 +44,7 @@
+    for stem in ['inputs','analysis-inputs']:
+     assert json.loads((d/(stem+'-before.json')).read_text())==json.loads((d/(stem+'-after.json')).read_text()),(d,stem)
+   s['wp']={'classification':'completed_nonempty' if complete else ('empty_not_certificate' if not goals else 'diagnostic_partial'),'passed':sum(g['passed'] for g in goals),'total':len(goals),'keys':full,'open':[g for g in goals if not g['passed']],'scheduled':scheduled}
+- else:s['wp']={'classification':'missing_export','total':None,'passed':None,'keys':[],'open':[]}
++ else:s['wp']={'classification':'missing_export' if s['wp_requested'] else 'not_requested','total':None,'passed':None,'keys':[],'open':[]}
+  for name in ['eva-properties.csv','properties.csv']:
+   p=d/name
+   if not p.exists():continue
+@@ -57,7 +57,7 @@
+  p=argparse.ArgumentParser();p.add_argument('--evidence',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();e=a.evidence.resolve();out=a.out.resolve();assert not out.exists() and 'specs' not in out.parts;out.mkdir()
+  result={'reviewed':False,'accepted':False,'certified':False,'primary_targets':TARGETS,'support_helpers':HELPERS,'phases':{},'freezes':{},'controls':[]}
+  for phase in ['assess1','final1','final2','controls1','callers1']:
+-  statuses=json.loads((e/phase/'stages.json').read_text());result['phases'][phase]=[read_stage(e/phase/s['name'],s) for s in statuses]
++  statuses=json.loads((e/phase/'stages.json').read_text());assert len(statuses)=={'assess1':8,'final1':8,'final2':8,'controls1':17,'callers1':5}[phase];assert len({x['name'] for x in statuses})==len(statuses);result['phases'][phase]=[read_stage(e/phase/s['name'],s) for s in statuses]
+  # Read every completed capture, retaining setup failures separately.
+  for f in sorted(e.glob('*-full/freeze.json')):
+   freeze=json.loads(f.read_text());assert freeze['unchanged'],f
+@@ -77,7 +77,7 @@
+    result['controls'].append({'phase':'controls1','name':name,'effective':effective,'intended_rows':bad,'first_alarm':first,'own_final_state_header_present':state_match is not None,'own_final_state_block':state_block,'nonbottom_target_exit':target_states,'qualification':'Reached early/finite wrapper false post only; inspect final state block and native witness, no stronger-domain consistency claim'})
+   else:
+    result['controls'].append({'phase':'controls1','name':name,'effective':False,'classification':'separate constructed ordinary-domain or separation diagnostic','selected_rows':rows,'first_alarm':first})
+- native=e/'native1';identity=json.loads((native/'native-identity.json').read_text());stages=json.loads((native/'stages.json').read_text());assert len(stages)==56,(len(stages),'native stages');positives={'tick':'TICK restricted=14\n','link':'LINK restricted=33\n','ordinary':'TICK outside_candidate_not_expired=1\n','helpers':'HELPERS getter=5 clock=4\n'};aborts={'direct-send':'EXCLUDED_SEND','direct-range':'EXCLUDED_RANGE','expired-send':'EXCLUDED_SEND','false-tick':'FALSE_TICK','false-link':'FALSE_LINK','false-getter':'FALSE_GETTER','false-clock':'FALSE_CLOCK'}
++ native=e/'native1';identity=json.loads((native/'native-identity.json').read_text());stages=json.loads((native/'stages.json').read_text());assert len(stages)==56 and len({x['name'] for x in stages})==56,(len(stages),'native stages');assert len(identity['definitions'])==8;assert sorted(x for group in identity['selection'].values() for x in group)==sorted(TARGETS+HELPERS);positives={'tick':'TICK restricted=14\n','link':'LINK restricted=33\n','ordinary':'TICK outside_candidate_not_expired=1\n','helpers':'HELPERS getter=5 clock=4\n'};aborts={'direct-send':'EXCLUDED_SEND','direct-range':'EXCLUDED_RANGE','expired-send':'EXCLUDED_SEND','false-tick':'FALSE_TICK','false-link':'FALSE_LINK','false-getter':'FALSE_GETTER','false-clock':'FALSE_CLOCK'}
+  for variant in ['original','candidate']:
+   for mode,text in positives.items():
+    d=native/(variant+'-'+mode);assert json.loads((d/'status.json').read_text())['exit']==0;assert (d/'stdout.log').read_text()==text and (d/'stderr.log').read_bytes()==b''
+@@ -87,6 +87,6 @@
+   assert identity['definitions']['original/'+fn]['definition_tokens_sha256']==identity['definitions']['candidate/'+fn]['definition_tokens_sha256']
+  result['native']={'identity':identity,'stages':stages,'source_identity_file_sha256':sha(native/'native-identity.json'),'outputs_independently_checked':True}
+  for phase,rows in result['phases'].items():
+-  result.setdefault('accounting',{})[phase]={'completed_nonempty':sum(x['wp']['classification']=='completed_nonempty' for x in rows),'empty':sum(x['wp']['classification']=='empty_not_certificate' for x in rows),'missing':sum(x['wp']['classification']=='missing_export' for x in rows),'csv_files':sum(len(x['reports']) for x in rows),'no_goal_sum_across_modes_or_profiles':True}
++  result.setdefault('accounting',{})[phase]={'completed_nonempty':sum(x['wp']['classification']=='completed_nonempty' for x in rows),'empty':sum(x['wp']['classification']=='empty_not_certificate' for x in rows),'missing':sum(x['wp']['classification']=='missing_export' for x in rows),'wp_not_requested':sum(x['wp']['classification']=='not_requested' for x in rows),'csv_files':sum(len(x['reports']) for x in rows),'no_goal_sum_across_modes_or_profiles':True}
+  (out/'result.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print(json.dumps(result['accounting'],indent=2))
+ if __name__=='__main__':main()

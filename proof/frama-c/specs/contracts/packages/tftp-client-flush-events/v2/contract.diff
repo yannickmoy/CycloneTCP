@@ -1,0 +1,19 @@
+--- v1/tftpClientFlushFile.acsl.in
++++ v2/tftpClientFlushFile.acsl.in
+@@ -11,10 +11,16 @@
+   assumes context != \null && context->state == TFTP_CLIENT_STATE_COMPLETE;
+   assigns \result \from indirect:context, indirect:context->state;
+   ensures success: \result == NO_ERROR;
++  ensures state_preserved: context->state == \old(context->state);
++  ensures state_storage: \valid_read(&context->state);
++  ensures state_initialized: \initialized(&context->state);
+  behavior rejected:
+   assumes context != \null && context->state != TFTP_CLIENT_STATE_COMPLETE && context->state != TFTP_CLIENT_STATE_DATA && context->state != TFTP_CLIENT_STATE_ACK && context->state != TFTP_CLIENT_STATE_LAST_DATA;
+   assigns \result \from indirect:context, indirect:context->state;
+   ensures error: \result == ERROR_WRITE_FAILED;
++  ensures state_preserved: context->state == \old(context->state);
++  ensures state_storage: \valid_read(&context->state);
++  ensures state_initialized: \initialized(&context->state);
+  behavior active:
+   assumes context != \null && (context->state == TFTP_CLIENT_STATE_DATA || context->state == TFTP_CLIENT_STATE_ACK || context->state == TFTP_CLIENT_STATE_LAST_DATA);
+  complete behaviors;

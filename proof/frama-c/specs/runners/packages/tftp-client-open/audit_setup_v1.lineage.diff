@@ -1,0 +1,33 @@
+--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-finalizers/audit_setup.py
++++ audit_setup_v1.py
+@@ -1,7 +1,7 @@
+ import pathlib,json,hashlib,argparse,re,sys
+ sys.dont_write_bytecode=True
+ from source_span import function_span
+-p=argparse.ArgumentParser();p.add_argument('--assets',required=True,type=pathlib.Path);p.add_argument('--phase',required=True,type=pathlib.Path);p.add_argument('--sdk',required=True,type=pathlib.Path);p.add_argument('--out',required=True,type=pathlib.Path);z=p.parse_args();A=z.assets.resolve();P=z.phase.resolve();S=z.sdk.resolve();O=z.out.resolve();O.mkdir();J=lambda p:json.loads(p.read_text());H=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest();cs=J(P/'commands.json');assert J(P/'status.json')['inputs_unchanged']and J(S/'status.json')['inputs_unchanged'];fail=[c for c in cs if c['exit']!=0 or c['timeout']];(O/'failures.json').write_text(json.dumps(fail,indent=2)+'\n');assert not fail,[(c['name'],c['exit'])for c in fail]
++p=argparse.ArgumentParser();p.add_argument('--assets',required=True,type=pathlib.Path);p.add_argument('--phase',required=True,type=pathlib.Path);p.add_argument('--sdk',required=True,type=pathlib.Path);p.add_argument('--runtime',required=True,type=pathlib.Path);p.add_argument('--out',required=True,type=pathlib.Path);z=p.parse_args();A=z.assets.resolve();P=z.phase.resolve();S=z.sdk.resolve();O=z.out.resolve();O.mkdir();J=lambda p:json.loads(p.read_text());H=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest();T=z.runtime.resolve();assert J(T/'freeze.json')['unchanged'] and J(T/'status.json')['exit']==0;assert J(T/'inputs-before.json')==J(T/'inputs-after.json');runtime_inputs=J(T/'inputs-before.json');assert all(any(k.endswith('/'+plugin+'/core/'+name+'.cmxs') for k in runtime_inputs) for plugin,name in [('frama-c-wp','wp'),('frama-c-eva','eva'),('frama-c-from','from')]);cs=J(P/'commands.json');assert J(P/'status.json')['inputs_unchanged']and J(S/'status.json')['inputs_unchanged'];fail=[c for c in cs if c['exit']!=0 or c['timeout']];(O/'failures.json').write_text(json.dumps(fail,indent=2)+'\n');assert not fail,[(c['name'],c['exit'])for c in fail]
+ sys.path.insert(0,str(pathlib.Path.cwd()/'proof/frama-c/specs/tools'));import import_contracts as ic
+ M=J(A/'source-lineage.json');tok=ic.c_tokens;identities=[]
+ def body(s,f):
+@@ -15,6 +15,15 @@
+   if view=='candidate':
+    orig=P/('original-'+tag+'-whole-pp')/'command.log'
+    for f in functions:assert tok(body(orig.read_text(),f))==tok(body(whole.read_text(),f)),f
++# Preserve native dependency paths and require every consumed file was captured.
++import shlex
++covered=set(J(S/'inputs-before.json'))|set(runtime_inputs)
++deps={}
++for view in ['original','candidate']:
++ text=(P/(view+'-dependencies')/'command.log').read_text().replace('\\\n',' ')
++ words=shlex.split(text);paths=sorted({str(pathlib.Path(x).resolve()) for x in words if not x.endswith(':') and pathlib.Path(x).is_file()})
++ assert paths and all(x in covered for x in paths),[x for x in paths if x not in covered]
++ deps[view]={x:H(x) for x in paths}
+ contracts={}
+ for f,c in M['contracts'].items():
+  sites=[]
+@@ -24,4 +33,4 @@
+   if not m:continue
+   start=s.rfind('/*@',0,m.start());end=s.find('*/',start)+2;assert s[start:end]==c and not s[end:m.start()].strip();sites.append(str(path))
+  assert len(sites)==2,(f,sites);parsed=(P/'candidate-parsed.c').read_text();lo,hi=function_span(parsed,f);pos=sum(map(len,parsed.splitlines(keepends=True)[:lo-1]));start=parsed.rfind('/*@',0,pos);text=parsed[start:pos];assert text.strip().endswith('*/'),f;contracts[f]={'source_sites':sites,'effective_contract':text,'parsed_sha256':H(P/'candidate-parsed.c')}
+-(O/'summary.json').write_text(json.dumps({'body_identities':identities,'contracts':contracts,'commands':len(cs),'profile_sha256':H(P/'profile/command.log'),'reviewed':False,'accepted':False,'certified':False},indent=2)+'\n');print(len(identities),len(contracts))
++(O/'summary.json').write_text(json.dumps({'body_identities':identities,'contracts':contracts,'dependencies':deps,'runtime_capture':str(T),'runtime_input_count':len(runtime_inputs),'commands':len(cs),'profile_sha256':H(P/'profile/command.log'),'reviewed':False,'accepted':False,'certified':False},indent=2)+'\n');print(len(identities),len(contracts))

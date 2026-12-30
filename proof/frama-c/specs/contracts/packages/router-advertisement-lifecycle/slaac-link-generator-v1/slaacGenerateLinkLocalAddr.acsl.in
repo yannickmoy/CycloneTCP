@@ -1,0 +1,17 @@
+function slaacGenerateLinkLocalAddr:
+  contract:
+    requires context_storage: \valid_read(context);
+    requires reached_interface: \initialized(&context->interface);
+    requires interface_storage: \valid_read(context->interface);
+    requires reached_net: \initialized(&context->interface->netContext);
+    requires net_storage: \valid_read(context->interface->netContext);
+    requires reached_count: \initialized(&context->interface->netContext->numInterfaces);
+    requires zero_table_scope: context->interface->netContext->numInterfaces == 0;
+    requires reached_state: \initialized(&context->interface->ipv6Context.addrList[0].state);
+    requires active_scope: context->interface->ipv6Context.addrList[0].state != IPV6_ADDR_STATE_INVALID;
+    requires reached_permanent: \initialized(&context->interface->ipv6Context.addrList[0].permanent);
+    requires permanent_scope: context->interface->ipv6Context.addrList[0].permanent != 0;
+    terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+    ensures success: \result == 0;

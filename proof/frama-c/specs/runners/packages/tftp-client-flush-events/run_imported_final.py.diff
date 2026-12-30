@@ -1,0 +1,17 @@
+--- unexecuted-v1
++++ v2-quiet-final
+@@ -45,11 +45,11 @@
+   wp('false-targets',','.join(M['targets']),'false',prop='false_post')
+   wp('missing','badFlushState,badEventsNull,badEventsUninit,admittedFlushReadonly,admittedEventsSocket',fixture='negative.c')
+   wp('false-quiet','falseFlushError,falseEventsFrame',fixture='negative.c')
+-  if z.phase=='assess-wp':
+-   for f in F:wp(f+'-modular',f,fixture='callers.c')
++  for f in F:
++   if z.phase=='assess-wp' or f.startswith('proofFlush'):wp(f+'-modular',f,fixture='callers.c')
+   for f in M['targets']:wp(f+'-independent',f)
+   for f in F:
+-   if z.phase=='final-wp' and f not in ['proofFlushAckNull','proofEventsFuture']:continue
++   if z.phase=='final-wp' and f not in ['proofFlushComplete','proofFlushRejected','proofFlushAckNull','proofEventsFuture']:continue
+    en=f+'-eva';state=z.eva.resolve()/(en+'.sav');rec=J(z.eva.resolve()/en/'status.json')
+    if state.exists()and rec['exit']==0 and not rec['timeout']:wp(f+'-combined',','.join([f,*scopes[f]]),load=state)
+    else:v.write_json(O/(f+'-combined-skipped.json'),{'eva_status':rec,'qualification':'No successful saved context; nonpositive.'})

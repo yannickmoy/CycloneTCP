@@ -1,0 +1,14 @@
+function ipCompAddr:
+  contract:
+ requires first_length: \valid_read(&ipAddr1->length) && \initialized(&ipAddr1->length);
+ requires second_length: (ipAddr1->length == 0 || ipAddr1->length == sizeof(Ipv4Addr) || ipAddr1->length == sizeof(Ipv6Addr)) ==> \valid_read(&ipAddr2->length) && \initialized(&ipAddr2->length);
+ requires ipv4_fields: ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==> \valid_read(&ipAddr1->ipv4Addr) && \valid_read(&ipAddr2->ipv4Addr) && \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
+ requires ipv6_fields: ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==> \valid_read(ipAddr1->ipv6Addr.b+(0 .. 15)) && \valid_read(ipAddr2->ipv6Addr.b+(0 .. 15)) && \initialized(ipAddr1->ipv6Addr.b+(0 .. 15)) && \initialized(ipAddr2->ipv6Addr.b+(0 .. 15));
+ terminates \true;
+ exits \false;
+ assigns \nothing;
+ ensures unsupported: !(ipAddr1->length == 0 || ipAddr1->length == sizeof(Ipv4Addr) || ipAddr1->length == sizeof(Ipv6Addr)) ==> \result == FALSE;
+ ensures length_mismatch: (ipAddr1->length == 0 || ipAddr1->length == sizeof(Ipv4Addr) || ipAddr1->length == sizeof(Ipv6Addr)) && ipAddr1->length != ipAddr2->length ==> \result == FALSE;
+ ensures zero: ipAddr1->length == 0 && ipAddr2->length == 0 ==> \result == TRUE;
+ ensures ipv4: ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==> (\result != 0 <==> ipAddr1->ipv4Addr == ipAddr2->ipv4Addr);
+ ensures ipv6: ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==> (\result != 0 <==> (\forall integer k; 0 <= k < 16 ==> ipAddr1->ipv6Addr.b[k] == ipAddr2->ipv6Addr.b[k]));

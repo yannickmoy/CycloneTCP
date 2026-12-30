@@ -1,0 +1,37 @@
+--- run_v2.py
++++ run_v3.py
+@@ -1,7 +1,8 @@
+ """Strict combined-current-source native matrix; never writes source/specs."""
+ from pathlib import Path
+ import argparse, os, sys, json, hashlib, subprocess, signal, time, shlex, re, shutil
+-from materialize import tokens, spans
++from materialize_v2 import tokens, spans
++from source_span import function_span
+ HERE=Path(__file__).resolve().parent
+ SHARES=('/opt/frama-c/share/frama-c','/opt/frama-c/share/why3','/home/moy/.opam/default/share/why3')
+ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+@@ -89,14 +90,22 @@
+     dependencies[tag]={str(f):before[str(f)] for f in sorted(actual)};write(O/'dependencies.json',dependencies)
+     execute(tag+'-profile',base+['-E','-dM',str(units[0])])
+     # Token identity under actual preprocessing: compare each active complete body.
+-    ppunit={}
++    ppunit={};span_cache={}
+     for unit in units:
+      ppunit[unit.name]=execute(tag+'-'+unit.stem+'-pp',base+['-E','-P',str(unit)])
+     rows=[e for e in mat['definitions'] if e['group']==g];ppsource={}
+     for src in dict.fromkeys(e['source'] for e in rows):
+      ppsource[src]=execute(tag+'-source-'+Path(src).stem+'-pp',base+['-E','-P',src])
+     for row in rows:
+-     us=ppunit[row['unit']];ss=ppsource[row['source']];un={n:(a,b) for a,b,n in spans(us)};sn={n:(a,b) for a,b,n in spans(ss)};fn=row['function'];active=fn in un
++     us=ppunit[row['unit']];ss=ppsource[row['source']]
++     if row['unit'] not in span_cache:span_cache[row['unit']]={n:(a,b) for a,b,n in spans(us)}
++     if row['source'] not in span_cache:span_cache[row['source']]={n:(a,b) for a,b,n in spans(ss)}
++     un=span_cache[row['unit']];sn=span_cache[row['source']];fn=row['function'];active=fn in un
++     if not active:
++      for source_text in (us,ss):
++       try:function_span(source_text,fn)
++       except AssertionError:pass
++       else:raise AssertionError((tag,fn,'unexpected missing enumeration'))
+      assert active==(fn in sn),(tag,fn,'profile mismatch')
+      if active:
+       a,b=un[fn];c,d=sn[fn];body=us[a:b];hook=row['entry_hook']

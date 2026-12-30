@@ -1,0 +1,11 @@
+--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-open/prepare_import.py
++++ prepare_import.py
+@@ -6,7 +6,7 @@
+ sys.path.insert(0,str(R/'proof/frama-c/specs/tools'));import import_contracts as ic
+ p=argparse.ArgumentParser();p.add_argument('--run',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);z=p.parse_args();A=z.assets.resolve();B=z.run.resolve();O=z.out.resolve();assert not O.exists() and R/'proof/frama-c/specs' not in O.parents;O.mkdir()
+ J=lambda p:json.loads(p.read_text());M=J(A/'source-lineage.json');names=set(M['contracts']);assert len(names)==6
+-prof=B/'tftp__tftp_client.c';base=shlex.split((prof/'tftpClientOpenFile/command.txt').read_text());base=base[:base.index('-then')];strategies=[str((R/x).resolve()) for x in base if x.endswith('.c') and 'strategies.c' in x];base=[x for x in base if not x.endswith('.c')];ci=next(i for i,x in enumerate(base) if x.startswith('-cpp-extra-args='));cpp=base[ci].split('=',1)[1]
++prof=B/'tftp__tftp_client_misc.c';base=shlex.split((prof/'tftpClientSendRrqPacket/command.txt').read_text());base=base[:base.index('-then')];strategies=[str((R/x).resolve()) for x in base if x.endswith('.c') and 'strategies.c' in x];base=[x for x in base if not x.endswith('.c')];ci=next(i for i,x in enumerate(base) if x.startswith('-cpp-extra-args='));cpp=base[ci].split('=',1)[1]
+ def front(view):
+  c=base.copy();c[ci]='-cpp-extra-args='+shlex.join(['-include',str(prof/'config/net_config.h'),'-iquote',str(view),'-I'+str(view),'-I'+str(view/'Common')])+' '+cpp;return c
+ units=lambda view:[str(view/f.replace('.c','-unit.c')) for f in M['units']]

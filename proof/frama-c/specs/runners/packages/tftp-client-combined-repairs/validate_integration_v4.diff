@@ -1,0 +1,11 @@
+--- validate_integration_v3.py
++++ validate_integration_v4.py
+@@ -101,6 +101,8 @@
+     assert ic.c_tokens(''.join(text.splitlines(True)[a-1:b]))==ic.c_tokens(''.join(t.splitlines(True)[c-1:d]))
+     identities.append({'function':function,'view':str(f),'sha256':H(f),'combined_sha256':H(combined),'body_tokens_equal':True})
+ summary['combined_body_identities']=identities
++summary['runtime_capture_qualification']='Legacy runtime-v4 explicitly excludes __pycache__ under project/tool/input roots and enumerates supplied Why3 configs rather than the newer main default-config discovery. The separate complete Python stdlib root includes its caches. These captures do not inherit later main runtime-discovery coverage; -B prevents bytecode writes, not all cache reads.'
++summary['limitations'].append(summary['runtime_capture_qualification'])
+ # Existing successful nm/ldd processes are checked without rerunning them.
+ for directory,names,required in [
+  (T,['original','combined-retry'],['tftpClientOpenFile','socketSendTo','udpSendDatagram','netBufferAlloc','memPoolAlloc','tftpClientProcessEvents','tftpClientRetransmitPacket']),

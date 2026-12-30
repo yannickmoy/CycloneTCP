@@ -1,0 +1,1704 @@
+#define TRACE_LEVEL DHCPV6_TRACE_LEVEL
+#include "core/net.h"
+#include "core/socket.h"
+#include "core/socket_misc.h"
+#include "core/raw_socket.h"
+#include "core/net_misc.h"
+#include "core/udp.h"
+#include "core/tcp.h"
+#include "core/tcp_misc.h"
+#include "ipv4/ipv4_multicast.h"
+#include "ipv4/ipv4_misc.h"
+#include "ipv6/ipv6_multicast.h"
+#include "ipv6/ipv6_misc.h"
+#include "dhcpv6/dhcpv6_relay.h"
+#include "dhcpv6/dhcpv6_relay_misc.h"
+#include "dhcpv6/dhcpv6_common.h"
+#include "debug.h"
+const IpAddr IP_ADDR_ANY = {0};
+const IpAddr IP_ADDR_UNSPECIFIED = {0};
+const Ipv6Addr DHCPV6_ALL_RELAY_AGENTS_AND_SERVERS_ADDR =
+   IPV6_ADDR(0xFF02, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0001, 0x0002);
+const Ipv6Addr DHCPV6_ALL_SERVERS_ADDR =
+   IPV6_ADDR(0xFF05, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0001, 0x0003);
+const Ipv6Addr IPV6_UNSPECIFIED_ADDR =
+   IPV6_ADDR(0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000);
+volatile systime_t systemTicks = 0;
+const OsTaskParameters OS_TASK_DEFAULT_PARAMS =
+{
+   0, //Size of the stack
+   0  //Task priority
+};
+
+#include "private-contracts.h"
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6RelayOpenClientSocket(Dhcpv6RelayContext *context, uint_t index)
+{
+   error_t error;
+
+   //Open a UDP socket
+   context->clientSockets[index] = socketOpenEx(context->netContext,
+      SOCKET_TYPE_DGRAM, SOCKET_IP_PROTO_UDP);
+
+   //Valid socket handle?
+   if(context->clientSockets[index] != NULL)
+   {
+      //Explicitly associate the socket with the relevant interface
+      error = socketBindToInterface(context->clientSockets[index],
+         context->clientInterfaces[index]);
+
+      //Check status code
+      if(!error)
+      {
+         //Relay agents listen for DHCPv6 messages on UDP port 547
+         error = socketBind(context->clientSockets[index], &IP_ADDR_ANY,
+            DHCPV6_SERVER_PORT);
+      }
+
+      //Check status code
+      if(!error)
+      {
+         IpAddr multicastAddr;
+
+         //The All_DHCP_Relay_Agents_and_Servers address (ff02::1:2) is a
+         //link-scoped multicast address used by a client to communicate
+         //with neighboring relay agents and servers
+         multicastAddr.length = sizeof(Ipv6Addr);
+         multicastAddr.ipv6Addr = DHCPV6_ALL_RELAY_AGENTS_AND_SERVERS_ADDR;
+
+         //All servers and relay agents are members of this multicast group
+         //(refer to RFC 8415, section 7.1)
+         error = socketJoinMulticastGroup(context->clientSockets[index],
+            &multicastAddr);
+      }
+   }
+   else
+   {
+      //Report an error
+      error = ERROR_OPEN_FAILED;
+   }
+
+   //Return status code
+   return error;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6RelayOpenServerSocket(Dhcpv6RelayContext *context)
+{
+   error_t error;
+
+   //Open a UDP socket
+   context->serverSocket = socketOpenEx(context->netContext, SOCKET_TYPE_DGRAM,
+      SOCKET_IP_PROTO_UDP);
+
+   //Valid socket handle?
+   if(context->serverSocket != NULL)
+   {
+      //Explicitly associate the socket with the relevant interface
+      error = socketBindToInterface(context->serverSocket,
+         context->serverInterface);
+
+      //Check status code
+      if(!error)
+      {
+         //Relay agents listen for DHCPv6 messages on UDP port 547
+         error = socketBind(context->serverSocket, &IP_ADDR_ANY,
+            DHCPV6_SERVER_PORT);
+      }
+
+      //Check status code
+      if(!error)
+      {
+         //Only accept datagrams with source port number 547
+         error = socketConnect(context->serverSocket, &IP_ADDR_ANY,
+            DHCPV6_SERVER_PORT);
+      }
+
+      //Check status code
+      if(!error)
+      {
+         IpAddr multicastAddr;
+
+         //The All_DHCP_Relay_Agents_and_Servers address (ff02::1:2) is a
+         //link-scoped multicast address used by a client to communicate
+         //with neighboring relay agents and servers
+         multicastAddr.length = sizeof(Ipv6Addr);
+         multicastAddr.ipv6Addr = DHCPV6_ALL_RELAY_AGENTS_AND_SERVERS_ADDR;
+
+         //All servers and relay agents are members of this multicast group
+         //(refer to RFC 8415, section 7.1)
+         error = socketJoinMulticastGroup(context->serverSocket,
+            &multicastAddr);
+      }
+
+      //Check status code
+      if(!error)
+      {
+         //If the relay agent relays messages to the All_DHCP_Servers address
+         //or other multicast addresses, it sets the Hop Limit field to 8
+         //(refer to RFC 8415, section 19)
+         error = socketSetTtl(context->serverSocket,
+            DHCPV6_RELAY_HOP_COUNT_LIMIT);
+      }
+   }
+   else
+   {
+      //Report an error
+      error = ERROR_OPEN_FAILED;
+   }
+
+   //Return status code
+   return error;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6RelayStart(Dhcpv6RelayContext *context)
+{
+   error_t error;
+   uint_t i;
+
+   //Make sure the DHCPv6 relay agent context is valid
+   if(context == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Debug message
+   TRACE_INFO("Starting DHCPv6 relay agent...\r\n");
+
+   //Make sure the DHCPv6 relay agent is not already running
+   if(context->running)
+   {
+      return ERROR_ALREADY_RUNNING;
+   }
+
+   //Start of exception handling block
+   do
+   {
+      //Open the socket that carries traffic towards the DHCPv6 server
+      error = dhcpv6RelayOpenServerSocket(context);
+      //Any error to report?
+      if(error)
+      {
+         break;
+      }
+
+      //Open the sockets that carry traffic towards the DHCPv6 clients
+      for(i = 0; i < context->numClientInterfaces && !error; i++)
+      {
+         error = dhcpv6RelayOpenClientSocket(context, i);
+      }
+
+      //Propagate exception if necessary
+      if(error)
+      {
+         break;
+      }
+
+      //Start the DHCPv6 relay agent
+      context->stop = FALSE;
+      context->running = TRUE;
+
+      //Create a task
+      context->taskId = osCreateTask("DHCPv6 Relay",
+         (OsTaskCode) dhcpv6RelayTask, context, &context->taskParams);
+
+      //Failed to create task?
+      if(context->taskId == OS_INVALID_TASK_ID)
+      {
+         error = ERROR_OUT_OF_RESOURCES;
+         break;
+      }
+
+      //End of exception handling block
+   } while(0);
+
+   //Any error to report?
+   if(error)
+   {
+      //Clean up side effects
+      context->running = FALSE;
+
+      //Close the socket associated with the network-facing interface
+      socketClose(context->serverSocket);
+      context->serverSocket = NULL;
+
+      //Close the socket associated with client-facing interfaces
+      for(i = 0; i < context->numClientInterfaces; i++)
+      {
+         socketClose(context->clientSockets[i]);
+         context->clientSockets[i] = NULL;
+      }
+   }
+
+   //Return status code
+   return error;
+}
+/*@
+   requires writable_settings: \valid(settings);
+   requires representable_count: DHCPV6_RELAY_MAX_CLIENT_INTERFACES <= UINT_MAX;
+   terminates \true;
+   exits \false;
+   assigns settings->task \from OS_TASK_DEFAULT_PARAMS,indirect:settings;
+   assigns settings->serverInterface,settings->numClientInterfaces,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1] \from indirect:settings;
+   assigns settings->serverIpAddr \from DHCPV6_ALL_SERVERS_ADDR,indirect:settings;
+   ensures settings->task.stackSize==DHCPV6_RELAY_STACK_SIZE;
+   ensures settings->task.priority==DHCPV6_RELAY_PRIORITY;
+   ensures \initialized(&settings->task.stackSize) && \initialized(&settings->task.priority);
+   ensures settings->serverInterface==\null;
+   ensures \initialized(&settings->serverInterface);
+   ensures settings->numClientInterfaces==0;
+   ensures \initialized(&settings->numClientInterfaces);
+   ensures \forall integer k; 0 <= k < DHCPV6_RELAY_MAX_CLIENT_INTERFACES ==> settings->clientInterfaces[k]==\null;
+   ensures \initialized(&settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1]);
+   ensures settings->serverIpAddr==DHCPV6_ALL_SERVERS_ADDR;
+   ensures \initialized(&settings->serverIpAddr);
+*/
+void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
+{
+   uint_t i;
+
+   //Default task parameters
+   settings->task = OS_TASK_DEFAULT_PARAMS;
+   settings->task.stackSize = DHCPV6_RELAY_STACK_SIZE;
+   settings->task.priority = DHCPV6_RELAY_PRIORITY;
+
+   //Network-facing interface
+   settings->serverInterface = NULL;
+
+   //Number of client-facing interfaces
+   settings->numClientInterfaces = 0;
+
+   //Client-facing interfaces
+   /*@
+      loop invariant bounds: 0 <= i <= DHCPV6_RELAY_MAX_CLIENT_INTERFACES;
+      loop invariant null_prefix: \forall integer k; 0 <= k < i ==> settings->clientInterfaces[k]==\null;
+      loop invariant initialized_prefix: \initialized(&settings->clientInterfaces[0 .. i - 1]);
+      loop assigns i,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1];
+      loop variant DHCPV6_RELAY_MAX_CLIENT_INTERFACES-i;
+   */
+   for(i = 0; i < DHCPV6_RELAY_MAX_CLIENT_INTERFACES; i++)
+   {
+      settings->clientInterfaces[i] = NULL;
+   }
+
+   //If the relay agent has not been explicitly configured, it must use the
+   //All_DHCP_Servers multicast address as the default (refer to RFC 8415,
+   //section 19)
+   settings->serverIpAddr = DHCPV6_ALL_SERVERS_ADDR;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6RelayInit(Dhcpv6RelayContext *context,
+   const Dhcpv6RelaySettings *settings)
+{
+   error_t error;
+   uint_t i;
+
+   //Debug message
+   TRACE_INFO("Initializing DHCPv6 relay agent...\r\n");
+
+   //Ensure the parameters are valid
+   if(context == NULL || settings == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Invalid network-facing interface?
+   if(settings->serverInterface == NULL)
+   {
+      return ERROR_INVALID_INTERFACE;
+   }
+
+   //Invalid number of client-facing interfaces
+   if(settings->numClientInterfaces < 1 ||
+      settings->numClientInterfaces > DHCPV6_RELAY_MAX_CLIENT_INTERFACES)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Loop through the client-facing interfaces
+   for(i = 0; i < settings->numClientInterfaces; i++)
+   {
+      //Invalid client-facing interface?
+      if(settings->clientInterfaces[i] == NULL)
+      {
+         return ERROR_INVALID_INTERFACE;
+      }
+   }
+
+   //Check the address to be used when forwarding messages to the server
+   if(ipv6CompAddr(&settings->serverIpAddr, &IPV6_UNSPECIFIED_ADDR))
+   {
+      return ERROR_INVALID_ADDRESS;
+   }
+
+   //Initialize status code
+   error = NO_ERROR;
+
+   //Clear the DHCPv6 relay agent context
+   osMemset(context, 0, sizeof(Dhcpv6RelayContext));
+
+   //Initialize task parameters
+   context->taskParams = settings->task;
+   context->taskId = OS_INVALID_TASK_ID;
+
+   //Attach TCP/IP stack context
+   context->netContext = settings->serverInterface->netContext;
+
+   //Save user settings
+   context->serverInterface = settings->serverInterface;
+   context->numClientInterfaces = settings->numClientInterfaces;
+   context->serverIpAddr = settings->serverIpAddr;
+
+   //Save client-facing interfaces
+   for(i = 0; i < context->numClientInterfaces; i++)
+   {
+      context->clientInterfaces[i] = settings->clientInterfaces[i];
+   }
+
+   //Create an event object to poll the state of sockets
+   if(!osCreateEvent(&context->event))
+   {
+      //Failed to create event
+      error = ERROR_OUT_OF_RESOURCES;
+   }
+
+   //Any error to report?
+   if(error)
+   {
+      //Clean up side effects
+      dhcpv6RelayDeinit(context);
+   }
+
+   //Return status code
+   return error;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6RelayStop(Dhcpv6RelayContext *context)
+{
+   uint_t i;
+
+   //Make sure the DHCPv6 relay agent context is valid
+   if(context == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Debug message
+   TRACE_INFO("Stopping DHCPv6 relay agent...\r\n");
+
+   //Check whether the DHCPv6 relay agent is running
+   if(context->running)
+   {
+#if (NET_RTOS_SUPPORT == ENABLED)
+      //Stop the DHCPv6 relay agent
+      context->stop = TRUE;
+      //Send a signal to the task to abort any blocking operation
+      osSetEvent(&context->event);
+
+      //Wait for the task to terminate
+      while(context->running)
+      {
+         osDelayTask(1);
+      }
+#endif
+
+      //Close the socket that carries traffic towards the DHCPv6 server
+      socketClose(context->serverSocket);
+      context->serverSocket = NULL;
+
+      //Close the sockets that carry traffic towards the DHCPv6 clients
+      for(i = 0; i < context->numClientInterfaces; i++)
+      {
+         socketClose(context->clientSockets[i]);
+         context->clientSockets[i] = NULL;
+      }
+
+#if (NET_RTOS_SUPPORT == DISABLED)
+      //Mark the relay agent as stopped
+      context->running = FALSE;
+#endif
+   }
+
+   //Successful processing
+   return NO_ERROR;
+}
+/*@
+#if defined(_OS_PORT_NONE_H)
+   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context==\null;
+      assigns \nothing;
+   behavior present:
+      assumes context!=\null;
+      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
+      ensures \initialized((char *)context+(0..sizeof(*context)-1));
+      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+*/
+void dhcpv6RelayDeinit(Dhcpv6RelayContext *context)
+{
+   //Make sure the DHCP relay agent context is valid
+   if(context != NULL)
+   {
+      //Free previously allocated resources
+      osDeleteEvent(&context->event);
+
+      //Clear DHCP relay agent context
+      osMemset(context, 0, sizeof(Dhcpv6RelayContext));
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+Socket *socketOpenEx(NetContext *context, uint_t type, uint_t protocol)
+{
+   Socket *socket;
+
+   //Get exclusive access
+   netLock(context);
+   //Allocate a new socket
+   socket = socketAllocate(context, type, protocol);
+   //Release exclusive access
+   netUnlock(context);
+
+   //Return a handle to the freshly created socket
+   return socket;
+}
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires interface_pointer: interface == \null || \object_pointer(interface);
+   assigns socket->interface;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
+error_t socketSetInterface(Socket *socket, NetInterface *interface)
+{
+   //Make sure the socket handle is valid
+   if(socket == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Explicitly associate the socket with the specified interface
+   socket->interface = interface;
+
+   //No error to report
+   return NO_ERROR;
+}
+/*@
+   requires socket == \null || localIpAddr == \null || \valid(socket);
+   requires socket != \null && localIpAddr != \null ==> \initialized(&socket->type);
+   requires socket != \null && localIpAddr != \null &&
+      (socket->type == SOCKET_TYPE_STREAM || socket->type == SOCKET_TYPE_DGRAM ||
+       socket->type == SOCKET_TYPE_RAW_IP) ==>
+      \valid_read(localIpAddr) && \initialized(localIpAddr);
+   //C aggregate assignment allows exact self-copy, but not partial overlap.
+   requires socket != \null && localIpAddr != \null ==>
+      localIpAddr == &socket->localIpAddr || \separated(socket, localIpAddr);
+   terminates \true;
+   exits \false;
+   assigns socket->localIpAddr, socket->localPort;
+   ensures \result == NO_ERROR ==> \initialized(&socket->localIpAddr) &&
+      \initialized(&socket->localPort);
+*/
+error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
+   uint16_t localPort)
+{
+   //Check input parameters
+   if(socket == NULL || localIpAddr == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Make sure the socket type is correct
+   if(socket->type != SOCKET_TYPE_STREAM &&
+      socket->type != SOCKET_TYPE_DGRAM &&
+      socket->type != SOCKET_TYPE_RAW_IP)
+   {
+      return ERROR_INVALID_SOCKET;
+   }
+
+   //Associate the specified IP address and port number
+   socket->localIpAddr = *localIpAddr;
+   //@ assert \initialized(&socket->localIpAddr);
+   socket->localPort = localPort;
+
+   //No error to report
+   return NO_ERROR;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t socketConnect(Socket *socket, const IpAddr *remoteIpAddr,
+   uint16_t remotePort)
+{
+   error_t error;
+
+   //Check input parameters
+   if(socket == NULL || remoteIpAddr == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+#if (TCP_SUPPORT == ENABLED)
+   //Connection-oriented socket?
+   if(socket->type == SOCKET_TYPE_STREAM)
+   {
+      //Get exclusive access
+      netLock(socket->netContext);
+
+      //Establish TCP connection
+      error = tcpConnect(socket, remoteIpAddr, remotePort);
+
+      //Release exclusive access
+      netUnlock(socket->netContext);
+   }
+   else
+#endif
+   //Connectionless socket?
+   if(socket->type == SOCKET_TYPE_DGRAM)
+   {
+      //Save port number and IP address of the remote host
+      socket->remoteIpAddr = *remoteIpAddr;
+      socket->remotePort = remotePort;
+      //No error to report
+      error = NO_ERROR;
+   }
+   //Raw socket?
+   else if(socket->type == SOCKET_TYPE_RAW_IP)
+   {
+      //Save the IP address of the remote host
+      socket->remoteIpAddr = *remoteIpAddr;
+      //No error to report
+      error = NO_ERROR;
+   }
+   //Invalid socket type?
+   else
+   {
+      //Report an error
+      error = ERROR_INVALID_SOCKET;
+   }
+
+   //Return status code
+   return error;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t socketJoinMulticastGroup(Socket *socket, const IpAddr *groupAddr)
+{
+#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+   error_t error;
+   SocketMulticastGroup *group;
+
+   //Check parameters
+   if(socket == NULL || groupAddr == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //This function shall be used with connectionless or raw sockets
+   if(socket->type != SOCKET_TYPE_DGRAM &&
+      socket->type != SOCKET_TYPE_RAW_IP)
+   {
+      return ERROR_INVALID_SOCKET;
+   }
+
+   //The group address must be a valid multicast address
+   if(!ipIsMulticastAddr(groupAddr))
+   {
+      return ERROR_INVALID_ADDRESS;
+   }
+
+   //Initialize status code
+   error = NO_ERROR;
+
+   //Get exclusive access
+   netLock(socket->netContext);
+
+   //Search the list of multicast groups for en existing entry
+   group = socketFindMulticastGroupEntry(socket, groupAddr);
+
+   //No matching entry found?
+   if(group == NULL)
+   {
+      //Create a new entry
+      group = socketCreateMulticastGroupEntry(socket, groupAddr);
+   }
+
+   //Entry successfully created?
+   if(group != NULL)
+   {
+      //Update the multicast reception state of the interface
+      ipUpdateMulticastFilter(socket->netContext, socket->interface, groupAddr);
+   }
+   else
+   {
+      //Report an error
+      error = ERROR_OUT_OF_RESOURCES;
+   }
+
+   //Release exclusive access
+   netUnlock(socket->netContext);
+
+   //Return status code
+   return error;
+#else
+   //Not implemented
+   return ERROR_NOT_IMPLEMENTED;
+#endif
+}
+/*@
+   requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->ttl;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
+*/
+error_t socketSetTtl(Socket *socket, uint8_t ttl)
+{
+   //Make sure the socket handle is valid
+   if(socket == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Get exclusive access
+   netLock(socket->netContext);
+   //Set TTL value
+   socket->ttl = ttl;
+   //Release exclusive access
+   netUnlock(socket->netContext);
+
+   //No error to report
+   return NO_ERROR;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void socketClose(Socket *socket)
+{
+   //Make sure the socket handle is valid
+   if(socket == NULL)
+   {
+      return;
+   }
+
+   //Get exclusive access
+   netLock(socket->netContext);
+
+#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+   //Connectionless or raw socket?
+   if(socket->type == SOCKET_TYPE_DGRAM ||
+      socket->type == SOCKET_TYPE_RAW_IP)
+   {
+      uint_t i;
+      IpAddr groupAddr;
+
+      //Loop through multicast groups
+      for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
+      {
+         //Get current group address
+         groupAddr = socket->multicastGroups[i].addr;
+
+         //Valid multicast address?
+         if(groupAddr.length != 0)
+         {
+            //Delete entry
+            socket->multicastGroups[i].addr = IP_ADDR_UNSPECIFIED;
+
+            //Update the multicast reception state of the interface
+            ipUpdateMulticastFilter(socket->netContext, socket->interface,
+               &groupAddr);
+         }
+      }
+   }
+#endif
+
+#if (TCP_SUPPORT == ENABLED)
+   //Connection-oriented socket?
+   if(socket->type == SOCKET_TYPE_STREAM)
+   {
+      //Abort the current TCP connection
+      tcpAbort(socket);
+   }
+#endif
+#if (UDP_SUPPORT == ENABLED || RAW_SOCKET_SUPPORT == ENABLED)
+   //Connectionless socket or raw socket?
+   if(socket->type == SOCKET_TYPE_DGRAM ||
+      socket->type == SOCKET_TYPE_RAW_IP ||
+      socket->type == SOCKET_TYPE_RAW_ETH)
+   {
+      //Point to the first item in the receive queue
+      SocketQueueItem *queueItem = socket->receiveQueue;
+
+      //Purge the receive queue
+      while(queueItem != NULL)
+      {
+         //Keep track of the next item in the queue
+         SocketQueueItem *nextQueueItem = queueItem->next;
+         //Free previously allocated memory
+         netBufferFree(queueItem->buffer);
+         //Point to the next item
+         queueItem = nextQueueItem;
+      }
+
+      //Mark the socket as closed
+      socket->type = SOCKET_TYPE_UNUSED;
+   }
+#endif
+
+   //Release exclusive access
+   netUnlock(socket->netContext);
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t socketInit(NetContext *context)
+{
+   uint_t i;
+   uint_t j;
+
+   //Initialize socket descriptors
+   osMemset(context->socketTable, 0, SOCKET_MAX_COUNT * sizeof(Socket));
+
+   //Loop through socket descriptors
+   for(i = 0; i < SOCKET_MAX_COUNT; i++)
+   {
+      //Set socket identifier
+      context->socketTable[i].descriptor = i;
+
+      //Create an event object to track socket events
+      if(!osCreateEvent(&context->socketTable[i].event))
+      {
+         //Clean up side effects
+         for(j = 0; j < i; j++)
+         {
+            osDeleteEvent(&context->socketTable[j].event);
+         }
+
+         //Report an error
+         return ERROR_OUT_OF_RESOURCES;
+      }
+   }
+
+   //Successful initialization
+   return NO_ERROR;
+}
+
+Socket *socketAllocate(NetContext *context, uint_t type, uint_t protocol)
+{
+   error_t error;
+   uint_t i;
+   uint16_t port;
+   Socket *socket;
+
+   //Initialize socket handle
+   socket = NULL;
+
+#if (TCP_SUPPORT == ENABLED)
+   //Connection-oriented socket?
+   if(type == SOCKET_TYPE_STREAM)
+   {
+      //Always use TCP as underlying transport protocol
+      protocol = SOCKET_IP_PROTO_TCP;
+      //Get an ephemeral port number
+      port = tcpGetDynamicPort(context);
+      //Continue processing
+      error = NO_ERROR;
+   }
+   else
+#endif
+#if (UDP_SUPPORT == ENABLED)
+   //Connectionless socket?
+   if(type == SOCKET_TYPE_DGRAM)
+   {
+      //Always use UDP as underlying transport protocol
+      protocol = SOCKET_IP_PROTO_UDP;
+      //Get an ephemeral port number
+      port = udpGetDynamicPort(context);
+      //Continue processing
+      error = NO_ERROR;
+   }
+   else
+#endif
+#if (RAW_SOCKET_SUPPORT == ENABLED)
+   //Raw socket?
+   if(type == SOCKET_TYPE_RAW_IP || type == SOCKET_TYPE_RAW_ETH)
+   {
+      //Port numbers are not relevant for raw sockets
+      port = 0;
+      //Continue processing
+      error = NO_ERROR;
+   }
+   else
+#endif
+   {
+      //The socket type is not supported
+      error = ERROR_INVALID_PARAMETER;
+   }
+
+   //Check status code
+   if(!error)
+   {
+      //Loop through socket descriptors
+      for(i = 0; i < SOCKET_MAX_COUNT; i++)
+      {
+         //Unused socket found?
+         if(context->socketTable[i].type == SOCKET_TYPE_UNUSED)
+         {
+            //Save socket handle
+            socket = &context->socketTable[i];
+            //We are done
+            break;
+         }
+      }
+
+#if (TCP_SUPPORT == ENABLED)
+      //No more sockets available?
+      if(socket == NULL)
+      {
+         //Kill the oldest connection in the TIME-WAIT state whenever the
+         //socket table runs out of space
+         socket = tcpKillOldestConnection(context);
+      }
+#endif
+
+      //Check whether the current entry is free
+      if(socket != NULL)
+      {
+         //Save socket descriptor
+         i = socket->descriptor;
+
+         //Clear the structure keeping the event field untouched
+         osMemset(socket, 0, offsetof(Socket, event));
+
+         osMemset((uint8_t *) socket + offsetof(Socket, event) + sizeof(OsEvent),
+            0, sizeof(Socket) - offsetof(Socket, event) - sizeof(OsEvent));
+
+         //Save parameters
+         socket->netContext = context;
+         socket->descriptor = i;
+         socket->type = type;
+         socket->protocol = protocol;
+         socket->localPort = port;
+         socket->timeout = INFINITE_DELAY;
+
+#if (ETH_VLAN_SUPPORT == ENABLED)
+         //Default VLAN PCP and DEI fields
+         socket->vlanPcp = -1;
+         socket->vlanDei = -1;
+#endif
+
+#if (ETH_VMAN_SUPPORT == ENABLED)
+         //Default VMAN PCP and DEI fields
+         socket->vmanPcp = -1;
+         socket->vmanDei = -1;
+#endif
+
+#if (TCP_SUPPORT == ENABLED && TCP_KEEP_ALIVE_SUPPORT == ENABLED)
+         //TCP keep-alive mechanism must be disabled by default (refer to
+         //RFC 1122, section 4.2.3.6)
+         socket->keepAliveEnabled = FALSE;
+
+         //Default TCP keep-alive parameters
+         socket->keepAliveIdle = TCP_DEFAULT_KEEP_ALIVE_IDLE;
+         socket->keepAliveInterval = TCP_DEFAULT_KEEP_ALIVE_INTERVAL;
+         socket->keepAliveMaxProbes = TCP_DEFAULT_KEEP_ALIVE_PROBES;
+#endif
+
+#if (TCP_SUPPORT == ENABLED)
+         //Default MSS value
+         socket->mss = TCP_MAX_MSS;
+
+         //Default TX and RX buffer size
+         socket->txBufferSize = MIN(TCP_DEFAULT_TX_BUFFER_SIZE, TCP_MAX_TX_BUFFER_SIZE);
+         socket->rxBufferSize = MIN(TCP_DEFAULT_RX_BUFFER_SIZE, TCP_MAX_RX_BUFFER_SIZE);
+
+         //Compute the window scale factor to use for the receive window
+         tcpComputeWindowScaleFactor(socket);
+#endif
+      }
+   }
+
+   //Return a handle to the freshly created socket
+   return socket;
+}
+
+SocketMulticastGroup *socketFindMulticastGroupEntry(Socket *socket,
+   const IpAddr *groupAddr)
+{
+#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+   uint_t i;
+   SocketMulticastGroup *group;
+
+   //Initialize pointer
+   group = NULL;
+
+   //Loop through multicast groups
+   /*@ loop assigns i, group;
+       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */
+   for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
+   {
+      //Compare group addresses
+      if(ipCompAddr(&socket->multicastGroups[i].addr, groupAddr))
+      {
+         //Point to the current group
+         group = &socket->multicastGroups[i];
+         break;
+      }
+   }
+
+   //Return a pointer to the matching multicast group
+   return group;
+#else
+   //Not implemented
+   return NULL;
+#endif
+}
+/*@
+#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+   requires \valid(socket);
+   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
+      \initialized(&socket->multicastGroups[k].addr.length);
+   requires (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
+      \valid_read(groupAddr) && \initialized(groupAddr);
+   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0 &&
+      (\forall integer j; 0 <= j < k ==> socket->multicastGroups[j].addr.length != 0) ==>
+      (groupAddr == &socket->multicastGroups[k].addr || \separated(groupAddr, &socket->multicastGroups[k].addr));
+#endif
+   terminates \true;
+   exits \false;
+#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+   ensures (\result == \null) <==> (\forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> \old(socket->multicastGroups[k].addr.length) != 0);
+   ensures \result != \null ==> (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && \result == &socket->multicastGroups[k] &&
+      \old(socket->multicastGroups[k].addr.length) == 0 && (\forall integer j; 0 <= j < k ==> \old(socket->multicastGroups[j].addr.length) != 0));
+   ensures \result != \null ==> \result->addr == \old(*groupAddr);
+   ensures \result != \null ==> \initialized(&\result->addr);
+#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
+   ensures \result != \null ==> \result->filterMode == IP_FILTER_MODE_EXCLUDE && \result->numSources == 0;
+   ensures \result != \null ==> \initialized(&\result->filterMode) && \initialized(&\result->numSources);
+#endif
+   behavior full:
+      assumes \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> socket->multicastGroups[k].addr.length != 0;
+      assigns \result \from indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
+   behavior available:
+      assumes \exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0;
+      assigns \result \from socket, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length,
+         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
+      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
+         \from *groupAddr, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,
+         indirect:groupAddr, indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
+#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
+      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode
+         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
+         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
+      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
+         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources,
+         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
+#endif
+   complete behaviors;
+   disjoint behaviors;
+#else
+   assigns \result \from \nothing;
+   ensures \result == \null;
+#endif
+*/
+SocketMulticastGroup *socketCreateMulticastGroupEntry(Socket *socket,
+   const IpAddr *groupAddr)
+{
+#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
+   uint_t i;
+   SocketMulticastGroup *group;
+
+   //Initialize pointer
+   group = NULL;
+
+   //Loop through multicast groups
+   /*@
+      loop invariant bounds: 0 <= i <= SOCKET_MAX_MULTICAST_GROUPS;
+      loop invariant no_result: group == \null;
+      loop invariant lengths: \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
+         \initialized(&socket->multicastGroups[k].addr.length) && socket->multicastGroups[k].addr.length == \at(socket->multicastGroups[k].addr.length,Pre);
+      loop invariant scanned: \forall integer k; 0 <= k < i ==> socket->multicastGroups[k].addr.length != 0;
+      loop invariant input: (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
+         \initialized(groupAddr) && *groupAddr == \at(*groupAddr,Pre);
+      for full: loop assigns i, group;
+      for available: loop assigns i, group, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
+#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
+         , socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
+         socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
+#endif
+         ;
+      loop variant SOCKET_MAX_MULTICAST_GROUPS - i;
+   */
+   for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
+   {
+      //Check whether the current entry is available for use
+      if(socket->multicastGroups[i].addr.length == 0)
+      {
+         //Point to the current group
+         group = &socket->multicastGroups[i];
+
+         //Save multicast group address
+         group->addr = *groupAddr;
+
+#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
+         //By default, all sources are accepted
+         group->filterMode = IP_FILTER_MODE_EXCLUDE;
+         group->numSources = 0;
+#endif
+         //We are done
+         break;
+      }
+   }
+
+   //Return a pointer to the newly created multicast group
+   return group;
+#else
+   //Not implemented
+   return NULL;
+#endif
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+uint16_t udpGetDynamicPort(NetContext *context)
+{
+   uint_t i;
+   uint_t n;
+   uint_t port;
+
+   //Number of port numbers in the ephemeral port range
+   n = SOCKET_EPHEMERAL_PORT_MAX - SOCKET_EPHEMERAL_PORT_MIN + 1;
+
+   //Select a random port number in the ephemeral port range
+   port = netGenerateRandRange(context, SOCKET_EPHEMERAL_PORT_MIN,
+      SOCKET_EPHEMERAL_PORT_MAX);
+
+   //Search the ephemeral port range for a port number that is not in use
+   for(i = 0; i < n && udpIsPortInUse(context, port); i++)
+   {
+      //Try the next port number
+      if(port < SOCKET_EPHEMERAL_PORT_MAX)
+      {
+         port++;
+      }
+      else
+      {
+         //Wrap around if necessary
+         port = SOCKET_EPHEMERAL_PORT_MIN;
+      }
+   }
+
+   //Return an ephemeral port number
+   return port;
+}
+/*@
+   requires \valid_read(context);
+   requires \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[j].type);
+   requires \forall integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM ==> \initialized(&context->socketTable[j].localPort);
+   requires \forall integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE ==> \initialized(&context->udpCallbackTable[j].callback);
+   requires \forall integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE && context->udpCallbackTable[j].callback != \null ==> \initialized(&context->udpCallbackTable[j].port);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:context, indirect:port,
+      indirect:context->socketTable[0 .. SOCKET_MAX_COUNT-1].type,
+      indirect:context->socketTable[0 .. SOCKET_MAX_COUNT-1].localPort,
+      indirect:context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback,
+      indirect:context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port;
+   ensures \result == FALSE || \result == TRUE;
+   ensures (\result != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
+*/
+bool_t udpIsPortInUse(NetContext *context, uint16_t port)
+{
+   uint_t i;
+   bool_t used;
+   Socket *socket;
+   UdpRxCallbackEntry *entry;
+
+   //Initialize flag
+   used = FALSE;
+
+   //Loop through opened sockets
+   /*@
+      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
+      loop invariant boolean: used == FALSE || used == TRUE;
+      loop invariant initialized: \initialized(&used);
+      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < i && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port));
+      loop assigns i, used, socket, entry;
+      loop variant SOCKET_MAX_COUNT - i;
+   */
+   for(i = 0; i < SOCKET_MAX_COUNT && !used; i++)
+   {
+      //Point to the current socket
+      socket = &context->socketTable[i];
+
+      //UDP socket bound to the specified port number?
+      if(socket->type == SOCKET_TYPE_DGRAM && socket->localPort == port)
+      {
+         used = TRUE;
+      }
+   }
+
+   //Loop through the callback table
+   /*@
+      loop invariant bounds: 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
+      loop invariant boolean: used == FALSE || used == TRUE;
+      loop invariant initialized: \initialized(&used);
+      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < i && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
+      loop assigns i, used, socket, entry;
+      loop variant UDP_CALLBACK_TABLE_SIZE - i;
+   */
+   for(i = 0; i < UDP_CALLBACK_TABLE_SIZE && !used; i++)
+   {
+      //Point to the current entry
+      entry = &context->udpCallbackTable[i];
+
+      //Callback registered for the specified port number?
+      if(entry->callback != NULL && entry->port == port)
+      {
+         used = TRUE;
+      }
+   }
+
+   //Return TRUE if the port number is already in use
+   return used;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+Socket *tcpKillOldestConnection(NetContext *context)
+{
+   uint_t i;
+   systime_t time;
+   Socket *socket;
+   Socket *oldestSocket;
+
+   //Get current time
+   time = osGetSystemTime();
+
+   //Keep track of the oldest socket in the TIME-WAIT state
+   oldestSocket = NULL;
+
+   //Loop through socket descriptors
+   for(i = 0; i < SOCKET_MAX_COUNT; i++)
+   {
+      //Point to the current socket descriptor
+      socket = &context->socketTable[i];
+
+      //TCP connection found?
+      if(socket->type == SOCKET_TYPE_STREAM)
+      {
+         //Check current state
+         if(socket->state == TCP_STATE_TIME_WAIT)
+         {
+            //Check whether the application no longer owns the socket
+            if(!socket->ownedFlag)
+            {
+               //Keep track of the oldest socket in the TIME-WAIT state
+               if(oldestSocket == NULL)
+               {
+                  oldestSocket = socket;
+               }
+               else if((time - socket->timeWaitTimer.startTime) >
+                  (time - oldestSocket->timeWaitTimer.startTime))
+               {
+                  oldestSocket = socket;
+               }
+               else
+               {
+               }
+            }
+         }
+      }
+   }
+
+   //Any connection in the TIME-WAIT state?
+   if(oldestSocket != NULL)
+   {
+      //Enter CLOSED state
+      tcpChangeState(oldestSocket, TCP_STATE_CLOSED);
+      //Delete TCB
+      tcpDeleteControlBlock(oldestSocket);
+      //Mark the socket as closed
+      oldestSocket->type = SOCKET_TYPE_UNUSED;
+   }
+
+   //The oldest connection in the TIME-WAIT state can be reused
+   //when the socket table runs out of space
+   return oldestSocket;
+}
+/*@
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   requires \valid_read(&socket->rxBufferSize);
+   requires \initialized(&socket->rxBufferSize);
+   requires \valid(&socket->rcvWndShift);
+#endif
+   terminates \true;
+   exits \false;
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   assigns socket->rcvWndShift \from socket->rxBufferSize,indirect:socket->rxBufferSize,indirect:socket;
+   ensures 0 <= socket->rcvWndShift <= 16;
+   ensures ((uint32_t)\old(socket->rxBufferSize) >> socket->rcvWndShift) <= UINT16_MAX;
+   ensures socket->rcvWndShift > 0 ==> ((uint32_t)\old(socket->rxBufferSize) >> (socket->rcvWndShift-1)) > UINT16_MAX;
+   ensures \initialized(&socket->rcvWndShift);
+#else
+   assigns \nothing;
+#endif
+*/
+void tcpComputeWindowScaleFactor(Socket *socket)
+{
+#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
+   uint32_t n;
+   uint32_t window;
+
+   //The window scale extension expands the definition of the TCP window to
+   //30 bits and then uses an implicit scale factor to carry this 30-bit
+   //value in the 16-bit window field of the TCP header
+   window = socket->rxBufferSize;
+
+   //The scale factor is determined by the maximum receive buffer space
+   /*@
+      loop invariant 0 <= n <= 16;
+      loop invariant window == ((uint32_t)\at(socket->rxBufferSize,Pre) >> n);
+      loop invariant n > 0 ==> ((uint32_t)\at(socket->rxBufferSize,Pre) >> (n-1)) > UINT16_MAX;
+      loop invariant initialized: \initialized(&n) && \initialized(&window);
+      loop assigns n, window;
+      loop variant window;
+   */
+   for(n = 0; window > UINT16_MAX; n++)
+   {
+      window >>= 1;
+   }
+
+   //The window scale is fixed in each direction when a connection is opened
+   socket->rcvWndShift = n;
+#endif
+}
+/*@
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->length);
+   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
+   requires ipAddr->length == sizeof(Ipv6Addr) ==> \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
+   assigns \nothing;
+*/
+bool_t ipIsMulticastAddr(const IpAddr *ipAddr)
+{
+   bool_t result;
+
+#if (IPV4_SUPPORT == ENABLED)
+   //IPv4 address?
+   if(ipAddr->length == sizeof(Ipv4Addr))
+   {
+      //Check whether the IPv4 address is a multicast address
+      result = ipv4IsMulticastAddr(ipAddr->ipv4Addr);
+   }
+   else
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   //IPv6 address?
+   if(ipAddr->length == sizeof(Ipv6Addr))
+   {
+      //Check whether the IPv6 address is a multicast address
+      result = ipv6IsMulticastAddr(&ipAddr->ipv6Addr);
+   }
+   else
+#endif
+   //Invalid IP address?
+   {
+      result = FALSE;
+   }
+
+   //Return TRUE if the IP address is a multicast address, else FALSE
+   return result;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
+   const IpAddr *groupAddr)
+{
+   uint_t i;
+
+   //Loop through network interfaces
+   for(i = 0; i < context->numInterfaces; i++)
+   {
+      //Matching interface?
+      if(interface == NULL || interface == &context->interfaces[i])
+      {
+#if (IPV4_SUPPORT == ENABLED)
+         //IPv4 group address?
+         if(groupAddr == NULL)
+         {
+            //Update IPv4 multicast filter table
+            ipv4UpdateMulticastFilter(&context->interfaces[i],
+               IPV4_UNSPECIFIED_ADDR);
+         }
+         else if(groupAddr->length == sizeof(Ipv4Addr))
+         {
+            //Update IPv4 multicast filter table (for the specified group only)
+            ipv4UpdateMulticastFilter(&context->interfaces[i],
+               groupAddr->ipv4Addr);
+         }
+         else
+         {
+            //Just for sanity
+         }
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+         //IPv6 group address?
+         if(groupAddr == NULL)
+         {
+            //Update IPv6 multicast filter table
+            ipv6UpdateMulticastFilter(&context->interfaces[i],
+               &IPV6_UNSPECIFIED_ADDR);
+         }
+         else if(groupAddr->length == sizeof(Ipv6Addr))
+         {
+            //Update IPv6 multicast filter table (for the specified group only)
+            ipv6UpdateMulticastFilter(&context->interfaces[i],
+               &groupAddr->ipv6Addr);
+         }
+         else
+         {
+            //Just for sanity
+         }
+#endif
+      }
+   }
+}
+/*@
+   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
+#if (IPV4_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
+      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==>
+      \initialized(ipAddr1->ipv6Addr.b + (0 .. 15)) &&
+      \initialized(ipAddr2->ipv6Addr.b + (0 .. 15));
+#endif
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
+bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
+{
+   bool_t result;
+
+#if (IPV4_SUPPORT == ENABLED)
+   //IPv4 addresses?
+   if(ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr))
+   {
+      //Compare IPv4 addresses
+      if(ipAddr1->ipv4Addr == ipAddr2->ipv4Addr)
+      {
+         result = TRUE;
+      }
+      else
+      {
+         result = FALSE;
+      }
+   }
+   else
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   //IPv6 addresses?
+   if(ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr))
+   {
+      //Compare IPv6 addresses
+      result = ipv6CompAddr(&ipAddr1->ipv6Addr, &ipAddr2->ipv6Addr);
+   }
+   else
+#endif
+   //Unspecified IP addresses?
+   if(ipAddr1->length == 0 && ipAddr2->length == 0)
+   {
+      result = TRUE;
+   }
+   //Inconsistent IP addresses?
+   else
+   {
+      result = FALSE;
+   }
+
+   //Return TRUE if the IP addresses match, else FALSE
+   return result;
+}
+/*@
+   requires \valid_read(context);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
+void netLock(NetContext *context)
+{
+   //Get exclusive access
+   osAcquireMutex(&context->mutex);
+}
+/*@
+   requires \valid_read(context);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
+void netUnlock(NetContext *context)
+{
+   //Release exclusive access
+   osReleaseMutex(&context->mutex);
+}
+/*@
+   requires \valid(context);
+   requires \initialized(context->randState.s + (0 .. 35));
+   requires \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. 35], \result
+      \from context->randState.s[0 .. 35], context->entropy, indirect:context;
+   ensures \initialized(context->randState.s + (0 .. 35));
+*/
+uint32_t netGenerateRand(NetContext *context)
+{
+   uint_t i;
+   uint32_t value;
+
+   //Initialize value
+   value = 0;
+
+   //Generate a random 32-bit value
+   /*@
+      loop invariant 0 <= i <= 32;
+      loop invariant \initialized(context->randState.s + (0 .. 35));
+      loop assigns i, value, context->randState.s[0 .. 35];
+      loop variant 32 - i;
+   */
+   for(i = 0; i < 32; i++)
+   {
+      value |= netGenerateRandBit(&context->randState) << i;
+   }
+
+   //Return the random value
+   return value + context->entropy;
+}
+/*@
+   requires max > min ==> \valid(context);
+   requires max > min ==> \initialized(context->randState.s + (0 .. 35));
+   requires max > min ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. (max > min ? 35 : -1)], \result
+      \from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],
+         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context, indirect:min, indirect:max;
+   ensures max <= min ==> \result == min;
+   ensures max > min ==> min <= \result <= max;
+   ensures max > min ==> \initialized(context->randState.s + (0 .. 35));
+*/
+uint32_t netGenerateRandRange(NetContext *context, uint32_t min, uint32_t max)
+{
+   uint32_t value;
+
+   //The full uint32_t range cannot be represented by a 32-bit modulus
+   if(min == 0 && max == UINT32_MAX)
+   {
+      value = netGenerateRand(context);
+   }
+   //Valid parameters?
+   else if(max > min)
+   {
+      //Pick up a random value in the given range
+      value = min + (netGenerateRand(context) % (max - min + 1));
+   }
+   else
+   {
+      //Use default value
+      value = min;
+   }
+
+   //Return the random value
+   return value;
+}
+
+void osAcquireMutex(OsMutex *mutex)
+{
+   //Not implemented
+}
+
+void osReleaseMutex(OsMutex *mutex)
+{
+   //Not implemented
+}
+
+systime_t osGetSystemTime(void)
+{
+   systime_t time;
+
+#if defined(__linux__) || defined(__FreeBSD__)
+   struct timeval tv;
+   //Get current time
+   gettimeofday(&tv, NULL);
+   //Convert resulting value to milliseconds
+   time = (tv.tv_sec * 1000) + (tv.tv_usec / 1000);
+#elif defined(_WIN32)
+   //Get current tick count
+   time = GetTickCount();
+#else
+   //Get current tick count
+   time = systemTicks;
+#endif
+
+   //Convert system ticks to milliseconds
+   return OS_SYSTICKS_TO_MS(time);
+}
+
+OsTaskId osCreateTask(const char_t *name, OsTaskCode taskCode, void *arg,
+   const OsTaskParameters *params)
+{
+   //Return a dummy task identifier
+   return (OsTaskId) 1;
+}
+
+bool_t osCreateEvent(OsEvent *event)
+{
+   //Force the event to the nonsignaled state
+   *event = FALSE;
+   //Event successfully created
+   return TRUE;
+}
+
+void osDeleteEvent(OsEvent *event)
+{
+   //Not implemented
+}
+
+/*@
+   requires \valid(state);
+   requires \initialized(state->s + (0 .. 35));
+   terminates \true;
+   exits \false;
+   assigns state->s[0 .. 35], \result \from state->s[0 .. 35], indirect:state;
+   ensures \initialized(state->s + (0 .. 35));
+   ensures \result <= 1;
+*/
+uint32_t netGenerateRandBit(NetRandState *state)
+{
+   uint_t i;
+   uint8_t t1;
+   uint8_t t2;
+   uint8_t t3;
+   uint8_t z;
+
+   //Let t1 = s66 + s93
+   t1 = NET_RAND_GET_BIT(state->s, 66);
+   t1 ^= NET_RAND_GET_BIT(state->s, 93);
+   //@ assert rand_pair_1: t1 <= 1;
+
+   //Let t2 = s162 + s177
+   t2 = NET_RAND_GET_BIT(state->s, 162);
+   t2 ^= NET_RAND_GET_BIT(state->s, 177);
+   //@ assert rand_pair_2: t2 <= 1;
+
+   //Let t3 = s243 + s288
+   t3 = NET_RAND_GET_BIT(state->s, 243);
+   t3 ^= NET_RAND_GET_BIT(state->s, 288);
+   //@ assert rand_pair_3: t3 <= 1;
+
+   //Generate a key stream bit z
+   z = t1 ^ t2 ^ t3;
+   //@ assert rand_output_bit: z <= 1;
+
+   //Let t1 = t1 + s91.s92 + s171
+   t1 ^= NET_RAND_GET_BIT(state->s, 91) & NET_RAND_GET_BIT(state->s, 92);
+   t1 ^= NET_RAND_GET_BIT(state->s, 171);
+   //@ assert rand_feedback_1: t1 <= 1;
+   //@ assert rand_feedback_1_cases: t1 == 0 || t1 == 1;
+
+   //Let t2 = t2 + s175.s176 + s264
+   t2 ^= NET_RAND_GET_BIT(state->s, 175) & NET_RAND_GET_BIT(state->s, 176);
+   t2 ^= NET_RAND_GET_BIT(state->s, 264);
+   //@ assert rand_feedback_2: t2 <= 1;
+
+   //Let t3 = t3 + s286.s287 + s69
+   t3 ^= NET_RAND_GET_BIT(state->s, 286) & NET_RAND_GET_BIT(state->s, 287);
+   t3 ^= NET_RAND_GET_BIT(state->s, 69);
+   //@ assert rand_feedback_3: t3 <= 1;
+
+   //Rotate the internal state
+   /*@
+      loop invariant 0 <= i <= 35;
+      loop invariant \initialized(state->s + (0 .. 35));
+      loop assigns i, state->s[1 .. 35];
+      loop variant i;
+   */
+   for(i = 35; i > 0; i--)
+   {
+      state->s[i] = (state->s[i] << 1) | (state->s[i - 1] >> 7);
+   }
+
+   state->s[0] = state->s[0] << 1;
+
+   //Let s1 = t3
+   NET_RAND_STATE_SET_BIT(state->s, 1, t3);
+   //Let s94 = t1
+   NET_RAND_STATE_SET_BIT(state->s, 94, t1);
+   //Let s178 = t2
+   NET_RAND_STATE_SET_BIT(state->s, 178, t2);
+
+   //Return one bit of key stream
+   return z;
+}

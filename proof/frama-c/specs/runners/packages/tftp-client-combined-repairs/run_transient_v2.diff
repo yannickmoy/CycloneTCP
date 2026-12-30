@@ -1,0 +1,11 @@
+--- run_transient.py
++++ run_transient_v2.py
+@@ -30,7 +30,7 @@
+     file=A/view/(rel if suffix=='full'else rel.replace('.c','-unit.c'));tag=view+'-'+rel.replace('/','_')+'-'+suffix;assert run(tag,ng+['-E','-P',str(file)])==0;log=O/tag/'command.log';texts.append(log.read_text());paths.append({'path':str(log),'sha256':v.digest(log)})
+    for n in names:
+     parts=[piece(s,n)for s in texts];eq=ic.c_tokens(parts[0])==ic.c_tokens(parts[1]);identities.append({'view':view,'relative_source':rel,'function':n,'body_tokens_equal':eq,'raw_equal':parts[0]==parts[1],'pp':paths,'instrumentation':'none'});assert eq,(view,n)
+-  defs=[('original',[]) ,('original-fixed-oracle',['-DEXPECT_FIXED=1'])]if view=='original'else[('combined',['-DEXPECT_FIXED=1'])]
++  defs=[('original',[]) ,('original-fixed-oracle',['-DEXPECT_FIXED=1'])]if view=='original'else[('combined-retry',[])]
+   for name,mac in defs:
+    b=O/(name+'-native');assert run(name+'-build',ng+flags+mac+[str(A/'native.c'),str(A/'backends.c'),*units,'-Wl,--gc-sections','-Wl,--wrap=malloc','-o',str(b)])==0;assert run(name+'-nm',['nm',str(b)])==0;assert run(name+'-ldd',['ldd',str(b)])==0
+    rc=run(name+'-run',[str(b)]);assert (rc!=0 and 'check 'in(O/(name+'-run')/'command.log').read_text())if name=='original-fixed-oracle'else rc==0

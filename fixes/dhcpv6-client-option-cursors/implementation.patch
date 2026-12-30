@@ -1,0 +1,40 @@
+--- a/dhcpv6/dhcpv6_client_misc.c
++++ b/dhcpv6/dhcpv6_client_misc.c
+@@ -554,7 +554,7 @@
+ void dhcpv6ClientParseAdvertise(Dhcpv6ClientContext *context,
+    const Dhcpv6Message *message, size_t length)
+ {
+-   uint_t i;
++   size_t i;
+    int_t serverPreference;
+    NetInterface *interface;
+    Dhcpv6StatusCode status;
+@@ -716,7 +716,8 @@
+       }
+ 
+       //Jump to the next option
+-      i += sizeof(Dhcpv6Option) + ntohs(option->length);
++      i = (const uint8_t *) option - message->options +
++         sizeof(Dhcpv6Option) + ntohs(option->length);
+    }
+ 
+    //Record the highest server preference value
+@@ -759,7 +760,7 @@
+    const Dhcpv6Message *message, size_t length)
+ {
+    error_t error;
+-   uint_t i;
++   size_t i;
+    uint_t k;
+    uint_t n;
+    bool_t iaNaOptionFound;
+@@ -1044,7 +1045,8 @@
+       }
+ 
+       //Jump to the next option
+-      i += sizeof(Dhcpv6Option) + ntohs(option->length);
++      i = (const uint8_t *) option - message->options +
++         sizeof(Dhcpv6Option) + ntohs(option->length);
+    }
+ 
+    //No usable addresses in any of the IAs?

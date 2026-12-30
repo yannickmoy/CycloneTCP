@@ -1,0 +1,37 @@
+"""Read-only source/fault/capture audit plus isolated patch applicability check."""
+from pathlib import Path
+import argparse,json,hashlib,sys,re,subprocess,shlex,difflib,shutil
+p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--repair',type=Path,required=True);p.add_argument('--phase',type=Path,required=True);p.add_argument('--tools',type=Path,required=True);p.add_argument('--out',type=Path,required=True);z=p.parse_args();R=Path.cwd();A=z.assets.resolve();S=z.repair.resolve();N=z.phase.resolve();P=z.tools.resolve();O=z.out.resolve();assert not O.exists();O.mkdir();J=lambda p:json.loads(p.read_text());cache={}
+def H(p):
+ p=Path(p);st=p.stat();k=(str(p),st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+ if k not in cache:cache[k]=hashlib.sha256(p.read_bytes()).hexdigest()
+ return cache[k]
+write=lambda p,x:p.write_text(json.dumps(x,indent=2)+'\n')
+cap={}
+for root in [N,N.with_name(N.name+'-sdk'),N.with_name(N.name+'-runtime')]:
+ before=J(root/'inputs-before.json');assert before==J(root/'inputs-after.json')and all(H(k)==h for k,h in before.items());cap[str(root)]={'inputs':len(before),'before_sha256':H(root/'inputs-before.json'),'after_sha256':H(root/'inputs-after.json')};st=J(root/'status.json');assert st.get('inputs_unchanged',True)and st.get('child_exit',0)==0 and st.get('exit',0)==0
+assert J(N.with_name(N.name+'-runtime')/'freeze.json')['unchanged'];cs=J(N/'commands.json');assert len(cs)==22
+for c in cs:
+ d=N/c['name'];assert c==J(d/'status.json')and c['argv']==J(d/'argv.json')and(d/'command.txt').read_text()==shlex.join(c['argv'])+'\n';assert not c['timeout'];assert(c['exit']!=0)==(c['name']=='original-witness-run')
+assert(N/'repaired-witness-run/command.log').read_text()=='error=0 count=8 pos=8\n';assert(N/'repaired-alias-run/command.log').read_text()=='alias_capacity_checks=36\n';expected='checks=1050917 write_cases=131359 read_cases=131359 alias_cases=33 error_cases=5 sparse_cases=10 helper_cases=4\n';assert(N/'repaired-matrix-run/command.log').read_text()==expected
+sys.path.insert(0,str(P));from source_span import function_span
+sys.path.insert(0,str(R/'proof/frama-c/specs/tools'));import import_contracts as ic
+extract=lambda text,n:''.join(text.splitlines(True)[function_span(text,n)[0]-1:function_span(text,n)[1]])
+body={}
+for view in ['original','repaired']:
+ full=(N/(view+'-full-pp')/'command.log').read_text();unit=(N/(view+'-unit-pp')/'command.log').read_text();assert ic.c_tokens(extract(full,'tftpClientReadFile'))==ic.c_tokens(extract(unit,'tftpClientReadFile'));body[view]={'full_preprocessing_sha256':H(N/(view+'-full-pp')/'command.log'),'unit_preprocessing_sha256':H(N/(view+'-unit-pp')/'command.log'),'target_tokens_equal':True}
+raw=(N/'original-witness-run/command.log').read_text();assert 'stack-buffer-overflow'in raw;access=re.search(r'WRITE of size (\d+) at (0x[0-9a-f]+)',raw);assert access and int(access[1])==1;f=S/'original-unit.c';m=re.search(r'#1 [^\n]*tftpClientReadFile '+re.escape(str(f))+r':(\d+)',raw);assert m;line=int(m[1]);lines=f.read_text().splitlines();i=next(i for i,s in enumerate(lines)if s.strip()=='osMemcpy(data, context->inPacket + sizeof(TftpDataPacket) +');assert i+1<=line<=i+2
+frame=re.search(r'is located in stack of thread T0 at offset (\d+) in frame',raw);obj=re.search(r"\[(\d+), (\d+)\) 'count' \(line (\d+)\)",raw);assert frame and obj;offset=int(frame[1]);lo,hi,decl=map(int,obj.groups());assert hi-lo==8 and offset==hi;w=S/'counter-alias-witness.c';assert 'size_t count = 0;'in w.read_text().splitlines()[decl-1]
+site={'first_project_frame':m[0],'source':str(f),'source_sha256':H(f),'line':line,'literal':lines[line-1],'copy_statement':'\n'.join(lines[i:i+2]),'libc_fault_frame':next(l.strip()for l in raw.splitlines()if re.match(r'\s*#0 ',l)),'reported_write_width':1,'reported_address':access[2],'stack_object':'declared size_t count','frame_object_interval':[lo,hi],'invalid_frame_offset':offset,'destination_offset':offset-lo,'fixture':str(w),'fixture_sha256':H(w),'declaration_line':decl,'qualification':'Actual memcpy interceptor first fault at target call site. Source-derived first copy writes eight 0xff bytes into count, count addition wraps SIZE_MAX+8 to7, next copy writes byte9. No socket/helper reached. No external reachability claim.'}
+# Apply exact source patch to a fresh isolated copy, never to main or source fixtures.
+T=O/'patch-check';(T/'tftp').mkdir(parents=True);(T/'tftp/tftp_client.c').write_bytes((S/'original.c').read_bytes());patch_tool=Path(shutil.which('patch')).resolve();patch_tool_hash=H(patch_tool);cmd=[str(patch_tool),'-p1','--forward','--batch','-i',str(S/'repair.patch')];q=subprocess.run(cmd,cwd=T,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);write(O/'patch-command.json',{'argv':cmd,'cwd':str(T),'exit':q.returncode,'output':q.stdout});assert q.returncode==0 and H(T/'tftp/tftp_client.c')==H(S/'repaired.c')
+repaired=(S/'repaired.c').read_text();original=(S/'original.c').read_text();assert original.replace(extract(original,'tftpClientReadFile'),extract(repaired,'tftpClientReadFile'),1)==repaired
+pending=R/'fixes/tftp-open-file-send-error/repair.patch';combined={}
+for order in [('open','read'),('read','open')]:
+ root=O/('-'.join(order));(root/'tftp').mkdir(parents=True);(root/'tftp/tftp_client.c').write_bytes((S/'original.c').read_bytes());commands=[]
+ for which in order:
+  pf=pending if which=='open' else S/'repair.patch';argv=[str(patch_tool),'-p1','--forward','--batch','-i',str(pf)];q=subprocess.run(argv,cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);commands.append({'argv':argv,'cwd':str(root),'exit':q.returncode,'output':q.stdout,'patch_sha256':H(pf)});assert q.returncode==0
+ combined['-'.join(order)]={'commands':commands,'source_sha256':H(root/'tftp/tftp_client.c')}
+assert len({x['source_sha256']for x in combined.values()})==1 and H(patch_tool)==patch_tool_hash
+write(O/'combined-applicability.json',{'pending_patch':str(pending),'pending_patch_sha256':H(pending),'both_orders':combined,'tool':str(patch_tool),'tool_sha256':patch_tool_hash,'qualification':'Exact patches commute against captured source. This is applicability only; no new native claim for the combined OpenFile body.'})
+summary={'confirmed':True,'capture':cap,'source_body_identity':body,'fault':site,'original_sha256':H(S/'original.c'),'repaired_sha256':H(S/'repaired.c'),'patch':str(S/'repair.patch'),'patch_sha256':H(S/'repair.patch'),'actual_argv':cs,'combined_applicability':str(O/'combined-applicability.json'),'native':{'original_witness':'ASan stack WRITE1 at destination offset8','repaired_witness':'error0 count8 pos8','alias_cases':36,'repaired_matrix_checks':1050917,'matrix_oracle_delta':'One received=&inDataPos expected field changes4to2; exact diff retained. No other original matrix fixture change.'},'legitimate_input_scope':'All original entry storage valid and initialized; size8 is exact declared destination extent, received same size_t object; packet source16 bytes disjoint. No restrict or documented separation forbids this alias. Candidate entry requirements also admit it.','remaining':'No generic overlap, callback lifetime, source-validity, backend, or transport theorem. Payload/count aliases necessarily overwrite final payload with count. Private repair is separately native tested; original-body formal attempts are historical and do not certify repaired code.','reviewed':False,'accepted':False,'certified':False};write(O/'summary.json',summary);print(H(O/'summary.json'))

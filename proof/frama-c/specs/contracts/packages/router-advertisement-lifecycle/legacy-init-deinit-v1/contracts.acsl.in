@@ -1,0 +1,179 @@
+// Unresolved profile-dependent interfaces. Never import this template directly.
+
+function osAcquireMutex:
+  contract:
+    terminates \true; exits \false; assigns \nothing;
+
+function osReleaseMutex:
+  contract:
+    terminates \true; exits \false; assigns \nothing;
+
+function netLock:
+  contract:
+    requires storage: \valid_read(context); terminates \true; exits \false; assigns \nothing;
+
+function netUnlock:
+  contract:
+    requires storage: \valid_read(context); terminates \true; exits \false; assigns \nothing;
+
+function ndpRouterAdvInit:
+  contract:
+    requires reached_interface: context == \null || settings == \null || (\valid_read(&settings->interface) && \initialized(&settings->interface));
+     requires output_storage: (context != \null && settings != \null && settings->interface != \null) ==> \valid(context);
+     requires settings_storage: (context != \null && settings != \null && settings->interface != \null) ==> \valid_read(settings);
+     requires input_maxRtrAdvInterval: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->maxRtrAdvInterval);
+     requires input_minRtrAdvInterval: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->minRtrAdvInterval);
+     requires input_curHopLimit: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->curHopLimit);
+     requires input_managedFlag: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->managedFlag);
+     requires input_otherConfigFlag: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->otherConfigFlag);
+     requires input_homeAgentFlag: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->homeAgentFlag);
+     requires input_preference: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->preference);
+     requires input_proxyFlag: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->proxyFlag);
+     requires input_defaultLifetime: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->defaultLifetime);
+     requires input_reachableTime: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->reachableTime);
+     requires input_retransTimer: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->retransTimer);
+     requires input_linkMtu: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->linkMtu);
+     requires input_prefixList: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->prefixList);
+     requires input_prefixListLength: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->prefixListLength);
+     requires input_routeList: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->routeList);
+     requires input_routeListLength: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->routeListLength);
+     requires input_contextList: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->contextList);
+     requires input_contextListLength: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->contextListLength);
+     requires input_addOptionsCallback: (context != \null && settings != \null && settings->interface != \null) ==> \initialized(&settings->addOptionsCallback);
+     requires stack_field: (context != \null && settings != \null && settings->interface != \null) ==> (\valid_read(&settings->interface->netContext) && \initialized(&settings->interface->netContext));
+     requires stack_storage: (context != \null && settings != \null && settings->interface != \null) ==> \valid_read(settings->interface->netContext);
+     requires attachment_storage: (context != \null && settings != \null && settings->interface != \null) ==> \valid(&settings->interface->ndpRouterAdvContext);
+     requires input_output_separation: (context != \null && settings != \null && settings->interface != \null) ==> \separated(context, settings);
+     requires stack_field_separation: (context != \null && settings != \null && settings->interface != \null) ==> \separated(context, &settings->interface->netContext);
+     requires attachment_separation: (context != \null && settings != \null && settings->interface != \null) ==> \separated(context, &settings->interface->ndpRouterAdvContext);
+     terminates \true; exits \false;
+     behavior invalid_parameters:
+      assumes context == \null || settings == \null;
+      assigns \nothing;
+      ensures invalid_result: \result == ERROR_INVALID_PARAMETER;
+     behavior invalid_interface:
+      assumes context != \null && settings != \null && settings->interface == \null;
+      assigns \nothing;
+      ensures invalid_result: \result == ERROR_INVALID_PARAMETER;
+     behavior initialized:
+      assumes context != \null && settings != \null && settings->interface != \null;
+      assigns *context, settings->interface->ndpRouterAdvContext \from indirect:context, indirect:settings, settings->interface, settings->maxRtrAdvInterval, settings->minRtrAdvInterval, settings->curHopLimit, settings->managedFlag, settings->otherConfigFlag, settings->homeAgentFlag, settings->preference, settings->proxyFlag, settings->defaultLifetime, settings->reachableTime, settings->retransTimer, settings->linkMtu, settings->prefixList, settings->prefixListLength, settings->routeList, settings->routeListLength, settings->contextList, settings->contextListLength, settings->addOptionsCallback, settings->interface->netContext;
+      ensures success: \result == NO_ERROR;
+      ensures stack_copy: context->netContext == \old(settings->interface->netContext);
+      ensures stack_initialized: \initialized(&context->netContext);
+      ensures copy_interface: context->interface == \old(settings->interface);
+      ensures init_interface: \initialized(&context->interface);
+      ensures copy_maxRtrAdvInterval: context->maxRtrAdvInterval == \old(settings->maxRtrAdvInterval);
+      ensures init_maxRtrAdvInterval: \initialized(&context->maxRtrAdvInterval);
+      ensures copy_minRtrAdvInterval: context->minRtrAdvInterval == \old(settings->minRtrAdvInterval);
+      ensures init_minRtrAdvInterval: \initialized(&context->minRtrAdvInterval);
+      ensures copy_curHopLimit: context->curHopLimit == \old(settings->curHopLimit);
+      ensures init_curHopLimit: \initialized(&context->curHopLimit);
+      ensures copy_managedFlag: context->managedFlag == \old(settings->managedFlag);
+      ensures init_managedFlag: \initialized(&context->managedFlag);
+      ensures copy_otherConfigFlag: context->otherConfigFlag == \old(settings->otherConfigFlag);
+      ensures init_otherConfigFlag: \initialized(&context->otherConfigFlag);
+      ensures copy_homeAgentFlag: context->homeAgentFlag == \old(settings->homeAgentFlag);
+      ensures init_homeAgentFlag: \initialized(&context->homeAgentFlag);
+      ensures copy_preference: context->preference == \old(settings->preference);
+      ensures init_preference: \initialized(&context->preference);
+      ensures copy_proxyFlag: context->proxyFlag == \old(settings->proxyFlag);
+      ensures init_proxyFlag: \initialized(&context->proxyFlag);
+      ensures copy_defaultLifetime: context->defaultLifetime == \old(settings->defaultLifetime);
+      ensures init_defaultLifetime: \initialized(&context->defaultLifetime);
+      ensures copy_reachableTime: context->reachableTime == \old(settings->reachableTime);
+      ensures init_reachableTime: \initialized(&context->reachableTime);
+      ensures copy_retransTimer: context->retransTimer == \old(settings->retransTimer);
+      ensures init_retransTimer: \initialized(&context->retransTimer);
+      ensures copy_linkMtu: context->linkMtu == \old(settings->linkMtu);
+      ensures init_linkMtu: \initialized(&context->linkMtu);
+      ensures copy_prefixList: context->prefixList == \old(settings->prefixList);
+      ensures init_prefixList: \initialized(&context->prefixList);
+      ensures copy_prefixListLength: context->prefixListLength == \old(settings->prefixListLength);
+      ensures init_prefixListLength: \initialized(&context->prefixListLength);
+      ensures copy_routeList: context->routeList == \old(settings->routeList);
+      ensures init_routeList: \initialized(&context->routeList);
+      ensures copy_routeListLength: context->routeListLength == \old(settings->routeListLength);
+      ensures init_routeListLength: \initialized(&context->routeListLength);
+      ensures copy_contextList: context->contextList == \old(settings->contextList);
+      ensures init_contextList: \initialized(&context->contextList);
+      ensures copy_contextListLength: context->contextListLength == \old(settings->contextListLength);
+      ensures init_contextListLength: \initialized(&context->contextListLength);
+      ensures copy_addOptionsCallback: context->addOptionsCallback == \old(settings->addOptionsCallback);
+      ensures init_addOptionsCallback: \initialized(&context->addOptionsCallback);
+      ensures zero_running: context->running == 0;
+      ensures init_running: \initialized(&context->running);
+      ensures zero_timestamp: context->timestamp == 0;
+      ensures init_timestamp: \initialized(&context->timestamp);
+      ensures zero_timeout: context->timeout == 0;
+      ensures init_timeout: \initialized(&context->timeout);
+      ensures zero_routerAdvCount: context->routerAdvCount == 0;
+      ensures init_routerAdvCount: \initialized(&context->routerAdvCount);
+      ensures attached: \at(settings->interface,Pre)->ndpRouterAdvContext == context;
+     complete behaviors; disjoint behaviors;
+
+function ndpRouterAdvDeinit:
+  contract:
+    requires context_storage: context == \null || \valid(context);
+     requires stack_field: context == \null || \initialized(&context->netContext);
+     requires stack_storage: context == \null || \valid_read(context->netContext);
+     requires interface_field: context == \null || \initialized(&context->interface);
+     requires attachment_storage: context == \null || \valid(&context->interface->ndpRouterAdvContext);
+     requires attachment_separation: context == \null || \separated(context, &context->interface->ndpRouterAdvContext);
+     terminates \true; exits \false;
+     behavior null_context: assumes context == \null; assigns \nothing;
+     behavior cleared: assumes context != \null;
+      assigns *context, context->interface->ndpRouterAdvContext \from indirect:context, indirect:context->interface;
+      ensures detached: \at(context->interface,Pre)->ndpRouterAdvContext == \null;
+      ensures zero_bytes: \forall integer k; 0 <= k < sizeof(*context) ==> ((unsigned char*)context)[k] == 0;
+      ensures zero_netContext: context->netContext == \null;
+      ensures init_netContext: \initialized(&context->netContext);
+      ensures zero_interface: context->interface == \null;
+      ensures init_interface: \initialized(&context->interface);
+      ensures zero_maxRtrAdvInterval: context->maxRtrAdvInterval == 0;
+      ensures init_maxRtrAdvInterval: \initialized(&context->maxRtrAdvInterval);
+      ensures zero_minRtrAdvInterval: context->minRtrAdvInterval == 0;
+      ensures init_minRtrAdvInterval: \initialized(&context->minRtrAdvInterval);
+      ensures zero_curHopLimit: context->curHopLimit == 0;
+      ensures init_curHopLimit: \initialized(&context->curHopLimit);
+      ensures zero_managedFlag: context->managedFlag == 0;
+      ensures init_managedFlag: \initialized(&context->managedFlag);
+      ensures zero_otherConfigFlag: context->otherConfigFlag == 0;
+      ensures init_otherConfigFlag: \initialized(&context->otherConfigFlag);
+      ensures zero_homeAgentFlag: context->homeAgentFlag == 0;
+      ensures init_homeAgentFlag: \initialized(&context->homeAgentFlag);
+      ensures zero_preference: context->preference == 0;
+      ensures init_preference: \initialized(&context->preference);
+      ensures zero_proxyFlag: context->proxyFlag == 0;
+      ensures init_proxyFlag: \initialized(&context->proxyFlag);
+      ensures zero_defaultLifetime: context->defaultLifetime == 0;
+      ensures init_defaultLifetime: \initialized(&context->defaultLifetime);
+      ensures zero_reachableTime: context->reachableTime == 0;
+      ensures init_reachableTime: \initialized(&context->reachableTime);
+      ensures zero_retransTimer: context->retransTimer == 0;
+      ensures init_retransTimer: \initialized(&context->retransTimer);
+      ensures zero_linkMtu: context->linkMtu == 0;
+      ensures init_linkMtu: \initialized(&context->linkMtu);
+      ensures zero_prefixList: context->prefixList == \null;
+      ensures init_prefixList: \initialized(&context->prefixList);
+      ensures zero_prefixListLength: context->prefixListLength == 0;
+      ensures init_prefixListLength: \initialized(&context->prefixListLength);
+      ensures zero_routeList: context->routeList == \null;
+      ensures init_routeList: \initialized(&context->routeList);
+      ensures zero_routeListLength: context->routeListLength == 0;
+      ensures init_routeListLength: \initialized(&context->routeListLength);
+      ensures zero_contextList: context->contextList == \null;
+      ensures init_contextList: \initialized(&context->contextList);
+      ensures zero_contextListLength: context->contextListLength == 0;
+      ensures init_contextListLength: \initialized(&context->contextListLength);
+      ensures zero_addOptionsCallback: context->addOptionsCallback == \null;
+      ensures init_addOptionsCallback: \initialized(&context->addOptionsCallback);
+      ensures zero_running: context->running == 0;
+      ensures init_running: \initialized(&context->running);
+      ensures zero_timestamp: context->timestamp == 0;
+      ensures init_timestamp: \initialized(&context->timestamp);
+      ensures zero_timeout: context->timeout == 0;
+      ensures init_timeout: \initialized(&context->timeout);
+      ensures zero_routerAdvCount: context->routerAdvCount == 0;
+      ensures init_routerAdvCount: \initialized(&context->routerAdvCount);
+     complete behaviors; disjoint behaviors;

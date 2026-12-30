@@ -1,0 +1,12 @@
+function ipv6GenerateLinkLocalAddr:
+  contract:
+    requires input_storage: \valid_read(interfaceId);
+    requires output_storage: \valid(ipAddr);
+    requires reached_words: \initialized(interfaceId->w + (0 .. 3));
+    requires source_preserved: \separated(interfaceId, ipAddr);
+    terminates \true;
+    exits \false;
+    assigns ipAddr->w[0 .. 7] \from interfaceId->w[0 .. 3];
+    ensures prefix: ipAddr->w[0] == 0x80FE && ipAddr->w[1] == 0 && ipAddr->w[2] == 0 && ipAddr->w[3] == 0;
+    ensures identifier: \forall integer i; 0 <= i < 4 ==> ipAddr->w[i+4] == \old(interfaceId->w[i]);
+    ensures initialized_words: \initialized(ipAddr->w + (0 .. 7));

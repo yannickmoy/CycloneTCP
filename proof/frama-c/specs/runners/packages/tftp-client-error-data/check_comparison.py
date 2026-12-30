@@ -1,0 +1,10 @@
+"""Recorded read-only execution of the pinned successor comparison on closed parses."""
+from pathlib import Path
+import argparse,json,hashlib,sys,textwrap,re
+sys.dont_write_bytecode=True
+R=Path.cwd();sys.path.insert(0,str(R/'proof/frama-c/specs/tools'));import import_contracts as ic
+p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--views',type=Path,required=True);p.add_argument('--out',type=Path,required=True);z=p.parse_args();I=z.assets.resolve();V=z.views.resolve();O=z.out.resolve();O.mkdir();J=lambda p:json.loads(p.read_text());H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();assert J(I/'status.json')['inputs_unchanged']and all(c['exit']==0 and not c['timeout']for c in J(I/'commands.json'))
+P=Path(__file__).resolve().parent;source=P/'prepare_import_v4.py';s=source.read_text();start=s.index(' # Literal normalized interface equality');end=s.index(" v.write_json(O/'consumption.json'",start);code=textwrap.dedent(s[start:end]);(O/'comparison-code.py').write_text(code)
+names=set(J(V/'source-lineage.json')['contracts']);selected=[x for x in ic.extract((I/'resolved.c').read_text())if x['function']in names];actual=[x for x in ic.extract((I/'imported-parsed.c').read_text())if x['function']in names];assert len(selected)==len(actual)==len(names)==9
+ns={'ic':ic,'re':re,'O':I,'selected':selected,'actual':actual,'projection':J(I/'original-spelling.json')};exec(compile(code,str(O/'comparison-code.py'),'exec'),ns)
+result={k:ns[k]for k in ['comparisons','projection_comparisons','alias_audit','scalar_cast_audit','pointer_cast_audit','scalar_sizeof_audit']};result.update(source=str(source),source_sha256=H(source),actual_inputs={str(f):H(f)for f in [I/'resolved.c',I/'imported-parsed.c',I/'original-spelling.json']},qualification='Read-only comparison of two successful parser outputs from a preserved failed consumer attempt; no parser, WP, Eva or native program rerun. Does not alter the failed original phase status.',reviewed=False,accepted=False,certified=False);(O/'summary.json').write_text(json.dumps(result,indent=2)+'\n');print('matched',len(result['comparisons']))

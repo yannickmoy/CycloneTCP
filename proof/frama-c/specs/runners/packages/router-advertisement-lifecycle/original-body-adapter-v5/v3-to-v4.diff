@@ -1,0 +1,87 @@
+--- v3/lane_importer.py
++++ v4/lane_importer.py
+@@ -151,6 +151,16 @@
+                             'before_sha256': hashlib.sha256(before.encode()).hexdigest(),
+                             'after_sha256': sha(path), 'template_sha256': sha(template),
+                             'executable_tokens_equal': True})
++    for row in manifest.get('annotation_edits', []):
++        path = project / row['path']
++        before = path.read_text()
++        assert before.count(row['before']) == 1, row['path']
++        after = before.replace(row['before'], row['after'])
++        assert module.c_tokens(before) == module.c_tokens(after)
++        path.write_text(after)
++        changes.append({'annotation_edit': row['reason'], 'path': row['path'],
++                        'before_sha256': hashlib.sha256(before.encode()).hexdigest(),
++                        'after_sha256': sha(path), 'executable_tokens_equal': True})
+     module.ROOT = project / 'CycloneTCP'
+     module.SPECS = HERE
+     module.export_catalog(argparse.Namespace(destination=target / 'candidate-catalog'))
+@@ -207,35 +217,39 @@
+     module.recorded = measured_command  # Only stricter per-process timeout/recording.
+     if args.original_definition:
+         # Explicit project-body exception. No libc replacement and no arbitrary
+-        # model exclusion: this recipe admits only the original no-RTOS clock.
+-        assert args.original_definition == ['osGetSystemTime:Common/os_port_none.c']
++        # model exclusion: this recipe admits only listed original no-RTOS clock/mutex bodies.
++        assert set(args.original_definition) <= {'osGetSystemTime:Common/os_port_none.c', 'osAcquireMutex:Common/os_port_none.c', 'osReleaseMutex:Common/os_port_none.c'}
++        assert len(set(args.original_definition)) == len(args.original_definition)
+         def checked_clock_import(model_names, active, selected_sources, entries):
+-            name, rel = args.original_definition[0].split(':', 1)
+-            actual = module.ROOT.parent / rel
+-            original = Path(info['original_root']).parent / rel
+-            assert str(actual) in selected_sources
+-            assert module.c_tokens(actual.read_text()) == module.c_tokens(original.read_text())
+-            definitions = [x for x in module.extract(actual.read_text())
+-                           if x['function'] == name and x['definition']]
+-            assert len(definitions) == 1
+-            model_files = [module.ROOT.parent / x['repository'] / x['source']
+-                           for x in entries if x['source'].startswith('proof/frama-c/models/')
+-                           and any(c['function'] == name for c in x['contracts'])]
+-            assert model_files and name in model_names
+-            active_paths = {Path(p).resolve() for p in active}
+-            for path in model_files:
+-                assert path.resolve() not in active_paths
+-                suffix = '/' + path.relative_to(module.ROOT.parent).as_posix()
+-                assert not any(str(p).endswith(suffix) for p in active_paths)
+-            write_json(args.out.resolve() / 'original-definition-exceptions.json', {
+-                'function': name, 'source': str(actual), 'sha256': sha(actual),
+-                'original_source': str(original), 'original_sha256': sha(original),
+-                'executable_tokens_equal': True,
+-                'unconsumed_model_files': [str(p) for p in model_files],
+-                'active_dependencies': sorted(map(str, active_paths)),
+-                'exception': 'Import actual project definition interface; no model body/contract consumed',
+-                'initialization_bridge': False})
+-            return model_names - {name}
++            excluded = set()
++            for explicit_definition in args.original_definition:
++                name, rel = explicit_definition.split(':', 1)
++                actual = module.ROOT.parent / rel
++                original = Path(info['original_root']).parent / rel
++                assert str(actual) in selected_sources
++                assert module.c_tokens(actual.read_text()) == module.c_tokens(original.read_text())
++                definitions = [x for x in module.extract(actual.read_text())
++                               if x['function'] == name and x['definition']]
++                assert len(definitions) == 1
++                model_files = [module.ROOT.parent / x['repository'] / x['source']
++                               for x in entries if x['source'].startswith('proof/frama-c/models/')
++                               and any(c['function'] == name for c in x['contracts'])]
++                assert model_files and name in model_names
++                active_paths = {Path(p).resolve() for p in active}
++                for path in model_files:
++                    assert path.resolve() not in active_paths
++                    suffix = '/' + path.relative_to(module.ROOT.parent).as_posix()
++                    assert not any(str(p).endswith(suffix) for p in active_paths)
++                write_json(args.out.resolve() / ('original-definition-exception-' + name + '.json'), {
++                    'function': name, 'source': str(actual), 'sha256': sha(actual),
++                    'original_source': str(original), 'original_sha256': sha(original),
++                    'executable_tokens_equal': True,
++                    'unconsumed_model_files': [str(p) for p in model_files],
++                    'active_dependencies': sorted(map(str, active_paths)),
++                    'exception': 'Import actual project definition interface; no model body/contract consumed',
++                    'initialization_bridge': False})
++                excluded.add(name)
++            return model_names - excluded
+         module.checked_clock_import = checked_clock_import
+         code = inspect.getsource(module.run_imported)
+         anchor = "        overrides={c['function'] for p in source_hashes for c in extract(read(Path(p)))"

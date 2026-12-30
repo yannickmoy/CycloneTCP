@@ -1,0 +1,20 @@
+--- run_io_final.py
++++ run_alias_final.py
+@@ -25,7 +25,7 @@
+ F=['proofWriteNull', 'proofWriteZero', 'proofWriteClosed', 'proofWriteCopy', 'proofWriteFull', 'proofReadRejected', 'proofReadZero', 'proofReadCopy', 'proofReadAlias', 'proofReadEof', 'proofEventsNull', 'proofReceiveNull'];scopes={'proofWriteNull': ['tftpClientWriteFile'], 'proofWriteZero': ['tftpClientWriteFile'], 'proofWriteClosed': ['tftpClientWriteFile'], 'proofWriteCopy': ['tftpClientWriteFile'], 'proofWriteFull': ['tftpClientWriteFile'], 'proofReadRejected': ['tftpClientReadFile'], 'proofReadZero': ['tftpClientReadFile'], 'proofReadCopy': ['tftpClientReadFile'], 'proofReadAlias': ['tftpClientReadFile'], 'proofReadEof': ['tftpClientReadFile'], 'proofEventsNull': ['tftpClientProcessEvents'], 'proofReceiveNull': ['socketReceiveFrom']}
+ 
+ # Integration subset: changed target only; existing contexts and clauses unchanged.
+-F=[f for f in F if f.startswith('proofRead')];scopes={f:['tftpClientReadFile'] for f in F}
++F=['proofReadAlias'];scopes={f:['tftpClientReadFile'] for f in F}
+ 
+ def wp(name,f,view='candidate',fixture=None,load=None,prop=None,bhv=None):
+  c=front(view)+units(view)+strategies+([str(A/fixture)]if fixture else[])if load is None else['frama-c','-wp-why3-config',str(B/'why3.conf'),'-load',str(load)]
+@@ -36,8 +36,6 @@
+    name=f+'-eva';sel=','.join([f,*scopes[f]]);execute(name,front('candidate')+units('candidate')+strategies+[str(A/'callers.c'),'-main',f,'-no-lib-entry','-then','-rte','-rte-select',sel,'-rte-initialized',sel,'-warn-invalid-pointer','-then','-no-rte','-deps','-show-indirect-deps','-from-verify-assigns','-eva','-eva-precision','4','-eva-no-remove-redundant-alarms','-then','-report','-report-csv',str(O/(name+'.csv')),'-save',str(O/(name+'.sav'))])
+  elif z.phase.endswith('wp'):
+   assert z.eva
+-  wp('false-target',','.join(M['targets']),'false',prop='false_post')
+-  for f in M['targets']:wp(f+'-independent',f)
+   for f in F:
+    en=f+'-eva';state=z.eva.resolve()/(en+'.sav');rec=J(z.eva.resolve()/en/'status.json')
+    if state.exists()and rec['exit']==0 and not rec['timeout']:wp(f+'-combined',','.join([f,*scopes[f]]),load=state)

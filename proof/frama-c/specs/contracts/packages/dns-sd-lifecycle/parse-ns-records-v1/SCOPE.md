@@ -1,0 +1,3 @@
+# Prefix/quiet candidate, not a closed general API
+
+Guard only the actual interface context, count and list pointer fields; preserve NULL context, zero count and empty-name slots with unused query/output/state fields. Quiet behavior is a no-write/conditional-termination candidate on first-character storage only. No state restriction: state is never read by this function. Nonempty active domain deliberately lacks complete service/string/query/output/alias/callee validity; full WP and missing-field controls must expose these gaps. No general tieBreakLost boolean/reset/preservation promise. No From clause for a void no-write behavior; active write dependencies remain unspecified. Helper interfaces and original body/loops remain unchanged.

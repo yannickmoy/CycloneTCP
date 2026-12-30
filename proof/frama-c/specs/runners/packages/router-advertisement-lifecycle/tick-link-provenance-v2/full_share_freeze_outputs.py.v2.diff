@@ -1,0 +1,41 @@
+--- provenance-v1
++++ provenance-v2
+@@ -16,13 +16,28 @@
+ advertised_lib=subprocess.check_output([str(frama_binary),'-print-lib-path'],text=True).strip()
+ installed_lib=frama_binary.parent.parent/'lib'
+ plugin_roots=[installed_lib/'frama-c']+sorted(installed_lib.glob('frama-c-*'))
++complete_runtime_roots=[frama_binary.parent.parent,pathlib.Path('/home/moy/.opam/default/lib')]
++assert all(x.is_dir() for x in complete_runtime_roots)
+ assert plugin_roots and all(x.is_dir() for x in plugin_roots)
+ assert any((x/'core/wp.cmxs').is_file() for x in plugin_roots)
+ assert any((x/'core/eva.cmxs').is_file() for x in plugin_roots)
+ assert any((x/'core/from.cmxs').is_file() for x in plugin_roots)
++# Pin transitive OCaml libraries (including Why3/Qed), private libz/libgmp,
++# and ELF dependencies of the executable and all installed native plugins.
++elf_inputs=[frama_binary]+[x for root in complete_runtime_roots for x in root.rglob('*.cmxs') if x.is_file()]
++elf_dependencies=set();elf_discovery=[]
++for executable in elf_inputs:
++ result=subprocess.run(['ldd',str(executable)],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
++ assert result.returncode==0,(executable,result.stdout)
++ assert 'not found' not in result.stdout,(executable,result.stdout)
++ found=[]
++ for name in re.findall(r'(?:=>[ \t]+|^[ \t]*)(/[^ \t\n]+)',result.stdout,re.M):
++  dependency=pathlib.Path(name).resolve();assert dependency.is_file();elf_dependencies.add(dependency);found.append(str(dependency))
++ elf_discovery.append({'argv':['ldd',str(executable)],'exit':result.returncode,'stdout':result.stdout,'resolved_files':found})
+ def capture():
+  extra={p for root in shares+native_headers for p in root.rglob('*') if p.is_file()};extra.update(p for p in w.rglob('*') if p.is_file() and '__pycache__' not in p.parts);extra.update(configs)
+- for plugin_root in plugin_roots:extra.update(p for p in plugin_root.rglob('*') if p.is_file())
++ for runtime_root in complete_runtime_roots:extra.update(p for p in runtime_root.rglob('*') if p.is_file())
++ extra.update(elf_dependencies)
+  for root in readonly_roots:
+   assert root.is_dir();extra.update(p for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+  for config in configs:
+@@ -32,7 +47,7 @@
+  for tool in ['frama-c','gcc','why3','alt-ergo','z3','cvc5']:
+   located=shutil.which(tool,path=env['PATH']);assert located;extra.add(pathlib.Path(located).resolve())
+  return v.inputs(extra)
+-before=capture();v.write_json(out/'inputs-before.json',before);v.write_json(out/'argv.json',cmd);v.write_json(out/'capture-scope.json',{'share_roots':[str(x) for x in shares],'all_share_files':True,'native_system_header_roots':[str(x) for x in native_headers],'native_system_headers_all_files':True,'native_header_discovery':[[compiler,'-print-file-name=include'],[compiler,'-print-file-name=include-fixed']],'configurations':[str(x) for x in configs],'readonly_input_roots':[str(x) for x in readonly_roots],'readonly_input_roots_all_files_except_pycache':True,'historical_runs_not_retroactively_covered':True,'advertised_lib_path':advertised_lib,'advertised_lib_exists':pathlib.Path(advertised_lib).exists(),'explicit_installed_plugin_roots':[str(x) for x in plugin_roots],'installed_plugin_roots_all_files':True})
++before=capture();v.write_json(out/'inputs-before.json',before);v.write_json(out/'argv.json',cmd);v.write_json(out/'capture-scope.json',{'share_roots':[str(x) for x in shares],'all_share_files':True,'native_system_header_roots':[str(x) for x in native_headers],'native_system_headers_all_files':True,'native_header_discovery':[[compiler,'-print-file-name=include'],[compiler,'-print-file-name=include-fixed']],'configurations':[str(x) for x in configs],'readonly_input_roots':[str(x) for x in readonly_roots],'readonly_input_roots_all_files_except_pycache':True,'historical_runs_not_retroactively_covered':True,'advertised_lib_path':advertised_lib,'advertised_lib_exists':pathlib.Path(advertised_lib).exists(),'explicit_installed_plugin_roots':[str(x) for x in plugin_roots],'installed_plugin_roots_all_files':True,'complete_runtime_roots':[str(x) for x in complete_runtime_roots],'complete_runtime_roots_all_files':True,'elf_discovery':elf_discovery})
+ try:
+  with (out/'command.log').open('w') as stream:rc=subprocess.run(cmd,cwd=r,env=env,stdout=stream,stderr=subprocess.STDOUT).returncode
+  v.write_json(out/'status.json',{'exit':rc})

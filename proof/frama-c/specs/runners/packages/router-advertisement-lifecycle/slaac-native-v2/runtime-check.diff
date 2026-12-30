@@ -1,0 +1,26 @@
+--- native-v1
++++ native-v2
+@@ -1,6 +1,6 @@
+ """Finite UBSan observations of exact original/candidate definitions; no send provider."""
+ import argparse,pathlib,json,sys,subprocess,shlex,re,resource,hashlib,difflib,os
+-p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--prepared',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();root=pathlib.Path.cwd();here=pathlib.Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir();sys.path.insert(0,str(root/'proof/frama-c'));import verify
++p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--prepared',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--capture',type=pathlib.Path,required=True);a=p.parse_args();root=pathlib.Path.cwd();here=pathlib.Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir();sys.path.insert(0,str(root/'proof/frama-c'));import verify
+ h=lambda b:hashlib.sha256(b).hexdigest();raw=shlex.split((a.baseline/'ipv6__slaac.c/native-command.txt').read_text());native=[x for x in raw[:-1] if x!='-fsyntax-only']+['-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=undefined','-fno-sanitize-recover=all'];selection={'CycloneTCP/ipv6/slaac.c':['slaacStart','slaacDeinit'],'CycloneTCP/core/net.c':['netLock','netUnlock'],'CycloneTCP/ipv6/ipv6_misc.c':['ipv6FlushAddrList','ipv6FlushDnsServerList'],'Common/os_port_none.c':['osAcquireMutex','osReleaseMutex'],'CycloneTCP/ipv6/ipv6.c':[]};stages=[]
+ def run(name,cmd):
+  d=out/name;d.mkdir();(d/'argv.json').write_text(json.dumps(cmd,indent=2)+'\n')
+@@ -50,6 +50,15 @@
+  fixturecmd=native[:1]+['-I'+str(tree/'CycloneTCP'),'-I'+str(tree/'Common')]+native[1:]
+  assert run(label+'-fixture-deps',fixturecmd+['-M','-MT','proof_inputs',str(here/'native.c')])==0
+  binary=out/(label+'-native');assert run(label+'-build',fixturecmd+['-Wall','-Wextra','-Werror','-Wno-unused-parameter']+objects[label]+[str(here/'native.c'),'-Wl,--gc-sections','-o',str(binary)])==0
++ assert run(label+'-binary-ldd',['ldd',str(binary)])==0
++ dependencies=[]
++ captured=json.loads((a.capture/'inputs-before.json').read_text())
++ raw_ldd=(out/(label+'-binary-ldd')/'stdout.log').read_text();assert 'not found' not in raw_ldd
++ for name in re.findall(r'(?:=>[ \t]+|^[ \t]*)(/[^ \t\n]+)',raw_ldd,re.M):
++  dependency=pathlib.Path(name).resolve();assert str(dependency) in captured,dependency
++  assert h(dependency.read_bytes())==captured[str(dependency)],dependency
++  dependencies.append({'path':str(dependency),'sha256':captured[str(dependency)]})
++ (out/(label+'-native-runtime.json')).write_text(json.dumps({'binary_sha256':h(binary.read_bytes()),'dependencies':dependencies,'all_runtime_dependencies_in_before_capture':True},indent=2)+'\n')
+  positives={'start':'START restricted=25\n','deinit':'DEINIT restricted=33\n','partial':'PARTIAL restricted=2\n','readonly':'READONLY restricted=1\n','ordinary':'ORDINARY outside_manual_scope=2\n','helpers':'HELPERS direct=5\n'}
+  for mode,text in positives.items():
+   name=label+'-'+mode;assert run(name,[str(binary),mode])==0;assert (out/name/'stdout.log').read_text()==text;assert (out/name/'stderr.log').read_bytes()==b''

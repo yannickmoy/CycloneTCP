@@ -1,0 +1,7 @@
+{
+  "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/worker-sntp-integration/index-v3/inventory.py",
+  "predecessor_sha256": "9c8d678885a81b4867165015a43f39f51ca385fd1dcb18662820215148bdb952",
+  "current_sha256": "46fdfb7eab69b30d3fbb47220da6f443f0462e3e0e22c359a74bb979aedbf010",
+  "diff": "--- index-v3\n+++ index-v4\n@@ -18,14 +18,12 @@\n     p = Path(path)\n     if not p.is_file():\n         return None\n-    st = p.stat(); key = (str(p), st.st_mtime_ns, st.st_size)\n-    if key not in CACHE:\n-        h = hashlib.sha256()\n-        with p.open('rb') as f:\n-            for block in iter(lambda: f.read(1024 * 1024), b''):\n-                h.update(block)\n-        CACHE[key] = h.hexdigest()\n-    return CACHE[key]\n+    h = hashlib.sha256()\n+    with p.open('rb') as f:\n+        for block in iter(lambda: f.read(1024 * 1024), b''):\n+            h.update(block)\n+    return h.hexdigest()\n+\n \n def load(path):\n     return json.loads(Path(path).read_text())\n",
+  "scope": "Force real content reads for every hash and final stability check. Preserve failed same-path rewrite selfcheck; distinct-file diagnostic passed prior reader. Content-hash lexical cache remains."
+}

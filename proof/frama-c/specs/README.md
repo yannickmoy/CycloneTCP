@@ -19,6 +19,35 @@ The contract catalog records **sites**, not proved functions. Conversion changes
 neither review decisions nor accepted proof domains. In particular, generic
 body-derived `terminates \false` candidates remain generic candidates.
 
+## Registered investigations and candidate lookup
+
+Completed worker submissions are registered in
+[`../codebase/investigations/`](../codebase/investigations/README.md), with compact
+records and unchanged handoff copies. Large result exports and raw evidence stay
+in the external library. Registration updates investigation progress, preserves
+the previous queue record, and does not change proof acceptance. Verify the
+records and external result hashes with:
+
+```sh
+python3 proof/frama-c/specs/tools/integrate_submissions.py verify
+```
+
+`--local-only` checks the Git-resident bindings without claiming external evidence
+availability. The source-only candidate discovery catalog includes target and
+support-function variants, including incomplete and historical revisions:
+
+```sh
+python3 proof/frama-c/specs/tools/investigation_contracts.py verify
+python3 proof/frama-c/specs/tools/investigation_contracts.py lookup tftpClientReadFile
+```
+
+Choose the exact profile/revision explicitly and use its package materializer and
+effective-interface checks. Lookup does not concatenate variants, certify a
+callee, replace the general compatibility contract, or resolve ambiguous static
+definitions. `.acsl.in` files still require profile resolution. Retained loop and
+logic files are classified separately. Older unreviewed packages remain eligible
+for the already-authorized lazy migration at semantic review.
+
 ## Why templates need profile resolution
 
 The installed ACSL Importer does not expand source macros. More dangerously, it
@@ -78,6 +107,21 @@ candidate to an original-body imported recipe and check that boundary. New
 generators should author Importer sidecars directly
 where preprocessing/binding is not needed, or produce checked templates consumed
 by this resolver. Do not copy raw reports into `specs/`.
+
+## Runtime inputs and later source revisions
+
+Imported runs record `runtime-before.json` and `runtime-after.json` alongside
+the input hashes. [Runtime discovery](tools/RUNTIME_INPUTS.md) includes installed
+tool libraries, compiler children and native dependencies, configured provers
+and driver imports, and existing Python caches. Required configured executables
+must resolve; unavailable optional default solvers are recorded. Custom lazy
+imports and runtime data need explicit input roots. Existing captures retain
+their original scope; this change does not expand old provenance retroactively.
+
+The runner migration manifest records the initial copy. Later approved
+source-baseline and source-census changes are bound separately in
+[runners/integration-revisions-20261230.json](runners/integration-revisions-20261230.json);
+its two listed revisions explain differences from the historical payload hashes.
 
 ## Compatibility and publication
 

@@ -1,0 +1,68 @@
+{
+  "status": "source preparation only; proposed successor pool, no primary activation or proof",
+  "targets": [
+    "slaacLinkChangeEvent",
+    "slaacGenerateLinkLocalAddr"
+  ],
+  "queue_snapshot_sha256": "d4120437ab6adafffe558b2a34ff4f0a6bdd5625e082caaebc07535094ef5a90",
+  "queue_entries": [
+    {
+      "identity": "ipv6/slaac_misc.c:slaacLinkChangeEvent:1",
+      "source": "ipv6/slaac_misc.c",
+      "function": "slaacLinkChangeEvent",
+      "occurrence": 1,
+      "stage": "investigate",
+      "reviewed": false,
+      "review_record": null,
+      "runner_status": "deferred_eva",
+      "combined_status": "deferred_eva",
+      "eva_gate_reasons": {
+        "slaacLinkChangeEvent": [
+          "eva_status:tool_error",
+          "missing_eva_artifact:eva.sav",
+          "missing_eva_artifact:report.csv"
+        ]
+      },
+      "evidence_directory": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-eva-first-20261222-r2/workspace/CycloneTCP/proof/frama-c/codebase/out-eva-first-pass/ipv6__slaac_misc.c/slaacLinkChangeEvent"
+    },
+    {
+      "identity": "ipv6/slaac_misc.c:slaacGenerateLinkLocalAddr:1",
+      "source": "ipv6/slaac_misc.c",
+      "function": "slaacGenerateLinkLocalAddr",
+      "occurrence": 1,
+      "stage": "investigate",
+      "reviewed": false,
+      "review_record": null,
+      "runner_status": "blocked",
+      "combined_status": "blocked",
+      "eva_gate_reasons": [],
+      "evidence_directory": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-eva-first-20261222-r2/workspace/CycloneTCP/proof/frama-c/codebase/out-eva-first-pass/ipv6__slaac_misc.c/slaacGenerateLinkLocalAddr"
+    }
+  ],
+  "source_hashes": {
+    "/home/moy/framac_parallel_repaired_20261228_082231/worker-igmp/CycloneTCP/ipv6/slaac_misc.c": "31259f9b393774830eee57d1bc330c48ac13e0fdff80ad2b35af451cb9c9ec85",
+    "/home/moy/framac_parallel_repaired_20261228_082231/worker-igmp/CycloneTCP/ipv6/slaac_misc.h": "1ce58d3e8e7cf719b8dafaea015cbec2c6a3caefa5a95c29f5d82ee4b763017e",
+    "/home/moy/framac_parallel_repaired_20261228_082231/worker-igmp/CycloneTCP/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+    "/home/moy/framac_parallel_repaired_20261228_082231/worker-igmp/CycloneTCP/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+    "/home/moy/framac_parallel_repaired_20261228_082231/worker-igmp/CycloneTCP/ipv6/ipv6_misc.c": "915df43823079c02bb7704dd4688ea695d343e23011b4ac913900b6a12946092"
+  },
+  "LinkChange_order": [
+    "NULL returns before context read",
+    "Copies interface before running guard, so stopped needs initialized interface pointer but no dereference if callback NULL",
+    "Running false does not avoid callback check",
+    "Running true: manualDnsConfig read; false causes real DNS flush before interface link read",
+    "Link-up calls actual generator; afterward callback pointer reread",
+    "Non-NULL callback: netUnlock(context.netContext), callback(context,cached interface,live interface.linkState), then reread context.netContext and netLock; arbitrary callback effects remain boundary"
+  ],
+  "Generate_order": [
+    "Reads context.interface then actual nicGetLogicalInterface BEFORE permanent-link-local test",
+    "Reads first state; permanent only if non-invalid",
+    "Already manually assigned: NO_ERROR, no EUI64 payload read (but logical-interface helper already executed)",
+    "Else real EUI64-to-link-local formatter; reads dupAddrDetectTransmits and calls real ipv6SetAddr with tentative/preferred state",
+    "Functional format only, no security claim"
+  ],
+  "dedup_qualification": "Current queue stage inspected; fresh full historical/current lease dedup still required before activation",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

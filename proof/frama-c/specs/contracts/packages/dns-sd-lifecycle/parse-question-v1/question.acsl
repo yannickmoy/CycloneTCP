@@ -1,0 +1,40 @@
+function dnsSdResponderParseQuestion:
+  contract:
+    requires interface_nonnull: interface != \null;
+    requires responder_pointer_readable: \valid_read(&interface->dnsSdResponderContext);
+    requires responder_pointer_initialized: \initialized(&interface->dnsSdResponderContext);
+    requires qclass_readable: interface->dnsSdResponderContext != \null ==> \valid_read(&question->qclass);
+    requires qclass_initialized: interface->dnsSdResponderContext != \null ==> \initialized(&question->qclass);
+    requires qtype_readable: interface->dnsSdResponderContext != \null ==> \valid_read(&question->qtype);
+    requires qtype_initialized: interface->dnsSdResponderContext != \null ==> \initialized(&question->qtype);
+    requires ttl_readable: interface->dnsSdResponderContext != \null ==> \valid_read(&interface->dnsSdResponderContext->ttl);
+    requires ttl_initialized: interface->dnsSdResponderContext != \null ==> \initialized(&interface->dnsSdResponderContext->ttl);
+    requires udp_pointer_readable: interface->dnsSdResponderContext != \null ==> \valid_read(&query->udpHeader);
+    requires udp_pointer_initialized: interface->dnsSdResponderContext != \null ==> \initialized(&query->udpHeader);
+    requires source_port_readable: interface->dnsSdResponderContext != \null ==> \valid_read(&query->udpHeader->srcPort);
+    requires source_port_initialized: interface->dnsSdResponderContext != \null ==> \initialized(&query->udpHeader->srcPort);
+    requires count_readable: interface->dnsSdResponderContext != \null ==> \valid_read(&interface->dnsSdResponderContext->numServices);
+    requires count_initialized: interface->dnsSdResponderContext != \null ==> \initialized(&interface->dnsSdResponderContext->numServices);
+    requires list_pointer_readable: interface->dnsSdResponderContext != \null && interface->dnsSdResponderContext->numServices > 0 ==> \valid_read(&interface->dnsSdResponderContext->services);
+    requires list_pointer_initialized: interface->dnsSdResponderContext != \null && interface->dnsSdResponderContext->numServices > 0 ==> \initialized(&interface->dnsSdResponderContext->services);
+    terminates interface->dnsSdResponderContext == \null || (interface->dnsSdResponderContext != \null && (\forall integer j; 0 <= j < interface->dnsSdResponderContext->numServices ==> (\valid_read(&interface->dnsSdResponderContext->services[j].instanceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].instanceName[0]) && (interface->dnsSdResponderContext->services[j].instanceName[0] == 0 || (\valid_read(&interface->dnsSdResponderContext->services[j].serviceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].serviceName[0]) && (interface->dnsSdResponderContext->services[j].serviceName[0] == 0 || (\valid_read(&interface->dnsSdResponderContext->services[j].state) && \initialized(&interface->dnsSdResponderContext->services[j].state) && (interface->dnsSdResponderContext->services[j].state == MDNS_STATE_INIT || interface->dnsSdResponderContext->services[j].state == MDNS_STATE_WAITING || interface->dnsSdResponderContext->services[j].state == MDNS_STATE_PROBING || ((question->qclass & 65407) != 256 && (question->qclass & 65407) != 65280)))))))));
+    exits \true;
+    behavior absent:
+      assumes interface->dnsSdResponderContext == \null;
+      assigns \result \from indirect: interface, interface->dnsSdResponderContext;
+      exits \false;
+      ensures absent_no_error: \result == 0;
+    behavior empty:
+      assumes interface->dnsSdResponderContext != \null && interface->dnsSdResponderContext->numServices == 0;
+      assigns \result;
+      exits \false;
+      ensures empty_no_error: \result == 0;
+    behavior nonempty:
+      assumes interface->dnsSdResponderContext != \null && interface->dnsSdResponderContext->numServices > 0;
+    behavior quiet:
+      assumes no_formatting: (interface->dnsSdResponderContext != \null && (\forall integer j; 0 <= j < interface->dnsSdResponderContext->numServices ==> (\valid_read(&interface->dnsSdResponderContext->services[j].instanceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].instanceName[0]) && (interface->dnsSdResponderContext->services[j].instanceName[0] == 0 || (\valid_read(&interface->dnsSdResponderContext->services[j].serviceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].serviceName[0]) && (interface->dnsSdResponderContext->services[j].serviceName[0] == 0 || (\valid_read(&interface->dnsSdResponderContext->services[j].state) && \initialized(&interface->dnsSdResponderContext->services[j].state) && (interface->dnsSdResponderContext->services[j].state == MDNS_STATE_INIT || interface->dnsSdResponderContext->services[j].state == MDNS_STATE_WAITING || interface->dnsSdResponderContext->services[j].state == MDNS_STATE_PROBING || ((question->qclass & 65407) != 256 && (question->qclass & 65407) != 65280)))))))));
+      assigns \result;
+      exits \false;
+      ensures quiet_no_error: \result == 0;
+    complete behaviors absent, empty, nonempty;
+    disjoint behaviors absent, empty, nonempty;

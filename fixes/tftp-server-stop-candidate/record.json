@@ -1,0 +1,78 @@
+{
+  "identity": "tftp/tftp_server.c:tftpServerStop:1",
+  "classification": "unconfirmed-production-fix-candidate-source-review-only",
+  "source": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/tftp/tftp_server.c",
+  "sha256": "f6a7360e358cd60a408a264840119d5fbab899ce6b13adbc1ef329832880c09d",
+  "main_source": "/home/moy/framac_by_llm_project/CycloneTCP/tftp/tftp_server.c",
+  "main_sha256": "f6a7360e358cd60a408a264840119d5fbab899ce6b13adbc1ef329832880c09d",
+  "equal_main": true,
+  "profile": "NET_RTOS_SUPPORT == DISABLED",
+  "observation": "Stop running branch closes connection table and listener, sets socket=NULL, but has no running=FALSE store. The RTOS-only loop waits for Task to clear running; that branch disappears in no-RTOS. Start rejects an entry with running!=0.",
+  "possible_effect": "A successfully stopped no-RTOS server may remain marked running and reject restart. No native lifecycle execution or general helper/alias/frame proof was performed for this candidate.",
+  "suggested_review": "Check intended no-RTOS lifecycle; clear running after successful cleanup if consistent with task semantics; test actual Init/Start/Stop/Start, NULL/already-stopped and RTOS branch separately.",
+  "definitions": {
+    "tftpServerStart": {
+      "span": [
+        202,
+        281
+      ],
+      "body_sha256": "0f20d8c143791e04875c6613ec70688e391996492b96cb5b469ee260d9106254",
+      "running_lines": [
+        {
+          "line": 215,
+          "text": "   //Make sure the TFTP server is not already running"
+        },
+        {
+          "line": 216,
+          "text": "   if(context->running)"
+        },
+        {
+          "line": 252,
+          "text": "      context->running = TRUE;"
+        },
+        {
+          "line": 272,
+          "text": "      context->running = FALSE;"
+        }
+      ]
+    },
+    "tftpServerStop": {
+      "span": [
+        296,
+        339
+      ],
+      "body_sha256": "eb332b2c92b236b5abc2255b00fe733d7d0b85aeaa94648e539f08c337fbd109",
+      "running_lines": [
+        {
+          "line": 309,
+          "text": "   //Check whether the TFTP server is running"
+        },
+        {
+          "line": 310,
+          "text": "   if(context->running)"
+        },
+        {
+          "line": 319,
+          "text": "      while(context->running)"
+        }
+      ]
+    },
+    "tftpServerTask": {
+      "span": [
+        353,
+        440
+      ],
+      "body_sha256": "94b0a9eef69a61066c249a8b7ccc71c75b3fd93a4f16088996c4b2c5bcfe80f7",
+      "running_lines": [
+        {
+          "line": 401,
+          "text": "            context->running = FALSE;"
+        }
+      ]
+    }
+  },
+  "not_completed_primary": true,
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

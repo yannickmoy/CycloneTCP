@@ -1,0 +1,51 @@
+--- a/tftp/tftp_client.c
++++ b/tftp/tftp_client.c
+@@ -525,6 +525,7 @@
+ {
+    error_t error;
+    size_t n;
++   size_t totalLength;
+ 
+    //Check parameters
+    if(context == NULL || data == NULL || received == NULL)
+@@ -536,10 +537,11 @@
+    error = NO_ERROR;
+ 
+    //Total number of bytes that have been received
++   totalLength = 0;
+    *received = 0;
+ 
+    //Read as much data as possible
+-   while(*received < size && !error)
++   while(totalLength < size && !error)
+    {
+       //Check current state
+       if(context->state == TFTP_CLIENT_STATE_DATA)
+@@ -550,7 +552,7 @@
+             //Compute the number of bytes available for reading
+             n = context->inDataLen - context->inDataPos;
+             //Limit the number of bytes to copy at a time
+-            n = MIN(n, size - *received);
++            n = MIN(n, size - totalLength);
+ 
+             //Copy data from the receive buffer
+             osMemcpy(data, context->inPacket + sizeof(TftpDataPacket) +
+@@ -561,7 +563,8 @@
+             context->inDataPos += n;
+ 
+             //Total number of bytes that have been received
+-            *received += n;
++            totalLength += n;
++            *received = totalLength;
+          }
+ 
+          //Check whether the receive buffer is empty
+@@ -595,7 +598,7 @@
+       else if(context->state == TFTP_CLIENT_STATE_COMPLETE)
+       {
+          //The user must be satisfied with data already on hand
+-         if(*received > 0)
++         if(totalLength > 0)
+          {
+             //Some data are pending in the receive buffer
+             break;

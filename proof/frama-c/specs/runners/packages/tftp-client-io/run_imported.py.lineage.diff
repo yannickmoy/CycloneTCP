@@ -1,0 +1,36 @@
+--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/run_imported.py
++++ /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-io/run_imported.py
+@@ -3,7 +3,7 @@
+ p=argparse.ArgumentParser();p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--assets',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--phase',required=True,choices=['assess-eva','assess-wp','final-eva','final-wp']);p.add_argument('--eva',type=pathlib.Path);p.add_argument('--imports',type=pathlib.Path,required=True);z=p.parse_args();R=pathlib.Path.cwd();A=z.assets.resolve();B=z.run.resolve();I=z.imports.resolve();O=z.out.resolve();O.mkdir();sys.path.insert(0,str(R/'proof/frama-c/codebase'));import verify_response_body as v
+ J=lambda p:json.loads(p.read_text());M=J(A/'source-lineage.json');cons=J(I/'consumption.json');assert J(I/'status.json')['inputs_unchanged'] and cons['source_body_tokens_unchanged'];assert all(x['normalized_interface_equal'] for x in cons['matched']);assert v.digest(I/'contracts.acsl')==cons['contracts_sha256'];assert all(v.digest(pathlib.Path(k))==h for k,h in cons['view_inputs'].items());env=dict(os.environ);env['PATH']=str(R.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];env['PYTHONDONTWRITEBYTECODE']='1';env['ASAN_OPTIONS']='detect_leaks=0:abort_on_error=1';env['UBSAN_OPTIONS']='halt_on_error=1:print_stacktrace=1'
+ for x in M['files'].values():assert v.digest(pathlib.Path(x['path']))==x['sha256']
+-prof=B/'tftp__tftp_client_misc.c';base=shlex.split((prof/'tftpClientSendErrorPacket/command.txt').read_text());base=base[:base.index('-then')];strategies=[str((R/x).resolve())for x in base if x.endswith('.c')and'strategies.c'in x];base=[x for x in base if not x.endswith('.c')];ci=next(i for i,x in enumerate(base)if x.startswith('-cpp-extra-args='));cpp=base[ci].split('=',1)[1];native=shlex.split((prof/'native-command.txt').read_text());gcc=native[:native.index('-fsyntax-only')]
++prof=B/'tftp__tftp_client.c';base=shlex.split((prof/'tftpClientWriteFile/command.txt').read_text());base=base[:base.index('-then')];strategies=[str((R/x).resolve())for x in base if x.endswith('.c')and'strategies.c'in x];base=[x for x in base if not x.endswith('.c')];ci=next(i for i,x in enumerate(base)if x.startswith('-cpp-extra-args='));cpp=base[ci].split('=',1)[1];native=shlex.split((prof/'native-command.txt').read_text());gcc=native[:native.index('-fsyntax-only')]
+ def front(view):
+  c=base.copy();c[ci]='-cpp-extra-args='+shlex.join(['-include',str(prof/'config/net_config.h'),'-iquote',str(I/'imported'),'-I'+str(I/'imported'),'-I'+str(I/'imported/Common')])+' '+cpp;return c+['-acsl-import-keep-unused-symbols','-acsl-import',str(I/('false-contracts.acsl' if view=='false' else 'contracts.acsl'))]
+ def ng(view):return[gcc[0],'-include',str(prof/'config/net_config.h'),'-iquote',str(A/view),'-I'+str(A/view),'-I'+str(A/view/'Common'),*gcc[1:]]
+@@ -22,7 +22,7 @@
+   try:code=q.wait(timeout=120)
+   except subprocess.TimeoutExpired:timed=True;os.killpg(q.pid,signal.SIGKILL);code=q.wait()
+  after={k:v.digest(pathlib.Path(k))for k in finputs};assert finputs==after;v.write_json(d/'actual-inputs-after.json',after);rec={'name':name,'argv':cmd,'exit':code,'timeout':timed,'seconds':time.time()-start};records.append(rec);v.write_json(d/'status.json',rec);v.write_json(O/'commands.json',records);print(name,code,flush=True);return code
+-F=['proofErrorRejected', 'proofErrorNull', 'proofErrorAliasPrefix', 'proofErrorUnsupported', 'proofDataShort', 'proofDataIgnored', 'proofDataRrq', 'proofDataAck', 'proofDataRetryNull', 'proofDataRetryUnsupported', 'proofPacketDispatch', 'proofSocketNull'];scopes={'proofErrorRejected': ['tftpClientSendErrorPacket'], 'proofErrorNull': ['tftpClientSendErrorPacket'], 'proofErrorAliasPrefix': ['tftpClientSendErrorPacket'], 'proofErrorUnsupported': ['tftpClientSendErrorPacket'], 'proofDataShort': ['tftpClientProcessDataPacket'], 'proofDataIgnored': ['tftpClientProcessDataPacket'], 'proofDataRrq': ['tftpClientProcessDataPacket'], 'proofDataAck': ['tftpClientProcessDataPacket'], 'proofDataRetryNull': ['tftpClientProcessDataPacket'], 'proofDataRetryUnsupported': ['tftpClientProcessDataPacket'], 'proofPacketDispatch': ['tftpClientProcessPacket', 'tftpClientProcessDataPacket'], 'proofSocketNull': ['socketSendTo']}
++F=['proofWriteNull', 'proofWriteZero', 'proofWriteClosed', 'proofWriteCopy', 'proofWriteFull', 'proofReadRejected', 'proofReadZero', 'proofReadCopy', 'proofReadAlias', 'proofReadEof', 'proofEventsNull', 'proofReceiveNull'];scopes={'proofWriteNull': ['tftpClientWriteFile'], 'proofWriteZero': ['tftpClientWriteFile'], 'proofWriteClosed': ['tftpClientWriteFile'], 'proofWriteCopy': ['tftpClientWriteFile'], 'proofWriteFull': ['tftpClientWriteFile'], 'proofReadRejected': ['tftpClientReadFile'], 'proofReadZero': ['tftpClientReadFile'], 'proofReadCopy': ['tftpClientReadFile'], 'proofReadAlias': ['tftpClientReadFile'], 'proofReadEof': ['tftpClientReadFile'], 'proofEventsNull': ['tftpClientProcessEvents'], 'proofReceiveNull': ['socketReceiveFrom']}
+ 
+ def wp(name,f,view='candidate',fixture=None,load=None,prop=None,bhv=None):
+  c=front(view)+units(view)+strategies+([str(A/fixture)]if fixture else[])if load is None else['frama-c','-wp-why3-config',str(B/'why3.conf'),'-load',str(load)]
+@@ -36,10 +36,14 @@
+   # Fresh support checks in both assessment/final snapshots, behavior-scoped socket leaf.
+   for name,f in [('locks','osAcquireMutex,osReleaseMutex,netLock,netUnlock'),('clock','osGetSystemTime'),('endian','swapInt16')]:wp('helper-'+name,f)
+   wp('helper-send-null','socketSendTo',bhv='absent_no_count,absent_count')
++  wp('helper-receive-null','socketReceiveFrom',bhv='absent_no_count,absent_count')
++  wp('helper-events','tftpClientProcessEvents')
++  wp('helper-send-packets','tftpClientSendDataPacket,tftpClientSendAckPacket')
+   wp('helper-retransmit','tftpClientRetransmitPacket')
+   wp('helper-ip-compare','ipCompAddr')
+   wp('false-targets',','.join(M['targets']),'false',prop='false_post')
+-  wp('missing','badErrorNull,badErrorString,badDataNull,badDataPacket,badDataState,admittedErrorSocket,admittedDataSocket,admittedErrorOverlap,badSocketWritten',fixture='negative.c')
++  wp('missing','badWriteCount,badReadCount,badWriteState,badReadState,admittedWriteCopy,admittedReadCopy,admittedWriteSocket,admittedReadSocket',fixture='negative.c')
++  wp('false-alias-error','falseReadCountBound,falseWriteError',fixture='negative.c')
+   if z.phase=='assess-wp':
+    for f in F:wp(f+'-modular',f,fixture='callers.c')
+   for f in M['targets']:wp(f+'-independent',f)

@@ -1,0 +1,11 @@
+--- run_imported.py
++++ run_imported_v2.py
+@@ -44,7 +44,7 @@
+  elif z.phase.endswith('wp'):
+   assert z.eva
+   if z.phase in ['assess-wp','final-wp']:
+-   for name,f in [('connection','tftpClientCloseConnection'),('locks','osAcquireMutex,osReleaseMutex,netLock,netUnlock'),('clock','osGetSystemTime'),('setters','socketSetInterface,socketSetTimeout'),('allocator','socketAllocate'),('open','socketOpenEx'),('ports','udpGetDynamicPort,udpIsPortInUse'),('tcp-fallback','tcpKillOldestConnection'),('receive','socketReceiveFrom,udpReceiveDatagram')]:wp('helper-'+name,f)
++   for name,f in [('locks','osAcquireMutex,osReleaseMutex,netLock,netUnlock'),('clock-events','osGetSystemTime,osSetEvent,osResetEvent,osWaitForEvent'),('ports','udpIsPortInUse,udpGetDynamicPort'),('window','tcpComputeWindowScaleFactor'),('tcp-fallback','tcpKillOldestConnection'),('allocator','socketAllocate'),('open-setters','socketOpenEx,socketSetInterface,socketSetTimeout'),('socket-close','socketClose'),('connection','tftpClientCloseConnection'),('udp-receive','udpReceiveDatagram,udpUpdateEvents'),('socket-receive','socketReceiveFrom')]:wp('helper-'+name,f)
+    wp('false-targets',','.join(M['targets']),'false');wp('missing','badOpenNull,badOpenUninitialized,badFileStorage,badFileUninitialized,admittedOpenSocket,admittedOpenNetwork,admittedFileSocket',fixture='negative.c')
+    for f in F:wp(f+'-modular',f,fixture='callers.c')
+   for f in M['targets']:wp(f+'-independent',f)

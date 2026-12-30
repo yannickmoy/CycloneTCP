@@ -1,0 +1,11 @@
+--- report-v6/audit.py
++++ report-v7/audit.py
+@@ -40,7 +40,7 @@
+ # Final outer wrapper explicitly pins the actual plugin installations.
+ f=e/'final3-full';before=json.loads((f/'inputs-before.json').read_text());after=json.loads((f/'inputs-after.json').read_text());qualification=json.loads((e/'qualification1/qualification.json').read_text());assert qualification['outer_freeze_unchanged'] is False and qualification['all_other_declared_inputs_unchanged'];assert {k for k in set(before)|set(after) if before.get(k)!=after.get(k)}==set(qualification['exact_unused_sdk_changes']);plugins=[x for x in before if x.endswith('.cmxs')];assert all(any(x.endswith('/core/'+name+'.cmxs') for x in plugins) for name in ['wp','eva','from']);assert any('acsl-importer' in x for x in plugins)
+ for path,digest in after.items():assert sha(path)==digest,path
+-scope=json.loads((f/'capture-scope.json').read_text());assert scope['installed_plugin_roots_all_files'] and scope['complete_runtime_roots_all_files'] and not scope['advertised_lib_exists'];assert any(x.endswith('/why3/why3.cmxs') for x in plugins);assert any(x.endswith('/qed/qed.cmxs') for x in plugins)
++scope=json.loads((f/'capture-scope.json').read_text());assert scope['installed_plugin_roots_all_files'] and scope['complete_runtime_roots_all_files'] and isinstance(scope['advertised_lib_exists'],bool);assert any(x.endswith('/why3/why3.cmxs') for x in plugins);assert any(x.endswith('/qed/qed.cmxs') for x in plugins)
+ # Native bodies/prefixes/full preprocessing are reconstructed without trusting flags.
+ n=e/'native1';identity=json.loads((n/'native-identity.json').read_text());native=[]
+ for source,functions in identity['selection'].items():

@@ -1036,8 +1036,20 @@ error_t dnsSdResponderFormatServiceEnumPtrRecord(NetInterface *interface,
       return ERROR_MESSAGE_TOO_LONG;
    }
 
+   //Reject invalid encoded names
+   if(n == 0)
+   {
+      return ERROR_INVALID_NAME;
+   }
+
    //The second pass encodes the service name using DNS notation
    n = mdnsEncodeName("", service->serviceName, ".local", p);
+
+   //Reject invalid encoded names
+   if(n == 0)
+   {
+      return ERROR_INVALID_NAME;
+   }
 
    //Check whether the resource record is already present in the Answer
    //Section of the message
@@ -1090,8 +1102,20 @@ error_t dnsSdResponderFormatServiceEnumPtrRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Reject invalid encoded names
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the service name using DNS notation
       n = mdnsEncodeName("", service->serviceName, ".local", record->rdata);
+
+      //Reject invalid encoded names
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
 
       //Convert length field to network byte order
       record->rdlength = htons(n);
@@ -1145,8 +1169,20 @@ error_t dnsSdResponderFormatPtrRecord(NetInterface *interface,
       return ERROR_MESSAGE_TOO_LONG;
    }
 
+   //Reject invalid encoded names
+   if(n == 0)
+   {
+      return ERROR_INVALID_NAME;
+   }
+
    //The second pass encodes the instance name using DNS notation
    n = mdnsEncodeName(service->instanceName, service->serviceName, ".local", p);
+
+   //Reject invalid encoded names
+   if(n == 0)
+   {
+      return ERROR_INVALID_NAME;
+   }
 
    //Check whether the resource record is already present in the Answer
    //Section of the message
@@ -1166,8 +1202,22 @@ error_t dnsSdResponderFormatPtrRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Reject invalid encoded names
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the service name using the DNS name notation
-      offset += mdnsEncodeName("", service->serviceName, ".local", p);
+      n = mdnsEncodeName("", service->serviceName, ".local", p);
+
+      //Reject invalid encoded names
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
+      offset += n;
 
       //Consider the length of the resource record itself
       if((offset + sizeof(DnsResourceRecord)) > MDNS_MESSAGE_MAX_SIZE)
@@ -1196,9 +1246,21 @@ error_t dnsSdResponderFormatPtrRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Reject invalid encoded names
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the instance name using DNS notation
       n = mdnsEncodeName(service->instanceName, service->serviceName, ".local",
          record->rdata);
+
+      //Reject invalid encoded names
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
 
       //Convert length field to network byte order
       record->rdlength = htons(n);
@@ -1265,9 +1327,24 @@ error_t dnsSdResponderFormatSrvRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Failed to encode the instance name?
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the instance name using DNS notation
-      offset += mdnsEncodeName(service->instanceName, service->serviceName,
+      n = mdnsEncodeName(service->instanceName, service->serviceName,
          ".local", (uint8_t *) message->dnsHeader + offset);
+
+      //Check the result of the second encoding pass as well
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
+      //Advance write index
+      offset += n;
 
       //Consider the length of the resource record itself
       if((offset + sizeof(DnsSrvResourceRecord)) > MDNS_MESSAGE_MAX_SIZE)
@@ -1305,9 +1382,21 @@ error_t dnsSdResponderFormatSrvRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Failed to encode the target name?
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the target name using DNS notation
       n = mdnsEncodeName("", mdnsResponderContext->hostname, ".local",
          record->target);
+
+      //Check the result of the second encoding pass as well
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
 
       //Calculate data length
       record->rdlength = htons(sizeof(DnsSrvResourceRecord) -
@@ -1371,9 +1460,24 @@ error_t dnsSdResponderFormatTxtRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Failed to encode the instance name?
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the instance name using DNS notation
-      offset += mdnsEncodeName(service->instanceName, service->serviceName,
+      n = mdnsEncodeName(service->instanceName, service->serviceName,
          ".local", (uint8_t *) message->dnsHeader + offset);
+
+      //Check the result of the second encoding pass as well
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
+      //Advance write index
+      offset += n;
 
       //Consider the length of the resource record itself
       if((offset + sizeof(DnsResourceRecord)) > MDNS_MESSAGE_MAX_SIZE)
@@ -1486,9 +1590,24 @@ error_t dnsSdResponderFormatNsecRecord(NetInterface *interface,
          return ERROR_MESSAGE_TOO_LONG;
       }
 
+      //Failed to encode the instance name?
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
       //The second pass encodes the instance name using the DNS name notation
-      offset += mdnsEncodeName(service->instanceName, service->serviceName,
+      n = mdnsEncodeName(service->instanceName, service->serviceName,
          ".local", (uint8_t *) message->dnsHeader + offset);
+
+      //Check the result of the second encoding pass as well
+      if(n == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
+
+      //Advance write index
+      offset += n;
 
       //Consider the length of the resource record itself
       if((offset + sizeof(DnsResourceRecord)) > MDNS_MESSAGE_MAX_SIZE)
@@ -1514,14 +1633,17 @@ error_t dnsSdResponderFormatNsecRecord(NetInterface *interface,
       offset += sizeof(DnsResourceRecord);
 
       //Check the length of the resulting mDNS message
-      if((offset + n + 2) > MDNS_MESSAGE_MAX_SIZE)
+      if((offset + n + 2 + bitmapLen) > MDNS_MESSAGE_MAX_SIZE)
       {
          return ERROR_MESSAGE_TOO_LONG;
       }
 
       //The Next Domain Name field contains the record's own name
-      mdnsEncodeName(service->instanceName, service->serviceName,
-         ".local", record->rdata);
+      if(mdnsEncodeName(service->instanceName, service->serviceName,
+         ".local", record->rdata) == 0)
+      {
+         return ERROR_INVALID_NAME;
+      }
 
       //DNS NSEC record is limited to Window Block number zero
       record->rdata[n++] = 0;

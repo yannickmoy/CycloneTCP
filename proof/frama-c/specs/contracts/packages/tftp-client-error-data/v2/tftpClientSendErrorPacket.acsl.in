@@ -1,0 +1,33 @@
+function tftpClientSendErrorPacket:
+  contract:
+ requires message_string: valid_read_string(errorMsg);
+ requires message_initialized: \initialized(errorMsg+(0 .. strlen(errorMsg)));
+ requires packet_storage: strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE ==> \valid(context->outPacket+(0 .. strlen(errorMsg)+4));
+ requires metadata_storage: strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE ==> \valid(&context->outPacketLen) && \valid(&context->timestamp) && \valid(&context->retransmitCount);
+ requires send_fields: strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE ==> \valid_read(&context->socket) && \valid_read(&context->serverTid);
+ requires send_initialized: strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE ==> \initialized(&context->socket) && \initialized(&context->serverTid);
+ terminates strlen(errorMsg) >= TFTP_CLIENT_BLOCK_SIZE || (context->socket == \null && \separated(context->outPacket+(0 .. strlen(errorMsg)+4),errorMsg+(0 .. strlen(errorMsg))));
+ exits !\old(strlen(errorMsg) >= TFTP_CLIENT_BLOCK_SIZE || (context->socket == \null && \separated(context->outPacket+(0 .. strlen(errorMsg)+4),errorMsg+(0 .. strlen(errorMsg)))));
+ behavior rejected:
+  assumes strlen(errorMsg) >= TFTP_CLIENT_BLOCK_SIZE;
+  assigns \result \from indirect:errorMsg[0 .. strlen(errorMsg)];
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior stable_null:
+  assumes strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE && context->socket == \null;
+  assumes separate_copy: \separated(context->outPacket+(0 .. strlen(errorMsg)+4),errorMsg+(0 .. strlen(errorMsg)));
+  assigns context->outPacket[0 .. strlen(errorMsg)+4],context->outPacketLen,context->timestamp,context->retransmitCount,\result;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+  ensures length: context->outPacketLen == sizeof(TftpErrorPacket)+\old(strlen(errorMsg))+1;
+  ensures retry: context->retransmitCount == 0;
+  ensures opcode_bytes: context->outPacket[0] == 0 && context->outPacket[1] == TFTP_OPCODE_ERROR;
+  ensures error_bytes: context->outPacket[2] == errorCode/256 && context->outPacket[3] == errorCode%256;
+  ensures payload: \forall integer i; 0 <= i <= \old(strlen(errorMsg)) ==> context->outPacket[4+i] == (unsigned char)\old(errorMsg[i]);
+  ensures initialized_packet: \initialized(context->outPacket+(0 .. \old(strlen(errorMsg))+4));
+  ensures initialized_metadata: \initialized(&context->outPacketLen) && \initialized(&context->timestamp) && \initialized(&context->retransmitCount);
+ behavior alias_null:
+  assumes strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE && context->socket == \null;
+  assumes !\separated(context->outPacket+(0 .. strlen(errorMsg)+4),errorMsg+(0 .. strlen(errorMsg)));
+ behavior active:
+  assumes strlen(errorMsg) < TFTP_CLIENT_BLOCK_SIZE && context->socket != \null;
+ complete behaviors;
+ disjoint behaviors;

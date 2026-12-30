@@ -1,0 +1,47 @@
+--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/materialize.py
++++ /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-io/materialize.py
+@@ -3,18 +3,19 @@
+ from source_span import function_span
+ sys.path.insert(0,str(pathlib.Path.cwd()/'proof/frama-c/specs/tools'));import import_contracts as ic
+ p=argparse.ArgumentParser();p.add_argument('--source-overrides',type=pathlib.Path);p.add_argument('--fixtures',type=pathlib.Path);p.add_argument('--contracts',type=pathlib.Path);p.add_argument('--out',type=pathlib.Path,required=True);z=p.parse_args();R=pathlib.Path.cwd();A=z.out.resolve();assert (R/'proof/frama-c/specs') not in A.parents;A.mkdir();H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();J=lambda p,x:p.write_text(json.dumps(x,indent=2)+'\n')
+-source_dir=pathlib.Path(__file__).resolve().parents[3]/'contracts/packages/tftp-client-error-data'
++source_dir=pathlib.Path(__file__).resolve().parents[3]/'contracts/packages/tftp-client-io'
+ if z.contracts:source_dir=z.contracts.resolve()
+ spec={}
+ for f in sorted(source_dir.glob('*.acsl.in')):
+  name=f.name.removesuffix('.acsl.in');text=f.read_text();prefix='function '+name+':\n  contract:\n';assert text.startswith(prefix);spec[name]='/*@'+text[len(prefix):].rstrip('\n')+'*/'
+-assert set(spec)=={'tftpClientSendErrorPacket','tftpClientProcessDataPacket','socketSendTo','osAcquireMutex','osReleaseMutex','osGetSystemTime','swapInt16','tftpClientRetransmitPacket','ipCompAddr'}
++assert len(spec)==13
++
+ 
+ units={
+- 'tftp/tftp_client.c':([],'tftpClientInit'),
+- 'tftp/tftp_client_misc.c':(['tftpClientProcessPacket','tftpClientProcessDataPacket','tftpClientProcessAckPacket','tftpClientProcessErrorPacket','tftpClientSendErrorPacket','tftpClientRetransmitPacket'],'tftpClientOpenConnection'),
++ 'tftp/tftp_client.c':(['tftpClientWriteFile','tftpClientReadFile','tftpClientFlushFile'],'tftpClientInit'),
++ 'tftp/tftp_client_misc.c':(['tftpClientProcessEvents','tftpClientProcessPacket','tftpClientProcessDataPacket','tftpClientProcessAckPacket','tftpClientProcessErrorPacket','tftpClientSendDataPacket','tftpClientSendAckPacket','tftpClientRetransmitPacket'],'tftpClientOpenConnection'),
+  'core/net.c':(['netLock','netUnlock'],'netGetDefaultSettings'),
+- 'core/socket.c':(['socketSendTo'],'socketInit'),
++ 'core/socket.c':(['socketSendTo','socketReceiveFrom'],'socketInit'),
+  'core/udp.c':([],'udpInit'),
+  'core/ip.c':(['ipCompAddr'],'ipSendDatagram'),
+  'Common/cpu_endian.c':(['swapInt16'],'swapInt16'),
+@@ -42,7 +43,7 @@
+    for fn,annotation in spec.items():
+     if re.search(r'(?m)^\w[^\n]*\b'+fn+r'\s*\(',s):
+      ann=annotation
+-     if view=='false' and fn in ['tftpClientSendErrorPacket','tftpClientProcessDataPacket']:ann=ann.replace(' behavior ', ' ensures false_post: \\false;\n behavior ',1)
++     if view=='false' and fn in ['tftpClientWriteFile','tftpClientReadFile']:ann=ann.replace(' behavior ', ' ensures false_post: \\false;\n behavior ',1)
+      s=change(s,fn,ann)
+   f.write_text(s)
+   if rel.endswith('.c'):
+@@ -61,8 +62,8 @@
+     assert tok(''.join(orig.splitlines(keepends=True)[ol-1:oh]))==tok(''.join(s.splitlines(keepends=True)[cl-1:ch])),fn
+ (A/'contracts').mkdir()
+ for fn,s in spec.items():(A/'contracts'/f'{fn}.acsl').write_text(s+'\n')
+-J(A/'catalog.json',{'scope':'Lane-local candidates; root canonical integration/invalidation pending; not project-wide reuse.','entries':{fn:{'artifact':f'contracts/{fn}.acsl','sha256':H(A/'contracts'/f'{fn}.acsl'),'consumers':{'tftpClientSendErrorPacket':['direct API fixtures; no ordinary production call site found'],'tftpClientProcessDataPacket':['tftpClientProcessPacket','direct fixtures'],'socketSendTo':['tftpClientSendErrorPacket','tftpClientProcessDataPacket'],'osAcquireMutex':['netLock'],'osReleaseMutex':['netUnlock'],'osGetSystemTime':['tftpClientSendErrorPacket','tftpClientProcessDataPacket','actual helper/caller bodies'],'swapInt16':['tftpClientSendErrorPacket','tftpClientProcessDataPacket'],'tftpClientRetransmitPacket':['tftpClientProcessDataPacket','tftpClientProcessEvents'],'ipCompAddr':['tftpClientProcessPacket']}[fn],'status':'candidate','reviewed':False,'accepted':False,'certified':False}for fn in spec}})
+-J(A/'source-lineage.json',{'source_overrides':override_audit,'files':{f:{'path':str(path(f)),'sha256':H(path(f))}for f in sorted(files)},'units':list(units),'selected':{f:x[0]for f,x in units.items()},'contracts':spec,'targets':['tftpClientSendErrorPacket','tftpClientProcessDataPacket'],'limitations':['Active target domains remain incomplete for downstream storage, aliases, loops and library/backend effects.','Actual selected helper bodies retained; excluded native backend implementations are abort-only. Formal missing bodies are explicit unsupported boundaries, not successful providers.','No RNG function is selected; selected call chains do not require one. Unselected network/backend calls remain explicit unresolved boundaries.','Actual volatile clock body/prefix retained, no value or equality guarantee.']})
++J(A/'catalog.json',{'scope':'Lane-local candidates; root canonical integration/invalidation pending; not project-wide reuse.','entries':{fn:{'artifact':f'contracts/{fn}.acsl','sha256':H(A/'contracts'/f'{fn}.acsl'),'consumers':['See source-call-census.json; lane-local candidate only'],'status':'candidate','reviewed':False,'accepted':False,'certified':False}for fn in spec}})
++J(A/'source-lineage.json',{'source_overrides':override_audit,'files':{f:{'path':str(path(f)),'sha256':H(path(f))}for f in sorted(files)},'units':list(units),'selected':{f:x[0]for f,x in units.items()},'contracts':spec,'targets':['tftpClientWriteFile','tftpClientReadFile'],'limitations':['Active target domains remain incomplete for downstream storage, aliases, loops and library/backend effects.','Actual selected helper bodies retained; excluded native backend implementations are abort-only. Formal missing bodies are explicit unsupported boundaries, not successful providers.','No RNG function is selected; selected call chains do not require one. Unselected network/backend calls remain explicit unresolved boundaries.','Actual volatile clock body/prefix retained, no value or equality guarantee.']})
+ patch=''.join(''.join(difflib.unified_diff((A/'original'/f).read_text().splitlines(True),(A/'candidate'/f).read_text().splitlines(True),fromfile='a/'+f,tofile='b/'+f))for f in sorted(files));(A/'candidate.patch').write_text(patch)
+ shutil.copy2(pathlib.Path(__file__).parent/'selection.json',A/'selection.json')
+ 

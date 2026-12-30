@@ -1,0 +1,61 @@
+{
+  "files": [
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/prepare_formal.py",
+      "old_sha256": "4d54a748ca3251fda3ed61254242e7e6f33b797b956719dd18ffe4f52b669aa0",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/prepare_formal.py",
+      "new_sha256": "4d54a748ca3251fda3ed61254242e7e6f33b797b956719dd18ffe4f52b669aa0",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/replay_formal.py",
+      "old_sha256": "a43b9c94d4bb6fe38e695c3a35e75a9bd0b02edf753a0769aae26c5966663642",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/replay_formal.py",
+      "new_sha256": "a43b9c94d4bb6fe38e695c3a35e75a9bd0b02edf753a0769aae26c5966663642",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/CANONICAL_LINEAGE.json",
+      "old_sha256": "e1125b4cfaea308b7373dbadd3d7c1fc4afb2ac903e8e1bfd242e903344ce9b8",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/CANONICAL_LINEAGE.json",
+      "new_sha256": "e1125b4cfaea308b7373dbadd3d7c1fc4afb2ac903e8e1bfd242e903344ce9b8",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/canonical_audit.py",
+      "old_sha256": "8097c72f28af447ecb4aad38c85d65a4f1faa52622e272660cd1d5feb536f660",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/canonical_audit.py",
+      "new_sha256": "dd714bfc5f0c923febf299dc764e7ac44e418ee3b3aa908a0d81c6a02e495e1e",
+      "diff": "--- \n+++ \n@@ -20,7 +20,11 @@\n  c=json.loads(a.consumption.read_text());assert h(c['sidecar'])==h(a.candidate)==c['sidecar_sha256']\n  for name,clauses in mutex.items():\n   candidate=c['matched_effective_contracts'][name]\n-  if name=='osGetSystemTime':candidate=candidate.replace('requires actual_clock_initialized:', 'requires')\n+  if name=='osGetSystemTime':\n+   candidate=candidate.replace('requires actual_clock_initialized:', 'requires')\n+   repeated=r'assigns \\result; assigns \\result \\from systemTicks;'\n+   assert candidate.count(repeated)==1\n+   candidate=candidate.replace(repeated,r'assigns \\result \\from systemTicks;')\n   assert clauses==candidate,(name,clauses,candidate)\n  for group,deps in c['dependencies'].items():\n   assert not any(x.endswith('/proof/frama-c/models/'+n) for x in deps for n in ['common_helpers.h','snmp_boot_clock.h'])\n@@ -42,6 +46,6 @@\n      if match.start()==defs[0].start(1):continue\n     callers.append({'source':str(src),'sha256':h(src),'function':name,'line':src.read_bytes().decode('latin1')[:match.start()].count('\\n')+1})\n  assert callers and all(x['source']==str(a.root/'core/net_misc.c') for x in callers),'Unexpected actual caller requires classification'\n- result={'catalog':str(a.catalog),'catalog_sha256':h(a.catalog),'bindings':rows,'functions':sorted(seen),'candidate_functions':c['candidate_functions'],'candidate_sha256':h(a.candidate),'consumption_sha256':h(a.consumption),'effective_contracts':c['matched_effective_contracts'],'effective_count':c['all_effective_interfaces'],'imported_print':str(a.imported_print),'imported_print_sha256':h(a.imported_print),'same_other_interfaces':True,'mutex_materialization':mutex,'ordinary_source_call_sites':callers,'chronology':'Target and leaf canonical sites inspected before drafting. Three fresh original-body parses completed; a failed exact-body audit and failed reader status-key audit retained. Read-only continuation checks exactly one declaration-free importer compound; no analyzer rerun. Tick candidate replaces only its C/H interfaces, clock/mutex exact existing semantic clauses materialized with one clock requirement label. Other helpers and loops unchanged.','status':'All interfaces are candidates; fresh independent helper obligations required. No central status publication or inherited certificate.','profile':'Actual USE_NO_RTOS clock uses volatile systemTicks and identity OS_SYSTICKS_TO_MS; no cross-sample equality. Only selected clock/mutex clauses materialized; common_helpers and snmp_boot_clock headers not force-included. Actual body/independent helper checks still required.','reviewed':False,'accepted':False,'certified':False}\n+ result={'catalog':str(a.catalog),'catalog_sha256':h(a.catalog),'bindings':rows,'functions':sorted(seen),'candidate_functions':c['candidate_functions'],'candidate_sha256':h(a.candidate),'consumption_sha256':h(a.consumption),'effective_contracts':c['matched_effective_contracts'],'effective_count':c['all_effective_interfaces'],'imported_print':str(a.imported_print),'imported_print_sha256':h(a.imported_print),'same_other_interfaces':True,'mutex_materialization':mutex,'clock_comparison_rule':'Exact named requirement label removed and redundant printed result-only assigns followed by the identical result-from-systemTicks clause coalesced for comparison only. Raw canonical and effective clauses retained.','ordinary_source_call_sites':callers,'chronology':'Target and leaf canonical sites inspected before drafting. Three fresh original-body parses completed; a failed exact-body audit and failed reader status-key audit retained. Read-only continuation checks exactly one declaration-free importer compound; no analyzer rerun. Tick candidate replaces only its C/H interfaces, clock/mutex exact existing semantic clauses materialized with one clock requirement label. Other helpers and loops unchanged.','status':'All interfaces are candidates; fresh independent helper obligations required. No central status publication or inherited certificate.','profile':'Actual USE_NO_RTOS clock uses volatile systemTicks and identity OS_SYSTICKS_TO_MS; no cross-sample equality. Only selected clock/mutex clauses materialized; common_helpers and snmp_boot_clock headers not force-included. Actual body/independent helper checks still required.','reviewed':False,'accepted':False,'certified':False}\n  a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps({'functions':len(seen),'effective':c['all_effective_interfaces'],'ordinary_callers':len(callers)}))\n if __name__=='__main__':main()\n"
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/publish_interfaces.py",
+      "old_sha256": "543cdab522872729563b1e3d7c19177efccfb3375706fc9bc7e1eec3c910644d",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/publish_interfaces.py",
+      "new_sha256": "543cdab522872729563b1e3d7c19177efccfb3375706fc9bc7e1eec3c910644d",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/SOURCE_SCOPE.md",
+      "old_sha256": "794020dfb80c684b37a43d096640c6d1142af89c1fd5ae5fa31b82b385ccbbee",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/SOURCE_SCOPE.md",
+      "new_sha256": "794020dfb80c684b37a43d096640c6d1142af89c1fd5ae5fa31b82b385ccbbee",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/contexts.c",
+      "old_sha256": "94b8507830470bbf6de6d856abdf66560836383fc41926702e508116cf76c068",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/contexts.c",
+      "new_sha256": "94b8507830470bbf6de6d856abdf66560836383fc41926702e508116cf76c068",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v1/FORMAL_LINEAGE.json",
+      "old_sha256": "2ba676e077feaf78850133d0c9cf0fd8d394702a5a52ae83adafb703ff37844f",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-formal-v2/FORMAL_LINEAGE.json",
+      "new_sha256": "2ba676e077feaf78850133d0c9cf0fd8d394702a5a52ae83adafb703ff37844f",
+      "diff": ""
+    }
+  ],
+  "scope": "Canonical comparison only, explicit redundant frame clause coalescing for existing clock. No source/candidate/fixture/schedule edits; previous failure before GCC/Frama."
+}

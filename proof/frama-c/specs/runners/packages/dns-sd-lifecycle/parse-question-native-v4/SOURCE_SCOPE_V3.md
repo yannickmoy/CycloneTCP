@@ -1,0 +1,3 @@
+# Native v3 preparation scope
+
+All preceding source-scope qualifications remain. Actual matrix/frame snapshots use memcpy of initialized fixture bytes, avoiding any claim about struct-assignment padding. Add two positive cases: two distinct matching services emit two PTR records in list order; a first-service invalid-hostname error returns while only one real service slot exists despite count2. The latter preserves legitimate early-error unused-tail storage; no full-list allocation assertion is imposed. Predicted positive total1457 =1440matrix+8quiet+3duplicate+2error+1caller+1alias+2multiservice. Four builds/26 abort controls remain predictions until execution. Native1/2 and their maps were never invoked.

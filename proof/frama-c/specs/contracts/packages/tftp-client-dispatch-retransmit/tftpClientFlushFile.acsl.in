@@ -1,0 +1,21 @@
+function tftpClientFlushFile:
+  contract:
+ requires state_read: context != \null ==> \valid_read(&context->state) && \initialized(&context->state);
+ terminates context == \null || (context->state != TFTP_CLIENT_STATE_DATA && context->state != TFTP_CLIENT_STATE_ACK && context->state != TFTP_CLIENT_STATE_LAST_DATA);
+ exits !\old(context == \null || (context->state != TFTP_CLIENT_STATE_DATA && context->state != TFTP_CLIENT_STATE_ACK && context->state != TFTP_CLIENT_STATE_LAST_DATA));
+ behavior absent:
+  assumes context == \null;
+  assigns \result \from indirect:context;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior complete:
+  assumes context != \null && context->state == TFTP_CLIENT_STATE_COMPLETE;
+  assigns \result \from indirect:context, indirect:context->state;
+  ensures success: \result == NO_ERROR;
+ behavior rejected:
+  assumes context != \null && context->state != TFTP_CLIENT_STATE_COMPLETE && context->state != TFTP_CLIENT_STATE_DATA && context->state != TFTP_CLIENT_STATE_ACK && context->state != TFTP_CLIENT_STATE_LAST_DATA;
+  assigns \result \from indirect:context, indirect:context->state;
+  ensures error: \result == ERROR_WRITE_FAILED;
+ behavior active:
+  assumes context != \null && (context->state == TFTP_CLIENT_STATE_DATA || context->state == TFTP_CLIENT_STATE_ACK || context->state == TFTP_CLIENT_STATE_LAST_DATA);
+ complete behaviors;
+ disjoint behaviors;

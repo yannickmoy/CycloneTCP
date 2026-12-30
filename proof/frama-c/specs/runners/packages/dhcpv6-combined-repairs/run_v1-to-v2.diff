@@ -1,0 +1,24 @@
+--- run.py
++++ run_v2.py
+@@ -28,7 +28,11 @@
+  toolchain=gcc.parent.parent;compiler_root=toolchain/'lib/gcc' if toolchain in (Path('/usr'),Path('/usr/local')) else toolchain;roots={Path('/usr/include'),Path('/usr/local/include'),compiler_root,*search};sdk=set()
+  for root in roots:
+   # Deduplicate resolved paths and do not follow directory symlink cycles.
+-  for directory,dirs,names in os.walk(root):
++  seen=set()
++  for directory,dirs,names in os.walk(root,followlinks=True):
++   real=Path(directory).resolve()
++   if real in seen:dirs[:]=[];continue
++   seen.add(real)
+    for name in names:
+     f=Path(directory)/name
+     if f.is_file():sdk.add(f.resolve())
+@@ -42,7 +46,7 @@
+   for directory,dirs,names in os.walk(tree):
+    dirs[:]=[d for d in dirs if not d.startswith('.') and d not in ('proof','fixes')]
+    fixed|={Path(directory)/n for n in names if Path(n).suffix in ('.c','.h')}
+- fixed|=files(R/'proof/frama-c/config')|files(R/'proof/frama-c/codebase/config')
++ fixed|=set().union(*(files(R/'proof/frama-c'/d/'config') for d in ('codebase','core','tcp'))) | files(R/'proof/frama-c/config')
+  inventory=lambda:{str(f):sha(f) for f in sorted(fixed|sdk|model)}
+  before=inventory();write(O/'inputs-before.json',before);write(O/'sdk-before.json',{str(f):before[str(f)] for f in sorted(sdk)});write(O/'models-before.json',{str(f):before[str(f)] for f in sorted(model)})
+  write(O/'invocation.json',{'argv':[sys.executable,*sys.argv],'cwd':str(R),'environment':{k:env.get(k) for k in ('PATH','ASAN_OPTIONS','UBSAN_OPTIONS','LD_PRELOAD','CPATH','C_INCLUDE_PATH')},'gcc':str(gcc),'sdk_roots':list(map(str,roots)),'qualification':'Native finite matrix, no proof acceptance. All source/library/backend boundaries retained.'})

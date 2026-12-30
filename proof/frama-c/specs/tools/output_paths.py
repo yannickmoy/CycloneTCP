@@ -33,6 +33,7 @@ FRONTEND_FORBIDDEN = frozenset({
 RESERVED = frozenset({
     'source-view', 'resolved', 'normalized.c', 'run.json',
     'inputs-before.json', 'inputs-after.json',
+    'runtime-before.json', 'runtime-after.json',
     'analysis-inputs-before.json', 'analysis-inputs-after.json',
     'normalize.log', 'normalize.argv.json', 'normalize.status.json',
     'analysis.log', 'analysis.argv.json', 'analysis.status.json',

@@ -1,0 +1,17 @@
+function ipCompAddr:
+  contract:
+
+   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
+#if (IPV4_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
+      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
+#endif
+#if (IPV6_SUPPORT == ENABLED)
+   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==>
+      \initialized(ipAddr1->ipv6Addr.b + (0 .. 15)) &&
+      \initialized(ipAddr2->ipv6Addr.b + (0 .. 15));
+#endif
+   terminates \true;
+   exits \false;
+   assigns \nothing;

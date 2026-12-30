@@ -1,0 +1,6 @@
+from pathlib import Path
+import argparse,json,hashlib,re
+p=argparse.ArgumentParser();p.add_argument('--phase',type=Path,required=True);p.add_argument('--out',type=Path,required=True);z=p.parse_args();P=z.phase.resolve();O=z.out.resolve();O.mkdir();J=lambda p:json.loads(p.read_text());H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();assert J(P/'status.json')['inputs_unchanged'];rows={}
+for c in J(P/'commands.json'):
+ text=(P/c['name']/'command.log').read_text();rows[c['name']]={'exit':c['exit'],'timeout':c['timeout'],'log_sha256':H(P/c['name']/'command.log'),'assertion_precondition_summaries':[s.strip()for s in text.splitlines()if re.match(r'\s*(Assertions|Preconditions)\s+\d+ valid',s)],'first_reported_unknown_or_invalid':next((s for s in text.splitlines()if re.search(r'(?:got(?: final)? status|got final status) (?:unknown|invalid)',s)),None),'volatile_sample_lines':[s.strip()for s in text.splitlines()if 'time ∈'in s or '.timestamp ∈'in s],'qualification':'Only the selected entry context; unrelated Dead rows in full export are not entry coverage.'}
+(O/'summary.json').write_text(json.dumps({'rows':rows,'qualification':'First reached Eva obstruction inspection; no analysis retry. A missing unknown line is not general API closure.','reviewed':False,'accepted':False,'certified':False},indent=2)+'\n');print(json.dumps(rows,indent=2))

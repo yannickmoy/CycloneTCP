@@ -1,0 +1,74 @@
+{
+  "interfaces": [
+    {
+      "function": "osAcquireMutex",
+      "template": "osAcquireMutex.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "osReleaseMutex",
+      "template": "osReleaseMutex.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "netLock",
+      "template": "netLock.acsl.in",
+      "sites": {
+        "CycloneTCP/core/net.c": "replace",
+        "CycloneTCP/core/net.h": "remove"
+      }
+    },
+    {
+      "function": "netUnlock",
+      "template": "netUnlock.acsl.in",
+      "sites": {
+        "CycloneTCP/core/net.c": "replace",
+        "CycloneTCP/core/net.h": "remove"
+      }
+    },
+    {
+      "function": "ipv6FlushAddrList",
+      "template": "ipv6FlushAddrList.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/ipv6_misc.c": "replace",
+        "CycloneTCP/ipv6/ipv6_misc.h": "remove"
+      }
+    },
+    {
+      "function": "slaacStart",
+      "template": "slaacStart.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/slaac.c": "replace",
+        "CycloneTCP/ipv6/slaac.h": "remove"
+      }
+    },
+    {
+      "function": "slaacDeinit",
+      "template": "slaacDeinit.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/slaac.c": "replace",
+        "CycloneTCP/ipv6/slaac.h": "remove"
+      }
+    }
+  ],
+  "annotation_edits": [
+    {
+      "path": "CycloneTCP/ipv6/ipv6_misc.c",
+      "before": "      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;\n      loop variant IPV6_ADDR_LIST_SIZE - i;\n   */\n   for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)\n   {\n      //Point to the current entry",
+      "after": "      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;\n      loop assigns i, entry;\n      loop variant IPV6_ADDR_LIST_SIZE - i;\n   */\n   for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)\n   {\n      //Point to the current entry",
+      "reason": "Scoped no-removable-address Flush loop keeps memory unchanged; ordinary mutable Flush outside this interface."
+    }
+  ],
+  "extra_sources": [
+    {
+      "source": "../../../../runners/packages/router-advertisement-lifecycle/slaac-candidate-v1/entry.c",
+      "destination": "CycloneTCP/proof/frama-c/codebase/contexts/slaac-start-deinit-entry.c"
+    }
+  ]
+}

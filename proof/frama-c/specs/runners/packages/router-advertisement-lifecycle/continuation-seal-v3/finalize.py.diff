@@ -1,0 +1,13 @@
+--- continuation-report-v2/finalize.py
++++ continuation-seal-v3/finalize.py
+@@ -40,8 +40,8 @@
+ roots += [E]+[x.resolve() for x in args.source_root]
+ for root in roots:
+  for f in root.rglob('*'):
+-  if f.is_file() and '__pycache__' not in f.parts and f.name not in ['finish-wrapper.log','finish-wrapper-status.json']:files[str(f.resolve())]=H(f)
++  if f.is_file() and '__pycache__' not in f.parts and f.name not in ['seal3-wrapper.log','seal3-wrapper-status.json']:files[str(f.resolve())]=H(f)
+ # Active orchestration stdout is explicitly excluded; all included wrappers already closed.
+ for f in [rp,hp]+[f for f in R.parent.glob('router-adv-init-*.log') if f.name!='router-adv-init-postprocess-orchestration.log']:
+  if f.is_file():files[str(f.resolve())]=H(f)
+-seal={'count':len(files),'files':files,'reviewed':False,'accepted':False,'certified':False,'created':datetime.datetime.now(datetime.timezone.utc).isoformat(),'handoff_sha256':H(hp),'result_sha256':H(rp),'excluded_active_orchestration_stdout':str(E/'finish-wrapper.log')};(E/'completion-manifest.json').write_text(json.dumps(seal,indent=2)+'\n');os.sync();assert all(H(f)==h for f,h in files.items());print(json.dumps({'count':len(files),'handoff':H(hp),'result':H(rp),'seal':H(E/'completion-manifest.json')}),flush=True)
++seal={'count':len(files),'files':files,'reviewed':False,'accepted':False,'certified':False,'created':datetime.datetime.now(datetime.timezone.utc).isoformat(),'handoff_sha256':H(hp),'result_sha256':H(rp),'excluded_active_orchestration_stdout':str(E/'seal3-wrapper.log')};(E/'completion-manifest.json').write_text(json.dumps(seal,indent=2)+'\n');os.sync();assert all(H(f)==h for f,h in files.items());print(json.dumps({'count':len(files),'handoff':H(hp),'result':H(rp),'seal':H(E/'completion-manifest.json')}),flush=True)

@@ -1,0 +1,7 @@
+# Pending closed-output review notes
+
+The new falseForeign context passes recordNULL after a foreign owner. If the string model leaves equality unknown, an invalid record-read branch may coexist with a surviving mismatch exit. Do not mark the false assertion generally effective merely from a target end-state and named Invalid assertion. Inspect all raw earlier invalid-memory/RTE alarms as well as requirement/pointer/loop cuts. Preserve reader-v1 if a read-only classification correction is needed; no analyzer rerun for postprocessing.
+
+The actual SRV comparator reads interface->mdnsResponderContext into a local before class/type/short-rdata exits. Its pointee hostname is needed only for a reached target-name comparison, but initialization/readability of the pointer field is earlier. Do not claim an unused hostname implies an unused interface pointer field. Full record/response same-object subtraction remains an actual helper obligation.
+
+Both finite ordinary fixtures enter mdnsProcessResponse directly. Their memset header leaves QR/opcode fields zero and UDP destination/protocol/checksum fields unused; only the source-port/pseudo-destination/counters and actual reached record fields are established. These fields are unused by this actual caller body, so the observations are legitimate direct-body contexts but do not establish mdnsProcessMessage response dispatch, UDP receive validation, or network reachability. Preserve this qualification instead of changing frozen fixtures just to manufacture end-to-end coverage.

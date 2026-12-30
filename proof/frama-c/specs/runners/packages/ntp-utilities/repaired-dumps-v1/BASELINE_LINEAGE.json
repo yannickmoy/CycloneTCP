@@ -1,0 +1,23 @@
+{
+  "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-an-record-v1",
+  "files": [
+    {
+      "source": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-an-record-v1/baseline.py",
+      "source_sha256": "e8311c4b937eac08725be71dd32d313a99c9dce2e69482eba503b8f70ad167ee",
+      "new_sha256": "450755ab9578f819aae034d20b302db6f90a98e3fa191817a9f5768957e4abd8",
+      "diff": "--- \n+++ \n@@ -33,7 +33,7 @@\n     if out.exists() or root == out or root in out.parents or specs == out or specs in out.parents:\n         raise ValueError('Use a fresh external evidence output, outside project/source directories')\n     profile = json.loads((HERE / 'profile.json').read_text())\n-    identities = ['dns_sd/dns_sd_responder_misc.c:' + target + ':1' for target in args.target]\n+    identities = ['ntp/ntp_debug.c:' + target + ':1' for target in args.target]\n     if len(identities)!=len(set(identities)) or any(identity not in profile['targets'] for identity in identities):\n         raise ValueError('Unprepared or duplicate target')\n     codebase = root / 'proof/frama-c/codebase'\n@@ -46,8 +46,8 @@\n     os.environ['PATH'] = str(root.parent / '.proof-tools/bin') + ':/home/moy/.opam/default/bin:' + os.environ['PATH']\n     out.mkdir(parents=True)\n     write(out / 'selection.json', identities)\n-    write(out / 'target-overrides.json', [dict(file='dns_sd/dns_sd_responder_misc.c', name=target,\n-        model='Typed', strategy='DnsParseSMT', units=['proof/frama-c/codebase/strategies/dns_parse.c'],\n+    write(out / 'target-overrides.json', [dict(file='ntp/ntp_debug.c', name=target,\n+        model='Typed', strategy='Memory', units=[],\n         model_headers=[], split=False, pruning=True, inline=[], init_const=True, variant_with_terminates=True) for target in args.target])\n     command = [sys.executable, '-B', str(codebase / 'verify_codebase.py'), '--all-codebase', '--individual',\n         '--selection-file', str(out / 'selection.json'), '--target-overrides', str(out / 'target-overrides.json'),\n"
+    },
+    {
+      "source": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-an-record-v1/full_runtime_capture02.py",
+      "source_sha256": "7c590628aa72e917e53745a31693fdd4c9caf50a2a4acf25acc2b4f0d6c73963",
+      "new_sha256": "7c590628aa72e917e53745a31693fdd4c9caf50a2a4acf25acc2b4f0d6c73963",
+      "diff": ""
+    },
+    {
+      "source": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-an-record-v1/profile.json",
+      "source_sha256": "abbff338172456ee5d03d499d5124699d5b72187cfb8b7e88efd7d5dc6f54431",
+      "new_sha256": "a5821512fbe253862b7a573ca703227cc68f7b040a4b653a303afcbfb444cc98",
+      "diff": "--- \n+++ \n@@ -1,6 +1,7 @@\n {\n   \"targets\": [\n-    \"dns_sd/dns_sd_responder_misc.c:dnsSdResponderParseAnRecord:1\"\n+    \"ntp/ntp_debug.c:ntpDumpExtensions:1\",\n+    \"ntp/ntp_debug.c:ntpDumpPacket:1\"\n   ],\n   \"baseline\": {\n     \"model\": \"Typed\",\n@@ -18,7 +19,7 @@\n     \"prover_jobs\": 1,\n     \"max_refinements\": 2\n   },\n-  \"status\": \"Functional answer-record matching, conflict flag updates, memory/frame/call contracts; no authenticity or cryptographic claim.\",\n+  \"status\": \"Repaired trace-enabled packet/extension logging: guarded memory, formatting, frame and helper call contracts only. Structural byte-dump helpers involve no cryptographic operation or security claim.\",\n   \"reviewed\": false,\n   \"accepted\": false,\n   \"certified\": false\n"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v3/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v4/audit.py
+@@ -24,7 +24,7 @@
+ consumption=json.loads((e/'setup7/imported/resolved/project-consumption.json').read_text());assert consumption['body_source']=='original profile-resolved C, not a normalized-C reparse'
+ # All imported successful stages retain exact original-body and unchanged inputs.
+ stages=[]
+-for phase in ['assess1','final1','final2','controls1','callers1']:
++for phase in ['assess1','final1','final2','final3','controls1','callers1']:
+  for stage in json.loads((e/phase/'stages.json').read_text()):
+   d=e/phase/stage['name'];run=d/'run.json'
+   if run.exists():
+@@ -36,9 +36,9 @@
+   if argv:assert '-no-variadic-translation' in argv
+   stages.append({'phase':phase,'name':stage['name'],'exit':stage['exit'],'analysis_argv_sha256':sha(d/'analysis.argv.json') if argv else None,'completed_import':run.exists()})
+ # Final outer wrapper explicitly pins the actual plugin installations.
+-f=e/'final2-full';before=json.loads((f/'inputs-before.json').read_text());assert before==json.loads((f/'inputs-after.json').read_text());assert json.loads((f/'freeze.json').read_text())['unchanged'];plugins=[x for x in before if x.endswith('.cmxs')];assert all(any(x.endswith('/core/'+name+'.cmxs') for x in plugins) for name in ['wp','eva','from']);assert any('acsl-importer' in x for x in plugins)
++f=e/'final3-full';before=json.loads((f/'inputs-before.json').read_text());assert before==json.loads((f/'inputs-after.json').read_text());assert json.loads((f/'freeze.json').read_text())['unchanged'];plugins=[x for x in before if x.endswith('.cmxs')];assert all(any(x.endswith('/core/'+name+'.cmxs') for x in plugins) for name in ['wp','eva','from']);assert any('acsl-importer' in x for x in plugins)
+ for path,digest in before.items():assert sha(path)==digest,path
+-scope=json.loads((f/'capture-scope.json').read_text());assert scope['installed_plugin_roots_all_files'] and not scope['advertised_lib_exists']
++scope=json.loads((f/'capture-scope.json').read_text());assert scope['installed_plugin_roots_all_files'] and scope['complete_runtime_roots_all_files'] and not scope['advertised_lib_exists'];assert any(x.endswith('/why3/why3.cmxs') for x in plugins);assert any(x.endswith('/qed/qed.cmxs') for x in plugins)
+ # Native bodies/prefixes/full preprocessing are reconstructed without trusting flags.
+ n=e/'native1';identity=json.loads((n/'native-identity.json').read_text());native=[]
+ for source,functions in identity['selection'].items():
+@@ -65,5 +65,5 @@
+   assert unit_text==prefix+'\n'+'\n'.join(x[1] for x in sorted(pieces))+'\n'
+  assert u.c_tokens(pps['original'])==u.c_tokens(pps['candidate'])
+  difference=''.join(difflib.unified_diff(pps['original'].splitlines(True),pps['candidate'].splitlines(True),fromfile='original',tofile='candidate'));assert (n/(stem+'-preprocessing.diff')).read_text()==difference
+-result={'reviewed':False,'accepted':False,'certified':False,'sources':source_audit,'bindings':bindings,'consumption':consumption,'stages':stages,'native':native,'final_plugins':{x:before[x] for x in plugins},'final_capture_count':len(before),'plugin_provenance_qualification':'assess1/final1/controls1/callers1 inner advertised-path discovery missed WP/Eva/From dynamic binaries. Old outer wrapper pins importer only. final2 explicitly captures all real plugin roots; no historical coverage claim.','final_phase_same_clauses':True,'callback_send_scope_closed':False}
++result={'reviewed':False,'accepted':False,'certified':False,'sources':source_audit,'bindings':bindings,'consumption':consumption,'stages':stages,'native':native,'final_plugins':{x:before[x] for x in plugins},'final_capture_count':len(before),'plugin_provenance_qualification':'assess1/final1/controls1/callers1 inner advertised-path discovery missed WP/Eva/From dynamic binaries. Old outer wrapper pins importer only. final2 captures real Frama-C plugin roots but omits separate Why3/Qed libraries. final3 captures the complete installation, Opam libraries and resolved ELF dependencies; no historical coverage claim.','final_phase_same_clauses':True,'callback_send_scope_closed':False}
+ (out/'audit.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print('Source/import/native/final-plugin audit passed')

@@ -1,0 +1,23 @@
+function tftpClientDeinit:
+  contract:
+ requires storage: context != \null ==> \valid(context);
+ requires socket_initialized: context != \null ==> \initialized(&context->socket);
+ terminates context == \null || context->socket == \null;
+ exits \old(context != \null && context->socket != \null);
+ behavior absent:
+ assumes context == \null;
+ assigns \nothing;
+ behavior closed:
+ assumes context != \null && context->socket == \null;
+ assigns *((unsigned char *)context + (0 .. sizeof(TftpClientContext)-1))
+   \from indirect: context, indirect: context->socket;
+ ensures cleared: \forall integer i; 0 <= i < sizeof(TftpClientContext) ==>
+   ((unsigned char *)context)[i] == 0;
+ ensures initialized: \initialized(context);
+ behavior open:
+ assumes context != \null && context->socket != \null;
+ ensures cleared: \forall integer i; 0 <= i < sizeof(TftpClientContext) ==>
+   ((unsigned char *)context)[i] == 0;
+ ensures initialized: \initialized(context);
+ complete behaviors absent, closed, open;
+ disjoint behaviors absent, closed, open;

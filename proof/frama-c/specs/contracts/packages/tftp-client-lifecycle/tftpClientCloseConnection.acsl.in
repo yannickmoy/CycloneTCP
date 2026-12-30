@@ -1,0 +1,18 @@
+function tftpClientCloseConnection:
+  contract:
+
+ requires socket_storage: \valid_read(&context->socket);
+ requires socket_initialized: \initialized(&context->socket);
+ requires socket_writable: context->socket != \null ==> \valid(&context->socket);
+ terminates context->socket == \null;
+ exits \old(context->socket) != \null;
+ behavior closed:
+  assumes context->socket == \null;
+  assigns \nothing;
+  ensures context->socket == \null;
+ behavior open:
+  assumes context->socket != \null;
+  ensures context->socket == \null;
+ complete behaviors;
+ disjoint behaviors;
+

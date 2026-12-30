@@ -1,0 +1,23 @@
+function slaacLinkChangeEvent:
+  contract:
+    requires context_storage: context != \null ==> \valid_read(context);
+    requires reached_interface: context != \null ==> \initialized(&context->interface);
+    requires copied_interface: context != \null ==> (context->interface == \null || \object_pointer(context->interface));
+    requires reached_running: context != \null ==> \initialized(&context->running);
+    requires reached_callback: context != \null ==> \initialized(&context->linkChangeEvent);
+    requires no_callback_scope: context != \null ==> context->linkChangeEvent == \null;
+    requires reached_manual: context != \null && context->running != 0 ==> \initialized(&context->manualDnsConfig);
+    requires manual_scope: context != \null && context->running != 0 ==> context->manualDnsConfig != 0;
+    requires interface_storage: context != \null && context->running != 0 ==> \valid_read(context->interface);
+    requires reached_link: context != \null && context->running != 0 ==> \initialized(&context->interface->linkState);
+    requires reached_net: context != \null && context->running != 0 && context->interface->linkState != 0 ==> \initialized(&context->interface->netContext);
+    requires net_storage: context != \null && context->running != 0 && context->interface->linkState != 0 ==> \valid_read(context->interface->netContext);
+    requires reached_count: context != \null && context->running != 0 && context->interface->linkState != 0 ==> \initialized(&context->interface->netContext->numInterfaces);
+    requires zero_table_scope: context != \null && context->running != 0 && context->interface->linkState != 0 ==> context->interface->netContext->numInterfaces == 0;
+    requires reached_state: context != \null && context->running != 0 && context->interface->linkState != 0 ==> \initialized(&context->interface->ipv6Context.addrList[0].state);
+    requires active_scope: context != \null && context->running != 0 && context->interface->linkState != 0 ==> context->interface->ipv6Context.addrList[0].state != IPV6_ADDR_STATE_INVALID;
+    requires reached_permanent: context != \null && context->running != 0 && context->interface->linkState != 0 ==> \initialized(&context->interface->ipv6Context.addrList[0].permanent);
+    requires permanent_scope: context != \null && context->running != 0 && context->interface->linkState != 0 ==> context->interface->ipv6Context.addrList[0].permanent != 0;
+    terminates \true;
+    exits \false;
+    assigns \nothing;

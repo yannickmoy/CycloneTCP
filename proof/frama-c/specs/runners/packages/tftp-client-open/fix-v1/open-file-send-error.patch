@@ -1,0 +1,46 @@
+--- a/tftp/tftp_client.c
++++ b/tftp/tftp_client.c
+@@ -237,11 +237,19 @@
+                //Send WRQ packet
+                if((mode & TFTP_FILE_MODE_NETASCII) != 0)
+                {
+-                  tftpClientSendWrqPacket(context, filename, "netascii");
++                  error = tftpClientSendWrqPacket(context, filename, "netascii");
+                }
+                else
+                {
+-                  tftpClientSendWrqPacket(context, filename, "octet");
++                  error = tftpClientSendWrqPacket(context, filename, "octet");
++               }
++
++               //Do not advance the transfer after a rejected request
++               if(error)
++               {
++                  tftpClientCloseConnection(context);
++                  context->state = TFTP_CLIENT_STATE_CLOSED;
++                  break;
+                }
+ 
+                //Initialize block number
+@@ -290,11 +298,19 @@
+                //Send RRQ packet
+                if((mode & TFTP_FILE_MODE_NETASCII) != 0)
+                {
+-                  tftpClientSendRrqPacket(context, filename, "netascii");
++                  error = tftpClientSendRrqPacket(context, filename, "netascii");
+                }
+                else
+                {
+-                  tftpClientSendRrqPacket(context, filename, "octet");
++                  error = tftpClientSendRrqPacket(context, filename, "octet");
++               }
++
++               //Do not advance the transfer after a rejected request
++               if(error)
++               {
++                  tftpClientCloseConnection(context);
++                  context->state = TFTP_CLIENT_STATE_CLOSED;
++                  break;
+                }
+ 
+                //Initialize block number

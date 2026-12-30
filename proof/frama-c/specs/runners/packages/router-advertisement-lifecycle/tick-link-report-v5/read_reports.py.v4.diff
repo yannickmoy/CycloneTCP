@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v3/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v4/read_reports.py
+@@ -56,8 +56,8 @@
+ def main():
+  p=argparse.ArgumentParser();p.add_argument('--evidence',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();e=a.evidence.resolve();out=a.out.resolve();assert not out.exists() and 'specs' not in out.parts;out.mkdir()
+  result={'reviewed':False,'accepted':False,'certified':False,'primary_targets':TARGETS,'support_helpers':HELPERS,'phases':{},'freezes':{},'controls':[]}
+- for phase in ['assess1','final1','final2','controls1','callers1']:
+-  statuses=json.loads((e/phase/'stages.json').read_text());assert len(statuses)=={'assess1':8,'final1':8,'final2':8,'controls1':17,'callers1':5}[phase];assert len({x['name'] for x in statuses})==len(statuses);result['phases'][phase]=[read_stage(e/phase/s['name'],s) for s in statuses]
++ for phase in ['assess1','final1','final2','final3','controls1','callers1']:
++  statuses=json.loads((e/phase/'stages.json').read_text());assert len(statuses)=={'assess1':8,'final1':8,'final2':8,'final3':8,'controls1':17,'callers1':5}[phase];assert len({x['name'] for x in statuses})==len(statuses);result['phases'][phase]=[read_stage(e/phase/s['name'],s) for s in statuses]
+  # Read every completed capture, retaining setup failures separately.
+  for f in sorted(e.glob('*-full/freeze.json')):
+   freeze=json.loads(f.read_text());assert freeze['unchanged'],f

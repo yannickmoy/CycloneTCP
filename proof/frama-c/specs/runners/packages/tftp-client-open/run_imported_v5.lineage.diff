@@ -1,0 +1,22 @@
+--- run_imported_v4.py
++++ run_imported_v5.py
+@@ -23,9 +23,9 @@
+   except subprocess.TimeoutExpired:timed=True;os.killpg(q.pid,signal.SIGKILL);code=q.wait()
+  after={k:v.digest(pathlib.Path(k))for k in finputs};assert finputs==after;v.write_json(d/'actual-inputs-after.json',after);rec={'name':name,'argv':cmd,'exit':code,'timeout':timed,'seconds':time.time()-start};records.append(rec);v.write_json(d/'status.json',rec);v.write_json(O/'commands.json',records);print(name,code,flush=True);return code
+ F=['proofOpenAvailable','proofOpenFull','proofFileAbsent','proofFileNullName','proofFileReadReady','proofFileWriteReady','proofFileRejected','proofFileFull','proofFileLongRead','proofFileLongWrite'];scopes={f:['tftpClientOpenConnection','tftpClientCloseConnection'] if f.startswith('proofOpen') else ['tftpClientOpenFile','tftpClientOpenConnection','tftpClientCloseConnection'] for f in F}
+-def wp(name,f,view='candidate',fixture=None,load=None):
++def wp(name,f,view='candidate',fixture=None,load=None,prop=None):
+  c=front(view)+units(view)+strategies+([str(A/fixture)]if fixture else[])if load is None else['frama-c','-wp-why3-config',str(B/'why3.conf'),'-load',str(load)]
+- execute(name,c+['-then','-wp','-wp-model','Typed','-wp-rte','-wp-fct',f,'-rte-initialized',f,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-session',str(O/(name+'-session')),'-wp-out',str(O/(name+'-goals')),'-wp-report-json',str(O/(name+'.json')),'-then','-report','-report-csv',str(O/(name+'.csv'))])
++ execute(name,c+['-then','-wp','-wp-model','Typed','-wp-rte','-wp-fct',f,'-rte-initialized',f,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-session',str(O/(name+'-session')),'-wp-out',str(O/(name+'-goals')),'-wp-report-json',str(O/(name+'.json'))]+(['-wp-prop',prop]if prop else[])+['-then','-report','-report-csv',str(O/(name+'.csv'))])
+ try:
+  if z.phase=='setup':
+   for view in ['original','candidate','false']:execute(view+'-parse',front(view)+units(view)+strategies+['-print-libc','-print','-ocode',str(O/(view+'-parsed.c'))])
+@@ -47,6 +47,7 @@
+    for name,f in [('locks','osAcquireMutex,osReleaseMutex,netLock,netUnlock'),('clock-events','osGetSystemTime,osSetEvent,osResetEvent,osWaitForEvent'),('ports','udpIsPortInUse,udpGetDynamicPort'),('window','tcpComputeWindowScaleFactor'),('tcp-fallback','tcpKillOldestConnection'),('allocator','socketAllocate'),('open-setters','socketOpenEx,socketSetInterface,socketSetTimeout'),('socket-close','socketClose'),('connection','tftpClientCloseConnection'),('udp-receive','udpReceiveDatagram,udpUpdateEvents'),('socket-receive','socketReceiveFrom')]:wp('helper-'+name,f)
+    wp('false-targets',','.join(M['targets']),'false');wp('missing','badOpenNull,badOpenUninitialized,badFileStorage,badFileUninitialized,admittedOpenSocket,admittedOpenNetwork,admittedFileSocket',fixture='negative.c')
+    for f in F:wp(f+'-modular',f,fixture='callers.c')
++  if z.phase=='final-wp':wp('false-targets',','.join(M['targets']),'false',prop='false_post')
+   for f in M['targets']:wp(f+'-independent',f)
+   for f in F:
+    en=f+'-eva';state=z.eva.resolve()/(en+'.sav');rec=J(z.eva.resolve()/en/'status.json')

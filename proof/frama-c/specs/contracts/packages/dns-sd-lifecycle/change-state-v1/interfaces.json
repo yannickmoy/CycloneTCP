@@ -1,0 +1,51 @@
+{
+  "status": "unexecuted sidecar draft, measured no-RTOS profile only",
+  "interfaces": [
+    {
+      "function": "dnsSdResponderChangeState",
+      "template": "change-state.acsl",
+      "sites": {
+        "CycloneTCP/dns_sd/dns_sd_responder_misc.c": "replace",
+        "CycloneTCP/dns_sd/dns_sd_responder_misc.h": "remove"
+      }
+    },
+    {
+      "function": "osAcquireMutex",
+      "template": "osAcquireMutex.acsl",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "osReleaseMutex",
+      "template": "osReleaseMutex.acsl",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "osGetSystemTime",
+      "template": "osGetSystemTime.acsl",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    }
+  ],
+  "scope": "Temporary C-only compatibility placement resolves complete types/global clock, then remove all matching inline project interfaces and import the resolved sidecars into original bodies. All production headers/bodies remain unchanged; ordinary callback lifetime/effects not guaranteed. Existing netLock/netUnlock C/H contracts unchanged.",
+  "profile": {
+    "DNS_SD_RESPONDER_SUPPORT": "ENABLED",
+    "MDNS_RESPONDER_SUPPORT": "ENABLED",
+    "undefines": [
+      "__linux__",
+      "__FreeBSD__"
+    ],
+    "machdep": "x86_64",
+    "model": "Typed"
+  },
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

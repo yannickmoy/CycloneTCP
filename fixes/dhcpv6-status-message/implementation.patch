@@ -1,0 +1,48 @@
+--- a/dhcpv6/dhcpv6_debug.c
++++ b/dhcpv6/dhcpv6_debug.c
+@@ -844,12 +844,17 @@
+ */
+ error_t dhcpv6DumpStatusCodeOption(const Dhcpv6Option *option, uint_t level)
+ {
++   size_t i;
++   size_t messageLen;
++   uint16_t length;
+    uint16_t code;
++   char_t c;
+    const char_t *label;
+    Dhcpv6StatusCodeOption *statusCodeOption;
+ 
+    //Check the length of the option
+-   if(ntohs(option->length) < sizeof(Dhcpv6StatusCodeOption))
++   length = ntohs(option->length);
++   if(length < sizeof(Dhcpv6StatusCodeOption))
+    {
+       return ERROR_INVALID_OPTION;
+    }
+@@ -861,10 +866,25 @@
+    //Get the label associated with the status code
+    label = (code < arraysize(statusLabel)) ? statusLabel[code] : "Unknown";
+ 
++   //Cache the message extent before invoking the logging backend
++   messageLen = length - sizeof(Dhcpv6StatusCodeOption);
++
+    //Dump contents
+    TRACE_DEBUG("%sStatus Code option (%" PRIu16 " bytes)\r\n", prefix[level], ntohs(option->length));
+    TRACE_DEBUG("%sCode = %" PRIu16 " (%s)\r\n", prefix[level + 1], code, label);
+-   TRACE_DEBUG("%sMessage = %s\r\n", prefix[level + 1], statusCodeOption->statusMessage);
++   TRACE_DEBUG("%sMessage = ", prefix[level + 1]);
++
++   //The status message is length-delimited and need not be NUL-terminated
++   for(i = 0; i < messageLen; i++)
++   {
++      c = statusCodeOption->statusMessage[i];
++      if(c == '\0')
++         break;
++
++      TRACE_DEBUG("%c", c);
++   }
++
++   TRACE_DEBUG("\r\n");
+ 
+    //No error to report
+    return NO_ERROR;

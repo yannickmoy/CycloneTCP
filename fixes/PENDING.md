@@ -28,6 +28,7 @@ network failure.
 | P18 | [Ancillary traversal](../proof/frama-c/codebase/CMSG_NEXT.md) | Function alignment/bounds repaired on the recorded ABI. Macro-only arbitrary size overflow and pointer provenance remain caller obligations or further portability work. |
 | P19 | [IPv4 router alert](../proof/frama-c/codebase/IPV4_ROUTER_ALERT.md) | Zero-chunk or insufficient-headroom writes violate the required contiguous writable span. No ordinary caller failure established. |
 | P20 | [DNS/mDNS lane reconciliation](ntp-dns-bounds/FINDING_RECONCILIATION.md) | Malformed-name zero-length encoding, ignored UDP errors, repeated records, clock-read ordering and TTL multiplication retain their handoff evidence. Determine accepted inputs and required error/timing behavior before classifying necessary repairs. |
+| P21 | [TFTP server stop](tftp-server-stop-candidate/README.md) | Source-only no-RTOS restart candidate: Stop leaves `running` set while Start rejects it. Confirm actual lifecycle behavior and RTOS ownership before repairing; no native witness or implementation change yet. |
 
 Not production defects by themselves: Typed byte/union/frame disagreements in
 [PPP](../proof/frama-c/codebase/PPP_FRAME_HEADER.md),
@@ -36,3 +37,16 @@ Not production defects by themselves: Typed byte/union/frame disagreements in
 timeout, unsupported guards, library-model translation failures, incorrect initial
 test expectations and missing captures. These remain proof/model work with their
 original counterexamples and limitations; no source fix is invented to hide them.
+
+## Applied compositions awaiting formal revalidation
+
+[DNS-SD formatter composition](dns-sd-combined-20261230/README.md): five encoder/capacity repairs are integrated with completed combined native validation. Final formal and caller revalidation remain pending. This is separate from the requirement-dependent findings above.
+
+[DHCPv6 follow-up composition](dhcpv6-combined-20261230/README.md): five repairs
+are applied with combined native validation and source-policy checks. General
+formal and affected-caller revalidation remains queued.
+
+[TFTP client composition](tftp-combined-20261230/README.md): both repairs are
+applied and native regressions pass. Bounded formal results and the corrected
+alias-caller fixture are recorded separately; current-source general proofs
+and affected-caller closure remain open.

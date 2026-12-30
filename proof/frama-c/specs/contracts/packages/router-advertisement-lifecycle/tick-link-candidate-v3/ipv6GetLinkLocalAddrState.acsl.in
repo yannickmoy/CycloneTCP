@@ -1,0 +1,16 @@
+function ipv6GetLinkLocalAddrState:
+  contract:
+    requires containing_interface: interface == \null || \valid_read(interface);
+    requires reached_state: interface != \null ==> \initialized(&interface->ipv6Context.addrList[0].state);
+    terminates \true;
+    exits \false;
+    ensures null_state: interface == \null ==> \result == 0;
+    ensures real_state: interface != \null ==> \result == \old(interface->ipv6Context.addrList[0].state);
+    behavior absent:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+    behavior present:
+      assumes interface != \null;
+      assigns \result \from interface->ipv6Context.addrList[0].state, indirect:interface;
+    complete behaviors;
+    disjoint behaviors;

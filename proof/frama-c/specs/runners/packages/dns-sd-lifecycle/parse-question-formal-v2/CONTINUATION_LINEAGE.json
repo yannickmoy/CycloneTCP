@@ -1,0 +1,35 @@
+{
+  "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-formal-v1",
+  "diff": "--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-formal-v1/contexts.c\n+++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-formal-v2/contexts.c\n@@ -6,7 +6,7 @@\n #define ONE PREFIX;DnsSdResponderService s;c.numServices=1;c.services=&s\n #define NAMED ONE;s.instanceName[0]='A';s.serviceName[0]='B'\n #define CALL dnsSdResponderParseQuestion(&ni,&m,12,&q,NULL)\n-#define ACTIVE NetContext n={0};NetInterface ni={0};MdnsResponderContext mr={0};DnsSdResponderContext c={0};DnsSdResponderService s={0};DnsQuestion q={0};UdpHeader u={0};MdnsMessage m={0},r={0};union {DnsHeader header;uint8_t bytes[MDNS_MESSAGE_MAX_SIZE];} out={0};uint8_t input[128]={0};ni.netContext=&n;ni.mdnsResponderContext=&mr;ni.dnsSdResponderContext=&c;mr.interface=&ni;mr.hostname[0]='h';c.netContext=&n;c.interface=&ni;c.services=&s;c.numServices=1;c.ttl=120;s.context=&c;s.state=MDNS_STATE_IDLE;s.instanceName[0]='A';s.serviceName[0]='B';s.port=80;s.metadata[0]=1;s.metadata[1]='x';s.metadataLen=2;m.udpHeader=&u;u.srcPort=HTONS(MDNS_PORT);q.qclass=HTONS(DNS_RR_CLASS_IN);q.qtype=HTONS(DNS_RR_TYPE_PTR);m.dnsHeader=(DnsHeader *)input;r.dnsHeader=&out.header;r.length=sizeof(DnsHeader)\n+#define ACTIVE NetContext n={0};NetInterface ni={0};MdnsResponderContext mr={0};DnsSdResponderContext c={0};DnsSdResponderService s={0};DnsQuestion q={0};UdpHeader u={0};MdnsMessage m={0},r={0};uint8_t out[MDNS_MESSAGE_MAX_SIZE]={0};uint8_t input[128]={0};ni.netContext=&n;ni.mdnsResponderContext=&mr;ni.dnsSdResponderContext=&c;mr.interface=&ni;mr.hostname[0]='h';c.netContext=&n;c.interface=&ni;c.services=&s;c.numServices=1;c.ttl=120;s.context=&c;s.state=MDNS_STATE_IDLE;s.instanceName[0]='A';s.serviceName[0]='B';s.port=80;s.metadata[0]=1;s.metadata[1]='x';s.metadataLen=2;m.udpHeader=&u;u.srcPort=HTONS(MDNS_PORT);q.qclass=HTONS(DNS_RR_CLASS_IN);q.qtype=HTONS(DNS_RR_TYPE_PTR);m.dnsHeader=(DnsHeader *)input;r.dnsHeader=(DnsHeader *)out;r.length=sizeof(DnsHeader)\n #define RUN dnsSdResponderParseQuestion(&ni,&m,12,&q,&r)\n error_t absentQuestion(void){NetInterface ni;ni.dnsSdResponderContext=NULL;return dnsSdResponderParseQuestion(&ni,NULL,SIZE_MAX,NULL,NULL);}\n error_t emptyQuestion(void){PREFIX;return CALL;}\n",
+  "files": {
+    "prepare_formal.py": {
+      "old_sha256": "238d23921dbdbfa5238328d03af50936b07f8d193cda8765c31fd1c8eb8db1d0",
+      "new_sha256": "238d23921dbdbfa5238328d03af50936b07f8d193cda8765c31fd1c8eb8db1d0"
+    },
+    "replay_formal.py": {
+      "old_sha256": "841176c82fd960fe64eef9f07ddee25c9fb585eb842345b8b9ffe85715c36d13",
+      "new_sha256": "841176c82fd960fe64eef9f07ddee25c9fb585eb842345b8b9ffe85715c36d13"
+    },
+    "canonical_audit.py": {
+      "old_sha256": "64ecda3c02aacc9cc5d7b5fba3e5b717f945ce1dafc2d41b82767a6de9b725f7",
+      "new_sha256": "64ecda3c02aacc9cc5d7b5fba3e5b717f945ce1dafc2d41b82767a6de9b725f7"
+    },
+    "publish_interfaces.py": {
+      "old_sha256": "5b2ded66d79f891f898a193da0cce3c01efc278e3e017fc47b21a4ad1b27abc0",
+      "new_sha256": "5b2ded66d79f891f898a193da0cce3c01efc278e3e017fc47b21a4ad1b27abc0"
+    },
+    "SOURCE_SCOPE.md": {
+      "old_sha256": "56ecc3f10ae46bb748c52848a28a014f927a63e350c75400d168389e6f4ac98d",
+      "new_sha256": "56ecc3f10ae46bb748c52848a28a014f927a63e350c75400d168389e6f4ac98d"
+    },
+    "contexts.c": {
+      "old_sha256": "cf2672d8c050c2141574f86dd33c7aa9905e907b1ed623d367e933496e808fc9",
+      "new_sha256": "5206d3753b24a3742e2f2d1547a65dc5483093572d42593f43113d28dd7a9c5b"
+    },
+    "FORMAL_LINEAGE.json": {
+      "old_sha256": "d445989704eded0a632b47833c7ecd4dd627fc0c8c0da6244f27b65a22af3eaf",
+      "new_sha256": "d445989704eded0a632b47833c7ecd4dd627fc0c8c0da6244f27b65a22af3eaf"
+    }
+  },
+  "qualification": "Frama rejects initialized union containing flexible-array DnsHeader as incomplete type; GCC accepted it. Fresh fixture uses zeroed byte backing and existing explicit packed-header cast, no type/initialization proof bridge. General packed/pointer-model obligations remain. No production/contract/helper/profile/schedule change."
+}

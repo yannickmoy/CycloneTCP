@@ -1,0 +1,30 @@
+--- prepare_import.py
++++ prepare_import_v2.py
+@@ -47,7 +47,18 @@
+   start=text.index('{',match.start());level=1;end=start+1
+   while level:level+=(text[end]=='{')-(text[end]=='}');end+=1
+   return text[match.start():end]
++ # Importer expands the scalar typedef in casts. Compare only after both
++ # actual parsed translation units independently witness the exact same typedef.
++ scalar_cast_audit={}
++ def scalar_casts(text):
++  if re.search(r'\(\s*size_t\s*\)',text):
++   witness=r'(?m)^typedef unsigned long size_t;'
++   assert re.search(witness,before_text) and re.search(witness,after_text)
++   scalar_cast_audit['size_t']={'before':'typedef unsigned long size_t;','after':'typedef unsigned long size_t;','scope':'Cast type spelling only; same measured frontend type, no width/equality assumption or source rewrite.'}
++   text=re.sub(r'\(\s*size_t\s*\)','(unsigned long)',text)
++  return text
+  def expand(text):
++  text=scalar_casts(text)
+   def replace(match):
+    alias=match[1]
+    if alias not in typedef_a:return match[0]
+@@ -59,7 +70,7 @@
+  comparisons=[]
+  for e in selected:
+   a=next(x for x in actual if x['function']==e['function']);raw_same=compact(e['body'])==compact(a['body']);same=compact(expand(e['body']))==compact(expand(a['body']));comparisons.append({'function':e['function'],'before':e['body'],'after':a['body'],'normalized_interface_equal':same,'literal_normalized_interface_equal':raw_same});assert same,e['function']
+- v.write_json(O/'consumption.json',{'source_catalog_sha256':v.digest(A/'catalog.json'),'contracts_sha256':v.digest(O/'contracts.acsl'),'matched':comparisons,'sizeof_typedef_audit':alias_audit,'stripped':stripped,'source_body_tokens_unchanged':True,'view_inputs':{str(f):v.digest(f) for f in view.rglob('*') if f.is_file()},'reviewed':False,'accepted':False,'certified':False})
++ v.write_json(O/'consumption.json',{'source_catalog_sha256':v.digest(A/'catalog.json'),'contracts_sha256':v.digest(O/'contracts.acsl'),'matched':comparisons,'sizeof_typedef_audit':alias_audit,'scalar_cast_audit':scalar_cast_audit,'stripped':stripped,'source_body_tokens_unchanged':True,'view_inputs':{str(f):v.digest(f) for f in view.rglob('*') if f.is_file()},'reviewed':False,'accepted':False,'certified':False})
+ finally:
+  after=v.inputs(extra);v.write_json(O/'inputs-after.json',after);v.write_json(O/'models-after.json',{str(p):after[str(p)] for p in sorted(models)});v.write_json(O/'status.json',{'commands':len(records),'inputs_unchanged':before==after,'consumption_completed':(O/'consumption.json').exists(),'reviewed':False,'accepted':False,'certified':False});assert before==after
+  for f in O.rglob('*'):

@@ -1,0 +1,171 @@
+/**
+ * @file dhcpv6_debug.c
+ * @brief Data logging functions for debugging purpose (DHCPv6)
+ *
+ * @section License
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Copyright (C) 2010-2026 Oryx Embedded SARL. All rights reserved.
+ *
+ * This file is part of CycloneTCP Open.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ *
+ * @author Oryx Embedded SARL (www.oryx-embedded.com)
+ * @version 2.6.8
+ **/
+
+//Switch to the appropriate trace level
+#define TRACE_LEVEL DHCPV6_TRACE_LEVEL
+
+//Dependencies
+#include "core/net.h"
+#include "dhcpv6/dhcpv6_debug.h"
+#include "debug.h"
+
+//Check TCP/IP stack configuration
+#if (IPV6_SUPPORT == ENABLED && DHCPV6_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
+
+//DHCPv6 message types
+static const char_t *const messageLabel[] =
+{
+   "",
+   "SOLICIT",
+   "ADVERTISE",
+   "REQUEST",
+   "CONFIRM",
+   "RENEW",
+   "REBIND",
+   "REPLY",
+   "RELEASE",
+   "DECLINE",
+   "RECONFIGURE",
+   "INFO-REQUEST",
+   "RELAY-FORW",
+   "RELAY-REPL"
+};
+
+//DHCPv6 options
+static const char_t *const optionLabel[] =
+{
+   "",
+   "Client Identifier",
+   "Server Identifier",
+   "IA_NA",
+   "IA_TA",
+   "IA Address",
+   "Option Request",
+   "Preference",
+   "Elapsed time",
+   "Relay Message",
+   "",
+   "Authentication",
+   "Server Unicast",
+   "Status Code",
+   "Rapid Commit",
+   "User Class",
+   "Vendor Class",
+   "Vendor Specific Information",
+   "Interface ID",
+   "Reconfigure Message",
+   "Reconfigure Accept",
+   "",
+   "",
+   "DNS Recursive Name Server",
+   "Domain Search List"
+};
+
+//DHCPv6 status codes
+static const char_t *const statusLabel[] =
+{
+   "Success",
+   "Unspecified Failure",
+   "No Address Available",
+   "No Binding",
+   "Not On Link",
+   "Use Multicast",
+};
+
+//Prefix used to format the structure
+static const char_t *const prefix[8] =
+{
+   "",
+   "  ",
+   "    ",
+   "      ",
+   "        ",
+   "          ",
+   "            ",
+   "              "
+};
+
+
+
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6DumpStatusCodeOption(const Dhcpv6Option *option, uint_t level)
+{
+   size_t i;
+   size_t messageLen;
+   uint16_t length;
+   uint16_t code;
+   char_t c;
+   const char_t *label;
+   Dhcpv6StatusCodeOption *statusCodeOption;
+
+   //Check the length of the option
+   length = ntohs(option->length);
+   if(length < sizeof(Dhcpv6StatusCodeOption))
+   {
+      return ERROR_INVALID_OPTION;
+   }
+
+   //Point to the option contents
+   statusCodeOption = (Dhcpv6StatusCodeOption *) option->value;
+   //Get the status code
+   code = ntohs(statusCodeOption->statusCode);
+   //Get the label associated with the status code
+   label = (code < arraysize(statusLabel)) ? statusLabel[code] : "Unknown";
+
+   //Cache the message extent before invoking the logging backend
+   messageLen = length - sizeof(Dhcpv6StatusCodeOption);
+
+   //Dump contents
+   TRACE_DEBUG("%sStatus Code option (%" PRIu16 " bytes)\r\n", prefix[level], ntohs(option->length));
+   TRACE_DEBUG("%sCode = %" PRIu16 " (%s)\r\n", prefix[level + 1], code, label);
+   TRACE_DEBUG("%sMessage = ", prefix[level + 1]);
+
+   //The status message is length-delimited and need not be NUL-terminated
+   for(i = 0; i < messageLen; i++)
+   {
+      c = statusCodeOption->statusMessage[i];
+      if(c == '\0')
+         break;
+
+      TRACE_DEBUG("%c", c);
+   }
+
+   TRACE_DEBUG("\r\n");
+
+   //No error to report
+   return NO_ERROR;
+}
+
+#endif

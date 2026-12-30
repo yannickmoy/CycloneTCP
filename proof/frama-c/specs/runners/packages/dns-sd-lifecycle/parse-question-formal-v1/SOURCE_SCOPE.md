@@ -1,0 +1,11 @@
+# ParseQuestion fixed formal scope
+
+One original-body importer candidate, helper C/H and loops unchanged. Forty finite entries and a 67-command sequence: one readiness parse, twelve independent actual-helper WP schedules, two selected target behaviors, forty actual-body Eva/From contexts, six fresh Eva-to-WP contexts and six independent full target/caller/false-control schedules. Fixed Typed, 90-second wall, one-second prover, one prover. Source/profile/catalog and effective interfaces are rechecked before execution. No historical helper proof transfer.
+
+Prefix requirements follow reached ordering: interface context pointer; then question class/type, TTL, UDP pointer/source port and service count. List pointer required only for nonzero count. Quiet behaviors use first-character and state guards, retaining NULL unused output/query-payload paths. Unknown state plus rejected class is quiet, unknown state alone is not. Actual per-slot state is read before class rejection. Endian-specific raw class predicate is measured by GCC and Frama readiness.
+
+Active formatting entries use finite initialized stack backing, not a general allocator or pointer initialization bridge. Packed DnsHeader casts remain explicit model/ABI boundaries. General active API input/output/frame/domain closure is not claimed. Actual string/record helpers retain original unresolved contracts and library semantics. Zero-length or out-of-range name offsets deliberately leave payload NULL while required prefix fields remain initialized. Four false controls bind named negative_post assertions; their efficacy depends on actual target return reachability and earlier helper pruning. Missing-field contexts are initialization controls, not positive paths.
+
+ordinaryNoResponder does not reach ParseQuestion. ordinaryEmptyPacket exercises the actual ordinary caller with a zero-question packet and likewise does not establish a target call. General caller WP is separate. A later native ordinary nonempty query must establish actual target invocation before it can count as caller evidence. No callbacks, networking success or delivery claims are fabricated.
+
+Two source-only successors remain ParseNsRecords and ParseAnRecord after fresh deduplication. No successor analysis starts during this capture.

@@ -1,0 +1,12 @@
+--- replay_v2.py
++++ replay_v3.py
+@@ -10,7 +10,8 @@
+  if I:cmd+=['--imports',str(I)]
+  if E:cmd+=['--eva',str(E)]
+  run(n,cmd);st=J(out/'status.json');assert st['inputs_unchanged']
+- if mode in ['setup','import','native']or mode.endswith('eva'):assert not st.get('failed_commands',[]),(n,st)
++ if mode in ['setup','import']or mode.endswith('eva'):assert not st.get('failed_commands',[]),(n,st)
++ if mode=='native':assert st['failed_commands']==['open-null','open-readonly','file-invalid','file-readonly','open-socket','file-socket','open-network','file-name','false-open','false-file'],(n,st)
+  return out
+ # The source override pins the original historical body even if main has integrated the repair.
+ A=O/'assets-original';run('materialize-original',[sys.executable,'-B',str(T/'materialize_v2.py'),'--source-overrides',str(T/'original-source-overrides.json'),'--out',str(A)])

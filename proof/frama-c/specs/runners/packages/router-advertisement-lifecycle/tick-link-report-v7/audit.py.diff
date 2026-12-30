@@ -1,0 +1,13 @@
+--- report-v5/audit.py
++++ report-v6/audit.py
+@@ -31,7 +31,9 @@
+    meta=json.loads(run.read_text());assert meta['accepted'] is False and meta['reviewed'] is False
+    for stem in ['inputs','analysis-inputs']:
+     assert json.loads((d/(stem+'-before.json')).read_text())==json.loads((d/(stem+'-after.json')).read_text())
+-  argv=json.loads((d/'analysis.argv.json').read_text()) if (d/'analysis.argv.json').exists() else []
++  record=json.loads((d/'analysis.argv.json').read_text()) if (d/'analysis.argv.json').exists() else None
++  if record is not None:assert isinstance(record,dict) and set(record)=={'argv','cwd'} and isinstance(record['cwd'],str)
++  argv=record['argv'] if record is not None else [];assert isinstance(argv,list) and all(isinstance(x,str) for x in argv)
+   assert '-inline-calls' not in argv and '-wp-no-filter-init' not in argv
+   if argv:assert '-no-variadic-translation' in argv
+   stages.append({'phase':phase,'name':stage['name'],'exit':stage['exit'],'analysis_argv_sha256':sha(d/'analysis.argv.json') if argv else None,'completed_import':run.exists()})

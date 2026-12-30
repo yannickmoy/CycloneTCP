@@ -1,0 +1,33 @@
+function ndpRouterAdvLinkChangeEvent:
+  contract:
+    requires containing_context: context == \null || \valid_read(context);
+    requires written_context: context != \null ==> \valid(&context->timestamp) && \valid(&context->timeout) && \valid(&context->routerAdvCount);
+    requires context_inputs: context != \null ==> \initialized(&context->interface) && \initialized(&context->curHopLimit) && \initialized(&context->reachableTime) && \initialized(&context->retransTimer);
+    requires reached_clock: context != \null ==> \initialized(&systemTicks);
+    requires containing_interface: context != \null && (context->curHopLimit != 0 || context->reachableTime != 0 || context->retransTimer != 0) ==> \valid_read(context->interface);
+    requires hop_output: context != \null && context->curHopLimit != 0 ==> \valid(&context->interface->ipv6Context.curHopLimit) && \separated(context, &context->interface->ipv6Context.curHopLimit);
+    requires reachable_output: context != \null && context->reachableTime != 0 ==> \valid(&context->interface->ndpContext.reachableTime) && \separated(context, &context->interface->ndpContext.reachableTime);
+    requires retrans_output: context != \null && context->retransTimer != 0 ==> \valid(&context->interface->ndpContext.retransTimer) && \separated(context, &context->interface->ndpContext.retransTimer);
+    terminates \true;
+    exits \false;
+    ensures reset: context != \null ==> context->timeout == 0 && context->routerAdvCount == 0;
+    ensures timestamp_written: context != \null ==> \initialized(&context->timestamp);
+    ensures hop_written: \old(context != \null && context->curHopLimit != 0) ==> \at(context->interface,Pre)->ipv6Context.curHopLimit == \old(context->curHopLimit);
+    ensures reachable_written: \old(context != \null && context->reachableTime != 0) ==> \at(context->interface,Pre)->ndpContext.reachableTime == \old(context->reachableTime);
+    ensures retrans_written: \old(context != \null && context->retransTimer != 0) ==> \at(context->interface,Pre)->ndpContext.retransTimer == \old(context->retransTimer);
+    behavior absent:
+      assumes context == \null;
+      assigns \nothing;
+    behavior no_config:
+      assumes context != \null && context->curHopLimit == 0 && context->reachableTime == 0 && context->retransTimer == 0;
+      assigns context->timestamp \from systemTicks, indirect:context;
+      assigns context->timeout, context->routerAdvCount \from indirect:context;
+    behavior configured:
+      assumes context != \null && (context->curHopLimit != 0 || context->reachableTime != 0 || context->retransTimer != 0);
+      assigns context->timestamp \from systemTicks, indirect:context;
+      assigns context->timeout, context->routerAdvCount \from indirect:context;
+      assigns (&context->interface->ipv6Context.curHopLimit)[0 .. (context->curHopLimit != 0 ? 0 : -1)] \from context->curHopLimit, indirect:context, indirect:context->interface;
+      assigns (&context->interface->ndpContext.reachableTime)[0 .. (context->reachableTime != 0 ? 0 : -1)] \from context->reachableTime, indirect:context, indirect:context->interface;
+      assigns (&context->interface->ndpContext.retransTimer)[0 .. (context->retransTimer != 0 ? 0 : -1)] \from context->retransTimer, indirect:context, indirect:context->interface;
+    complete behaviors;
+    disjoint behaviors;

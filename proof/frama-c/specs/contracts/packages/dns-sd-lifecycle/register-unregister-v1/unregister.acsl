@@ -1,0 +1,36 @@
+function dnsSdResponderUnregisterService:
+  contract:
+    requires count_readable: context != \null ==> \valid_read(&context->numServices);
+    requires count_initialized: context != \null ==> \initialized(&context->numServices);
+    requires network_readable: (context != \null && index < context->numServices) ==> \valid_read(&context->netContext);
+    requires network_initialized: (context != \null && index < context->numServices) ==> \initialized(&context->netContext);
+    requires network_helper_domain: (context != \null && index < context->numServices) ==> \valid_read(context->netContext);
+    requires list_readable: (context != \null && index < context->numServices) ==> \valid_read(&context->services);
+    requires list_initialized: (context != \null && index < context->numServices) ==> \initialized(&context->services);
+    requires instance_first_writable: (context != \null && index < context->numServices) ==> \valid(&context->services[index].instanceName[0]);
+    requires service_first_writable: (context != \null && index < context->numServices) ==> \valid(&context->services[index].serviceName[0]);
+    requires instance_first_initialized: (context != \null && index < context->numServices) ==> \initialized(&context->services[index].instanceName[0]);
+    requires service_first_initialized: (context != \null && index < context->numServices) && context->services[index].instanceName[0] != 0 ==> \initialized(&context->services[index].serviceName[0]);
+    requires first_bytes_preserve_network: (context != \null && index < context->numServices) ==> \separated(&context->services[index].instanceName[0], &context->services[index].serviceName[0], &context->netContext);
+    terminates context == \null || (context != \null && index >= context->numServices) || ((context != \null && index < context->numServices) && (context->services[index].instanceName[0] == 0 || (context->services[index].instanceName[0] != 0 && context->services[index].serviceName[0] == 0)));
+    exits \true;
+    ensures result_set: \result == NO_ERROR || \result == ERROR_INVALID_PARAMETER;
+    behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect: context;
+      ensures invalid: \result == ERROR_INVALID_PARAMETER;
+    behavior bad_index:
+      assumes context != \null && index >= context->numServices;
+      assigns \result \from indirect: context, indirect: index, indirect: context->numServices;
+      ensures invalid: \result == ERROR_INVALID_PARAMETER;
+    behavior ordinary:
+      assumes (context != \null && index < context->numServices);
+      ensures success: \result == NO_ERROR;
+      ensures removed: \old(context->services)[index].instanceName[0] == 0 && \old(context->services)[index].serviceName[0] == 0;
+      ensures first_bytes_initialized: \initialized(&\old(context->services)[index].instanceName[0]) && \initialized(&\old(context->services)[index].serviceName[0]);
+    behavior inactive_slot:
+      assumes ((context != \null && index < context->numServices) && (context->services[index].instanceName[0] == 0 || (context->services[index].instanceName[0] != 0 && context->services[index].serviceName[0] == 0)));
+      assigns context->services[index].instanceName[0], context->services[index].serviceName[0] \from indirect: context, indirect: index, indirect: context->numServices, indirect: context->services, indirect: context->netContext, indirect: context->services[index].instanceName[0], indirect: context->services[index].serviceName[0];
+      assigns \result \from indirect: context, indirect: index, indirect: context->numServices, indirect: context->services, indirect: context->netContext, indirect: context->services[index].instanceName[0], indirect: context->services[index].serviceName[0];
+    complete behaviors absent, bad_index, ordinary;
+    disjoint behaviors absent, bad_index, ordinary;

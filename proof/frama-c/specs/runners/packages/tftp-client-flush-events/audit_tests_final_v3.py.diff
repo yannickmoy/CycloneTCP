@@ -1,0 +1,31 @@
+--- predecessor/audit_tests.py
++++ v3/audit_tests_final_v3.py
+@@ -20,7 +20,7 @@
+ write(O/'source-view-identity.json',identity)
+ write(O/'main-source-comparison.json',{rel:{'captured':x['sha256'],'current_main':H(Path('/home/moy/framac_by_llm_project')/rel if rel.startswith('Common/')else Path('/home/moy/framac_by_llm_project/CycloneTCP')/rel),'qualification':'Current comparison only; historical private source cannot absorb later main repairs.'}for rel,x in M['files'].items()})
+ captures={};all_argv=[]
+-for name in ['setup-01','import-01','assess-eva-01','assess-wp-01','native-01','setup-v2','import-v2','final-eva-01','final-wp-01']:
++for name in ['setup-01','import-01','assess-eva-01','assess-wp-01','native-01','setup-v2','import-v2','final-eva-01','final-wp-01','setup-v3','import-v3','final-eva-02','final-wp-02']:
+  phase=A/name;sdk=A/(name+'-sdk');runtime=A/(name+'-runtime');assert J(phase/'status.json')['inputs_unchanged']and J(sdk/'status.json')['inputs_unchanged'];assert J(sdk/'status.json')['child_exit']==0 and J(runtime/'status.json')['exit']==0 and J(runtime/'freeze.json')['unchanged'];items={}
+  for folder,stems in [(phase,['inputs','models']),(sdk,['inputs','sdk','installed']),(runtime,['inputs'])]:
+   for stem in stems:
+@@ -35,14 +35,16 @@
+   all_argv.append({'phase':name,**rec,'log_sha256':H(folder/'command.log')})
+ write(O/'all-phase-captures.json',captures);write(O/'all-phase-actual-argv.json',all_argv)
+ s=J(A/'setup-audit-01/summary.json');assert len(s['body_identities'])==46 and len(s['contracts'])==14 and len(s['global_identities'])==4;assert all(t['tokens_equal']for t in s['body_identities']);write(O/'setup-identity.json',s)
+-s2=J(A/'setup-audit-v2/summary.json');assert len(s2['body_identities'])==46 and len(s2['contracts'])==14;assert all(t['tokens_equal']for t in s2['body_identities']);write(O/'setup-v2-identity.json',s2)
++s2=J(A/'setup-audit-v3/summary.json');assert len(s2['body_identities'])==46 and len(s2['contracts'])==14;assert all(t['tokens_equal']for t in s2['body_identities']);write(O/'setup-v3-identity.json',s2)
+ initial=J(A/'initial-seal/manifest.json');assert all(H(k)==h for k,h in initial['files'].items());write(O/'initial-seal-verification.json',{'sha256':H(A/'initial-seal/manifest.json'),'count':len(initial['files']),'unchanged':True})
+-con=J(A/'import-v2/consumption.json');assert con['source_body_tokens_unchanged']and len(con['matched'])==14 and all(x['normalized_interface_equal']for x in con['matched']);assert all(H(k)==h for k,h in con['view_inputs'].items());write(O/'importer-consumption.json',con)
++con=J(A/'import-v3/consumption.json');assert con['source_body_tokens_unchanged']and len(con['matched'])==14 and all(x['normalized_interface_equal']for x in con['matched']);assert all(H(k)==h for k,h in con['view_inputs'].items());write(O/'importer-consumption.json',con)
+ write(O/'baseline-qualification.json',{'status':J(A/'baseline-01-audit/status.json'),'sdk_fingerprint':J(A/'baseline-01/run-inputs.json')['fingerprint'].get('sdk_input_sha256'),'qualification':'Original 15 s diagnostic baseline, both independent wall timeouts. Its lack of SDK/full runtime capture is not repaired retroactively.'})
+ reader_records={}
+ for folder in sorted(A.glob('*-record')):
+  if folder==O or not(folder/'status.json').exists():continue
+- st=J(folder/'status.json');assert st['exit']==0 and st['inputs_unchanged']and st['installed_paths_unchanged'];before=J(folder/'inputs-before.json');assert before==J(folder/'inputs-after.json')and all(H(k)==h for k,h in before.items());assert J(folder/'installed-before.json')==J(folder/'installed-after.json');inv=J(folder/'invocation.json');argv=J(folder/'argv.json');assert inv['argv'][inv['argv'].index('--')+1:]==argv;reader_records[folder.name]={'argv':argv,'exit':st['exit'],'status_sha256':H(folder/'status.json'),'before_sha256':H(folder/'inputs-before.json'),'after_sha256':H(folder/'inputs-after.json'),'inputs':len(before)}
++ st=J(folder/'status.json');expected_exit=2 if folder.name=='final-eva-review-01-record' else 0;assert st['exit']==expected_exit and st['inputs_unchanged']and st['installed_paths_unchanged'];before=J(folder/'inputs-before.json');assert before==J(folder/'inputs-after.json')and all(H(k)==h for k,h in before.items());assert J(folder/'installed-before.json')==J(folder/'installed-after.json');inv=J(folder/'invocation.json');argv=J(folder/'argv.json');assert inv['argv'][inv['argv'].index('--')+1:]==argv;reader_records[folder.name]={'argv':argv,'exit':st['exit'],'status_sha256':H(folder/'status.json'),'before_sha256':H(folder/'inputs-before.json'),'after_sha256':H(folder/'inputs-after.json'),'inputs':len(before)}
++failed=A/'final-eva-review-01-record';assert 'error: unrecognized arguments: --tools' in (failed/'command.log').read_text();assert not(A/'final-eva-review-01').exists();assert J(A/'final-eva-review-02-record/status.json')['exit']==0
++write(O/'reader-failure-qualification.json',{'failed_argv':J(failed/'argv.json'),'log_sha256':H(failed/'command.log'),'exit':2,'corrected_record':'final-eva-review-02-record','qualification':'Reader-only unsupported argument; no analysis retry. Failed output preserved, child output absent.'})
+ write(O/'recorded-readers.json',reader_records);write(O/'consumer-census.json',J(A/'consumers-01/consumers.json'))
+ checks=[];env=dict(os.environ);env['PYTHONDONTWRITEBYTECODE']='1'
+ def run(name,cmd):

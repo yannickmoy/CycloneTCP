@@ -1,0 +1,30 @@
+function tftpClientSendDataPacket:
+  contract:
+ requires packet_storage: \valid(context->outPacket+(0 .. 3));
+ requires metadata_storage: \valid(&context->outPacketLen) && \valid(&context->timestamp) && \valid(&context->retransmitCount);
+ requires read_fields: \valid_read(&context->block) && \valid_read(&context->socket) && \valid_read(&context->serverTid);
+ requires initialized_fields: \initialized(&context->block) && \initialized(&context->socket) && \initialized(&context->serverTid);
+ requires data_length_read: \valid_read(&context->outDataLen);
+ requires data_length_initialized: \initialized(&context->outDataLen);
+ terminates context->socket == \null;
+ exits !\old(context->socket == \null);
+ behavior absent_socket:
+  assumes context->socket == \null;
+  assigns context->outPacket[0 .. 3] \from context->block, indirect:context;
+  assigns context->outPacketLen \from context->outDataLen, indirect:context;
+  assigns context->timestamp;
+  assigns context->retransmitCount \from indirect:context;
+  assigns \result \from indirect:context, indirect:context->socket;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+  ensures length: context->outPacketLen == (size_t)(\old(context->outDataLen)+sizeof(TftpDataPacket));
+  ensures retry: context->retransmitCount == 0;
+  ensures wire_opcode: ((TftpDataPacket*)context->outPacket)->opcode == (uint16_t)HTONS(TFTP_OPCODE_DATA);
+  ensures wire_block: ((TftpDataPacket*)context->outPacket)->block == (uint16_t)HTONS(\old(context->block));
+  ensures opcode_bytes: context->outPacket[0] == 0 && context->outPacket[1] == TFTP_OPCODE_DATA;
+  ensures block_bytes: context->outPacket[2] == \old(context->block)/256 && context->outPacket[3] == \old(context->block)%256;
+  ensures initialized_header: \initialized(context->outPacket+(0 .. 3));
+  ensures initialized_metadata: \initialized(&context->outPacketLen) && \initialized(&context->timestamp) && \initialized(&context->retransmitCount);
+ behavior active:
+  assumes context->socket != \null;
+ complete behaviors;
+ disjoint behaviors;

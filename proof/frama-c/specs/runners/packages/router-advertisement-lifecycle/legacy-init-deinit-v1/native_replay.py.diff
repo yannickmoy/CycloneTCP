@@ -1,0 +1,10 @@
+--- historical/native_replay.py
++++ source/native_replay.py
+@@ -1,6 +1,6 @@
+ """Actual RouterAdv lifecycle, multicast helpers, source selection and clock, real libc, explicitly abort-only excluded service boundaries."""
+ import argparse,pathlib,json,sys,os,subprocess,shlex,re,resource,hashlib,difflib
+-p=argparse.ArgumentParser();p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();r=pathlib.Path.cwd();fixture_root=pathlib.Path(__file__).resolve().parent;w=fixture_root.parent/'candidate1';base=a.run.resolve();out=a.out.resolve();out.mkdir();sys.path.insert(0,str(r/'proof/frama-c/codebase'));import verify_response_body as v
++p=argparse.ArgumentParser();p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--candidate',type=pathlib.Path,required=True);a=p.parse_args();r=pathlib.Path.cwd();fixture_root=pathlib.Path(__file__).resolve().parent;w=a.candidate.resolve();base=a.run.resolve();out=a.out.resolve();out.mkdir();sys.path.insert(0,str(r/'proof/frama-c/codebase'));import verify_response_body as v
+ sys.path.insert(0,str(r/'proof/frama-c'));import verify
+ raw=shlex.split((base/'ipv6__ndp_router_adv.c/native-command.txt').read_text());native=[x for x in raw if x!='-fsyntax-only'][:-1]+['-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=undefined','-fno-sanitize-recover=all'];env=dict(os.environ);env['PATH']=str(r.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];h=lambda b:hashlib.sha256(b).hexdigest()
+ plan=json.loads((fixture_root/'native-plan.json').read_text());selection=plan['selection']

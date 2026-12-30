@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v2/validate_replay.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v3/validate_replay.py
+@@ -10,7 +10,7 @@
+   for name in set(r['reports'])&set(n['reports']):
+    def structural(rows):return collections.Counter((x['file'],x['line'],x['function'],x['property kind'],x['property']) for x in rows)
+    assert structural(r['reports'][name]['selected_rows'])==structural(n['reports'][name]['selected_rows']),(phase,r['name'],name,'selected property identities')
+-   if r['reports'][name]['selected_statuses']!=n['reports'][name]['selected_statuses']:variance.append({'phase':phase,'stage':r['name'],'csv':name,'old_statuses':r['reports'][name]['selected_statuses'],'new_statuses':n['reports'][name]['selected_statuses']})
++   if collections.Counter(tuple(x[k] for k in ['file','line','function','property kind','property','status']) for x in r['reports'][name]['selected_rows'])!=collections.Counter(tuple(x[k] for k in ['file','line','function','property kind','property','status']) for x in n['reports'][name]['selected_rows']):variance.append({'phase':phase,'stage':r['name'],'csv':name,'old_rows':r['reports'][name]['selected_rows'],'new_rows':n['reports'][name]['selected_rows']})
+ for variant in ['original','candidate']:
+  for fn in ref['primary_targets']+ref['support_helpers']:
+   key=variant+'/'+fn;assert ref['native']['identity']['definitions'][key]['definition_tokens_sha256']==new['native']['identity']['definitions'][key]['definition_tokens_sha256'],key

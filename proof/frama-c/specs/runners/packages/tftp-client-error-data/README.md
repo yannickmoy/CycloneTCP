@@ -1,0 +1,3 @@
+TFTP SendError / ProcessData candidate package
+
+Use run_baseline.py with fresh --out; materialize.py creates source-exact C/H views from templates. run_phase.py accepts --run BASELINE --assets VIEWS --out FRESH --phase setup/import/assess-eva/assess-wp/native/final-eva/final-wp. Formal phases require --imports; WP requires --eva. Each separate phase has full runtime and native SDK wrappers. All output must remain outside specs. Targets/callees remain unreviewed candidates; source, alias, libc, packing and active-backend limitations are in scope-plan.json. Reuse does not transfer prior certificates.

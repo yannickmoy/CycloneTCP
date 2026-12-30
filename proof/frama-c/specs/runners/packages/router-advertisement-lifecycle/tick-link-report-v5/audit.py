@@ -1,0 +1,69 @@
+"""Read-only source, import, native and complete final-capture audit."""
+import argparse,pathlib,json,hashlib,importlib.util,difflib,os
+p=argparse.ArgumentParser();p.add_argument('--evidence',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();e=a.evidence.resolve();out=a.out.resolve();assert not out.exists() and 'specs' not in out.parts;out.mkdir();rp=pathlib.Path(__file__).resolve().parent.parent
+sp=importlib.util.spec_from_file_location('lane',rp/'original-body-adapter-v3/lane_importer.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);u=m.upstream()
+sha=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+info=json.loads((e/'candidate3/preparation.json').read_text());root=pathlib.Path(info['original_root']);proj=pathlib.Path(info['project_root']).parent;manifest=pathlib.Path(info['interfaces']);interfaces=json.loads(manifest.read_text());texts={};source_audit=[]
+for row in interfaces['interfaces']:
+ t=manifest.parent/row['template'];raw=t.read_text();prefix='function '+row['function']+':\n  contract:\n';assert raw.startswith(prefix);contract='/*@\n'+raw[len(prefix):].rstrip()+'\n*/'
+ for rel,action in row['sites'].items():
+  old=texts.get(rel,(root.parent/rel).read_text());new=m.replace_contract(u,old,row['function'],contract,action=='remove');assert u.c_tokens(old)==u.c_tokens(new);texts[rel]=new
+for rel,text in texts.items():
+ actual=proj/rel;assert actual.read_text()==text,rel
+ original=root.parent/rel;assert u.c_tokens(original.read_text())==u.c_tokens(text)
+ patch=''.join(difflib.unified_diff(original.read_text().splitlines(True),text.splitlines(True),fromfile='captured/'+rel,tofile='candidate/'+rel));(out/rel.replace('/','__')).write_text(patch)
+ source_audit.append({'source':rel,'original_sha256':sha(original),'candidate_sha256':sha(actual),'executable_tokens_equal':True,'exact_contract_reconstruction':True})
+for row in interfaces['extra_sources']:
+ src=(manifest.parent/row['source']).resolve();assert (proj/row['destination']).read_bytes()==src.read_bytes()
+assert sha(manifest)==info['interfaces_sha256'];assert sha(e/'candidate3/candidate-catalog/catalog.json')==info['candidate_catalog_sha256']
+# Effective interfaces on original-body imported definitions, not an inline provider.
+effective=(e/'setup7/imported/effective.c').read_text();rows=u.extract(effective);bindings={}
+for row in interfaces['interfaces']:
+ hit=[x for x in rows if x['function']==row['function']];assert len(hit)==1 and hit[0]['definition'];bindings[row['function']]={'raw':hit[0]['raw'],'sha256':hashlib.sha256(hit[0]['raw'].encode()).hexdigest()}
+assert 'ensures' not in bindings['osGetSystemTime']['raw']
+consumption=json.loads((e/'setup7/imported/resolved/project-consumption.json').read_text());assert consumption['body_source']=='original profile-resolved C, not a normalized-C reparse'
+# All imported successful stages retain exact original-body and unchanged inputs.
+stages=[]
+for phase in ['assess1','final1','final2','final3','controls1','callers1']:
+ for stage in json.loads((e/phase/'stages.json').read_text()):
+  d=e/phase/stage['name'];run=d/'run.json'
+  if run.exists():
+   meta=json.loads(run.read_text());assert meta['accepted'] is False and meta['reviewed'] is False
+   for stem in ['inputs','analysis-inputs']:
+    assert json.loads((d/(stem+'-before.json')).read_text())==json.loads((d/(stem+'-after.json')).read_text())
+  argv=json.loads((d/'analysis.argv.json').read_text()) if (d/'analysis.argv.json').exists() else []
+  assert '-inline-calls' not in argv and '-wp-no-filter-init' not in argv
+  if argv:assert '-no-variadic-translation' in argv
+  stages.append({'phase':phase,'name':stage['name'],'exit':stage['exit'],'analysis_argv_sha256':sha(d/'analysis.argv.json') if argv else None,'completed_import':run.exists()})
+# Final outer wrapper explicitly pins the actual plugin installations.
+f=e/'final3-full';before=json.loads((f/'inputs-before.json').read_text());after=json.loads((f/'inputs-after.json').read_text());qualification=json.loads((e/'qualification1/qualification.json').read_text());assert qualification['outer_freeze_unchanged'] is False and qualification['all_other_declared_inputs_unchanged'];assert {k for k in set(before)|set(after) if before.get(k)!=after.get(k)}==set(qualification['exact_unused_sdk_changes']);plugins=[x for x in before if x.endswith('.cmxs')];assert all(any(x.endswith('/core/'+name+'.cmxs') for x in plugins) for name in ['wp','eva','from']);assert any('acsl-importer' in x for x in plugins)
+for path,digest in after.items():assert sha(path)==digest,path
+scope=json.loads((f/'capture-scope.json').read_text());assert scope['installed_plugin_roots_all_files'] and scope['complete_runtime_roots_all_files'] and not scope['advertised_lib_exists'];assert any(x.endswith('/why3/why3.cmxs') for x in plugins);assert any(x.endswith('/qed/qed.cmxs') for x in plugins)
+# Native bodies/prefixes/full preprocessing are reconstructed without trusting flags.
+n=e/'native1';identity=json.loads((n/'native-identity.json').read_text());native=[]
+for source,functions in identity['selection'].items():
+ stem=source.replace('/','_');pps={}
+ for variant in ['original','candidate']:
+  pp=n/(variant+'-pp-'+stem)/'stdout.log';text=pp.read_text();pps[variant]=text;pieces=[];prefix_sha=None
+  for fn in functions:
+   row=identity['definitions'][variant+'/'+fn];assert row['full_preprocessing_sha256']==sha(pp)
+   hits=list(__import__('re').finditer(r'(?m)^[A-Za-z_][^\n;{}]*\b'+fn+r'\s*\([^;{}]*\)\s*\{',text));assert len(hits)==1
+   start=hits[0].start();brace=hits[0].end()-1;depth=0;end=None
+   for token in __import__('re').finditer(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\n]*|[{}]',text[brace:]):
+    if token.group()=='{':depth+=1
+    elif token.group()=='}':
+     depth-=1
+     if depth==0:end=brace+token.end();break
+   assert end;body=text[start:end];assert hashlib.sha256(body.encode()).hexdigest()==row['definition_sha256']
+   pieces.append((start,body));prefix_sha=row['prefix_sha256']
+   native.append({'variant':variant,'function':fn,'source':source,'full_preprocessing_sha256':sha(pp),'actual_definition_sha256':row['definition_sha256']})
+  unit=n/(variant+'-'+stem+'.i');unit_text=unit.read_text();first_piece=min(x[0] for x in pieces)
+  # Prefix ends at the original TU's first definition, which may be unselected.
+  original=(root.parent/source).read_text();first=__import__('re').search(r'(?m)^[A-Za-z_][A-Za-z_0-9 *]*\b([A-Za-z_][A-Za-z_0-9]*)\s*\([^;{}]*\)\s*\{',original);assert first
+  match=list(__import__('re').finditer(r'(?m)^[A-Za-z_][^\n;{}]*\b'+first.group(1)+r'\s*\([^;{}]*\)\s*\{',text));assert len(match)==1
+  prefix=text[:match[0].start()];assert hashlib.sha256(prefix.encode()).hexdigest()==prefix_sha
+  assert unit_text==prefix+'\n'+'\n'.join(x[1] for x in sorted(pieces))+'\n'
+ assert u.c_tokens(pps['original'])==u.c_tokens(pps['candidate'])
+ difference=''.join(difflib.unified_diff(pps['original'].splitlines(True),pps['candidate'].splitlines(True),fromfile='original',tofile='candidate'));assert (n/(stem+'-preprocessing.diff')).read_text()==difference
+result={'reviewed':False,'accepted':False,'certified':False,'sources':source_audit,'bindings':bindings,'consumption':consumption,'stages':stages,'native':native,'final_plugins':{x:before[x] for x in plugins},'final_capture_count':len(before),'plugin_provenance_qualification':'assess1/final1/controls1/callers1 inner advertised-path discovery missed WP/Eva/From dynamic binaries. Old outer wrapper pins importer only. final2 captures real Frama-C plugin roots but omits separate Why3/Qed libraries. final3 captures the complete installation, Opam libraries and resolved ELF dependencies; no historical coverage claim.','failed_all_SDK_outer_capture':qualification,'final_phase_same_clauses':True,'callback_send_scope_closed':False}
+(out/'audit.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print('Source/import/native/final-plugin audit passed')

@@ -17,6 +17,9 @@ out-of-contract calls are classified separately below.
 | --- | --- |
 | [Coordinator repairs](coordinator-20261228/README.md) | Three Modbus guarded reads; MQTT identifier/capacity/PUBLISH; MQTT-SN predefined topic formatting; MIB roundtrip; CoAP counter; HTTP hex counter; ancillary alignment/bounds; NBNS offset guards. Source-bound native suites and individual qualifications are recorded. |
 | [DHCP/DHCPv6 boundaries](dhcp-runtime-boundaries-20261228/README.md) | Append arithmetic, T2 calculation, parser/logger counters, ORO byte traversal and Common/debug.c counter width. |
+| [DNS-SD formatter composition](dns-sd-combined-20261230/README.md) | Five applied formatter repairs, including the NSEC bitmap capacity check; combined native matrix and source checks pass, formal revalidation pending. |
+| [DHCPv6 follow-up composition](dhcpv6-combined-20261230/README.md) | Five applied repairs: scanner cursors, no-RTOS relay shutdown, non-Ethernet DUID compilation and bounded status logging. Combined native and policy/feature checks pass; formal revalidation pending. |
+| [TFTP client composition](tftp-combined-20261230/README.md) | Request-format rejection with transient retries preserved; local ReadFile count prevents destination/count alias from changing the copy bound. Combined native regressions pass; formal/caller qualifications retained. |
 | [DHCPv6 DNS arrays](dhcpv6-dns-array-traversal-20261228/README.md) | Copy each DNS address from byte payload instead of traversing a declared one-element array. [Combined source/patch index](dhcp-implementation-fix-index.json). |
 | [IGMP/MLD](igmp-mld-multicast-boundaries/README.md) | Reject unsupported port counts, bound mask shifts, correct QQIC/response display fields and widen name lookup counters. |
 | [NTP/DNS bounds](ntp-dns-bounds/README.md) | Remaining extension length, poll-shift range, correct size format and SRV fixed/target bounds. |

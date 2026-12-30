@@ -1,0 +1,26 @@
+function tftpClientCloseFile:
+  contract:
+ requires socket_storage: context != \null ==> \valid_read(&context->socket);
+ requires socket_initialized: context != \null ==> \initialized(&context->socket);
+ requires state_storage: context != \null ==> \valid(&context->state);
+ requires socket_writable: context != \null && context->socket != \null ==>
+   \valid(&context->socket);
+ terminates context == \null || context->socket == \null;
+ exits \old(context != \null && context->socket != \null);
+ behavior absent:
+ assumes context == \null;
+ assigns \nothing;
+ ensures \result == ERROR_INVALID_PARAMETER;
+ behavior closed:
+ assumes context != \null && context->socket == \null;
+ assigns context->state \from indirect: context, indirect: context->socket;
+ ensures \result == NO_ERROR;
+ ensures context->state == TFTP_CLIENT_STATE_CLOSED;
+ ensures \initialized(&context->state);
+ behavior open:
+ assumes context != \null && context->socket != \null;
+ ensures \result == NO_ERROR;
+ ensures context->state == TFTP_CLIENT_STATE_CLOSED;
+ ensures \initialized(&context->state);
+ complete behaviors absent, closed, open;
+ disjoint behaviors absent, closed, open;

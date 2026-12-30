@@ -1,0 +1,19 @@
+--- runtime-v2
++++ runtime-v3
+@@ -44,8 +44,14 @@
+  for pattern in ['*.cmxs','*.so','*.so.*']:runtime_candidates.update(x.resolve() for x in runtime_root.rglob(pattern) if x.is_file())
+ elf_inputs=[];non_elf_inputs=[]
+ for candidate in sorted(runtime_candidates):
+- with candidate.open('rb') as stream:magic=stream.read(4)
+- if magic==b'\x7fELF':elf_inputs.append(candidate)
++ with candidate.open('rb') as stream:header=stream.read(18)
++ if header[:4]==b'\x7fELF':
++  assert header[5] in (1,2),candidate
++  kind=int.from_bytes(header[16:18],'little' if header[5]==1 else 'big')
++  if kind in (2,3):elf_inputs.append(candidate)
++  else:
++   assert kind==1,(candidate,kind)
++   non_elf_inputs.append(str(candidate))  # Captured ELF relocatable linker input, not a loaded runtime object.
+  else:non_elf_inputs.append(str(candidate))
+ 
+ elf_dependencies=set();elf_discovery=[]

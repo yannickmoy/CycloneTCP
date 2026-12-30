@@ -1,0 +1,16 @@
+function tftpClientOpenConnection:
+  contract:
+ requires context: context != \null;
+ requires socket_storage: \valid_read(&context->socket);
+ requires socket_initialized: \initialized(&context->socket);
+ requires closed_socket_writable: context->socket == \null ==> \valid(&context->socket);
+ requires closed_network_storage: context->socket == \null ==> \valid_read(&context->netContext);
+ requires closed_network_initialized: context->socket == \null ==> \initialized(&context->netContext);
+ terminates \false;
+ exits \true;
+ behavior active:
+  assumes \true;
+  ensures status: \result == NO_ERROR || \result == ERROR_OPEN_FAILED || \result == ERROR_INVALID_PARAMETER;
+  ensures failed: \result == ERROR_OPEN_FAILED ==> context->socket == \null;
+ complete behaviors;
+ disjoint behaviors;

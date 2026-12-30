@@ -1,0 +1,11 @@
+--- prepare_native_v2.py
++++ prepare_native_v3.py
+@@ -20,7 +20,7 @@
+  for n in ['tftpClientOpenFile','tftpClientReadFile']:text=replace(text,n,body(s,n))
+  f.write_text(text)
+ pr=json.loads((S/'preparation.json').read_text());pr['combined_source']=str(C/'forward/tftp/tftp_client.c');pr['combined_source_sha256']=H(C/'forward/tftp/tftp_client.c');pr['files']={f.name:H(f)for f in S.iterdir()if f.is_file()and f.name!='preparation.json'};(S/'preparation.json').write_text(json.dumps(pr,indent=2)+'\n')
+-T=O/'transient';T.mkdir();shutil.copy2(P/'transient.c',T/'native.c');shutil.copy2(A/'selection.json',T/'selection.json');M=json.loads((A/'source-lineage.json').read_text());units=M['units'].copy();extra={'core/socket.c':['socketSendTo'],'core/udp.c':['udpSendDatagram','udpSendBuffer','udpAllocBuffer'],'core/net.c':['netGetDefaultInterface'],'tftp/tftp_client_misc.c':['tftpClientRetransmitPacket'],'Common/os_port_none.c':['osAllocMem','osFreeMem']};new_units={'core/ip.c':(['ipIsMulticastAddr','ipAllocBuffer'],'ipSendDatagram'),'core/ethernet.c':(['ethAllocBuffer'],'ethInit')}
++T=O/'transient';T.mkdir();shutil.copy2(P/'transient.c',T/'native.c');shutil.copy2(A/'selection.json',T/'selection.json');M=json.loads((A/'source-lineage.json').read_text());units=M['units'].copy();extra={'core/socket.c':['socketSendTo'],'core/udp.c':['udpSendDatagram','udpSendBuffer','udpAllocBuffer'],'core/net.c':['netGetDefaultInterface'],'tftp/tftp_client_misc.c':['tftpClientRetransmitPacket'],'Common/os_port_none.c':['osAllocMem','osFreeMem'],'Common/cpu_endian.c':['swapInt32']};new_units={'core/ip.c':(['ipIsMulticastAddr','ipAllocBuffer'],'ipSendDatagram'),'core/ethernet.c':(['ethAllocBuffer'],'ethInit')}
+ for view in ['original','candidate']:
+  shutil.copytree(A/view,T/view)
+  for rel,names in extra.items():

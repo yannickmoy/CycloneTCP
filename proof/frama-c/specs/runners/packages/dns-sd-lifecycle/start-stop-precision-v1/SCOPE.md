@@ -1,0 +1,3 @@
+# Bounded Eva-only comparison
+
+Hypothesis: finite one-service From SELF is conservative loop merging, despite exact counter/context values and checked invariant bodies. Run the same final source/contracts/context with only -eva-min-loop-unroll4 added after precision4; preserve the default final results. Two actual-body finite From entries and one zero-goal parse,90s limits unchanged. No input initialization/separation/domain changes and no WP. A successful result is contextual only; persistent Unknown remains unresolved. This is the second and final precision/refinement experiment for this pair, not a new final universal proof or a silently substituted mode.

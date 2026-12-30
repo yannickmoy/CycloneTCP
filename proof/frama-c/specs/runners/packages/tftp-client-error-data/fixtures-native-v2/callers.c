@@ -1,0 +1,17 @@
+#include <stdint.h>
+#include <limits.h>
+#include "core/net.h"
+#include "core/socket.h"
+#include "tftp/tftp_client_misc.h"
+void proofErrorRejected(void){static const char msg[513]="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";error_t e=tftpClientSendErrorPacket(NULL,65535,msg);/*@ assert e==ERROR_INVALID_PARAMETER; */}
+void proofErrorNull(void){TftpClientContext c={0};error_t e=tftpClientSendErrorPacket(&c,0x1234,"oops");/*@ assert e==ERROR_INVALID_PARAMETER; */ /*@ assert c.outPacketLen==9; */ /*@ assert c.outPacket[2]==0x12 && c.outPacket[3]==0x34; */}
+void proofErrorAliasPrefix(void){TftpClientContext c={0};c.outPacket[0]='a';c.outPacket[1]='b';c.outPacket[2]='c';c.outPacket[3]=0;error_t e=tftpClientSendErrorPacket(&c,0,(const char*)c.outPacket);/*@ assert e==ERROR_INVALID_PARAMETER; */ /*@ assert c.outPacketLen==5; */}
+void proofErrorUnsupported(void){NetContext n={0};Socket s={0};TftpClientContext c={0};s.netContext=&n;s.type=SOCKET_TYPE_UNUSED;c.socket=&s;error_t e=tftpClientSendErrorPacket(&c,65535,"");/*@ assert e==ERROR_INVALID_SOCKET; */ /*@ assert c.outPacketLen==5; */}
+void proofDataShort(void){tftpClientProcessDataPacket(NULL,0,NULL,3);}
+void proofDataIgnored(void){TftpClientContext c;c.state=TFTP_CLIENT_STATE_CLOSED;tftpClientProcessDataPacket(&c,0,NULL,SIZE_MAX);/*@ assert c.state==TFTP_CLIENT_STATE_CLOSED; */}
+void proofDataRrq(void){TftpClientContext c;c.state=TFTP_CLIENT_STATE_RRQ;c.block=0x1234;TftpDataPacket p;p.block=HTONS(0x1234);tftpClientProcessDataPacket(&c,19,&p,SIZE_MAX);/*@ assert c.state==TFTP_CLIENT_STATE_DATA; */ /*@ assert c.inDataLen==SIZE_MAX-4 && c.inDataPos==0; */ /*@ assert c.serverTid==19; */}
+void proofDataAck(void){TftpClientContext c;c.state=TFTP_CLIENT_STATE_ACK;c.block=65535;c.serverTid=19;TftpDataPacket p;p.block=HTONS(65535);tftpClientProcessDataPacket(&c,19,&p,516);/*@ assert c.state==TFTP_CLIENT_STATE_DATA; */ /*@ assert c.inDataLen==512 && c.serverTid==19; */}
+void proofDataRetryNull(void){TftpClientContext c;c.state=TFTP_CLIENT_STATE_ACK;c.block=1;c.serverTid=19;c.socket=NULL;c.outPacketLen=SIZE_MAX;TftpDataPacket p;p.block=HTONS(0);tftpClientProcessDataPacket(&c,19,&p,4);/*@ assert c.state==TFTP_CLIENT_STATE_ACK; */ /*@ assert c.outPacketLen==SIZE_MAX; */}
+void proofDataRetryUnsupported(void){NetContext n={0};Socket s={0};TftpClientContext c={0};s.netContext=&n;s.type=SOCKET_TYPE_UNUSED;c.state=TFTP_CLIENT_STATE_ACK;c.block=1;c.serverTid=19;c.socket=&s;c.outPacketLen=SIZE_MAX;TftpDataPacket p;p.block=HTONS(0);tftpClientProcessDataPacket(&c,19,&p,4);/*@ assert c.state==TFTP_CLIENT_STATE_ACK; */}
+void proofPacketDispatch(void){TftpClientContext c={0};IpAddr a={0};c.state=TFTP_CLIENT_STATE_RRQ;c.block=7;c.inPacketLen=4;c.inPacket[1]=TFTP_OPCODE_DATA;c.inPacket[3]=7;tftpClientProcessPacket(&c,&a,19);/*@ assert c.state==TFTP_CLIENT_STATE_DATA; */ /*@ assert c.serverTid==19 && c.inDataLen==0; */}
+void proofSocketNull(void){size_t w=7;error_t e=socketSendTo(NULL,NULL,0,NULL,SIZE_MAX,&w,UINT_MAX);/*@ assert e==ERROR_INVALID_PARAMETER && w==0; */}

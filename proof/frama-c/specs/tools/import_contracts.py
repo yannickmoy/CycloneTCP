@@ -18,6 +18,10 @@ import shutil
 import subprocess
 import sys
 
+# Disable writes, not reads: runtime_inputs captures existing local bytecode.
+sys.dont_write_bytecode = True
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+
 SPECS = Path(__file__).resolve().parents[1]
 ROOT = SPECS.parents[2]
 ANNOTATION = re.compile(r'/\*@.*?\*/|//@[^\n]*', re.S)
@@ -432,7 +436,7 @@ def recorded(command, out, cwd):
         raise ValueError(f'Command failed ({result.returncode}); see {out}')
 
 
-def input_snapshot(frontend, sources, executable, catalog=None):
+def input_snapshot(frontend, sources, executable, catalog=None, runtime_metadata=None):
     paths={Path(p).resolve() for p in sources}
     for source in sources:
         paths.update(Path(source).parent.glob('*.h'))
@@ -472,7 +476,9 @@ def input_snapshot(frontend, sources, executable, catalog=None):
         binary=shutil.which(tool)
         if binary:
             paths.add(Path(binary).resolve())
-    file_options={'-wp-why3-config','-wp-driver','-wp-script','-compilation-db','-machdep'}
+    from runtime_inputs import discover, wp_file_inputs
+    wp_inputs=wp_file_inputs(frontend,ROOT)
+    file_options={'-wp-script','-compilation-db','-machdep'}
     for i,token in enumerate(frontend):
         flag,sep,value=token.partition('=')
         if flag in file_options:
@@ -480,17 +486,15 @@ def input_snapshot(frontend, sources, executable, catalog=None):
             p=Path(value) if Path(value).is_absolute() else ROOT/value
             if p.is_file():
                 paths.add(p)
-    share=subprocess.check_output([executable,'-print-share-path'],text=True).strip()
-    if Path(share).is_dir():
-        paths.update(p for p in Path(share).rglob('*') if p.is_file())
-    # The importer is dynamically loaded; share/ alone does not identify it.
-    lib=subprocess.check_output([executable,'-print-lib-path'],text=True).strip()
-    base=Path(lib).parent
-    for directory in (Path(lib),*base.glob('frama-c-*')):
-        if directory.is_dir():
-            paths.update(p for p in directory.rglob('*') if p.is_file() and
-                         (p.suffix=='.cmxs' or p.name=='META'))
-    return {str(p.resolve()):sha(p.read_bytes()) for p in sorted(paths) if p.is_file()}
+    runtime=discover(executable, configurations=wp_inputs['configurations'],
+                     driver_files=wp_inputs['drivers'], python_sources=paths)
+    runtime.metadata['wp_file_inputs']=wp_inputs['metadata']
+    if runtime_metadata is not None:
+        runtime_metadata.update(runtime.metadata)
+    paths.update(runtime.files)
+    result=runtime.hashes()
+    result.update({str(p.resolve()):sha(p.read_bytes()) for p in sorted(paths) if p.is_file()})
+    return result
 
 
 def analysis_snapshot(out):
@@ -503,16 +507,19 @@ def run_imported(args):
     out = external_output(args.out)
     out.mkdir(parents=True)
     from output_paths import validate, rewrite
-    frontend=validate(args.frontend_arg,out,SPECS)
+    from runtime_inputs import normalize_wp_file_options
+    frontend=normalize_wp_file_options(validate(args.frontend_arg,out,SPECS),ROOT)
     raw_analysis=args.analysis[1:] if args.analysis[:1]==['--'] else args.analysis
-    analysis=rewrite(raw_analysis,out,SPECS)
+    analysis=normalize_wp_file_options(rewrite(raw_analysis,out,SPECS),ROOT)
     snapshot_options=[*frontend,*analysis]
     # Read-only verification; old results are never re-labelled by this run.
     if not args.generated:
         check_catalog(argparse.Namespace(catalog=args.catalog))
     sources = [str(p.resolve()) for p in args.source]
     source_hashes = {p: sha(Path(p).read_bytes()) for p in sources}
-    before=input_snapshot(snapshot_options,sources,args.frama_c,None if args.generated else args.catalog)
+    runtime_before={}
+    before=input_snapshot(snapshot_options,sources,args.frama_c,None if args.generated else args.catalog,runtime_before)
+    write_json(out/'runtime-before.json',runtime_before)
     write_json(out/'inputs-before.json',before)
     if not args.generated:
         view=materialize_catalog(args.catalog.resolve(), out/'source-view')
@@ -608,7 +615,9 @@ def run_imported(args):
         raise ValueError('Source changed during run')
     if not args.generated:
         check_catalog(argparse.Namespace(catalog=args.catalog))
-    after=input_snapshot(snapshot_options,list(source_hashes),args.frama_c,None if args.generated else args.catalog)
+    runtime_after={}
+    after=input_snapshot(snapshot_options,list(source_hashes),args.frama_c,None if args.generated else args.catalog,runtime_after)
+    write_json(out/'runtime-after.json',runtime_after)
     write_json(out/'inputs-after.json',after)
     if before!=after:
         raise ValueError('Captured input changed during imported run')

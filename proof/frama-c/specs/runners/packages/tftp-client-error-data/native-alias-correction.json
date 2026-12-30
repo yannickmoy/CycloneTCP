@@ -1,0 +1,56 @@
+{
+  "producer": {
+    "argv": [
+      "/usr/bin/python3",
+      "../tmp/tftp-client-error-data-drafts/prepare_native_alias_correction.py"
+    ],
+    "sha256": "9c0b4c5cff44059c823b122ead2814cf3704a9ad7caa56f5d57cc15a8e9a6552"
+  },
+  "files": {
+    "callers.c": {
+      "old": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/callers.c",
+      "old_sha256": "729a8d33193767c8c8b5ae242b8f4a1321c14659c4a88ce416b4267d1511174c",
+      "new": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/fixtures-native-v2/callers.c",
+      "new_sha256": "729a8d33193767c8c8b5ae242b8f4a1321c14659c4a88ce416b4267d1511174c",
+      "diff": ""
+    },
+    "negative.c": {
+      "old": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/negative.c",
+      "old_sha256": "17c0380df55023e55a563716b446653f0f6c3035a47ba9d5ebda0fbd6c577ea2",
+      "new": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/fixtures-native-v2/negative.c",
+      "new_sha256": "17c0380df55023e55a563716b446653f0f6c3035a47ba9d5ebda0fbd6c577ea2",
+      "diff": ""
+    },
+    "native.c": {
+      "old": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/native.c",
+      "old_sha256": "8dbedd581afe1e767814250067fba4f859bea423e25e8b1de3d5fcf05a80cb55",
+      "new": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/fixtures-native-v2/native.c",
+      "new_sha256": "e7cf1b6767d338fd9760f6040131850c98c9c3135c2e54d194df3eb7f40ead9d",
+      "diff": "--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/native.c\n+++ /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/fixtures-native-v2/native.c\n@@ -46,7 +46,7 @@\n  {TftpClientContext c;c.state=TFTP_CLIENT_STATE_CLOSED;tftpClientProcessDataPacket(&c,0,NULL,SIZE_MAX);CHECK(c.state==TFTP_CLIENT_STATE_CLOSED);sparse_cases++;}\n  {TftpClientContext c;c.state=TFTP_CLIENT_STATE_ACK;c.serverTid=19;tftpClientProcessDataPacket(&c,20,NULL,SIZE_MAX);CHECK(c.state==TFTP_CLIENT_STATE_ACK);sparse_cases++;}\n  for(unsigned retry=0;retry<2;retry++){TftpClientContext*c=readonly_context(retry),e;TftpDataPacket p={0};memcpy(&e,c,sizeof e);tftpClientProcessDataPacket(c,19,retry?&p:NULL,SIZE_MAX);CHECK(!memcmp(c,&e,sizeof e));sparse_cases++;}\n- {TftpClientContext c,e;memset(&c,0x53,sizeof c);c.state=TFTP_CLIENT_STATE_RRQ;c.block=htons(7);TftpDataPacket*p=(TftpDataPacket*)((unsigned char*)&c.block-2);memcpy(&e,&c,sizeof c);tftpClientProcessDataPacket(&c,19,p,4);/* Host block is htons(7), so wire read differs except a byte-symmetric value. */CHECK(!memcmp(&c,&e,sizeof c));alias_cases++;}\n+ {TftpClientContext c,e;memset(&c,0x53,sizeof c);c.state=TFTP_CLIENT_STATE_RRQ;c.block=htons(7);_Static_assert(offsetof(TftpClientContext,block)>=offsetof(TftpDataPacket,block),\"enclosing context alias offset\");TftpDataPacket*p=(TftpDataPacket*)((unsigned char*)&c+offsetof(TftpClientContext,block)-offsetof(TftpDataPacket,block));memcpy(&e,&c,sizeof c);tftpClientProcessDataPacket(&c,19,p,4);/* Host block is htons(7), so wire read differs except a byte-symmetric value. */CHECK(!memcmp(&c,&e,sizeof c));alias_cases++;}\n  for(unsigned mode=0;mode<3;mode++){TftpClientContext c={0},e;IpAddr a={0};c.state=mode==1?TFTP_CLIENT_STATE_ACK:TFTP_CLIENT_STATE_RRQ;c.block=7;c.serverTid=19;c.inPacketLen=4;c.inPacket[1]=3;c.inPacket[3]=mode==1?6:7;if(mode==2)a.length=99;memcpy(&e,&c,sizeof c);tftpClientProcessPacket(&c,&a,19);if(mode==0){e.state=TFTP_CLIENT_STATE_DATA;e.serverTid=19;e.inDataLen=0;e.inDataPos=0;}CHECK(!memcmp(&c,&e,sizeof c));public_cases++;}\n  {size_t written=7;CHECK(socketSendTo(NULL,NULL,0,NULL,SIZE_MAX,NULL,UINT_MAX)==ERROR_INVALID_PARAMETER);helper_cases++;CHECK(socketSendTo(NULL,NULL,0,NULL,SIZE_MAX,&written,UINT_MAX)==ERROR_INVALID_PARAMETER);CHECK(written==0);helper_cases++;}\n  printf(\"checks=%u error_cases=%u rejected_cases=%u unsupported_cases=%u alias_cases=%u data_cases=%u edge_cases=%u sparse_cases=%u public_cases=%u helper_cases=%u\\n\",checks,error_cases,rejected_cases,unsupported_cases,alias_cases,data_cases,edge_cases,sparse_cases,public_cases,helper_cases);return 0;\n"
+    },
+    "backends.c": {
+      "old": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/backends.c",
+      "old_sha256": "746d3fb88a1804b9b0eb37a57800d807cbee62855e001669bf06babf947ac452",
+      "new": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/fixtures-native-v2/backends.c",
+      "new_sha256": "746d3fb88a1804b9b0eb37a57800d807cbee62855e001669bf06babf947ac452",
+      "diff": ""
+    },
+    "profile_guard.c": {
+      "old": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/profile_guard.c",
+      "old_sha256": "5e90948bbaa63fd2d10b1164170433a9a4899ce793932d0fe5caa685258556bb",
+      "new": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-error-data/fixtures-native-v2/profile_guard.c",
+      "new_sha256": "5e90948bbaa63fd2d10b1164170433a9a4899ce793932d0fe5caa685258556bb",
+      "diff": ""
+    }
+  },
+  "old_expression": "TftpDataPacket*p=(TftpDataPacket*)((unsigned char*)&c.block-2);",
+  "new_expression": "_Static_assert(offsetof(TftpClientContext,block)>=offsetof(TftpDataPacket,block),\"enclosing context alias offset\");TftpDataPacket*p=(TftpDataPacket*)((unsigned char*)&c+offsetof(TftpClientContext,block)-offsetof(TftpDataPacket,block));",
+  "rationale": "The old positive alias fixture steps outside the uint16 block subobject when subtracting2. Enclosing storage does not validate that subobject arithmetic. The successor derives its address within the complete context object and compile-time checks the nonnegative offset. Target and helper bodies/contracts, formal callers and all control modes/oracles remain unchanged.",
+  "historical_qualification": "Initial native output is preserved as finite machine observations; its alias-packet case is not portable C validation and the initial run is not a general C certificate. Fresh native-only successor required; no retrospective repair.",
+  "remaining_scope": "Packed member projection/effective-type and measured little-endian layout remain finite native fixture assumptions, not a universal alias theorem.",
+  "prior_native": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/tmp/tftp-client-error-data/native-01",
+  "prior_native_inspection": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/tmp/tftp-client-error-data/native-inspection-01",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

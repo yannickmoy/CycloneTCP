@@ -1,0 +1,16 @@
+function tftpClientRetransmitPacket:
+  contract:
+ requires state_read: \valid_read(&context->state) && \initialized(&context->state);
+ requires base_reads: \valid_read(&context->socket) && \valid_read(&context->outPacketLen) && \initialized(&context->socket) && \initialized(&context->outPacketLen);
+ requires well_known: context->state == TFTP_CLIENT_STATE_RRQ || context->state == TFTP_CLIENT_STATE_WRQ ==> \valid_read(&context->serverPort) && \initialized(&context->serverPort);
+ requires negotiated: context->state != TFTP_CLIENT_STATE_RRQ && context->state != TFTP_CLIENT_STATE_WRQ ==> \valid_read(&context->serverTid) && \initialized(&context->serverTid);
+ terminates context->socket == \null;
+ exits !\old(context->socket == \null);
+ behavior absent:
+  assumes context->socket == \null;
+  assigns \result \from indirect:context,indirect:context->socket;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior active:
+  assumes context->socket != \null;
+ complete behaviors;
+ disjoint behaviors;

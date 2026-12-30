@@ -1,0 +1,5 @@
+# Canonical helper provenance clarification
+
+The initial source assessment correctly observed no explicit mutex contract in actual Common C/H. A later full catalog lookup, after the three zero-goal preparation parses but before any substantive execution, found the identical clauses in proof/frama-c/models/common_helpers.h under USE_NO_RTOS. The existing declaration header was not consumed by the bare profile. The concrete mutex sidecars are therefore materializations of existing canonical clauses, not novel guarantees; actual empty bodies and fresh independent obligations remain essential.
+
+The initial draft/source wording and failed body-token guard stay preserved. Do not retroactively claim that full catalog resolution preceded drafting. The forthcoming captured canonical audit must compare exact clause text, source/template/site hashes, actual no-RTOS profile dependency and effective imported binding before publishing current metadata. No other common_helpers interfaces are imported or assumed merely because that header contains them. No accepted proof status transfers.

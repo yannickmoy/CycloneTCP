@@ -1,0 +1,19 @@
+{
+  "files": [
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-preparation-v2/prepare.py",
+      "old_sha256": "e1b7437d52c75feacc6ab52cdac319c31cce68f0584cab681bbf4fdf7f7608df",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-preparation-v3/prepare.py",
+      "new_sha256": "e1b7437d52c75feacc6ab52cdac319c31cce68f0584cab681bbf4fdf7f7608df",
+      "diff": ""
+    },
+    {
+      "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-preparation-v2/audit_existing.py",
+      "old_sha256": "ab321f76b72b46ee52d171496e845c59299a181687f354197f0803fb05d156f9",
+      "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-preparation-v3/audit_existing.py",
+      "new_sha256": "707d6d069e6ea0413e4f46897d6d6c082568eb1ee95f16cc0b91e2b0ad83972f",
+      "diff": "--- \n+++ \n@@ -6,7 +6,7 @@\n def main():\n  p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--prepared',type=Path,required=True);p.add_argument('--closed',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir(parents=True)\n  before=json.loads((a.closed/'inputs-before.json').read_text());after=json.loads((a.closed/'inputs-after.json').read_text());freeze=json.loads((a.closed/'freeze.json').read_text());assert before==after and freeze.get('stable',freeze.get('unchanged')) is True\n- assert json.loads((a.closed/'status.json').read_text())['returncode']==1\n+ assert json.loads((a.closed/'status.json').read_text())=={'exit':1}\n  assert 'No unchecked structural normalization for Tick/clock/mutex' in (a.closed/'command.log').read_text()\n  m=load(a.root);share=Path(json.loads((a.prepared/'share-path.json').read_text())['path']);bodies={};effective={};deps={};allrows={};inputs={}\n  for label,variant in [('reference','reference'),('bare','candidate'),('imported','candidate')]:\n@@ -29,7 +29,7 @@\n     # All local definitions occur before the loop. Reject any lexical declaration\n     # in the compared wrapped region, including mixed declarations.\n     loop=body[body.index('while (i < context->numServices)'):]\n-    declarations=re.findall(r'^\\s*(?:const\\s+|volatile\\s+|static\\s+)?(?:struct\\s+\\w+|enum\\s+\\w+|union\\s+\\w+|\\w+)\\s+\\**\\w+\\s*(?:[=;\\[])',loop,re.M)\n+    declarations=re.findall(r'^(?!\\s*(?:goto|return|else)\\b)\\s*(?:const\\s+|volatile\\s+|static\\s+)?(?:struct\\s+\\w+|enum\\s+\\w+|union\\s+\\w+|\\w+)\\s+\\**\\w+\\s*(?:[=;\\[])',loop,re.M)\n     assert not declarations,declarations\n   assert 'systemTicks' in bodies[label]['osGetSystemTime'] and all(x not in bodies[label]['osGetSystemTime'] for x in ['gettimeofday','GetTickCount'])\n   rows=m.extract(s);assert len(rows)==len({r['function'] for r in rows})\n"
+    }
+  ],
+  "scope": "Reader schema correction for actual outer status exit key, plus exclude C control keywords from declaration recognizer; no analyzer/source/contract edits."
+}

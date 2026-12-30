@@ -1,0 +1,5 @@
+# Checked loop refinement
+
+The initial independent targets each completed 41/63, with open termination, loop-dependent initialization, memory, frame and postcondition obligations. This successor adds only checked loop annotations to both original-body views. Function domains, postconditions, From clauses and all helper interfaces remain byte-identical. No initialized-output bridge is added to close the constructed cycle caller. Each invariant has independent establishment/preservation obligations. Empty count retains unused list storage; the empty state range in the loop frame is not a requirement to initialize the list pointer. Its interpretation remains a tool obligation.
+
+The native 106-command run belongs to the initial annotation snapshot. Final native executable/preprocessor identity will be checked separately; no rerun or transfer of final annotation validation is implied. State/running alias observations lie outside the shared separation candidate; Stop separation is conservative. No general acceptance is claimed.

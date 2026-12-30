@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "function": "netGenerateRand",
+      "source": "core/net_misc.c",
+      "template": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/CycloneTCP/core/net_misc.c.acsl.in",
+      "sha256": "9e8addf1741f55fa3d7d6ebae20aaa783abf466e862f6248ceccd608c9fb24db",
+      "block": "function netGenerateRand:\n  contract:\n\n   requires \\valid(context);\n   requires \\initialized(context->randState.s + (0 .. 35));\n   requires \\initialized(&context->entropy);\n   terminates \\true;\n   exits \\false;\n   assigns context->randState.s[0 .. 35], \\result\n      \\from context->randState.s[0 .. 35], context->entropy, indirect:context;\n   ensures \\initialized(context->randState.s + (0 .. 35));\n\n"
+    },
+    {
+      "function": "netGenerateRandRange",
+      "source": "core/net_misc.c",
+      "template": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/CycloneTCP/core/net_misc.c.acsl.in",
+      "sha256": "9e8addf1741f55fa3d7d6ebae20aaa783abf466e862f6248ceccd608c9fb24db",
+      "block": "function netGenerateRandRange:\n  contract:\n\n   requires max > min ==> \\valid(context);\n   requires max > min ==> \\initialized(context->randState.s + (0 .. 35));\n   requires max > min ==> \\initialized(&context->entropy);\n   terminates \\true;\n   exits \\false;\n   assigns context->randState.s[0 .. (max > min ? 35 : -1)], \\result\n      \\from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],\n         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context, indirect:min, indirect:max;\n   ensures max <= min ==> \\result == min;\n   ensures max > min ==> min <= \\result <= max;\n   ensures max > min ==> \\initialized(context->randState.s + (0 .. 35));\n\n"
+    },
+    {
+      "function": "netGenerateRand",
+      "source": "core/net_misc.h",
+      "template": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/CycloneTCP/core/net_misc.h.acsl.in",
+      "sha256": "b804b67666f145e8a9d28d610ddabba93eefe3bdbaa9a5fcea8985721a200408",
+      "block": "function netGenerateRand:\n  contract:\n\n   terminates \\true;\n   exits \\false;\n   // Field-level contract follows the definition after NetContext is complete.\n\n"
+    },
+    {
+      "function": "netGenerateRandRange",
+      "source": "core/net_misc.h",
+      "template": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/CycloneTCP/core/net_misc.h.acsl.in",
+      "sha256": "b804b67666f145e8a9d28d610ddabba93eefe3bdbaa9a5fcea8985721a200408",
+      "block": "function netGenerateRandRange:\n  contract:\n\n   terminates \\true;\n   exits \\false;\n   // Field-level contract follows the definition after NetContext is complete.\n\n"
+    }
+  ],
+  "scope": "Functional range/return and memory interfaces only. No primitive, randomness-quality, security, period, unpredictability or hardness analysis. Existing library implementation may execute natively unchanged; primitive body excluded from formal proof views and selected scopes.",
+  "preparation_correction": "Earlier source-only helper lookup named core/net.c for netGenerateRandRange; actual definition is core/net_misc.c. Earlier missing-entry record is preserved and superseded by these exact source/prototype bindings.",
+  "native_intent": "Link unchanged complete core/net_misc.c only for its existing library implementation; function sections discard unused library functions. Retain actual token/source comparisons and exact used headers. No successful PRNG substitute.",
+  "formal_intent": "Actual range wrapper retained, consumes existing netGenerateRand contract; dependency remains unaccepted unless independently supported without primitive investigation. No primitive WP selection or synthetic success."
+}

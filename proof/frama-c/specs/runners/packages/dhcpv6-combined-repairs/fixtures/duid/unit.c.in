@@ -1,0 +1,210 @@
+#define TRACE_LEVEL DHCPV6_TRACE_LEVEL
+#include "core/net.h"
+#include "core/nic.h"
+#include "dhcpv6/dhcpv6_client.h"
+#include "dhcpv6/dhcpv6_client_misc.h"
+#include "debug.h"
+#include "private-contracts.h"
+#if ETH_SUPPORT == ENABLED
+const MacAddr MAC_UNSPECIFIED_ADDR = {{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}};
+#endif
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6ClientGenerateDuid(Dhcpv6ClientContext *context)
+{
+   Dhcpv6DuidLl *duid;
+#if (ETH_SUPPORT == ENABLED)
+   NetInterface *logicalInterface;
+#endif
+
+   //Point to the buffer where to format the client's DUID
+   duid = (Dhcpv6DuidLl *) context->clientId;
+
+#if (ETH_SUPPORT == ENABLED)
+   //Point to the logical interface
+   logicalInterface = nicGetLogicalInterface(context->interface);
+
+   //Generate a DUID-LL from the MAC address
+   duid->type = HTONS(DHCPV6_DUID_LL);
+   duid->hardwareType = HTONS(DHCPV6_HARDWARE_TYPE_ETH);
+   duid->linkLayerAddr = logicalInterface->macAddr;
+#else
+   //Generate a DUID-LL from the EUI-64 identifier
+   duid->type = HTONS(DHCPV6_DUID_LL);
+   duid->hardwareType = HTONS(DHCPV6_HARDWARE_TYPE_EUI64);
+   duid->linkLayerAddr = context->interface->eui64;
+#endif
+
+   //Length of the newly generated DUID
+   context->clientIdLen = sizeof(Dhcpv6DuidLl);
+
+   //Successful processing
+   return NO_ERROR;
+}
+#if ETH_SUPPORT == ENABLED
+/*@
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   requires \valid_read(&interface->netContext);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(&interface->netContext->numInterfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \forall NetInterface *node; \forall integer k;
+      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==>
+      \valid_read((char *)&node->macAddr+(0..5)) &&
+      \initialized((char *)&node->macAddr+(0..5));
+   requires \forall NetInterface *node; \forall integer k;
+      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==>
+      \valid_read(&node->parent) && \initialized(&node->parent) &&
+      (node->parent==\null || \object_pointer(node->parent));
+   terminates \true;
+   exits \false;
+   assigns \result;
+   ensures \exists integer k; 0<=k<=\old(interface->netContext->numInterfaces) &&
+      nicLogicalReached{Pre}(\old(interface),\result,k);
+   ensures \old(interface->netContext->numInterfaces)==0 ==> \result==\old(interface);
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from interface;
+   ensures \result==interface;
+#endif
+*/
+NetInterface *nicGetLogicalInterface(NetInterface *interface)
+{
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   uint_t i;
+   NetContext *context;
+
+   //Point to the TCP/IP stack context
+   context = interface->netContext;
+
+   //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant logical_bound: 0<=i<=context->numInterfaces;
+      loop invariant original_context: context==\at(interface,Pre)->netContext;
+      loop invariant reached: nicLogicalReached{Pre}(\at(interface,Pre),interface,i);
+      loop assigns i,interface;
+      loop variant context->numInterfaces-i;
+   */
+   for(i = 0; i < context->numInterfaces; i++)
+   {
+      //Check whether a valid MAC address has been assigned to the interface
+      if(!macCompAddr(&interface->macAddr, &MAC_UNSPECIFIED_ADDR))
+      {
+         break;
+      }
+
+      //Last interface in the list?
+      if(interface->parent == NULL)
+      {
+         break;
+      }
+
+      //Point to the interface on top of which the virtual interface runs
+      /*@ assert compared_zero: nicLogicalZero(interface); */
+      /*@ assert next_reached: nicLogicalReached{Pre}(\at(interface,Pre),interface->parent,i+1); */
+      interface = interface->parent;
+   }
+#endif
+
+   //Return a pointer to the logical interface
+   return interface;
+}
+
+#endif
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6ClientInit(Dhcpv6ClientContext *context,
+   const Dhcpv6ClientSettings *settings)
+{
+   error_t error;
+   NetInterface *interface;
+
+   //Debug message
+   TRACE_INFO("Initializing DHCPv6 client...\r\n");
+
+   //Ensure the parameters are valid
+   if(context == NULL || settings == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //The DHCPv6 client must be bound to a valid interface
+   if(settings->interface == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Point to the underlying network interface
+   interface = settings->interface;
+
+   //Clear the DHCPv6 client context
+   osMemset(context, 0, sizeof(Dhcpv6ClientContext));
+
+   //Attach TCP/IP stack context
+   context->netContext = settings->interface->netContext;
+
+   //Save user settings
+   context->interface = settings->interface;
+   context->rapidCommit = settings->rapidCommit;
+   context->manualDnsConfig = settings->manualDnsConfig;
+   context->configTimeout = settings->timeout;
+   context->timeoutEvent = settings->timeoutEvent;
+   context->linkChangeEvent = settings->linkChangeEvent;
+   context->stateChangeEvent = settings->stateChangeEvent;
+   context->addOptionsCallback = settings->addOptionsCallback;
+   context->parseOptionsCallback = settings->parseOptionsCallback;
+
+   //Generate client's DUID
+   error = dhcpv6ClientGenerateDuid(context);
+   //any error to report?
+   if(error)
+   {
+      return error;
+   }
+
+   //DHCPv6 client is currently suspended
+   context->running = FALSE;
+   //Initialize state machine
+   context->state = DHCPV6_STATE_INIT;
+
+   //Get exclusive access
+   netLock(context->netContext);
+   //Attach the DHCPv6 client context to the network interface
+   interface->dhcpv6ClientContext = context;
+   //Release exclusive access
+   netUnlock(context->netContext);
+
+   //Successful initialization
+   return NO_ERROR;
+}
+
+void netLock(NetContext *context)
+{
+   //Get exclusive access
+   osAcquireMutex(&context->mutex);
+}
+
+void netUnlock(NetContext *context)
+{
+   //Release exclusive access
+   osReleaseMutex(&context->mutex);
+}
+
+void osAcquireMutex(OsMutex *mutex)
+{
+   //Not implemented
+}
+
+void osReleaseMutex(OsMutex *mutex)
+{
+   //Not implemented
+}

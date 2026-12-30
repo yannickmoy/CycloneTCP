@@ -1,0 +1,20 @@
+function tftpClientReadFile:
+  contract:
+requires count: context != \null && data != \null && received != \null ==> \valid(received);
+ requires state_read: context != \null && data != \null && received != \null && size > 0 ==> \valid_read(&context->state) && \initialized(&context->state);
+ terminates context == \null || data == \null || received == \null || size == 0;
+ exits !\old(context == \null || data == \null || received == \null || size == 0);
+ behavior rejected:
+  assumes context == \null || data == \null || received == \null;
+  assigns \result \from indirect:context, indirect:data, indirect:received;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior zero:
+  assumes context != \null && data != \null && received != \null && size == 0;
+  assigns *received \from indirect:received;
+  assigns \result \from indirect:context, indirect:data, indirect:received, indirect:size;
+  ensures success: \result == NO_ERROR;
+  ensures count_zero: *received == 0;
+ behavior active:
+  assumes context != \null && data != \null && received != \null && size > 0;
+ complete behaviors;
+ disjoint behaviors;

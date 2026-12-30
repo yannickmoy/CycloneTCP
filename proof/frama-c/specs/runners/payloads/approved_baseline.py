@@ -127,6 +127,17 @@ REPAIR_FILES = ('coap/coap_debug.c', 'coap/coap_server_observe.c', 'core/bsd_soc
 FILES += tuple(name for name in REPAIR_FILES if name not in FILES)
 DEPENDENCY_SOURCES = {'../Common/debug.c': {'reference': 'fixes/approved-baseline-20261228/expected-dependencies/Common/debug.c', 'sha256': '1cd342e40421183c2ffeb82d4f2f457daff356608cef6031fb396ccfe95f19ab'}, '../CycloneCRYPTO/encoding/oid.c': {'reference': 'fixes/approved-baseline-20261228/expected-dependencies/CycloneCRYPTO/encoding/oid.c', 'sha256': 'a0f692bcad68c56fcda9298dfb130b9042f03554d67f133a36adad74c2bc9ad7'}, '../CycloneCRYPTO/encoding/oid.h': {'reference': 'fixes/approved-baseline-20261228/expected-dependencies/CycloneCRYPTO/encoding/oid.h', 'sha256': '8f55e3f35d26b72c0881040695ce8ebcf75ef3a3ca46afd0e689f52138cac883'}}
 INPUTS += [REPAIR_PATCH] + [v["reference"] for v in DEPENDENCY_SOURCES.values()]
+DHCPV6_FOLLOWUP_PATCH = 'fixes/dhcpv6-combined-20261230/implementation.patch'
+DHCPV6_FOLLOWUP_PATCH_SHA256 = '85198fc7054023a1d7497359f3d7b5eb1d1782b5b6a09899f53557378f2908ff'
+FILES += ('dhcpv6/dhcpv6_relay.c',)
+INPUTS += [DHCPV6_FOLLOWUP_PATCH]
+DNS_SD_FOLLOWUP_PATCH = 'fixes/dns-sd-combined-20261230/implementation.patch'
+DNS_SD_FOLLOWUP_PATCH_SHA256 = '73b613f4fcab3cab9701614f2abf78871f48ad3399aa9425751438a58b52ba89'
+INPUTS += [DNS_SD_FOLLOWUP_PATCH]
+TFTP_FOLLOWUP_PATCH = 'fixes/tftp-combined-20261230/implementation.patch'
+TFTP_FOLLOWUP_PATCH_SHA256 = 'b4b947c1070dab3ab9e5c252897bece0980df0a9f3598c9a2061ffe1e05236be'
+FILES += ('tftp/tftp_client.c',)
+INPUTS += [TFTP_FOLLOWUP_PATCH]
 CONFIG_SHA256 = {
     'config/fs_port_config.h': 'ca31568f7c1207914bb566c043f3168d68e2a985e98900c2a418a818b1ea4b9b',
     'config/fs_port_custom.h': '7ca9a8eef540176f43af8c8b2aafb4cf015aca4f57db79fbf9e065ac19eb83aa',
@@ -186,8 +197,17 @@ def expected_source(root, name):
     repair_bytes = (root / REPAIR_PATCH).read_bytes()
     if hashlib.sha256(repair_bytes).hexdigest() != REPAIR_PATCH_SHA256:
         raise RuntimeError("Authorized implementation repair patch differs from its pinned digest")
+    dhcpv6_followup_bytes = (root / DHCPV6_FOLLOWUP_PATCH).read_bytes()
+    if hashlib.sha256(dhcpv6_followup_bytes).hexdigest() != DHCPV6_FOLLOWUP_PATCH_SHA256:
+        raise RuntimeError('Authorized DHCPv6 follow-up patch differs from its pinned digest')
+    dns_sd_followup_bytes = (root / DNS_SD_FOLLOWUP_PATCH).read_bytes()
+    if hashlib.sha256(dns_sd_followup_bytes).hexdigest() != DNS_SD_FOLLOWUP_PATCH_SHA256:
+        raise RuntimeError('Authorized DNS-SD follow-up patch differs from its pinned digest')
+    tftp_followup_bytes = (root / TFTP_FOLLOWUP_PATCH).read_bytes()
+    if hashlib.sha256(tftp_followup_bytes).hexdigest() != TFTP_FOLLOWUP_PATCH_SHA256:
+        raise RuntimeError('Authorized TFTP follow-up patch differs from its pinned digest')
     if name in FILES:
-        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes + range_bytes + mac_shift_bytes + mac_word_shift_bytes + mac_third_address_bytes + spi_shift_bytes + mqtt_bytes + repair_bytes)[name]
+        return corrected_sources(root, patch_bytes + prefix_bytes + runtime_bytes + temporary_bytes + range_bytes + mac_shift_bytes + mac_word_shift_bytes + mac_third_address_bytes + spi_shift_bytes + mqtt_bytes + repair_bytes + dhcpv6_followup_bytes + dns_sd_followup_bytes + tftp_followup_bytes)[name]
     # Some upstream driver comments use legacy encodings. Preserve every byte
     # while comparing C tokens instead of rejecting an otherwise unchanged file.
     return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=root).decode(

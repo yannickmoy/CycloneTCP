@@ -1,0 +1,58 @@
+{
+  "targets": [
+    "tftpClientWriteFile",
+    "tftpClientReadFile"
+  ],
+  "domain": "Broad diagnostic: guarded parameter-error/zero paths only are specified completely; active branch admits unsafe buffer/socket/overlap inputs and has unresolved frames, memory and termination. Active branch is not a proved safe API.",
+  "callers": "No ordinary production callers of either API in current main/project source census. Actual tftpClientFlushFile retained as shared-helper consumer, not misreported as an IO caller. Named fixtures are explicit entry contexts.",
+  "zero_paths": [
+    "Write permits data NULL when length zero and does not read context fields; NULL context still rejects before written.",
+    "Read rejects NULL data even at size zero; nonNULL data/context are otherwise unused in zero scope. Received reset is reached before state dispatch."
+  ],
+  "aliases": [
+    "Write written can alias outDataLen; final count store overwrites incremented metadata.",
+    "Read received can alias inDataPos: pos and count increments apply to same storage; no received<=size invariant.",
+    "Read received can alias inDataLen, zeroing it before dispatch.",
+    "Active data alias/lifetime/network fields remain unsolved; no blanket separation or stable-input bridge."
+  ],
+  "helper_scope": [
+    "13 exact candidate interfaces resolved and imported; prior helpers independently rerun and remain unaccepted.",
+    "SocketReceiveFrom clears optional count before NULL check. Null branch body retained. Active socket/UDP/TCP backends remain unresolved.",
+    "Native excluded network backends abort only; NULL/UNUSED use actual socket/lock bodies.",
+    "No clock value postcondition; actual volatile sample retained."
+  ],
+  "native_scope": "Finite original+candidate positives, candidate-only 2 excluded readonly count faults, 6 admitted copy/overlap/socket faults, 3 false oracles. No ordinary caller coverage claim, no active backend success. Whole objects compared only after all bytes initialized.",
+  "controls": {
+    "excluded": [
+      "write-count-readonly",
+      "read-count-readonly"
+    ],
+    "admitted": [
+      "write-short",
+      "read-short",
+      "write-overlap",
+      "read-overlap",
+      "write-socket",
+      "read-socket"
+    ],
+    "false_oracles": [
+      "false-read-bound",
+      "false-write-error",
+      "false-read-null-zero"
+    ]
+  },
+  "phases": [
+    "setup",
+    "import",
+    "assess-eva",
+    "assess-wp",
+    "native",
+    "final-eva",
+    "final-wp"
+  ],
+  "baseline_scope": "Fresh 15s diagnostic baseline only; full SDK/runtime starts setup, never retroactive.",
+  "model": "Typed; local string-no-non-escaping library boundary, no Bytes closure.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

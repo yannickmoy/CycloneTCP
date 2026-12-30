@@ -1,0 +1,21 @@
+--- fixtures-v1
++++ fixtures-v2
+@@ -106,7 +106,18 @@
+ #endif
+ }
+ 
++/*@ terminates \true; exits \false; ensures false_control: \false; */
+ void proofFalseTick(void) { ndpRouterAdvTick(NULL); }
++/*@ terminates \true; exits \false; ensures false_control: \false; */
+ void proofFalseLink(void) { ndpRouterAdvLinkChangeEvent(NULL); }
++/*@ terminates \true; exits \false; ensures false_control: \false; */
+ void proofFalseGetter(void) { (void) ipv6GetLinkLocalAddrState(NULL); }
++/*@ terminates \true; exits \false; ensures false_control: \false; */
+ void proofFalseClock(void) { (void) osGetSystemTime(); }
++
++void proofFalseSeparation(void)
++{
++   int x = 0;
++   ndpRouterAdvTick(NULL);
++   /*@ assert false_separation: \separated(&x, &x); */
++}

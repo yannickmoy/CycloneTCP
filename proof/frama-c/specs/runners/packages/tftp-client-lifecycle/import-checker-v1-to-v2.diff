@@ -1,0 +1,35 @@
+--- prepare_import.py
++++ prepare_import_v2.py
+@@ -36,10 +36,30 @@
+  actual=[e for e in ic.extract((O/'imported-parsed.c').read_text()) if e['function'] in names];assert len(actual)==5
+  # Literal normalized interface equality, apart from whitespace outside literals.
+  compact=lambda text:''.join(t[0] for t in ic.TOKENS.finditer(text) if not t[0].isspace())
++ before_text=(O/'resolved.c').read_text();after_text=(O/'imported-parsed.c').read_text()
++ # Only sizeof aliases witnessed by identical typedefs AND complete definitions
++ # in both effective parse outputs may be normalized for comparison.
++ typedef_a=dict((alias,tag) for tag,alias in re.findall(r'typedef struct (\w+) (\w+);',before_text))
++ typedef_b=dict((alias,tag) for tag,alias in re.findall(r'typedef struct (\w+) (\w+);',after_text))
++ alias_audit={}
++ def definition(text,tag):
++  match=re.search(r'struct '+re.escape(tag)+r'\s*\{',text);assert match,tag
++  start=text.index('{',match.start());level=1;end=start+1
++  while level:level+=(text[end]=='{')-(text[end]=='}');end+=1
++  return text[match.start():end]
++ def expand(text):
++  def replace(match):
++   alias=match[1]
++   if alias not in typedef_a:return match[0]
++   tag=typedef_a[alias];assert typedef_b.get(alias)==tag,(alias,'typedef differs')
++   left=definition(before_text,tag);right=definition(after_text,tag);assert compact(left)==compact(right),(alias,'definition differs')
++   alias_audit[alias]={'tag':tag,'before_definition':left,'after_definition':right,'equal':True,'scope':'sizeof only; no contract or source rewriting'}
++   return 'sizeof(struct '+tag+')'
++  return re.sub(r'sizeof\(\s*(\w+)\s*\)',replace,text)
+  comparisons=[]
+  for e in selected:
+-  a=next(x for x in actual if x['function']==e['function']);same=compact(e['body'])==compact(a['body']);comparisons.append({'function':e['function'],'before':e['body'],'after':a['body'],'normalized_interface_equal':same});assert same,e['function']
+- v.write_json(O/'consumption.json',{'source_catalog_sha256':v.digest(A/'catalog.json'),'contracts_sha256':v.digest(O/'contracts.acsl'),'matched':comparisons,'stripped':stripped,'source_body_tokens_unchanged':True,'view_inputs':{str(f):v.digest(f) for f in view.rglob('*') if f.is_file()},'reviewed':False,'accepted':False,'certified':False})
++  a=next(x for x in actual if x['function']==e['function']);raw_same=compact(e['body'])==compact(a['body']);same=compact(expand(e['body']))==compact(expand(a['body']));comparisons.append({'function':e['function'],'before':e['body'],'after':a['body'],'normalized_interface_equal':same,'literal_normalized_interface_equal':raw_same});assert same,e['function']
++ v.write_json(O/'consumption.json',{'source_catalog_sha256':v.digest(A/'catalog.json'),'contracts_sha256':v.digest(O/'contracts.acsl'),'matched':comparisons,'sizeof_typedef_audit':alias_audit,'stripped':stripped,'source_body_tokens_unchanged':True,'view_inputs':{str(f):v.digest(f) for f in view.rglob('*') if f.is_file()},'reviewed':False,'accepted':False,'certified':False})
+ finally:
+  after=v.inputs(extra);v.write_json(O/'inputs-after.json',after);v.write_json(O/'models-after.json',{str(p):after[str(p)] for p in sorted(models)});v.write_json(O/'status.json',{'commands':len(records),'inputs_unchanged':before==after,'consumption_completed':(O/'consumption.json').exists(),'reviewed':False,'accepted':False,'certified':False});assert before==after
+  for f in O.rglob('*'):

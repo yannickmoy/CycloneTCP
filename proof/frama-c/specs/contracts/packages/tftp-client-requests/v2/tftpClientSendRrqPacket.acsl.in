@@ -1,0 +1,37 @@
+function tftpClientSendRrqPacket:
+  contract:
+ requires filename_string: valid_read_string(filename);
+ requires mode_string: valid_read_string(mode);
+ requires filename_initialized: \initialized(filename+(0 .. strlen(filename)));
+ requires mode_initialized: \initialized(mode+(0 .. strlen(mode)));
+ requires bounded_accepted_payload: (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE ==> strlen(filename)+strlen(mode) <= TFTP_CLIENT_BLOCK_SIZE;
+ requires packet_storage: (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE ==> \valid(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3));
+ requires metadata_storage: (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE ==> \valid(&context->outPacketLen) && \valid(&context->timestamp) && \valid(&context->retransmitCount);
+ requires send_fields: (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE ==> \valid_read(&context->socket) && \valid_read(&context->serverPort);
+ requires send_initialized: (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE ==> \initialized(&context->socket) && \initialized(&context->serverPort);
+ terminates (size_t)(strlen(filename)+strlen(mode)) > TFTP_CLIENT_BLOCK_SIZE || (context->socket == \null && (\separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), filename+(0 .. strlen(filename))) && \separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), mode+(0 .. strlen(mode)))));
+ exits !\old((size_t)(strlen(filename)+strlen(mode)) > TFTP_CLIENT_BLOCK_SIZE || (context->socket == \null && (\separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), filename+(0 .. strlen(filename))) && \separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), mode+(0 .. strlen(mode))))));
+ behavior rejected:
+  assumes (size_t)(strlen(filename)+strlen(mode)) > TFTP_CLIENT_BLOCK_SIZE;
+  assigns \result \from indirect:filename[0 .. strlen(filename)], indirect:mode[0 .. strlen(mode)];
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior stable_null_socket:
+  assumes (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE;
+  assumes context->socket == \null;
+  assumes stable_copies: \separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), filename+(0 .. strlen(filename))) && \separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), mode+(0 .. strlen(mode)));
+  assigns context->outPacket[0 .. strlen(filename)+strlen(mode)+3], context->outPacketLen, context->timestamp, context->retransmitCount, \result;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+  ensures length: context->outPacketLen == \old(strlen(filename)+strlen(mode)+4);
+  ensures retry: context->retransmitCount == 0;
+  ensures opcode: context->outPacket[0] == 0 && context->outPacket[1] == 1;
+  ensures filename_bytes: \forall integer i; 0 <= i <= \old(strlen(filename)) ==> context->outPacket[2+i] == (unsigned char)\old(filename[i]);
+  ensures mode_bytes: \forall integer i; 0 <= i <= \old(strlen(mode)) ==> context->outPacket[3+\old(strlen(filename))+i] == (unsigned char)\old(mode[i]);
+ behavior alias_null_socket:
+  assumes (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE;
+  assumes context->socket == \null;
+  assumes !(\separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), filename+(0 .. strlen(filename))) && \separated(context->outPacket+(0 .. strlen(filename)+strlen(mode)+3), mode+(0 .. strlen(mode))));
+ behavior active:
+  assumes (size_t)(strlen(filename)+strlen(mode)) <= TFTP_CLIENT_BLOCK_SIZE;
+  assumes context->socket != \null;
+ complete behaviors;
+ disjoint behaviors;

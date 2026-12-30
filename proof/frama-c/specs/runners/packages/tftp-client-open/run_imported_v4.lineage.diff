@@ -1,0 +1,11 @@
+--- run_imported_v3.py
++++ run_imported_v4.py
+@@ -22,7 +22,7 @@
+   try:code=q.wait(timeout=120)
+   except subprocess.TimeoutExpired:timed=True;os.killpg(q.pid,signal.SIGKILL);code=q.wait()
+  after={k:v.digest(pathlib.Path(k))for k in finputs};assert finputs==after;v.write_json(d/'actual-inputs-after.json',after);rec={'name':name,'argv':cmd,'exit':code,'timeout':timed,'seconds':time.time()-start};records.append(rec);v.write_json(d/'status.json',rec);v.write_json(O/'commands.json',records);print(name,code,flush=True);return code
+-F=['proofOpenAvailable','proofOpenFull','proofFileAbsent','proofFileNullName','proofFileReadReady','proofFileWriteReady','proofFileRejected','proofFileFull'];scopes={f:['tftpClientOpenConnection','tftpClientCloseConnection'] if f.startswith('proofOpen') else ['tftpClientOpenFile','tftpClientOpenConnection','tftpClientCloseConnection'] for f in F}
++F=['proofOpenAvailable','proofOpenFull','proofFileAbsent','proofFileNullName','proofFileReadReady','proofFileWriteReady','proofFileRejected','proofFileFull','proofFileLongRead','proofFileLongWrite'];scopes={f:['tftpClientOpenConnection','tftpClientCloseConnection'] if f.startswith('proofOpen') else ['tftpClientOpenFile','tftpClientOpenConnection','tftpClientCloseConnection'] for f in F}
+ def wp(name,f,view='candidate',fixture=None,load=None):
+  c=front(view)+units(view)+strategies+([str(A/fixture)]if fixture else[])if load is None else['frama-c','-wp-why3-config',str(B/'why3.conf'),'-load',str(load)]
+  execute(name,c+['-then','-wp','-wp-model','Typed','-wp-rte','-wp-fct',f,'-rte-initialized',f,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-session',str(O/(name+'-session')),'-wp-out',str(O/(name+'-goals')),'-wp-report-json',str(O/(name+'.json')),'-then','-report','-report-csv',str(O/(name+'.csv'))])

@@ -1,0 +1,54 @@
+--- a/tftp/tftp_client.c
++++ b/tftp/tftp_client.c
+@@ -237,12 +237,23 @@
+                //Send WRQ packet
+                if((mode & TFTP_FILE_MODE_NETASCII) != 0)
+                {
+-                  tftpClientSendWrqPacket(context, filename, "netascii");
++                  error = tftpClientSendWrqPacket(context, filename, "netascii");
+                }
+                else
+                {
+-                  tftpClientSendWrqPacket(context, filename, "octet");
++                  error = tftpClientSendWrqPacket(context, filename, "octet");
+                }
++
++               //A rejected request has no formatted packet to retransmit
++               if(error == ERROR_INVALID_PARAMETER)
++               {
++                  tftpClientCloseConnection(context);
++                  context->state = TFTP_CLIENT_STATE_CLOSED;
++                  break;
++               }
++
++               //Other send failures are handled by the retransmission logic
++               error = NO_ERROR;
+ 
+                //Initialize block number
+                context->block = 0;
+@@ -290,12 +301,23 @@
+                //Send RRQ packet
+                if((mode & TFTP_FILE_MODE_NETASCII) != 0)
+                {
+-                  tftpClientSendRrqPacket(context, filename, "netascii");
++                  error = tftpClientSendRrqPacket(context, filename, "netascii");
+                }
+                else
+                {
+-                  tftpClientSendRrqPacket(context, filename, "octet");
++                  error = tftpClientSendRrqPacket(context, filename, "octet");
+                }
++
++               //A rejected request has no formatted packet to retransmit
++               if(error == ERROR_INVALID_PARAMETER)
++               {
++                  tftpClientCloseConnection(context);
++                  context->state = TFTP_CLIENT_STATE_CLOSED;
++                  break;
++               }
++
++               //Other send failures are handled by the retransmission logic
++               error = NO_ERROR;
+ 
+                //Initialize block number
+                context->block = 1;

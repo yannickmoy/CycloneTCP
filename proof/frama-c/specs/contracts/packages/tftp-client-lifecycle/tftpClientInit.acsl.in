@@ -1,0 +1,25 @@
+function tftpClientInit:
+  contract:
+
+ requires storage: context != \null ==> \valid(context);
+ terminates \true;
+ exits \false;
+ behavior invalid:
+  assumes context == \null;
+  assigns \result \from indirect:context;
+  ensures \result == ERROR_INVALID_PARAMETER;
+ behavior initialized:
+  assumes context != \null;
+  assigns ((unsigned char *)context)[0 .. sizeof(TftpClientContext)-1];
+  ensures \result == NO_ERROR;
+  ensures \initialized(context);
+  ensures context->state == TFTP_CLIENT_STATE_CLOSED;
+  ensures context->socket == \null && context->interface == \null;
+  ensures context->serverPort == 0 && context->serverTid == 0 && context->block == 0;
+  ensures context->timestamp == 0 && context->retransmitCount == 0;
+  ensures context->inPacketLen == 0 && context->outPacketLen == 0;
+  ensures context->inDataLen == 0 && context->inDataPos == 0 && context->outDataLen == 0;
+  ensures \forall integer i; 0 <= i < TFTP_CLIENT_MAX_PACKET_SIZE ==> context->inPacket[i] == 0 && context->outPacket[i] == 0;
+ complete behaviors;
+ disjoint behaviors;
+

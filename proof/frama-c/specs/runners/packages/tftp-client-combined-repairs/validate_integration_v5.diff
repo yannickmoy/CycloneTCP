@@ -1,0 +1,19 @@
+--- validate_integration_v4.py
++++ validate_integration_v5.py
+@@ -103,9 +103,15 @@
+ summary['combined_body_identities']=identities
+ summary['runtime_capture_qualification']='Legacy runtime-v4 explicitly excludes __pycache__ under project/tool/input roots and enumerates supplied Why3 configs rather than the newer main default-config discovery. The separate complete Python stdlib root includes its caches. These captures do not inherit later main runtime-discovery coverage; -B prevents bytecode writes, not all cache reads.'
+ summary['limitations'].append(summary['runtime_capture_qualification'])
++allocator_sources=[]
++for view,name in [('original','original'),('candidate','combined-retry')]:
++ src=A/'native-assets-03/transient'/view/'core/net_mem.c';assert src.read_bytes()==(R/'core/net_mem.c').read_bytes()
++ build=read(T/(name+'-build')/'argv.json');assert str(src)in build and '-O1'in build and '-ffunction-sections'in build and '-Wl,--gc-sections'in build
++ allocator_sources.append({'path':str(src),'sha256':H(src),'project_sha256':H(R/'core/net_mem.c'),'actual_build_argv_sha256':H(T/(name+'-build')/'argv.json')})
++summary['native']['allocator_symbol_qualification']={'sources':allocator_sources,'qualification':'The actual unchanged whole net_mem.c is compiled with O1/function-sections/GC. memPoolAlloc has no standalone final nm symbol. Exact source/build inputs and osAllocMem/__wrap_malloc symbols are checked; no independent memPoolAlloc symbol-level reachability claim. The first validator incorrectly required that standalone symbol and is preserved as failed postprocessing.'}
+ # Existing successful nm/ldd processes are checked without rerunning them.
+ for directory,names,required in [
+- (T,['original','combined-retry'],['tftpClientOpenFile','socketSendTo','udpSendDatagram','netBufferAlloc','memPoolAlloc','tftpClientProcessEvents','tftpClientRetransmitPacket']),
++ (T,['original','combined-retry'],['tftpClientOpenFile','socketSendTo','udpSendDatagram','netBufferAlloc','osAllocMem','__wrap_malloc','tftpClientProcessEvents','tftpClientRetransmitPacket']),
+  (final/'open-native',['original','repaired'],['tftpClientOpenFile','tftpClientOpenConnection','tftpClientSendRrqPacket','tftpClientSendWrqPacket']),
+  (final/'read-native',['original-witness','repaired-witness','repaired-alias','repaired-matrix'],['tftpClientReadFile'])]:
+  for name in names:

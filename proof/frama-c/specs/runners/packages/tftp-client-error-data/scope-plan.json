@@ -1,0 +1,76 @@
+{
+  "targets": [
+    "tftpClientSendErrorPacket",
+    "tftpClientProcessDataPacket"
+  ],
+  "profile": "Baseline-measured, trace macro undefined/no RTOS; no feature overrides. Strict setup will verify actual macros.",
+  "helpers": [
+    "ipCompAddr",
+    "osAcquireMutex",
+    "osGetSystemTime",
+    "osReleaseMutex",
+    "socketSendTo",
+    "swapInt16",
+    "tftpClientProcessDataPacket",
+    "tftpClientRetransmitPacket",
+    "tftpClientSendErrorPacket"
+  ],
+  "selected_bodies": {
+    "tftp/tftp_client.c": [],
+    "tftp/tftp_client_misc.c": [
+      "tftpClientProcessPacket",
+      "tftpClientProcessDataPacket",
+      "tftpClientProcessAckPacket",
+      "tftpClientProcessErrorPacket",
+      "tftpClientSendErrorPacket",
+      "tftpClientRetransmitPacket"
+    ],
+    "core/net.c": [
+      "netLock",
+      "netUnlock"
+    ],
+    "core/socket.c": [
+      "socketSendTo"
+    ],
+    "core/udp.c": [],
+    "core/ip.c": [
+      "ipCompAddr"
+    ],
+    "Common/cpu_endian.c": [
+      "swapInt16"
+    ],
+    "Common/os_port_none.c": [
+      "osAcquireMutex",
+      "osReleaseMutex",
+      "osGetSystemTime"
+    ]
+  },
+  "scopes": {
+    "send_error": "Rejected >=512 needs only readable initialized NUL string; stable separated NULL-socket branch has header/copy/frame/return clauses; alias and active branches remain open without a global separation assumption.",
+    "process_data": "Guarded state/TID/block reads and only reached writes; no whole-context initialization or payload-capacity restriction. Actual retransmission retained including arbitrary active socket boundary.",
+    "caller": "Actual ProcessPacket with real ipCompAddr and source-selected DATA/ACK/ERROR handlers; SendError has no ordinary internal production caller. Direct API fixtures are explicit.",
+    "native": "Two original/candidate positive runs, 15 candidate-only controls:8 excluded,3 admitted(2invalid socket +1strcpy overlap),4 false. Two defined alias-prefix mutation cases have source termination destroyed before strcpy but do not overlap its reached source span; entry-length preservation is deliberately refuted separately. Whole-object finite frames and actual volatile clock, no arbitrary backend theorem.",
+    "packing": "Actual flexible packet members, typed/byte views and ip union warnings retain model limits. Real libc strcpy/strlen/memcmp specifications and native implementations, not replacement providers."
+  },
+  "predictions": {
+    "checks": 393266,
+    "error_cases": 65536,
+    "rejected_cases": 6,
+    "unsupported_cases": 4,
+    "alias_cases": 3,
+    "data_cases": 262152,
+    "edge_cases": 8,
+    "sparse_cases": 8,
+    "public_cases": 3,
+    "helper_cases": 2
+  },
+  "limits": {
+    "wall": 120,
+    "prover_seconds": 1,
+    "prover_jobs": 1,
+    "analyzer_jobs": 1
+  },
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

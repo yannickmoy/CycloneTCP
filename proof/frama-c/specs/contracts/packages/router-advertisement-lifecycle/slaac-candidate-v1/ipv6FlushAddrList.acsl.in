@@ -1,0 +1,9 @@
+function ipv6FlushAddrList:
+  contract:
+    requires containing_interface: \valid_read(interface);
+    requires reached_lifetimes: \forall integer k; 0 <= k < 3 ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
+    requires guarded_permanent: \forall integer k; 0 <= k < 3 && interface->ipv6Context.addrList[k].validLifetime > 0 ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
+    requires preserve_addresses: \forall integer k; 0 <= k < 3 && interface->ipv6Context.addrList[k].validLifetime > 0 ==> interface->ipv6Context.addrList[k].permanent != 0;
+    terminates \true;
+    exits \false;
+    assigns \nothing;

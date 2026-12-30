@@ -1,0 +1,50 @@
+# Repaired MLD DEBUG Message / QueryV2 investigation
+
+Local unreviewed submission; reviewed/accepted/certified=false. No production executable/model changes. No general API or active logging closure.
+
+Scope: Message length<24; QueryV2 length<28. NULL/unused partial/readonly/alias pointers, no body reads or writes on these short paths. Separate explicitly enabled IPv6+MLD-node+TRACE5 profile; original automatic disabled-helper diagnostic retained.
+
+Schedules:
+- primary/ipv6AddrToString: incomplete/missing export;announced[194]
+- primary/mldDecodeFloatingPointValue16: 7/11,RTE4/6
+- primary/mldDecodeFloatingPointValue8: 7/11,RTE4/6
+- primary/mldDumpMessage: 168/168,RTE47/47
+- primary/mldDumpQueryV2: 256/256,RTE93/93
+- primary/mldGetParamName: 31/32,RTE11/11
+- primary/mldProcessMessage: 22/33,RTE18/19
+- primary/mldSendMessage: 19/57,RTE14/22
+- primary/osResumeAllTasks: 1/1,RTE0/0
+- primary/osSuspendAllTasks: 1/1,RTE0/0
+- evidence/combined-proofMessageShort: 22/22,RTE0/0
+- evidence/combined-proofQueryShort: 26/26,RTE0/0
+- evidence/false-mldDumpMessage: 11/12,RTE0/0
+- evidence/false-mldDumpQueryV2: 8/9,RTE0/0
+- evidence/false-separation-wp: 3/4,RTE0/0
+- evidence/modular-proofAlias: 6/6,RTE2/2
+- evidence/modular-proofMessageShort: 4/4,RTE0/0
+- evidence/modular-proofQueryShort: 4/4,RTE0/0
+- evidence/modular-proofReadonly: 4/4,RTE0/0
+
+Controls:3effectiveEva;3effective namedfalseWP;3ineffective records.
+
+Limitations:
+- Separate explicitly restricted primary domains: Message length<24 and QueryV2 length<28. The message pointer is never dereferenced or read by the body on those branches; NULL, unused partial/readonly storage and typed-member aliases are admitted without object/payload initialization, writability or separation requirements. This does not excuse a caller evaluating an uninitialized pointer expression. Claims are termination/no abnormal exit/no writes under these length bounds only.
+- Every active logging call is excluded from the primary theorem, including legitimate complete packets, Message exact24 legacy queries, >=28 V2 dispatch and ReportV2 dispatch. QueryV2 logs code, decoded response, checksum, address, flags and QQIC before its source-count extent rejection; later fields may be reread after real logger/static-buffer effects. No generic alias/logger preservation, formatted-string initialization or whole-API theorem is inferred.
+- Original automatic baseline1 enables IPv6+TRACE5 but leaves MLD_NODE_SUPPORT disabled; decoder bodies are absent there. Setup1 catches this explicitly. Separate baseline2 uses a private baseline-runner profile adapter adding only MLD_NODE_SUPPORT ENABLED. Both original diagnostics are retained; source/config/models in production remain unchanged. Candidate analyses/native use baseline2 only, with actual DEBUG bodies and actual helpers present. Disabled-trace macros do not establish any enabled-body proof.
+- Historical baseline2 adapter called the verifier main without propagating its return, so its inner status0 is wrapper completion only. Raw summary remains incomplete with both15s walltimeouts. Exact old bytes, status and summary are retained; separate unexecuted verify_enabled_replay.py/baseline_enabled_replay.py propagate the return for portable future replays with unchanged profile/analyzer commands. No baseline or analysis rerun was used to replace this history.
+- Fresh noRTOS suspend/resume C-definition contracts are independently scheduled on their actual empty bodies, with matched private header text. Actual original Common/os_port.h may consume original bare os_port_none.h via relative include; native dependency maps and parsed merged definitions retain that distinction. Private mld_debug.h matches target C contracts. Original public headers are not changed or generally certified.
+- Actual repaired size_t GetParamName contract/loop, 8/16-bit decoder contracts, IPv6 formatter body/static40-byte buffer/sprintf, nested Report/Record bodies and ordinary MLD Process/Send remain original. Fresh helper/ordinary schedules are separate diagnostics; no earlier helper result is imported. A partial formatter/name proof does not provide active logging closure. Short target proof reaches none of these logging/helper calls, so it is not a proof of their general domains.
+- Independent target/helper, modular finite callers, actual-body Eva/From and saved-context WP schedules are kept distinct. Missing JSON, zero goals, translation errors and timeouts are not success. No synthetic aggregate or changed theorem is used to cover missing obligations. Model hypothesis lists, unsupported alignment/function-pointer checks, variadic libc/static-buffer/union/initialization warnings and exact requested RTE goals remain explicit.
+- Per native view97 direct primary calls:58 restricted short calls(52NULL,4partial including2unused typed aliases,2readonly),39broader calls(7legacy/generic,27Query matrix,3Message dispatch,2actual /dev/full error observations).266explicit direct helper checks cover256 decoder8 values,5decoder16 values,3name cases and2formatter calls. Counts exclude internal nested/helper invocations; source-derived dispatch descriptions are not instrumented coverage. Eleven selected definitions/five exact prefixes are a linkage set, not universal execution coverage.
+- Native active inputs are initialized bounded packed/FAM buffers under captured GCC/UBSan ABI. Query matrix uses60 allocated initialized bytes and logical lengths28/60 with0/1/2advertised sources; nine source-extent rejections occur only after real logs. Inputs are separate from stdio/static-buffer state and finite byte-frame checks do not prove arbitrary alias, effective-type, provenance or padding claims. Constructed Message→Query/Report/Record cases do not execute ordinary network ProcessMessage/SendMessage.
+- Native logging uses original fprintf(stderr) and sprintf, actual noRTOS functions and actual source bodies. The fixture redirects the real stderr file descriptor to a real tmpfile and preserves each captured output in trace.log; it neither replaces a logger nor supplies successful formatting behavior. Named output fields, asymmetric network-byte-order response/checksum/address cases, source lines/extent rejection and frames are checked. Actual /dev/full logging errors are observed separately with unchanged inputs. Selected native units use strict compilation; no format-warning suppression.
+- Three abort controls per native view occur after actual short Message/Query returns or a same-object alias call. Formal false-post and missing-requirement controls require intended source/alarm bindings and, where applicable, their own non-bottom return states. Unknown earlier cuts/pruned/empty exits remain ineffective. Candidate short-precondition rejections of longer legitimate calls are caller exclusions, not evidence that the actual original call is invalid. The ordinary Query fixture preserves malloc NULL and allocated branches.
+- The third missing-requirement control plan used the generic word requires for an original unlabeled GetParamName clause. The final reader binds the exact first valid_read clause from the named private header declaration and its source-bound first invalid alarm; it preserves the original metadata and exact matcher diff. This is report interpretation only, with no changed contract/control or analysis rerun.
+- Reader1 rejected generated builtin-directory rows for three actual MLD helper declarations. Its failed stable capture and original tools remain unchanged. Reader2 narrowly normalizes only the observed three names with exact builtin filename/directory syntax, retaining all other six fields/statuses/multiplicities;156actual rows plus unrelated-name/directory/file controls are checked. No proof/native/test rerun.
+- Existing dedicated NATIVE64-TRACE-SIZE-FORMAT finding is cross-referenced: the enabled native64/embedded-PRIuSIZE profile rejects ordinary MLD Receive/Send logging with size_t versus %u. Those unselected native bodies are not executed, and no global macro/source repair is made. The legacy response PRIu8 macro is actually u in this captured profile; no hypothetical truncation defect is claimed from its name alone.
+- All751installed share files,27856nativeSDK headers,snapshot/siblings/config/resolvedtools and actual argv are captured before/after each run; this is not a completeOS/shared-library/plugin-image capture. Postprocessing captures actual closed raw output trees contemporaneously. Full seven-column CSVs, literal continuation rows and duplicate multiplicities remain intact; narrow builtin-directory normalization preserves other fields, while genuine status/verdict/missing-report variance is separate. Prior Event/Unsolicited seal unchanged.
+
+Baseline1 DEBUG+IPv6 left MLD_NODE_SUPPORT disabled; setup1 rejected this at explicit profile assertion before substantive work. Separate private baseline2 adds only NODE enabled and preserves baseline1. Premature candidate2 producer failed before mutation because baseline2 closing manifest was unavailable; same generation completed only after stable closure. Setup2 parsed formal views but strict native syntax rejected POSIX sleep-macro include collision and oversized4-bit flags initializer. Candidate3 changes only native header order and representable flags/S/QRV. Setup3 all48diagnostics passed. Earlier unexecuted native stderr/count corrections preserved. No substantive refinement/retry.
+
+Policy31+feature15 passed under contemporaneous capture.
+From CycloneTCP run baseline_enabled_replay.py for the separate enabled diagnostic profile; candidate3/replay.py --run FRESH_BASELINE --out FRESH_PRIMARY, then candidate3/evidence.py and candidate3/native_replay.py in fresh roots with the same arguments. Wrap each with full_share_freeze.py and exact generatedconfig/Why3/native/WP/runner pins. Portable read-only replay_validator.py accepts --run --primary --evidence --native --out and optional --expect. Successful nonempty schedules require exact2/4field identities; genuine verdict/status/missing-report and conditional-stage variance recorded separately.

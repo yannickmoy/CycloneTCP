@@ -1,0 +1,12 @@
+# Portable Start/Stop replay
+
+Use explicit fresh paths; historical maps bind historical inputs and must not be blindly replayed against changed main source. The reusable source layer is the start-stop-* contract/runner packages; raw data stays external.
+
+1. Generate a fresh profile with start-stop-v1/baseline.py using the original root/selection. Resolve canonical source/helper sites first.
+2. Materialize final original-body views with start-stop-v2/prepare.py --root ROOT --baseline BASELINE --contract CONTRACTS/start-stop-v3/lifecycle.acsl --loops CONTRACTS/start-stop-v3 --out FRESH_VIEW. It checks all four actual units and all effective interfaces. Retain installed models at original paths.
+3. Run start-stop-v2/canonical_audit.py with explicit root/catalog/consumption/candidate/imported-print/out. Publish the exact private interface metadata via publish_interfaces.py. This does not update central accepted status.
+4. start-stop-final-v1/replay_formal.py accepts explicit canonical-audit/interface-metadata/consumption/contexts/why3/out; --plan-only emits47 stages. Initial start-stop-v1 recipe has45. One analyzer/prover,90s wall/1s prover, actual bodies for Eva/From, fresh independent WP; no saved states.
+5. start-stop-audit-v2/validate.py --formal FRESH --map MAP --freeze CAPTURE --out AUDIT reconstructs exact planned commands and validates real schedules/properties. MAP.inner_argv names the actual driver and paths; expected_stage_count45 or47. Solver outcomes may differ. No stale report substitution.
+6. Native start-stop-native-v1/replay_native.py uses explicit roots/fixture/native-command/header-manifest/warning-manifest/runtime-before/out. Actual-M dependencies must be discovered and captured before execution. native_audit.py checks exact command plan, real delegates, positives, controls and observed faults. native_identity.py compares initial/final preprocessing without executing new programs.
+
+Wrap each phase with start-stop-v1/full_runtime_capture02.py --root ROOT --out FRESH_CAPTURE --input-root INPUT (repeat) --config FILE (repeat) -- COMMAND. Include every read source/contract/reader and previous bound evidence; new outputs must be outside captured roots. The current start-stop-audit-v1/execute_mapped.py checks assets_sha256, prior_inputs and pins. Older launcher qualification is explicit in the handoff. New sources must preserve C/H/API profile bindings and all unused-field/alias scope.

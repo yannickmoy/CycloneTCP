@@ -151,6 +151,62 @@ def _check_packed_macro(spelling, sources):
         raise ProjectionError('Missing source definition of ' + spelling)
 
 
+
+def _simple_tag_alias(alias, expected, sources):
+    """Only a witnessed object-like alias to exactly one struct/union tag.
+
+    This is not general preprocessing. Every lexical definition in the source
+    closure must have the same exact two-token expansion; any undef, function
+    macro, extra tokens or conflict rejects this witness.
+    """
+    definitions = []
+    pattern = re.compile(r'^[ \t]*#[ \t]*define[ \t]+' + re.escape(alias)
+                         + r'(?=[ \t(]|$)([^\n]*)', re.M)
+    undef = re.compile(r'^[ \t]*#[ \t]*undef[ \t]+' + re.escape(alias) + r'\b', re.M)
+    for source in sources:
+        # Preserve offsets/newlines while excluding comment/string pseudo-directives.
+        masked = _LEX.sub(lambda m: re.sub(r'[^\n]', ' ', m[0])
+                          if m[0].startswith(('/*', '//', '"', "'")) else m[0],
+                          source['text'])
+        if undef.search(masked):
+            raise ProjectionError('Unsupported undef of type alias: ' + alias)
+        for match in pattern.finditer(masked):
+            raw = source['text'][match.start(1):match.end(1)]
+            # Strings and continuations cannot be silently erased into an alias.
+            lexical = [m[0] for m in _LEX.finditer(raw)
+                       if not m[0].isspace() and not m[0].startswith(('/*', '//'))]
+            if any(x.startswith(('\"', "'")) or '\\' in x for x in lexical):
+                raise ProjectionError('Unsupported literal/continuation in type alias: ' + alias)
+            previous = source['text'][:match.start()].rstrip(' \t\n')
+            if previous.endswith('\\'):
+                raise ProjectionError('Unsupported continued type alias directive: ' + alias)
+            expansion = tuple(lexical)
+            if not raw.startswith((' ', '\t')) or expansion != expected:
+                raise ProjectionError('Unsupported/conflicting type alias: ' + alias)
+            definitions.append({'source': source['path'], 'source_sha256': source['sha256'],
+                                'span': [match.start(), match.end()],
+                                'raw': source['text'][match.start():match.end()]})
+    if not definitions:
+        return None
+    return {'alias': alias, 'expansion': list(expected), 'definitions': definitions}
+
+
+def _matched_member_fields(fields, expected_fields, sources):
+    witnesses = []
+    for key, expected in expected_fields.items():
+        actual = fields.get(key)
+        if actual == expected:
+            continue
+        if (actual is None or len(actual) != 2 or actual[1] != key
+                or len(expected) != 3 or expected[0] not in ('struct', 'union')
+                or expected[2] != key or not _IDENT.fullmatch(actual[0])):
+            return None
+        witness = _simple_tag_alias(actual[0], expected[:2], sources)
+        if witness is None:
+            return None
+        witnesses.append(witness)
+    return witnesses
+
 def _field_map(normalized, sources, needed):
     tokens = _tokens(normalized, c=True)
     nodes = _nodes(tokens)
@@ -220,20 +276,22 @@ def _field_map(normalized, sources, needed):
                         if member['kind'] != child['kind'] or member['tag'] is not None or not member['anonymous']:
                             continue
                         fields = _fields(source['tokens'], member)
-                        if all(fields.get(key) == value for key, value in child_fields.items()):
+                        macro_witnesses = _matched_member_fields(fields, child_fields, sources)
+                        if macro_witnesses is not None:
                             _check_packed_macro(candidate['spelling'], sources)
                             _check_packed_macro(member['spelling'], sources)
-                            witnesses.append((source, candidate, member))
+                            witnesses.append((source, candidate, member, macro_witnesses))
             if len(witnesses) != 1:
                 raise ProjectionError(f'{name}: expected one original anonymous-member witness, got {len(witnesses)}')
-            source, candidate, member = witnesses[0]
+            source, candidate, member, macro_witnesses = witnesses[0]
             found[name] = dict(parent_tag=parent['tag'], child_tag=child['tag'],
                                members=sorted(child_fields), source=source['path'],
                                source_sha256=source['sha256'],
                                source_parent_alias=candidate['alias'],
                                source_member_span=[source['tokens'][member['start']][1],
                                                    source['tokens'][member['close']][2]],
-                               normalized_declaration=' '.join(declaration) + ';')
+                               normalized_declaration=' '.join(declaration) + ';',
+                               simple_type_macro_witnesses=macro_witnesses)
     missing = needed - found.keys()
     if missing:
         raise ProjectionError('Missing normalized generated declarations: ' + ', '.join(sorted(missing)))

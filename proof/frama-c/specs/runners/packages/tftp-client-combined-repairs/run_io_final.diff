@@ -1,0 +1,41 @@
+--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/runners/packages/tftp-client-io/run_imported_final.py
++++ run_io_final.py
+@@ -1,7 +1,7 @@
+ import pathlib,json,sys,os,argparse,subprocess,shlex,signal,time,hashlib
+ sys.dont_write_bytecode=True
+ p=argparse.ArgumentParser();p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--assets',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--phase',required=True,choices=['final-eva','final-wp']);p.add_argument('--eva',type=pathlib.Path);p.add_argument('--imports',type=pathlib.Path,required=True);z=p.parse_args();R=pathlib.Path.cwd();A=z.assets.resolve();B=z.run.resolve();I=z.imports.resolve();O=z.out.resolve();O.mkdir();sys.path.insert(0,str(R/'proof/frama-c/codebase'));import verify_response_body as v
+-J=lambda p:json.loads(p.read_text());M=J(A/'source-lineage.json');cons=J(I/'consumption.json');assert J(I/'status.json')['inputs_unchanged'] and cons['source_body_tokens_unchanged'];assert all(x['normalized_interface_equal'] for x in cons['matched']);assert v.digest(I/'contracts.acsl')==cons['contracts_sha256'];assert all(v.digest(pathlib.Path(k))==h for k,h in cons['view_inputs'].items());env=dict(os.environ);env['PATH']=str(R.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];env['PYTHONDONTWRITEBYTECODE']='1';env['ASAN_OPTIONS']='detect_leaks=0:abort_on_error=1';env['UBSAN_OPTIONS']='halt_on_error=1:print_stacktrace=1'
++J=lambda p:json.loads(p.read_text());M=J(A/'source-lineage.json');M['targets']=['tftpClientReadFile'];cons=J(I/'consumption.json');assert J(I/'status.json')['inputs_unchanged'] and cons['source_body_tokens_unchanged'];assert all(x['normalized_interface_equal'] for x in cons['matched']);assert v.digest(I/'contracts.acsl')==cons['contracts_sha256'];assert all(v.digest(pathlib.Path(k))==h for k,h in cons['view_inputs'].items());env=dict(os.environ);env['PATH']=str(R.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];env['PYTHONDONTWRITEBYTECODE']='1';env['ASAN_OPTIONS']='detect_leaks=0:abort_on_error=1';env['UBSAN_OPTIONS']='halt_on_error=1:print_stacktrace=1'
+ for x in M['files'].values():assert v.digest(pathlib.Path(x['path']))==x['sha256']
+ prof=B/'tftp__tftp_client.c';base=shlex.split((prof/'tftpClientWriteFile/command.txt').read_text());base=base[:base.index('-then')];strategies=[str((R/x).resolve())for x in base if x.endswith('.c')and'strategies.c'in x];base=[x for x in base if not x.endswith('.c')];ci=next(i for i,x in enumerate(base)if x.startswith('-cpp-extra-args='));cpp=base[ci].split('=',1)[1];native=shlex.split((prof/'native-command.txt').read_text());gcc=native[:native.index('-fsyntax-only')]
+ def front(view):
+@@ -24,6 +24,9 @@
+  after={k:v.digest(pathlib.Path(k))for k in finputs};assert finputs==after;v.write_json(d/'actual-inputs-after.json',after);rec={'name':name,'argv':cmd,'exit':code,'timeout':timed,'seconds':time.time()-start};records.append(rec);v.write_json(d/'status.json',rec);v.write_json(O/'commands.json',records);print(name,code,flush=True);return code
+ F=['proofWriteNull', 'proofWriteZero', 'proofWriteClosed', 'proofWriteCopy', 'proofWriteFull', 'proofReadRejected', 'proofReadZero', 'proofReadCopy', 'proofReadAlias', 'proofReadEof', 'proofEventsNull', 'proofReceiveNull'];scopes={'proofWriteNull': ['tftpClientWriteFile'], 'proofWriteZero': ['tftpClientWriteFile'], 'proofWriteClosed': ['tftpClientWriteFile'], 'proofWriteCopy': ['tftpClientWriteFile'], 'proofWriteFull': ['tftpClientWriteFile'], 'proofReadRejected': ['tftpClientReadFile'], 'proofReadZero': ['tftpClientReadFile'], 'proofReadCopy': ['tftpClientReadFile'], 'proofReadAlias': ['tftpClientReadFile'], 'proofReadEof': ['tftpClientReadFile'], 'proofEventsNull': ['tftpClientProcessEvents'], 'proofReceiveNull': ['socketReceiveFrom']}
+ 
++# Integration subset: changed target only; existing contexts and clauses unchanged.
++F=[f for f in F if f.startswith('proofRead')];scopes={f:['tftpClientReadFile'] for f in F}
++
+ def wp(name,f,view='candidate',fixture=None,load=None,prop=None,bhv=None):
+  c=front(view)+units(view)+strategies+([str(A/fixture)]if fixture else[])if load is None else['frama-c','-wp-why3-config',str(B/'why3.conf'),'-load',str(load)]
+  execute(name,c+['-then','-wp','-wp-model','Typed','-wp-rte','-wp-fct',f,'-rte-initialized',f,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-session',str(O/(name+'-session')),'-wp-out',str(O/(name+'-goals')),'-wp-report-json',str(O/(name+'.json'))]+(['-wp-prop',prop]if prop else[])+(['-wp-bhv',bhv]if bhv else[])+['-then','-report','-report-csv',str(O/(name+'.csv'))])
+@@ -33,17 +36,11 @@
+    name=f+'-eva';sel=','.join([f,*scopes[f]]);execute(name,front('candidate')+units('candidate')+strategies+[str(A/'callers.c'),'-main',f,'-no-lib-entry','-then','-rte','-rte-select',sel,'-rte-initialized',sel,'-warn-invalid-pointer','-then','-no-rte','-deps','-show-indirect-deps','-from-verify-assigns','-eva','-eva-precision','4','-eva-no-remove-redundant-alarms','-then','-report','-report-csv',str(O/(name+'.csv')),'-save',str(O/(name+'.sav'))])
+  elif z.phase.endswith('wp'):
+   assert z.eva
+-  # Eleven helper interfaces/bodies are unchanged. Preserve their initial
+-  # diagnostics as unresolved dependencies; no final helper certificate transfer.
+-  wp('false-targets',','.join(M['targets']),'false',prop='false_post')
+-  wp('missing','badWriteCount,badReadCount,badWriteState,badReadState,admittedWriteCopy,admittedReadCopy,admittedWriteSocket,admittedReadSocket',fixture='negative.c')
+-  wp('false-alias-error','falseReadCountBound,falseWriteError',fixture='negative.c')
+-  if z.phase=='assess-wp':
+-   for f in F:wp(f+'-modular',f,fixture='callers.c')
++  wp('false-target',','.join(M['targets']),'false',prop='false_post')
+   for f in M['targets']:wp(f+'-independent',f)
+   for f in F:
+    en=f+'-eva';state=z.eva.resolve()/(en+'.sav');rec=J(z.eva.resolve()/en/'status.json')
+-   if state.exists()and rec['exit']==0 and not rec['timeout']:wp(f+'-combined',','.join([f,*(scopes[f] if f in ['proofWriteFull','proofReadCopy'] else [])]),load=state)
++   if state.exists()and rec['exit']==0 and not rec['timeout']:wp(f+'-combined',','.join([f,*scopes[f]]),load=state)
+    else:v.write_json(O/(f+'-combined-skipped.json'),{'eva_status':rec,'qualification':'No successful saved context; nonpositive.'})
+ 
+ finally:

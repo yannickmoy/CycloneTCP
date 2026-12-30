@@ -1,0 +1,23 @@
+--- validate_integration_v2.py
++++ validate_integration_v3.py
+@@ -87,6 +87,20 @@
+   a,b=function_span(text,'tftpClientReadFile');pieces.append(''.join(text.splitlines(True)[a-1:b]))
+  assert ic.c_tokens(pieces[0])==ic.c_tokens(pieces[1])
+ summary['native']['read']={name:{'log':str(N/(name+'-run')/'command.log'),'sha256':H(N/(name+'-run')/'command.log'),'output':(N/(name+'-run')/'command.log').read_text()}for name in ['repaired-witness','repaired-alias','repaired-matrix']}
++for name,expected in [('repaired-witness','error=0 count=8 pos=8'),('repaired-alias','alias_capacity_checks=36'),('repaired-matrix','checks=1050917 write_cases=131359 read_cases=131359 alias_cases=33 error_cases=5 sparse_cases=10 helper_cases=4')]:
++ assert (N/(name+'-run/command.log')).read_text().strip()==expected
++# Match both changed executable definitions to the pinned combined source in
++# every full/extracted original/candidate/false profile view actually imported.
++combined=A/'combined-retry-01/forward/tftp/tftp_client.c';text=combined.read_text();identities=[]
++for slug in ['open','io']:
++ for view in ['original','candidate','false']:
++  for suffix in ['.c','-unit.c']:
++   f=A/'combined-retry-01'/(slug+'-assets')/view/('tftp/tftp_client'+suffix);t=f.read_text()
++   for function in ['tftpClientOpenFile','tftpClientReadFile']:
++    a,b=function_span(text,function);c,d=function_span(t,function)
++    assert ic.c_tokens(''.join(text.splitlines(True)[a-1:b]))==ic.c_tokens(''.join(t.splitlines(True)[c-1:d]))
++    identities.append({'function':function,'view':str(f),'sha256':H(f),'combined_sha256':H(combined),'body_tokens_equal':True})
++summary['combined_body_identities']=identities
+ # Existing successful nm/ldd processes are checked without rerunning them.
+ for directory,names,required in [
+  (T,['original','combined-retry'],['tftpClientOpenFile','socketSendTo','udpSendDatagram','netBufferAlloc','memPoolAlloc','tftpClientProcessEvents','tftpClientRetransmitPacket']),

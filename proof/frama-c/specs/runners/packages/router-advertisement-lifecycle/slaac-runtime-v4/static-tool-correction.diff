@@ -1,0 +1,31 @@
+--- runtime-v3
++++ runtime-v4
+@@ -54,15 +54,26 @@
+    non_elf_inputs.append(str(candidate))  # Captured ELF relocatable linker input, not a loaded runtime object.
+  else:non_elf_inputs.append(str(candidate))
+ 
++def has_dynamic_segment(path):
++ with path.open('rb') as stream:
++  h=stream.read(64);assert h[:4]==b'\x7fELF' and h[4] in (1,2) and h[5] in (1,2),path
++  endian='little' if h[5]==1 else 'big'
++  if h[4]==2:offset=int.from_bytes(h[32:40],endian);stride=int.from_bytes(h[54:56],endian);count=int.from_bytes(h[56:58],endian)
++  else:offset=int.from_bytes(h[28:32],endian);stride=int.from_bytes(h[42:44],endian);count=int.from_bytes(h[44:46],endian)
++  assert stride>=4 and 0<count<65535 and offset+stride*count<=path.stat().st_size,path
++  types=[]
++  for i in range(count):stream.seek(offset+i*stride);types.append(int.from_bytes(stream.read(4),endian))
++  return 2 in types
+ elf_dependencies=set();elf_discovery=[]
+ for executable in elf_inputs:
+  result=subprocess.run(['ldd',str(executable)],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,env=env)
+- assert result.returncode==0,(executable,result.stdout)
++ static_no_loader=(result.returncode==1 and result.stdout.strip()=='not a dynamic executable' and not has_dynamic_segment(executable))
++ assert result.returncode==0 or static_no_loader,(executable,result.stdout)
+  assert 'not found' not in result.stdout,(executable,result.stdout)
+  found=[]
+  for name in re.findall(r'(?:=>[ \t]+|^[ \t]*)(/[^ \t\n]+)',result.stdout,re.M):
+   dependency=pathlib.Path(name).resolve();assert dependency.is_file();elf_dependencies.add(dependency);found.append(str(dependency))
+- elf_discovery.append({'argv':['ldd',str(executable)],'exit':result.returncode,'stdout':result.stdout,'resolved_files':found})
++ elf_discovery.append({'argv':['ldd',str(executable)],'exit':result.returncode,'stdout':result.stdout,'resolved_files':found,'static_no_dynamic_segment':static_no_loader})
+ def capture():
+  extra={p for root in shares+native_headers for p in root.rglob('*') if p.is_file()};extra.update(p for p in w.rglob('*') if p.is_file() and '__pycache__' not in p.parts);extra.update(configs)
+  for runtime_root in complete_runtime_roots:extra.update(p for p in runtime_root.rglob('*') if p.is_file())

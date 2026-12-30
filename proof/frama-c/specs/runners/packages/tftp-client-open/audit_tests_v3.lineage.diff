@@ -1,0 +1,11 @@
+--- audit_tests_v2.py
++++ audit_tests_v3.py
+@@ -22,7 +22,7 @@
+  assert J(phase/'status.json')['inputs_unchanged'] and J(sdk/'status.json')['inputs_unchanged'] and J(sdk/'status.json')['child_exit']==0
+  assert J(runtime/'status.json')['exit']==0 and J(runtime/'freeze.json')['unchanged']
+  captured={}
+- for folder,stems in [(phase,['inputs','models']),(sdk,['inputs','sdk','installed']),(runtime,['inputs'])]:
++ for folder,stems in [(phase,['inputs'] if name=='fix-native-01' else ['inputs','models']),(sdk,['inputs','sdk','installed']),(runtime,['inputs'])]:
+   for stem in stems:
+    x=J(folder/(stem+'-before.json'));assert x==J(folder/(stem+'-after.json')) and all(H(k)==h for k,h in x.items())
+    captured[str(folder)+'/'+stem]={'files':len(x),'before_sha256':H(folder/(stem+'-before.json')),'after_sha256':H(folder/(stem+'-after.json'))}

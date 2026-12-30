@@ -1,0 +1,35 @@
+function tftpClientProcessDataPacket:
+  contract:
+ requires state_read: length >= sizeof(TftpDataPacket) ==> \valid_read(&context->state) && \initialized(&context->state);
+ requires tid_read: length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK ==> \valid_read(&context->serverTid) && \initialized(&context->serverTid);
+ requires block_read: (length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_RRQ || (length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid)) ==> \valid_read(&context->block) && \valid_read(&dataPacket->block) && \initialized(&context->block) && \initialized(&dataPacket->block);
+ requires accepted_writes: (length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_RRQ || (length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid)) && (uint16_t)HTONS(dataPacket->block) == context->block ==> \valid(&context->state) && \valid(&context->inDataLen) && \valid(&context->inDataPos);
+ requires rrq_tid_write: length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_RRQ && (uint16_t)HTONS(dataPacket->block) == context->block ==> \valid(&context->serverTid);
+ requires retransmission_reads: length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && !((uint16_t)HTONS(dataPacket->block) == context->block) ==> \valid_read(&context->socket) && \valid_read(&context->outPacketLen) && \initialized(&context->socket) && \initialized(&context->outPacketLen);
+ terminates !(length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && !((uint16_t)HTONS(dataPacket->block) == context->block)) || context->socket == \null;
+ exits !\old(!(length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && !((uint16_t)HTONS(dataPacket->block) == context->block)) || context->socket == \null);
+ behavior ignored:
+  assumes !((length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_RRQ || (length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid)) && (uint16_t)HTONS(dataPacket->block) == context->block) && !(length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && !((uint16_t)HTONS(dataPacket->block) == context->block));
+  assigns \nothing;
+ behavior rrq:
+  assumes length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_RRQ && (uint16_t)HTONS(dataPacket->block) == context->block;
+  assigns context->state,context->inDataLen,context->inDataPos \from length,indirect:length,indirect:context,indirect:context->state,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block;
+  assigns context->serverTid \from srcPort,indirect:context,indirect:context->state,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block,indirect:length;
+  ensures state: context->state == TFTP_CLIENT_STATE_DATA;
+  ensures length: context->inDataLen == length-sizeof(TftpDataPacket) && context->inDataPos == 0;
+  ensures tid: context->serverTid == srcPort;
+  ensures initialized_output: \initialized(&context->state) && \initialized(&context->inDataLen) && \initialized(&context->inDataPos) && \initialized(&context->serverTid);
+ behavior ack:
+  assumes length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && (uint16_t)HTONS(dataPacket->block) == context->block;
+  assigns context->state,context->inDataLen,context->inDataPos \from length,indirect:length,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block;
+  ensures state: context->state == TFTP_CLIENT_STATE_DATA;
+  ensures length: context->inDataLen == length-sizeof(TftpDataPacket) && context->inDataPos == 0;
+  ensures tid: context->serverTid == \old(context->serverTid);
+  ensures initialized_output: \initialized(&context->state) && \initialized(&context->inDataLen) && \initialized(&context->inDataPos);
+ behavior retry_null:
+  assumes length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && !((uint16_t)HTONS(dataPacket->block) == context->block) && context->socket == \null;
+  assigns \nothing;
+ behavior retry_active:
+  assumes length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && !((uint16_t)HTONS(dataPacket->block) == context->block) && context->socket != \null;
+ complete behaviors;
+ disjoint behaviors;

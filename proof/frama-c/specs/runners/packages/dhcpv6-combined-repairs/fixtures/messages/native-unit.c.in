@@ -1,0 +1,1818 @@
+#define TRACE_LEVEL DHCPV6_TRACE_LEVEL
+
+//Dependencies
+#include "core/net.h"
+#include "ipv6/ipv6.h"
+#include "ipv6/ipv6_misc.h"
+#include "ipv6/ndp.h"
+#include "dhcpv6/dhcpv6_client.h"
+#include "dhcpv6/dhcpv6_client_fsm.h"
+#include "dhcpv6/dhcpv6_client_misc.h"
+#include "dhcpv6/dhcpv6_common.h"
+#include "dhcpv6/dhcpv6_debug.h"
+#include "dns/dns_common.h"
+#include "date_time.h"
+#include "debug.h"
+
+
+#include "core/nic.h"
+#include "ipv6/ipv6_misc.h"
+#include "ipv6/ipv6_multicast.h"
+#if (DHCPV6_CLIENT_ADDR_LIST_SIZE != 2 || IPV6_ADDR_LIST_SIZE != 3)
+#error measured two entry profile required
+#endif
+
+void proofObserveAdvertise(Dhcpv6ClientContext *, const Dhcpv6Message *, size_t);
+void proofObserveReply(Dhcpv6ClientContext *, const Dhcpv6Message *, size_t);
+
+#include "private-contracts.h"
+volatile systime_t systemTicks = 0;
+const Ipv6Addr IPV6_UNSPECIFIED_ADDR =
+   IPV6_ADDR(0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000);
+const Ipv6Addr IPV6_SOLICITED_NODE_ADDR_PREFIX =
+   IPV6_ADDR(0xFF02, 0x0000, 0x0000, 0x0000, 0x0000, 0x0001, 0xFF00, 0x0000);
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientProcessMessage(NetInterface *interface,
+   const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
+   const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
+   void *param)
+{
+   size_t length;
+   Dhcpv6ClientContext *context;
+   Dhcpv6Message *message;
+
+   //Point to the DHCPv6 client context
+   context = (Dhcpv6ClientContext *) param;
+
+   //Retrieve the length of the DHCPv6 message
+   length = netBufferGetLength(buffer) - offset;
+
+   //Make sure the DHCPv6 message is valid
+   if(length < sizeof(Dhcpv6Message))
+   {
+      return;
+   }
+
+   //Point to the beginning of the DHCPv6 message
+   message = netBufferAt(buffer, offset, length);
+   //Malformed DHCPv6 message?
+   if(message == NULL)
+   {
+      return;
+   }
+
+   //Debug message
+   TRACE_DEBUG("\r\n%s: DHCPv6 message received (%" PRIuSIZE " bytes)...\r\n",
+      formatSystemTime(osGetSystemTime(), NULL), length);
+
+   //Dump the contents of the message for debugging purpose
+   dhcpv6DumpMessage(message, length);
+
+   //Check message type
+   switch(message->msgType)
+   {
+   case DHCPV6_MSG_TYPE_ADVERTISE:
+      //Parse Advertise message
+      dhcpv6ClientParseAdvertise(context, message, length);
+      break;
+
+   case DHCPV6_MSG_TYPE_REPLY:
+      //Parse Reply message
+      dhcpv6ClientParseReply(context, message, length);
+      break;
+
+   default:
+      //Silently drop incoming message
+      break;
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientParseAdvertise(Dhcpv6ClientContext *context,
+   const Dhcpv6Message *message, size_t length)
+{
+   proofObserveAdvertise(context, message, length);
+   size_t i;
+   int_t serverPreference;
+   NetInterface *interface;
+   Dhcpv6StatusCode status;
+   Dhcpv6Option *option;
+   Dhcpv6Option *serverIdOption;
+   Dhcpv6IaNaOption *iaNaOption;
+
+   //Point to the underlying network interface
+   interface = context->interface;
+
+   //Make sure that the Advertise message is received in response to
+   //a Solicit message
+   if(context->state != DHCPV6_STATE_SOLICIT)
+   {
+      return;
+   }
+
+   //Discard any received packet that does not match the transaction ID
+   if(LOAD24BE(message->transactionId) != context->transactionId)
+   {
+      return;
+   }
+
+   //Get the length of the Options field
+   length -= sizeof(Dhcpv6Message);
+
+   //Search for the Client Identifier option
+   option = dhcpv6GetOption(message->options, length, DHCPV6_OPT_CLIENT_ID);
+
+   //Discard any received packet that does not include a Client Identifier option
+   if(option == NULL)
+   {
+      return;
+   }
+
+   //Check the length of the option
+   if(ntohs(option->length) != context->clientIdLen)
+   {
+      return;
+   }
+
+   //Check whether the Client Identifier matches our identifier
+   if(osMemcmp(option->value, context->clientId, context->clientIdLen) != 0)
+   {
+      return;
+   }
+
+   //Search for the Server Identifier option
+   serverIdOption = dhcpv6GetOption(message->options, length,
+      DHCPV6_OPT_SERVER_ID);
+
+   //Discard any received packet that does not include a Server Identifier
+   //option
+   if(serverIdOption == NULL)
+   {
+      return;
+   }
+
+   //Check the length of the server DUID
+   if(ntohs(serverIdOption->length) == 0)
+   {
+      return;
+   }
+
+   if(ntohs(serverIdOption->length) > DHCPV6_MAX_DUID_SIZE)
+   {
+      return;
+   }
+
+   //Get the status code returned by the server
+   status = dhcpv6GetStatusCode(message->options, length);
+
+   //If the message contains a Status Code option indicating a failure,
+   //then the Advertise message is discarded by the client
+   if(status != DHCPV6_STATUS_SUCCESS)
+   {
+      return;
+   }
+
+   //Any registered callback?
+   if(context->parseOptionsCallback != NULL)
+   {
+      //Invoke user callback function
+      context->parseOptionsCallback(context, message,
+         sizeof(Dhcpv6Message) + length);
+   }
+
+   //Search for the Preference option
+   option = dhcpv6GetOption(message->options, length, DHCPV6_OPT_PREFERENCE);
+
+   //Option found?
+   if(option != NULL && ntohs(option->length) == sizeof(Dhcpv6PreferenceOption))
+   {
+      //Server server preference value
+      serverPreference = option->value[0];
+   }
+   else
+   {
+      //Any Advertise that does not include a Preference option is considered
+      //to have a preference value of 0
+      serverPreference = 0;
+   }
+
+   //Select the Advertise message that offers the highest server preference
+   //value
+   if(serverPreference > context->serverPreference)
+   {
+      //Save the length of the DUID
+      context->serverIdLen = ntohs(serverIdOption->length);
+      //Record the server DUID
+      osMemcpy(context->serverId, serverIdOption->value, context->serverIdLen);
+      //Flush the list of IPv6 addresses from the client's IA
+      dhcpv6ClientFlushAddrList(context);
+   }
+
+   //Point to the first option
+   i = 0;
+
+   //Loop through DHCPv6 options
+   while(i < length)
+   {
+      //Search for an IA_NA option
+      option = dhcpv6GetOption(message->options + i, length - i,
+         DHCPV6_OPT_IA_NA);
+
+      //Unable to find the specified option?
+      if(option == NULL)
+      {
+         break;
+      }
+
+      //Make sure the IA_NA option is valid
+      if(ntohs(option->length) >= sizeof(Dhcpv6IaNaOption))
+      {
+         //Get the parameters associated with the IA_NA
+         iaNaOption = (Dhcpv6IaNaOption *) option->value;
+
+         //Check the IA identifier
+         if(ntohl(iaNaOption->iaId) == interface->id)
+         {
+            //The client examines the status code in each IA individually
+            status = dhcpv6GetStatusCode(iaNaOption->options,
+               ntohs(option->length) - sizeof(Dhcpv6IaNaOption));
+
+            //The client must ignore any Advertise message that includes a
+            //Status Code option containing the value NoAddrsAvail
+            if(status == DHCPV6_STATUS_NO_ADDRS_AVAILABLE)
+            {
+               return;
+            }
+         }
+
+         //Check the server preference value
+         if(serverPreference > context->serverPreference)
+         {
+            //Parse the contents of the IA_NA option
+            dhcpv6ClientParseIaNaOption(context, option);
+         }
+      }
+
+      //Jump to the next option
+      i = (const uint8_t *) option - message->options +
+         sizeof(Dhcpv6Option) + ntohs(option->length);
+   }
+
+   //Record the highest server preference value
+   if(serverPreference > context->serverPreference)
+   {
+      context->serverPreference = serverPreference;
+   }
+
+   //If the client receives an Advertise message that includes a Preference
+   //option with a preference value of 255, the client immediately completes
+   //the message exchange
+   if(serverPreference == DHCPV6_MAX_SERVER_PREFERENCE)
+   {
+      //Continue configuration procedure
+      dhcpv6ClientChangeState(context, DHCPV6_STATE_REQUEST, 0);
+   }
+   //The message exchange is not terminated before the first RT has elapsed
+   else if(context->retransmitCount > 1)
+   {
+      //Continue configuration procedure
+      dhcpv6ClientChangeState(context, DHCPV6_STATE_REQUEST, 0);
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
+   const Dhcpv6Message *message, size_t length)
+{
+   proofObserveReply(context, message, length);
+   error_t error;
+   size_t i;
+   uint_t k;
+   uint_t n;
+   bool_t iaNaOptionFound;
+   systime_t minPreferredLifetime;
+   NetInterface *interface;
+   Dhcpv6StatusCode status;
+   Dhcpv6Option *option;
+   Dhcpv6Option *serverIdOption;
+   Dhcpv6ClientAddrEntry *entry;
+
+   //Point to the underlying network interface
+   interface = context->interface;
+
+   //Discard any received packet that does not match the transaction ID
+   if(LOAD24BE(message->transactionId) != context->transactionId)
+   {
+      return;
+   }
+
+   //Get the length of the Options field
+   length -= sizeof(Dhcpv6Message);
+
+   //Search for the Client Identifier option
+   option = dhcpv6GetOption(message->options, length, DHCPV6_OPT_CLIENT_ID);
+
+   //Discard any received packet that does not include a Client Identifier option
+   if(option == NULL)
+   {
+      return;
+   }
+
+   //Check the length of the option
+   if(ntohs(option->length) != context->clientIdLen)
+   {
+      return;
+   }
+
+   //Check whether the Client Identifier matches our identifier
+   if(osMemcmp(option->value, context->clientId, context->clientIdLen) != 0)
+   {
+      return;
+   }
+
+   //Search for the Server Identifier option
+   serverIdOption = dhcpv6GetOption(message->options, length,
+      DHCPV6_OPT_SERVER_ID);
+
+   //Discard any received packet that does not include a Server Identifier
+   //option
+   if(serverIdOption == NULL)
+   {
+      return;
+   }
+
+   //Check the length of the server DUID
+   if(ntohs(serverIdOption->length) == 0)
+   {
+      return;
+   }
+
+   if(ntohs(serverIdOption->length) > DHCPV6_MAX_DUID_SIZE)
+   {
+      return;
+   }
+
+   //Get the status code returned by the server
+   status = dhcpv6GetStatusCode(message->options, length);
+
+   //Check current state
+   if(context->state == DHCPV6_STATE_SOLICIT)
+   {
+      //A Reply message is not acceptable when rapid commit is disallowed
+      if(!context->rapidCommit)
+      {
+         return;
+      }
+
+      //Search for the Rapid Commit option
+      option = dhcpv6GetOption(message->options, length,
+         DHCPV6_OPT_RAPID_COMMIT);
+
+      //The client discards any message that does not include a Rapid Commit
+      //option
+      if(option == NULL || ntohs(option->length) != 0)
+      {
+         return;
+      }
+   }
+   else if(context->state == DHCPV6_STATE_REQUEST)
+   {
+      //The client must discard the Reply message if the contents of the
+      //Server Identifier option do not match the server's DUID
+      if(!dhcpv6ClientCheckServerId(context, serverIdOption))
+      {
+         return;
+      }
+   }
+   else if(context->state == DHCPV6_STATE_CONFIRM)
+   {
+      //When the client receives a NotOnLink status from the server in response
+      //to a Confirm message, the client performs DHCP server solicitation
+      if(status == DHCPV6_STATUS_NOT_ON_LINK)
+      {
+         //Restart the DHCP server discovery process
+         dhcpv6ClientChangeState(context, DHCPV6_STATE_INIT, 0);
+
+         //Exit immediately
+         return;
+      }
+   }
+   else if(context->state == DHCPV6_STATE_RENEW)
+   {
+      //The client must discard the Reply message if the contents of the
+      //Server Identifier option do not match the server's DUID
+      if(!dhcpv6ClientCheckServerId(context, serverIdOption))
+      {
+         return;
+      }
+   }
+   else if(context->state == DHCPV6_STATE_REBIND)
+   {
+      //Do not check the server's DUID when the Reply message is received
+      //in response to a Rebind message
+   }
+   else if(context->state == DHCPV6_STATE_RELEASE)
+   {
+      //The client must discard the Reply message if the contents of the
+      //Server Identifier option do not match the server's DUID
+      if(!dhcpv6ClientCheckServerId(context, serverIdOption))
+      {
+         return;
+      }
+
+      //When the client receives a valid Reply message in response to a
+      //Release message, the client considers the Release event completed,
+      //regardless of the Status Code option(s) returned by the server
+      context->running = FALSE;
+
+      //Reinitialize state machine
+      dhcpv6ClientChangeState(context, DHCPV6_STATE_INIT, 0);
+
+      //Exit immediately
+      return;
+   }
+   else if(context->state == DHCPV6_STATE_DECLINE)
+   {
+      //The client must discard the Reply message if the contents of the
+      //Server Identifier option do not match the server's DUID
+      if(!dhcpv6ClientCheckServerId(context, serverIdOption))
+      {
+         return;
+      }
+
+      //When the client receives a valid Reply message in response to a
+      //Decline message, the client considers the Decline event completed,
+      //regardless of the Status Code option returned by the server
+      dhcpv6ClientChangeState(context, DHCPV6_STATE_INIT, 0);
+
+      //Exit immediately
+      return;
+   }
+   else
+   {
+      //Silently discard the Reply message
+      return;
+   }
+
+   //Check status code
+   if(status == DHCPV6_STATUS_USE_MULTICAST)
+   {
+      //When the client receives a Reply message with a Status Code option
+      //with the value UseMulticast, the client records the receipt of the
+      //message and sends subsequent messages to the server through the
+      //interface on which the message was received using multicast
+      return;
+   }
+   else if(status == DHCPV6_STATUS_UNSPEC_FAILURE)
+   {
+      //If the client receives a Reply message with a Status Code containing
+      //UnspecFail, the server is indicating that it was unable to process
+      //the message due to an unspecified failure condition
+      return;
+   }
+
+   //Any registered callback?
+   if(context->parseOptionsCallback != NULL)
+   {
+      //Invoke user callback function
+      context->parseOptionsCallback(context, message,
+         sizeof(Dhcpv6Message) + length);
+   }
+
+   //Automatic DNS server configuration?
+   if(!context->manualDnsConfig)
+   {
+      Ipv6Addr dnsServer;
+
+      //Search for the DNS Recursive Name Server option
+      option = dhcpv6GetOption(message->options, length,
+         DHCPV6_OPT_DNS_SERVERS);
+
+      //Option found?
+      if(option != NULL && ntohs(option->length) >= sizeof(Dhcpv6DnsServersOption))
+      {
+         //Retrieve the number of addresses
+         n = ntohs(option->length) / sizeof(Ipv6Addr);
+
+         //Loop through the list of DNS servers
+         for(i = 0; i < n && i < IPV6_DNS_SERVER_LIST_SIZE; i++)
+         {
+            //Record DNS server address
+            osMemcpy(&dnsServer, option->value + i * sizeof(Ipv6Addr),
+               sizeof(Ipv6Addr));
+            interface->ipv6Context.dnsServerList[i] = dnsServer;
+         }
+      }
+   }
+
+   //Reply message received in response to a Confirm message?
+   if(context->state == DHCPV6_STATE_CONFIRM)
+   {
+      //If the client receives any Reply messages that indicate success
+      //(explicit or implicit), the client can use the addresses in the IA
+      dhcpv6ClientChangeState(context, DHCPV6_STATE_BOUND, 0);
+
+      //Exit immediately
+      return;
+   }
+
+   //This flag will be set if a valid IA_NA option is found
+   iaNaOptionFound = FALSE;
+   //Point to the first option
+   i = 0;
+
+   //Loop through DHCPv6 options
+   while(i < length)
+   {
+      //Search for an IA_NA option
+      option = dhcpv6GetOption(message->options + i, length - i,
+         DHCPV6_OPT_IA_NA);
+
+      //Unable to find the specified option?
+      if(option == NULL)
+      {
+         break;
+      }
+
+      //Parse the contents of the IA_NA option
+      error = dhcpv6ClientParseIaNaOption(context, option);
+
+      //Check error code
+      if(error == NO_ERROR)
+      {
+         //A valid IA_NA option has been found
+         iaNaOptionFound = TRUE;
+      }
+      else if(error == ERROR_NOT_ON_LINK)
+      {
+         //When the client receives a NotOnLink status from the server in
+         //response to a Request, the client can either re-issue the Request
+         //without specifying any addresses or restart the DHCP server
+         //discovery process
+         dhcpv6ClientChangeState(context, DHCPV6_STATE_INIT, 0);
+
+         //Exit immediately
+         return;
+      }
+      else if(error == ERROR_NO_BINDING)
+      {
+         //When the client receives a Reply message in response to a Renew or
+         //Rebind message, the client sends a Request message if any of the IAs
+         //in the Reply message contains the NoBinding status code
+         dhcpv6ClientChangeState(context, DHCPV6_STATE_REQUEST, 0);
+
+         //Exit immediately
+         return;
+      }
+      else
+      {
+         //If an invalid option is received, the client discards the option
+         //and process the rest of the message
+      }
+
+      //Jump to the next option
+      i = (const uint8_t *) option - message->options +
+         sizeof(Dhcpv6Option) + ntohs(option->length);
+   }
+
+   //No usable addresses in any of the IAs?
+   if(!iaNaOptionFound)
+   {
+      //Check whether the client receives a Reply message in response to a
+      //Renew or Rebind message
+      if(context->state == DHCPV6_STATE_RENEW ||
+         context->state == DHCPV6_STATE_REBIND)
+      {
+         //The client sends a Renew/Rebind if the IA is not in the Reply message
+      }
+      else
+      {
+         //If the client finds no usable addresses in any of the IAs, it may try
+         //another server (perhaps restarting the DHCP server discovery process)
+         dhcpv6ClientChangeState(context, DHCPV6_STATE_INIT, 0);
+      }
+
+      //Exit immediately
+      return;
+   }
+
+   //Total number of valid IPv6 in the IA
+   n = 0;
+   //Number of new IPv6 addresses in the IA
+   k = 0;
+   //Minimum preferred lifetime observed in the IA
+   minPreferredLifetime = DHCPV6_INFINITE_TIME;
+
+   //Loop through the IPv6 addresses recorded by the DHCPv6 client
+   for(i = 0; i < DHCPV6_CLIENT_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &context->ia.addrList[i];
+
+      //Valid IPv6 address?
+      if(entry->validLifetime > 0)
+      {
+         //Total number of valid IPv6 in the IA
+         n++;
+
+         //Save the minimum preferred lifetime that has been observed so far
+         if(entry->preferredLifetime < minPreferredLifetime)
+         {
+            minPreferredLifetime = entry->preferredLifetime;
+         }
+
+         //Update lifetimes of the current IPv6 address
+         ipv6AddAddr(interface, &entry->addr, entry->validLifetime,
+            entry->preferredLifetime);
+
+         //New IPv6 address added?
+         if(ipv6GetAddrState(interface, &entry->addr) == IPV6_ADDR_STATE_TENTATIVE)
+         {
+            k++;
+         }
+      }
+   }
+
+   //Make sure that the IA contains at least one IPv6 address
+   if(n > 0)
+   {
+      //Save the length of the DUID
+      context->serverIdLen = ntohs(serverIdOption->length);
+      //Record the server DUID
+      osMemcpy(context->serverId, serverIdOption->value, context->serverIdLen);
+      //Save the time a which the lease was obtained
+      context->leaseStartTime = osGetSystemTime();
+
+      //Check the value of T1
+      if(context->ia.t1 == 0)
+      {
+         //If T1 is set to 0 by the server, the client may send a Renew
+         //message at the client's discretion
+         if(minPreferredLifetime == DHCPV6_INFINITE_TIME)
+         {
+            context->ia.t1 = DHCPV6_INFINITE_TIME;
+         }
+         else
+         {
+            context->ia.t1 = minPreferredLifetime / 2;
+         }
+      }
+
+      //Check the value of T2
+      if(context->ia.t2 == 0)
+      {
+         //If T2 is set to 0 by the server, the client may send a Rebind
+         //message at the client's discretion
+         if(context->ia.t1 == DHCPV6_INFINITE_TIME)
+         {
+            context->ia.t2 = DHCPV6_INFINITE_TIME;
+         }
+         else
+         {
+            context->ia.t2 = context->ia.t1 + context->ia.t1 / 2;
+         }
+      }
+
+      //Any addresses added in the IA?
+      if(k > 0)
+      {
+         //Perform Duplicate Address Detection for the new IPv6 addresses
+         dhcpv6ClientChangeState(context, DHCPV6_STATE_DAD, 0);
+      }
+      else
+      {
+         //Switch to the BOUND state
+         dhcpv6ClientChangeState(context, DHCPV6_STATE_BOUND, 0);
+      }
+   }
+   else
+   {
+      //If the client finds no usable addresses in any of the IAs, it may try
+      //another server (perhaps restarting the DHCP server discovery process)
+      dhcpv6ClientChangeState(context, DHCPV6_STATE_INIT, 0);
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+bool_t dhcpv6ClientCheckServerId(Dhcpv6ClientContext *context,
+   Dhcpv6Option *serverIdOption)
+{
+   bool_t valid = FALSE;
+
+   //Check the length of the Server Identifier option
+   if(ntohs(serverIdOption->length) == context->serverIdLen)
+   {
+      //Check whether the Server Identifier option matches the server's DUID
+      if(osMemcmp(serverIdOption->value, context->serverId,
+         context->serverIdLen) == 0)
+      {
+         valid = TRUE;
+      }
+   }
+
+   //Return TRUE if the option matches the server's DUID
+   return valid;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientChangeState(Dhcpv6ClientContext *context,
+   Dhcpv6State newState, systime_t delay)
+{
+   systime_t time;
+
+   //Get current time
+   time = osGetSystemTime();
+
+#if (DHCPV6_TRACE_LEVEL >= TRACE_LEVEL_INFO)
+   //Sanity check
+   if(newState <= DHCPV6_STATE_DECLINE)
+   {
+      //DHCPv6 FSM states
+      static const char_t *const stateLabel[] =
+      {
+         "INIT",
+         "SOLICIT",
+         "REQUEST",
+         "INIT-CONFIRM",
+         "CONFIRM",
+         "DAD",
+         "BOUND",
+         "RENEW",
+         "REBIND",
+         "RELEASE",
+         "DECLINE"
+      };
+
+      //Debug message
+      TRACE_INFO("%s: DHCPv6 client %s state\r\n",
+         formatSystemTime(time, NULL), stateLabel[newState]);
+   }
+#endif
+
+   //Set time stamp
+   context->timestamp = time;
+   //Set initial delay
+   context->timeout = delay;
+   //Reset retransmission counter
+   context->retransmitCount = 0;
+   //Switch to the new state
+   context->state = newState;
+
+   //Any registered callback?
+   if(context->stateChangeEvent != NULL)
+   {
+      //Release exclusive access
+      netUnlock(context->netContext);
+      //Invoke user callback function
+      context->stateChangeEvent(context, context->interface, newState);
+      //Get exclusive access
+      netLock(context->netContext);
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6ClientParseIaNaOption(Dhcpv6ClientContext *context,
+   const Dhcpv6Option *option)
+{
+   error_t error;
+   uint_t n;
+   size_t i;
+   size_t length;
+   NetInterface *interface;
+   Dhcpv6StatusCode status;
+   Dhcpv6IaNaOption *iaNaOption;
+
+   //Point to the underlying network interface
+   interface = context->interface;
+
+   //Number of addresses found in the IA_NA option
+   n = 0;
+
+   //Make sure the IA_NA option is valid
+   if(ntohs(option->length) < sizeof(Dhcpv6IaNaOption))
+   {
+      return ERROR_INVALID_LENGTH;
+   }
+
+   //Get the parameters associated with the IA_NA
+   iaNaOption = (Dhcpv6IaNaOption *) option->value;
+   //Compute the length of IA_NA Options field
+   length = ntohs(option->length) - sizeof(Dhcpv6IaNaOption);
+
+   //Check the IA identifier
+   if(ntohl(iaNaOption->iaId) != interface->id)
+   {
+      return ERROR_WRONG_IDENTIFIER;
+   }
+
+   //If a client receives an IA_NA with T1 greater than T2, and both T1 and T2
+   //are greater than 0, the client discards the IA_NA option and processes the
+   //remainder of the message as though the server had not included the invalid
+   //IA_NA option
+   if(ntohl(iaNaOption->t1) > ntohl(iaNaOption->t2) && ntohl(iaNaOption->t2) > 0)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //The client examines the status code in each IA individually
+   status = dhcpv6GetStatusCode(iaNaOption->options, length);
+
+   //Check error code
+   if(status == DHCPV6_STATUS_NO_ADDRS_AVAILABLE)
+   {
+      //The client has received no usable address in the IA
+      return ERROR_NO_ADDRESS;
+   }
+   else if(status == DHCPV6_STATUS_NO_BINDING)
+   {
+      //Client record (binding) unavailable
+      return ERROR_NO_BINDING;
+   }
+   else if(status == DHCPV6_STATUS_NOT_ON_LINK)
+   {
+      //The prefix for the address is not appropriate for the link to which the
+      //client is attached
+      return ERROR_NOT_ON_LINK;
+   }
+   else if(status != DHCPV6_STATUS_SUCCESS)
+   {
+      //Failure, reason unspecified
+      return ERROR_FAILURE;
+   }
+
+   //Record T1 and T2 times
+   context->ia.t1 = ntohl(iaNaOption->t1);
+   context->ia.t2 = ntohl(iaNaOption->t2);
+
+   //Point to the first option
+   i = 0;
+
+   //Loop through IA_NA options
+   while(i < length)
+   {
+      //Search for an IA Address option
+      option = dhcpv6GetOption(iaNaOption->options + i, length - i,
+         DHCPV6_OPT_IA_ADDR);
+
+      //Unable to find the specified option?
+      if(option == NULL)
+      {
+         break;
+      }
+
+      //Parse the contents of the IA Address option
+      error = dhcpv6ClientParseIaAddrOption(context, option);
+
+      //Check status code
+      if(!error)
+      {
+         //Increment the number of addresses found in the IA_NA option
+         n++;
+      }
+
+      //Jump to the next option
+      i += sizeof(Dhcpv6Option) + ntohs(option->length);
+   }
+
+   //No usable addresses in the IA_NA option?
+   if(n == 0)
+   {
+      return ERROR_NO_ADDRESS;
+   }
+
+   //Successful processing
+   return NO_ERROR;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t dhcpv6ClientParseIaAddrOption(Dhcpv6ClientContext *context,
+   const Dhcpv6Option *option)
+{
+   size_t length;
+   uint32_t validLifetime;
+   uint32_t preferredLifetime;
+   Dhcpv6StatusCode status;
+   Dhcpv6IaAddrOption *iaAddrOption;
+
+   //Make sure the IA Address option is valid
+   if(ntohs(option->length) < sizeof(Dhcpv6IaAddrOption))
+   {
+      return ERROR_INVALID_LENGTH;
+   }
+
+   //Point to the contents of the IA Address option
+   iaAddrOption = (Dhcpv6IaAddrOption *) option->value;
+   //Compute the length of IA Address Options field
+   length = ntohs(option->length) - sizeof(Dhcpv6IaAddrOption);
+
+   //Convert lifetimes to host byte order
+   validLifetime = ntohl(iaAddrOption->validLifetime);
+   preferredLifetime = ntohl(iaAddrOption->preferredLifetime);
+
+   //A client discards any addresses for which the preferred lifetime is
+   //greater than the valid lifetime
+   if(preferredLifetime > validLifetime)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //The client examines the status code in each IA Address
+   status = dhcpv6GetStatusCode(iaAddrOption->options, length);
+
+   //Any error to report?
+   if(status != DHCPV6_STATUS_SUCCESS)
+   {
+      return ERROR_FAILURE;
+   }
+
+   //Check the value of the Valid Lifetime
+   if(iaAddrOption->validLifetime > 0)
+   {
+      //Add any new addresses in the IA option to the IA as recorded by the
+      //client
+      dhcpv6ClientAddAddr(context, &iaAddrOption->address,
+         validLifetime, preferredLifetime);
+   }
+   else
+   {
+      //Discard any addresses from the IA, as recorded by the client, that
+      //have a valid lifetime of 0 in the IA Address option
+      dhcpv6ClientRemoveAddr(context, &iaAddrOption->address);
+   }
+
+   //Successful processing
+   return NO_ERROR;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientAddAddr(Dhcpv6ClientContext *context, const Ipv6Addr *addr,
+   uint32_t validLifetime, uint32_t preferredLifetime)
+{
+   uint_t i;
+   Dhcpv6ClientAddrEntry *entry;
+   Dhcpv6ClientAddrEntry *firstFreeEntry;
+
+   //Keep track of the first free entry
+   firstFreeEntry = NULL;
+
+   //Loop through the IPv6 addresses recorded by the DHCPv6 client
+   for(i = 0; i < DHCPV6_CLIENT_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &context->ia.addrList[i];
+
+      //Valid IPv6 address?
+      if(entry->validLifetime > 0)
+      {
+         //Check whether the current entry matches the specified address
+         if(ipv6CompAddr(&entry->addr, addr))
+         {
+            break;
+         }
+      }
+      else
+      {
+         //Keep track of the first free entry
+         if(firstFreeEntry == NULL)
+         {
+            firstFreeEntry = entry;
+         }
+      }
+   }
+
+   //No matching entry found?
+   if(i >= DHCPV6_CLIENT_ADDR_LIST_SIZE)
+   {
+      entry = firstFreeEntry;
+   }
+
+   //Update the entry if necessary
+   if(entry != NULL)
+   {
+      //Save IPv6 address
+      entry->addr = *addr;
+
+      //Save lifetimes
+      entry->validLifetime = validLifetime;
+      entry->preferredLifetime = preferredLifetime;
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientRemoveAddr(Dhcpv6ClientContext *context, const Ipv6Addr *addr)
+{
+   uint_t i;
+   Dhcpv6ClientAddrEntry *entry;
+
+   //Loop through the IPv6 addresses recorded by the DHCPv6 client
+   for(i = 0; i < DHCPV6_CLIENT_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &context->ia.addrList[i];
+
+      //Valid IPv6 address?
+      if(entry->validLifetime > 0)
+      {
+         //Check whether the current entry matches the specified address
+         if(ipv6CompAddr(&entry->addr, addr))
+         {
+            //The IPv6 address is no more valid and should be removed from the
+            //list of IPv6 addresses assigned to the interface
+            ipv6RemoveAddr(context->interface, addr);
+
+            //Remove the IPv6 address from the IA
+            entry->validLifetime = 0;
+         }
+      }
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void dhcpv6ClientFlushAddrList(Dhcpv6ClientContext *context)
+{
+   uint_t i;
+   Dhcpv6ClientAddrEntry *entry;
+
+   //Loop through the IPv6 addresses recorded by the DHCPv6 client
+   for(i = 0; i < DHCPV6_CLIENT_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &context->ia.addrList[i];
+
+      //Valid IPv6 address?
+      if(entry->validLifetime > 0)
+      {
+         //The IPv6 address is no more valid and should be removed from the
+         //list of IPv6 addresses assigned to the interface
+         ipv6RemoveAddr(context->interface, &entry->addr);
+
+         //Remove the IPv6 address from the IA
+         entry->validLifetime = 0;
+      }
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+Dhcpv6Option *dhcpv6GetOption(const uint8_t *options,
+   size_t optionsLength, uint16_t optionCode)
+{
+   size_t i;
+   Dhcpv6Option *option;
+
+   //Parse DHCPv6 options
+   for(i = 0; i < optionsLength; )
+   {
+      //Point to the current option
+      option = (Dhcpv6Option *) (options + i);
+
+      //Make sure the option is valid
+      if((optionsLength - i) < sizeof(Dhcpv6Option))
+      {
+         break;
+      }
+
+      //Check the length of the option data
+      if(ntohs(option->length) > (optionsLength - i - sizeof(Dhcpv6Option)))
+      {
+         break;
+      }
+
+      //Option code matches the specified one?
+      if(ntohs(option->code) == optionCode)
+      {
+         return option;
+      }
+
+      //Jump to the next option
+      i += sizeof(Dhcpv6Option) + ntohs(option->length);
+   }
+
+   //The specified option code was not found
+   return NULL;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+Dhcpv6StatusCode dhcpv6GetStatusCode(const uint8_t *options, size_t length)
+{
+   uint16_t statusCode;
+   Dhcpv6Option *option;
+   Dhcpv6StatusCodeOption *statusCodeOption;
+
+   //Search for the Status Code option
+   option = dhcpv6GetOption(options, length, DHCPV6_OPT_STATUS_CODE);
+
+   //Option found?
+   if(option != NULL && ntohs(option->length) >= sizeof(Dhcpv6StatusCodeOption))
+   {
+      //The option contains a status code and a status message
+      statusCodeOption = (Dhcpv6StatusCodeOption *) option->value;
+
+      //Convert the status code from network byte order
+      statusCode = ntohs(statusCodeOption->statusCode);
+   }
+   else
+   {
+      //If the Status Code option does not appear in a message in which the option
+      //could appear, the status of the message is assumed to be Success
+      statusCode = DHCPV6_STATUS_SUCCESS;
+   }
+
+   //Return status code
+   return (Dhcpv6StatusCode) statusCode;
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+void ipv6AddAddr(NetInterface *interface, const Ipv6Addr *addr,
+   uint32_t validLifetime, uint32_t preferredLifetime)
+{
+   uint_t i;
+   Ipv6AddrEntry *entry;
+
+   //Check the valid lifetime
+   if(validLifetime != NDP_INFINITE_LIFETIME)
+   {
+      //The length of time in seconds that the address is valid
+      if(validLifetime < (MAX_DELAY / 1000))
+      {
+         validLifetime *= 1000;
+      }
+      else
+      {
+         validLifetime = MAX_DELAY;
+      }
+   }
+   else
+   {
+      //A value of all one bits (0xffffffff) represents infinity
+      validLifetime = INFINITE_DELAY;
+   }
+
+   //Check the preferred lifetime
+   if(preferredLifetime != NDP_INFINITE_LIFETIME)
+   {
+      //The length of time in seconds that the address remains preferred
+      if(preferredLifetime < (MAX_DELAY / 1000))
+      {
+         preferredLifetime *= 1000;
+      }
+      else
+      {
+         preferredLifetime = MAX_DELAY;
+      }
+   }
+   else
+   {
+      //A value of all one bits (0xffffffff) represents infinity
+      preferredLifetime = INFINITE_DELAY;
+   }
+
+   //Loop through the list of IPv6 addresses assigned to the interface
+   for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &interface->ipv6Context.addrList[i];
+
+      //Check the state of the IPv6 address
+      if(entry->state == IPV6_ADDR_STATE_PREFERRED ||
+         entry->state == IPV6_ADDR_STATE_DEPRECATED)
+      {
+         //Check whether the current entry matches the specified address
+         if(ipv6CompAddr(&entry->addr, addr))
+         {
+            //The IPv6 address should be preserved if it has been manually assigned
+            if(!entry->permanent)
+            {
+               //Update the lifetimes of the entry
+               entry->validLifetime = validLifetime;
+               entry->preferredLifetime = preferredLifetime;
+
+               //Save current time
+               entry->timestamp = osGetSystemTime();
+               //Update the state of the IPv6 address
+               ipv6ChangeAddrState(entry, IPV6_ADDR_STATE_PREFERRED);
+            }
+
+            //Exit immediately
+            return;
+         }
+      }
+   }
+
+   //If no matching entry was found, then try to create a new entry
+   for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &interface->ipv6Context.addrList[i];
+
+      //Check the state of the IPv6 address
+      if(entry->state == IPV6_ADDR_STATE_INVALID)
+      {
+         //The IPv6 address should be preserved if it has been manually assigned
+         if(!entry->permanent)
+         {
+#if (NDP_SUPPORT == ENABLED)
+            //Check whether Duplicate Address Detection should be performed
+            if(interface->ndpContext.dupAddrDetectTransmits > 0)
+            {
+               //Use the IPv6 address as a tentative address
+               ipv6SetAddr(interface, i, addr, IPV6_ADDR_STATE_TENTATIVE,
+                  validLifetime, preferredLifetime, FALSE);
+            }
+            else
+#endif
+            {
+               //The use of the IPv6 address is now unrestricted
+               ipv6SetAddr(interface, i, addr, IPV6_ADDR_STATE_PREFERRED,
+                  validLifetime, preferredLifetime, FALSE);
+            }
+
+            //Exit immediately
+            return;
+         }
+      }
+   }
+}
+/*@
+   requires \valid_read(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+*/
+Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr)
+{
+   uint_t i;
+   Ipv6AddrEntry *entry;
+
+   //Loop through the list of IPv6 addresses assigned to the interface
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, entry;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
+   for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &interface->ipv6Context.addrList[i];
+
+      //Valid IPv6 address?
+      if(entry->state != IPV6_ADDR_STATE_INVALID)
+      {
+         //Check whether the current entry matches the specified address
+         if(ipv6CompAddr(&entry->addr, addr))
+         {
+            //Return the state of the IPv6 address
+            return entry->state;
+         }
+      }
+   }
+
+   //The specified IPv6 address is not valid
+   return IPV6_ADDR_STATE_INVALID;
+}
+/*@
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+*/
+void ipv6RemoveAddr(NetInterface *interface, const Ipv6Addr *addr)
+{
+   uint_t i;
+   Ipv6AddrEntry *entry;
+
+   //Loop through the list of IPv6 addresses assigned to the interface
+   /*@
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   */
+   for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
+   {
+      //Point to the current entry
+      entry = &interface->ipv6Context.addrList[i];
+
+      //Valid IPv6 address?
+      if(entry->validLifetime)
+      {
+         //Check whether the current entry matches the specified address
+         if(ipv6CompAddr(&entry->addr, addr))
+         {
+            //The IPv6 address should be preserved if it has been manually assigned
+            if(!entry->permanent)
+            {
+               //Remove the IPv6 address from the list
+               ipv6SetAddr(interface, i, &IPV6_UNSPECIFIED_ADDR,
+                  IPV6_ADDR_STATE_INVALID, 0, 0, FALSE);
+            }
+         }
+      }
+   }
+}
+/*@
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+*/
+error_t ipv6SetAddr(NetInterface *interface, uint_t index,
+   const Ipv6Addr *addr, Ipv6AddrState state, systime_t validLifetime,
+   systime_t preferredLifetime, bool_t permanent)
+{
+   error_t error;
+   NetInterface *physicalInterface;
+   Ipv6AddrEntry *entry;
+   Ipv6Addr solicitedNodeAddr;
+
+   //Check parameters
+   if(interface == NULL || addr == NULL)
+   {
+      return ERROR_INVALID_PARAMETER;
+   }
+
+   //Make sure that the index is valid
+   if(index >= IPV6_ADDR_LIST_SIZE)
+   {
+      return ERROR_OUT_OF_RANGE;
+   }
+
+   //The IPv6 address must be a valid unicast address
+   if(ipv6IsMulticastAddr(addr))
+   {
+      return ERROR_INVALID_ADDRESS;
+   }
+
+   //Initialize status code
+   error = NO_ERROR;
+
+   //Point to the physical interface
+   physicalInterface = nicGetPhysicalInterface(interface);
+
+   //Point to the corresponding entry
+   entry = &interface->ipv6Context.addrList[index];
+
+   //Check whether an IPv6 address is already assigned
+   if(!ipv6CompAddr(&entry->addr, &IPV6_UNSPECIFIED_ADDR))
+   {
+      //Check the state of the IPv6 address
+      if(entry->state != IPV6_ADDR_STATE_INVALID)
+      {
+         //Ethernet interface?
+         if(physicalInterface->nicDriver != NULL &&
+            physicalInterface->nicDriver->type == NIC_TYPE_ETHERNET)
+         {
+            //Form the Solicited-Node address
+            ipv6ComputeSolicitedNodeAddr(&entry->addr, &solicitedNodeAddr);
+            //Leave the Solicited-Node multicast group
+            ipv6LeaveMulticastGroup(interface, &solicitedNodeAddr);
+         }
+      }
+   }
+
+   //The current IPv6 address is no more valid
+   ipv6ChangeAddrState(entry, IPV6_ADDR_STATE_INVALID);
+   entry->validLifetime = 0;
+   entry->preferredLifetime = 0;
+   entry->permanent = FALSE;
+
+   //Assign the new IPv6 address
+   entry->addr = *addr;
+
+   //Check whether the new IPv6 address is valid
+   if(!ipv6CompAddr(addr, &IPV6_UNSPECIFIED_ADDR))
+   {
+      //Check the state of the IPv6 address
+      if(state != IPV6_ADDR_STATE_INVALID)
+      {
+         //Ethernet interface?
+         if(physicalInterface->nicDriver != NULL &&
+            physicalInterface->nicDriver->type == NIC_TYPE_ETHERNET)
+         {
+            //Form the Solicited-Node address for the link-local address
+            ipv6ComputeSolicitedNodeAddr(addr, &solicitedNodeAddr);
+            //Join the Solicited-Node multicast group for each assigned address
+            error = ipv6JoinMulticastGroup(interface, &solicitedNodeAddr);
+         }
+         //6LoWPAN interface?
+         else if(interface->nicDriver != NULL &&
+            interface->nicDriver->type == NIC_TYPE_6LOWPAN)
+         {
+            //There is no need to join the solicited-node multicast address,
+            //since nobody multicasts Neighbor Solicitations in this type of
+            //network (refer to RFC 6775 section 5.2)
+         }
+      }
+
+      //Check status code
+      if(!error)
+      {
+         //Set the state of the IPv6 address
+         ipv6ChangeAddrState(entry, state);
+
+         //Clear duplicate flag
+         entry->duplicate = FALSE;
+
+         //Save preferred and valid lifetimes
+         entry->preferredLifetime = preferredLifetime;
+         entry->validLifetime = validLifetime;
+
+         //Set time stamp
+         entry->timestamp = osGetSystemTime();
+
+         //Initialize DAD related variables
+         entry->dadTimeout = 0;
+         entry->dadRetransmitCount = 0;
+      }
+
+      //This flag tells whether the IPv6 address should be permanently assigned
+      entry->permanent = permanent;
+   }
+
+#if (MDNS_RESPONDER_SUPPORT == ENABLED)
+   //Restart mDNS probing process
+   mdnsResponderStartProbing(interface->mdnsResponderContext);
+#endif
+
+   //Return status code
+   return error;
+}
+/*@
+   requires \valid_read(entry);
+   requires \initialized(&entry->state);
+   requires newState != entry->state ==> \valid(&entry->state);
+   terminates \true;
+   exits \false;
+   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
+   ensures entry->state == newState;
+   ensures \initialized(&entry->state);
+*/
+void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
+{
+   //Any state change?
+   if(newState != entry->state)
+   {
+#if defined(IPV6_CHANGE_ADDR_STATE_HOOK)
+      IPV6_CHANGE_ADDR_STATE_HOOK(entry, newState);
+#endif
+
+      //Switch to the new state
+      entry->state = newState;
+   }
+}
+/*@
+   requires \initialized(IPV6_SOLICITED_NODE_ADDR_PREFIX.b + (0 .. 15));
+   requires \separated(solicitedNodeAddr + (..), &IPV6_SOLICITED_NODE_ADDR_PREFIX);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \valid(solicitedNodeAddr);
+   terminates \true;
+   exits \false;
+   assigns solicitedNodeAddr->b[0 .. 15];
+   ensures \result == NO_ERROR ==> \initialized(solicitedNodeAddr->b + (0 .. 15));
+*/
+error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
+   Ipv6Addr *solicitedNodeAddr)
+{
+   error_t error;
+
+   //Ensure the specified address is a valid unicast or anycast address
+   if(!ipv6IsMulticastAddr(ipAddr))
+   {
+      //Copy the 104-bit prefix
+      ipv6CopyAddr(solicitedNodeAddr, &IPV6_SOLICITED_NODE_ADDR_PREFIX);
+
+      //Take the low-order 24 bits of the address (unicast or anycast) and
+      //append those bits to the prefix
+      solicitedNodeAddr->b[13] = ipAddr->b[13];
+      solicitedNodeAddr->b[14] = ipAddr->b[14];
+      solicitedNodeAddr->b[15] = ipAddr->b[15];
+
+      //Successful processing
+      error = NO_ERROR;
+   }
+   else
+   {
+      //Report an error
+      error = ERROR_INVALID_ADDRESS;
+   }
+
+   //Return status code
+   return error;
+}
+/*@
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+   terminates \true;
+   exits \false;
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   assigns \result \from interface, interface->netContext,
+      interface->netContext->numInterfaces, interface->netContext->interfaces,
+      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].parent,
+      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].nicDriver;
+   ensures interface->netContext->numInterfaces == 0 ==> \result == interface;
+   ensures interface->netContext->numInterfaces > 0 ==>
+      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
+         \result == interface->netContext->interfaces + k);
+#else
+   assigns \result \from interface;
+   ensures \result == interface;
+#endif
+   ensures \valid(\result);
+   ensures \initialized(\result);
+*/
+NetInterface *nicGetPhysicalInterface(NetInterface *interface)
+{
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || \
+   ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   uint_t i;
+   NetContext *context;
+
+   //Point to the TCP/IP stack context
+   context = interface->netContext;
+   //@ assert \valid_read(context);
+   //@ assert \initialized(&context->numInterfaces);
+   //@ assert \initialized(&context->interfaces);
+
+   //A virtual interface can inherit from multiple parent interfaces
+   /*@
+      loop invariant 0 <= i <= context->numInterfaces;
+      loop invariant context->numInterfaces == 0 ==>
+         interface == \at(interface, Pre);
+      loop invariant nicParentReachable(\at(interface, Pre), interface);
+      loop invariant context->numInterfaces == 0 ||
+         (\exists integer k; 0 <= k < context->numInterfaces &&
+            interface == context->interfaces + k);
+      loop invariant \valid(interface);
+      loop invariant \initialized(interface);
+      loop invariant context->numInterfaces == 0 ||
+         (interface->parent == \null || \object_pointer(interface->parent));
+      loop invariant context->numInterfaces == 0 ||
+         (interface->nicDriver == \null || \object_pointer(interface->nicDriver));
+      loop assigns i, interface;
+      loop variant context->numInterfaces - i;
+   */
+   for(i = 0; i < context->numInterfaces; i++)
+   {
+      //Physical interface?
+      if(interface->nicDriver != NULL || interface->parent == NULL)
+      {
+         break;
+      }
+
+      //@ assert nicParentReachable(\at(interface, Pre), interface->parent);
+
+      //Point to the interface on top of which the virtual interface runs
+      interface = interface->parent;
+   }
+#endif
+
+   //Return a pointer to the physical interface
+   return interface;
+}
+/*@
+   requires \valid_read(context);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
+void netLock(NetContext *context)
+{
+   //Get exclusive access
+   osAcquireMutex(&context->mutex);
+}
+/*@
+   requires \valid_read(context);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+*/
+void netUnlock(NetContext *context)
+{
+   //Release exclusive access
+   osReleaseMutex(&context->mutex);
+}
+/*@
+   requires \valid_read(&buffer->chunkCount);
+   requires \initialized(&buffer->chunkCount);
+   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
+   requires \forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length);
+   terminates \true;
+   exits \false;
+   assigns \result \from buffer->chunkCount,buffer->chunk[0 .. buffer->chunkCount-1].length,
+      indirect:buffer,indirect:buffer->chunkCount;
+   ensures \result == netBufferLengthSum(&buffer->chunk[0],buffer->chunkCount);
+   ensures 0 <= \result <= 65535 * (integer)buffer->chunkCount;
+*/
+size_t netBufferGetLength(const NetBuffer *buffer)
+{
+   uint_t i;
+
+   //Total length
+   size_t length = 0;
+
+   //Loop through data chunks
+   /*@
+      loop invariant bounds: 0 <= i <= buffer->chunkCount;
+      loop invariant exact_sum: length == netBufferLengthSum(&buffer->chunk[0],i);
+      loop invariant sum_bound: 0 <= length <= 65535 * (integer)i;
+      loop invariant initialized: \initialized(&i) && \initialized(&length);
+      loop assigns i, length;
+      loop variant buffer->chunkCount - i;
+   */
+   for(i = 0; i < buffer->chunkCount; i++)
+   {
+      length += buffer->chunk[i].length;
+   }
+
+   //Return total length
+   return length;
+}
+/*@
+   requires \valid_read(&buffer->chunkCount);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
+   requires offset <= SIZE_MAX-length;
+   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
+   terminates \true;
+   exits \false;
+   assigns \result \from buffer->chunkCount,
+      buffer->chunk[0 .. buffer->chunkCount - 1].length,
+      buffer->chunk[0 .. buffer->chunkCount - 1].address,
+      offset, length, indirect:buffer;
+   ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
+   ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
+    (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
+   ensures netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount) ==>
+    (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
+   ensures \result == \null ||
+      netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, \result, length);
+   ensures empty: buffer->chunkCount==0 ==> \result==\null;
+   ensures first_chunk: buffer->chunkCount>0 && \old(offset)<buffer->chunk[0].length ==>
+      (uint8_t *)\result==(\old(offset)+length<=buffer->chunk[0].length ? (uint8_t *)buffer->chunk[0].address+\old(offset) : (uint8_t *)\null);
+*/
+void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
+{
+   uint_t i;
+   void *data;
+
+   //Initialize pointer
+   data = NULL;
+
+   //Loop through data chunks
+   /*@
+      loop invariant 0 <= i <= buffer->chunkCount;
+      loop invariant offset <= \at(offset,Pre);
+      loop invariant data == \null;
+      loop assigns i, offset, data;
+      loop variant buffer->chunkCount-i;
+   */
+   for(i = 0; i < buffer->chunkCount; i++)
+   {
+      //Does the data segment reside in the current chunk?
+      if(offset < buffer->chunk[i].length)
+      {
+         //Check whether the whole data segment fits the current chunk
+         if((offset + length) <= buffer->chunk[i].length)
+         {
+            data = (uint8_t *) buffer->chunk[i].address + offset;
+            /*@ assert returned_chunk_range:
+               netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, data, length);
+            */
+         }
+
+         //Exit immediately
+         break;
+      }
+
+      //Jump to the next chunk
+      offset -= buffer->chunk[i].length;
+   }
+
+   //Return a pointer to the data segment
+   return data;
+}
+/*@
+   terminates \true;
+   exits \false;
+   assigns \result \from value;
+   ensures \result == (uint16_t) SWAPINT16(value);
+*/
+uint16_t swapInt16(uint16_t value)
+{
+   return SWAPINT16(value);
+}
+/*@
+   terminates \true;
+   exits \false;
+   assigns \result \from value;
+   ensures \result == (uint32_t) SWAPINT32(value);
+*/
+uint32_t swapInt32(uint32_t value)
+{
+   return SWAPINT32(value);
+}
+
+systime_t osGetSystemTime(void)
+{
+   systime_t time;
+
+#if defined(__linux__) || defined(__FreeBSD__)
+   struct timeval tv;
+   //Get current time
+   gettimeofday(&tv, NULL);
+   //Convert resulting value to milliseconds
+   time = (tv.tv_sec * 1000) + (tv.tv_usec / 1000);
+#elif defined(_WIN32)
+   //Get current tick count
+   time = GetTickCount();
+#else
+   //Get current tick count
+   time = systemTicks;
+#endif
+
+   //Convert system ticks to milliseconds
+   return OS_SYSTICKS_TO_MS(time);
+}
+
+void osAcquireMutex(OsMutex *mutex)
+{
+   //Not implemented
+}
+
+void osReleaseMutex(OsMutex *mutex)
+{
+   //Not implemented
+}

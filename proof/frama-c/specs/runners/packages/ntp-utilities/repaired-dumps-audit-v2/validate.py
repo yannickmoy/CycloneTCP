@@ -1,0 +1,100 @@
+"""Read-only explicit-phase validator; stream large Eva output, preserve exact CSV and WP scope."""
+from pathlib import Path
+import argparse,collections,hashlib,importlib.util,json,re,sys
+from readers02 import h,rows,wp
+TARGETS=['ntpDumpExtensions','ntpDumpPacket']
+HELPERS=['osSuspendAllTasks','osResumeAllTasks','swapInt16','swapInt32','ntpGetParamName','debugDisplayArray','ntpDumpTimestamp','ntpDumpNtsAeadExtension','ntpDumpExtension','ipIsMulticastAddr','ipIsBroadcastAddr','ipCompAddr']
+NEGATIVE_TARGETS={'falseShortExtensions':'ntpDumpExtensions','falseFirstInvalid':'ntpDumpExtensions','falseShortPacket':'ntpDumpPacket','falseActivePacket':'ntpDumpPacket'}
+
+def stream_log(p):
+ result={'warnings':[],'errors':[],'target_end_blocks':[],'named_false_alarm_lines':[],'pointer_pruning':False,'requirement_cut_lines':[],'loop_cut_lines':[],'runtime_cut_lines':[]};active=None
+ with p.open() as f:
+  for line in f:
+   if active is None and not line.startswith('[') and not any(word in line for word in ('Warning','Degenerated','supported','Neither code nor','specification','Why3','anomaly:','User Error','Abort','got status','invalid pointer creation','precondition','requires','function contract','loop invariant','stopping propagation')):continue
+   if re.search(r'Warning|Degenerated|not supported|unsupported|Neither code nor|using specification',line,re.I):result['warnings'].append(line.rstrip('\n'))
+   if re.search(r'Why3 Error|anomaly:|\[kernel:.*error|User Error|Abort|Duplicate definition|\[wp\] Failure|Plug-in .*aborted',line,re.I):result['errors'].append(line.rstrip('\n'))
+   if "assertion 'negative_post' got status" in line:result['named_false_alarm_lines'].append(line.rstrip('\n'))
+   if 'invalid pointer creation.' in line:result['pointer_pruning']=True
+   if not re.match(r'^\s*Preconditions\s+\d+ valid',line) and re.search(r'(?:precondition|requires|function contract).*?(?:invalid|unknown)',line,re.I):result['requirement_cut_lines'].append(line.rstrip('\n'))
+   if re.search(r'loop invariant.*?(?:invalid|unknown)',line,re.I):result['loop_cut_lines'].append(line.rstrip('\n'))
+   if ("assertion 'negative_post' got status" not in line) and ('stopping propagation' in line or re.search(r"assertion 'rte,[^']*'.*?status (?:invalid|unknown)",line,re.I)):result['runtime_cut_lines'].append(line.rstrip('\n'))
+   match=re.match(r'\[eva:final-states\] Values at end of function (\w+):',line)
+   if match:
+    active={'function':match[1],'lines':[],'truncated':False} if match[1] in TARGETS+HELPERS else None
+    if active is not None:result['target_end_blocks'].append(active)
+   elif line.startswith('['):active=None
+   elif active is not None:
+    if sum(map(len,active['lines']))<32768:active['lines'].append(line.rstrip('\n'))
+    else:active['truncated']=True
+ return result
+
+def recognized_target_exit(blocks):
+ # Values in the target's own reported end-state are positive exit evidence for
+ # this void function. Merely returning from an entry or lacking an alarm is not.
+ pattern=r'(?:__retres|\\result|__fc_result).*?∈|NO EFFECTS|SURELY TERMINATING|(?m:^\s*(?:i|n|extension|value|poll|name|header)\s+∈\s+(?!⊥))'
+ return any('NON TERMINATING FUNCTION' not in (text:='\n'.join(b['lines'])) and re.search(pattern,text) for b in blocks)
+
+def read_properties(path,status):
+ successful=status['returncode']==0 and status['timeout'] is False
+ result={'raw_sha256':h(path),'bytes':path.stat().st_size,'diagnostic_only':not successful,'parse_error':None,'data':None}
+ try:result['data']=rows(path)
+ except (AssertionError,UnicodeError,ValueError) as error:
+  if successful:raise
+  result['parse_error']=repr(error)
+ return result
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--formal',type=Path,required=True);p.add_argument('--map',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--freeze',type=Path,action='append',default=[]);a=p.parse_args();assert not a.out.exists();mapping=json.loads(a.map.read_text());argv=mapping['inner_argv'];driver=Path(argv[2]);spec=importlib.util.spec_from_file_location('replay_bound',driver);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ def opt(name):return Path(argv[argv.index(name)+1])
+ ns=argparse.Namespace(consumption=opt('--consumption'),why3=opt('--why3'),out=opt('--out'),contexts=driver.parent/'contexts.c');assert ns.out==a.formal;expected=m.schedule(ns);stages=json.loads((a.formal/'schedule.json').read_text());expected_count=mapping.get('expected_stage_count',len(expected));assert type(expected_count)is int and expected_count==len(expected);assert stages==expected and len(stages)==expected_count and len({r['name']for r in stages})==expected_count;assert mapping.get('planned_schedule',stages)==stages
+ source=ns.contexts;lines=source.read_text().splitlines();negatives={}
+ consumption=json.loads(ns.consumption.read_text());target_source=Path(consumption['root'])/'ntp/ntp_debug.c';target_text=target_source.read_bytes().decode('latin1');same_tu=[]
+ for name in TARGETS:
+  definitions=list(re.finditer(r'^void\s+('+name+r')\s*\([^;{}]*\)\s*\{',target_text,re.M));assert len(definitions)==1
+  definition=definitions[0];same_tu.append({'function':name,'offset':definition.start(1),'line':target_text[:definition.start(1)].count('\n')+1,'signature':definition[0]})
+  body=target_text[definition.end():target_text.index('\n}',definition.end())]
+  locals_=['i','n','extension'] if name=='ntpDumpExtensions' else ['value','poll','name','header']
+  for local in locals_:assert re.search(r'\b'+local+r'\s*;',body),('Exit recognizer local absent',name,local)
+ for i,line in enumerate(lines,1):
+  if 'assert negative_post:' in line:
+   fn=re.search(r'^void (\w+)\(',line);assert fn;negatives[fn[1]]={'line':i,'text':line}
+ assert set(negatives)==set(NEGATIVE_TARGETS)
+ result={'same_tu_call_scan_supplement':{'source':str(target_source),'sha256':h(target_source),'matches':same_tu,'scope':'Two actual target definitions and their local exit recognizer names are source-bound. Actual call inventory is separately retained by canonical audit; no exhaustive caller proof claim.'},'driver':str(driver),'driver_sha256':h(driver),'stages':{},'overlaps':[],'capture_integrity':[],'scope':'Same final frozen input set; actual helper, finite contexts, constructed caller and independent targets remain separate. No whole-function sum or inherited closure.','reviewed':False,'accepted':False,'certified':False}
+ for directory in a.freeze:
+  b=json.loads((directory/'inputs-before.json').read_text());assert b==json.loads((directory/'inputs-after.json').read_text());f=json.loads((directory/'freeze.json').read_text());assert f.get('stable',f.get('unchanged')) is True;result['capture_integrity'].append({'path':str(directory),'inputs':len(b),'before_sha256':h(directory/'inputs-before.json'),'after_sha256':h(directory/'inputs-after.json'),'historical_stable':True,'current_rehash':'not inferred'})
+ for row in stages:
+  stage=a.formal/row['name'];assert json.loads((stage/'command.json').read_text())==row;status=json.loads((stage/'status.json').read_text());assert h(stage/'proof.log')==status['log_sha256'];assert status['report_exists']==(stage/'report.json').exists() and status['csv_exists']==(stage/'properties.csv').exists();item={'status':status,'kind':row['kind'],'argv':row['argv'],'log':stream_log(stage/'proof.log')}
+  if 'wp' in row['kind']:item['wp']=wp(stage,status,row['argv'])
+  if item.get('wp',{}).get('completed'):
+   assert (stage/'properties.csv').is_file(), 'Completed WP lacks scheduled property export: '+row['name']
+   item['wp_negative_controls']={}
+   for fn,decl in negatives.items():
+    selected=fn in row['argv'][row['argv'].index('-wp-fct')+1].split(',')
+    goals=[g for g in item['wp']['goals']if g['function']==fn and g['property']==fn+'_assert_negative_post'];assert len(goals)<=1
+    for g in goals:
+     path=Path(g['file']);path=path if path.is_absolute()else Path(row['cwd'])/path
+     assert path.resolve()==source.resolve()and g['line']==decl['line']
+    cuts=[g for g in item['wp']['goals']if g['function']==fn and not g['passed']and ('_call_'in g['goal']or '_assert_rte'in g['goal'])]
+    other=[g for g in item['wp']['goals']if g['function']==fn and not g['passed']and g not in goals and g not in cuts]
+    item['wp_negative_controls'][fn]={'source':str(source),'source_sha256':h(source),**decl,'selected_function':selected,'exact_named_goal':goals[0]if goals else None,'nonvalid_named_goal':bool(goals and not goals[0]['passed']),'unproved_call_or_rte_goals':cuts,'other_open_goals':other,'scope':'Nonproof of a deliberately false goal is sensitivity evidence, not a logical refutation or callee theorem. Missing reports/goals and call, termination or exit gaps remain distinct; actual Eva reachability is separately recorded.'}
+  csv=stage/'properties.csv'
+  if csv.exists():
+   export=read_properties(csv,status);item['property_export']={k:v for k,v in export.items() if k!='data'}
+   if export['data'] is None:
+    result['stages'][row['name']]=item
+    continue
+   data=export['data'];item['properties']=data;selected=set(TARGETS+HELPERS+m.ENTRIES);rel=[r for r in data['rows']if r[3]in selected];item['selected_status_counts']={f:dict(collections.Counter(r[5]for r in rel if r[3]==f))for f in sorted({r[3]for r in rel})};item['from_rows']=[r for r in rel if r[4]=='from clause'];item['nonpositive_rows']=[r for r in rel if r[5]not in ['Valid','Considered valid']];item['negative_controls']={}
+   for fn,decl in negatives.items():
+    matched=[r for r in rel if r[3]==fn and r[4]=='user assertion' and 'negative_post' in r[6] and r[2]==str(decl['line']) and (Path(r[0])/r[1]).resolve()==source.resolve()];assert len(matched)<=1
+    target=NEGATIVE_TARGETS[fn];blocks=[b for b in item['log']['target_end_blocks']if b['function']==target];texts=['\n'.join(b['lines'])for b in blocks];nonbottom=bool(recognized_target_exit(blocks));is_entry='-main' in row['argv'] and row['argv'][row['argv'].index('-main')+1]==fn;invalid=any('got status invalid' in x for x in item['log']['named_false_alarm_lines']);cut=item['log']['pointer_pruning']or bool(item['log']['requirement_cut_lines'])or bool(item['log']['runtime_cut_lines']);item['negative_controls'][fn]={'source':str(source),'source_sha256':h(source),**decl,'property_row':matched[0]if matched else None,'selected_entry':is_entry,'named_alarm_observed':invalid,'target_end_blocks':blocks,'recognized_nonbottom_exit':nonbottom,'earlier_or_parallel_requirement_or_runtime_cut':cut,'runtime_cut_lines':item['log']['runtime_cut_lines'],'unresolved_loop_hypothesis':bool(item['log']['loop_cut_lines']),'effective_invalid':bool(is_entry and status['returncode']==0 and status['timeout']is False and matched and matched[0][5]=='Invalid or unreachable' and invalid and nonbottom and not cut and not item['log']['loop_cut_lines']),'scope':'Conservative finite-control classification including raw invalid/Unknown RTE and stopping-propagation lines. A surviving target end-state after another branch was pruned is not promoted; raw property/alarm/native observations retained. No positive coverage follows from Dead/pruned paths.'}
+   item['requirement_controls']=[r for r in rel if r[3] in m.ENTRIES and ('precondition'in r[4]or r[4]=='user assertion')]
+   item['from_scope']={'finite_only':row['kind']=='finite-eva-from','completed_analysis':status['returncode']==0 and status['timeout'] is False,'source_bodies':True,'raw_rows_retained':True,'pruning_or_unknown_cuts':bool(item['log']['pointer_pruning'] or item['log']['requirement_cut_lines'] or item['log']['runtime_cut_lines'] or item['log']['loop_cut_lines']),'no_helper_closure':True}
+  result['stages'][row['name']]=item
+ for n,x in result['stages'].items():
+  if not x.get('wp',{}).get('completed'):continue
+  for k,y in result['stages'].items():
+   if k<=n or not y.get('wp',{}).get('completed'):continue
+   both=set(map(tuple,x['wp']['goal_keys']))&set(map(tuple,y['wp']['goal_keys']))
+   if both:result['overlaps'].append({'stages':[n,k],'keys':sorted(both),'aggregate_allowed':False})
+ a.out.mkdir(parents=True);(a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'stages':len(stages),'wp':{n:[x['wp'].get('passed'),x['wp'].get('total'),x['wp']['completed']]for n,x in result['stages'].items()if 'wp'in x},'overlap_pairs':len(result['overlaps'])}))
+if __name__=='__main__':main()

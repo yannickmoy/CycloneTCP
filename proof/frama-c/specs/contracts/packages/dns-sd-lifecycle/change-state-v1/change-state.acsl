@@ -1,0 +1,33 @@
+function dnsSdResponderChangeState:
+  contract:
+    requires service_context_readable: \valid_read(&service->context);
+    requires service_context_initialized: \initialized(&service->context);
+    requires event_readable: \valid_read(&service->context->stateChangeEvent);
+    requires event_initialized: \initialized(&service->context->stateChangeEvent);
+    requires entry_event_value: service->context->stateChangeEvent == \null ||
+      \valid_function(service->context->stateChangeEvent);
+    requires outputs_writable: \valid(&service->timestamp) &&
+      \valid(&service->timeout) && \valid(&service->retransmitCount) &&
+      \valid(&service->state);
+    requires clock_initialized: \initialized(&systemTicks);
+    terminates service->context->stateChangeEvent == \null &&
+      \separated(&service->context->stateChangeEvent, &service->timestamp,
+        &service->timeout, &service->retransmitCount, &service->state);
+    exits \true;
+    behavior no_callback:
+      assumes entry_null_event: service->context->stateChangeEvent == \null;
+      assumes preserved_event_storage:
+        \separated(&service->context->stateChangeEvent, &service->timestamp,
+          &service->timeout, &service->retransmitCount, &service->state);
+      assigns service->timestamp, service->timeout,
+        service->retransmitCount, service->state
+        \from indirect:service, indirect:service->context,
+          indirect:service->context->stateChangeEvent, systemTicks, delay, newState;
+      ensures timestamp_initialized: \initialized(&service->timestamp);
+      ensures timeout_initialized: \initialized(&service->timeout);
+      ensures count_initialized: \initialized(&service->retransmitCount);
+      ensures state_initialized: \initialized(&service->state);
+      ensures requested_delay: service->timeout == delay;
+      ensures reset_count: service->retransmitCount == 0;
+      ensures requested_state: service->state == newState;
+      exits \false;

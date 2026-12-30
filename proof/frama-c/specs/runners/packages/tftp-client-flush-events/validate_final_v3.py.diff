@@ -1,0 +1,16 @@
+--- predecessor/validate_final.py
++++ v3/validate_final_v3.py
+@@ -17,11 +17,11 @@
+    if stem=='sdk':assert len(x)==32376
+  inv=J(P/'invocation.json');D=pathlib.Path(inv['argv'][inv['argv'].index('--assets')+1]).resolve();M=J(D/'source-lineage.json');assert inv['catalog_sha256']==H(D/'catalog.json');wrapped=J(S/'child-argv.json');python_args=wrapped[1:];python_flags=[]
+  if python_args and python_args[0]=='-B':python_flags=['-B'];python_args=python_args[1:]
+- assert python_args==inv['argv'][1:];summary.setdefault('python_invocation_binding',{})[str(P)]={'actual_outer_argv':wrapped,'inner_sys_argv':inv['argv'],'interpreter_flags':python_flags,'qualification':'Python removes its -B switch from sys.argv; outer argv is preserved verbatim.'};cs=J(P/'commands.json');assert st['commands']==len(cs)and st['failed_commands']==[c['name']for c in cs if c['exit']!=0];mode=inv['phase'];assert label not in summary['phases'];assert mode==({'initial-native':'native','final-native':'native'}.get(label,label));F=['proofFlushNull','proofFlushComplete','proofFlushRejected','proofFlushDataNull','proofFlushAckNull','proofEventsNull','proofEventsInvalid','proofEventsFuture','proofEventsExpired','proofReceiveNull','proofWriterWait','proofReaderWait']
++ assert python_args==inv['argv'][1:];summary.setdefault('python_invocation_binding',{})[str(P)]={'actual_outer_argv':wrapped,'inner_sys_argv':inv['argv'],'interpreter_flags':python_flags,'qualification':'Python removes its -B switch from sys.argv; outer argv is preserved verbatim.'};cs=J(P/'commands.json');assert st['commands']==len(cs)and st['failed_commands']==[c['name']for c in cs if c['exit']!=0];mode=inv['phase'];assert label not in summary['phases'];assert mode==({'initial-native':'native','final-native':'native','refinement1-eva':'final-eva','refinement1-wp':'final-wp'}.get(label,label));F=['proofFlushNull','proofFlushComplete','proofFlushRejected','proofFlushDataNull','proofFlushAckNull','proofEventsNull','proofEventsInvalid','proofEventsFuture','proofEventsExpired','proofReceiveNull','proofWriterWait','proofReaderWait']
+  if mode.endswith('eva'):assert [c['name']for c in cs]==[f+'-eva'for f in F]
+  if mode.endswith('wp'):
+   helper_order=['locks','clock','events','endian','send-null','receive-null','udp','send-packets','retransmit','ip-compare'] if mode=='assess-wp' else []
+-  expected=['helper-'+x for x in helper_order]+['false-targets','missing','false-quiet']+([f+'-modular'for f in F]if mode=='assess-wp'else[f+'-modular'for f in F if f.startswith('proofFlush')])+['tftpClientFlushFile-independent','tftpClientProcessEvents-independent']
++  expected=['helper-'+x for x in helper_order]+['false-targets','missing','false-quiet']+([f+'-modular'for f in F]if mode=='assess-wp'else[f+'-modular'for f in F if f.startswith('proofFlush')]if label=='refinement1-wp'else[])+['tftpClientFlushFile-independent','tftpClientProcessEvents-independent']
+   actual=[c['name']for c in cs];assert actual[:len(expected)]==expected
+   for f in F:
+    if mode=='final-wp' and f not in ['proofFlushComplete','proofFlushRejected','proofFlushAckNull','proofEventsFuture']:

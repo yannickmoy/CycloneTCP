@@ -237,12 +237,23 @@ error_t tftpClientOpenFile(TftpClientContext *context,
                //Send WRQ packet
                if((mode & TFTP_FILE_MODE_NETASCII) != 0)
                {
-                  tftpClientSendWrqPacket(context, filename, "netascii");
+                  error = tftpClientSendWrqPacket(context, filename, "netascii");
                }
                else
                {
-                  tftpClientSendWrqPacket(context, filename, "octet");
+                  error = tftpClientSendWrqPacket(context, filename, "octet");
                }
+
+               //A rejected request has no formatted packet to retransmit
+               if(error == ERROR_INVALID_PARAMETER)
+               {
+                  tftpClientCloseConnection(context);
+                  context->state = TFTP_CLIENT_STATE_CLOSED;
+                  break;
+               }
+
+               //Other send failures are handled by the retransmission logic
+               error = NO_ERROR;
 
                //Initialize block number
                context->block = 0;
@@ -290,12 +301,23 @@ error_t tftpClientOpenFile(TftpClientContext *context,
                //Send RRQ packet
                if((mode & TFTP_FILE_MODE_NETASCII) != 0)
                {
-                  tftpClientSendRrqPacket(context, filename, "netascii");
+                  error = tftpClientSendRrqPacket(context, filename, "netascii");
                }
                else
                {
-                  tftpClientSendRrqPacket(context, filename, "octet");
+                  error = tftpClientSendRrqPacket(context, filename, "octet");
                }
+
+               //A rejected request has no formatted packet to retransmit
+               if(error == ERROR_INVALID_PARAMETER)
+               {
+                  tftpClientCloseConnection(context);
+                  context->state = TFTP_CLIENT_STATE_CLOSED;
+                  break;
+               }
+
+               //Other send failures are handled by the retransmission logic
+               error = NO_ERROR;
 
                //Initialize block number
                context->block = 1;
@@ -525,6 +547,7 @@ error_t tftpClientReadFile(TftpClientContext *context,
 {
    error_t error;
    size_t n;
+   size_t totalLength;
 
    //Check parameters
    if(context == NULL || data == NULL || received == NULL)
@@ -536,10 +559,11 @@ error_t tftpClientReadFile(TftpClientContext *context,
    error = NO_ERROR;
 
    //Total number of bytes that have been received
+   totalLength = 0;
    *received = 0;
 
    //Read as much data as possible
-   while(*received < size && !error)
+   while(totalLength < size && !error)
    {
       //Check current state
       if(context->state == TFTP_CLIENT_STATE_DATA)
@@ -550,7 +574,7 @@ error_t tftpClientReadFile(TftpClientContext *context,
             //Compute the number of bytes available for reading
             n = context->inDataLen - context->inDataPos;
             //Limit the number of bytes to copy at a time
-            n = MIN(n, size - *received);
+            n = MIN(n, size - totalLength);
 
             //Copy data from the receive buffer
             osMemcpy(data, context->inPacket + sizeof(TftpDataPacket) +
@@ -561,7 +585,8 @@ error_t tftpClientReadFile(TftpClientContext *context,
             context->inDataPos += n;
 
             //Total number of bytes that have been received
-            *received += n;
+            totalLength += n;
+            *received = totalLength;
          }
 
          //Check whether the receive buffer is empty
@@ -595,7 +620,7 @@ error_t tftpClientReadFile(TftpClientContext *context,
       else if(context->state == TFTP_CLIENT_STATE_COMPLETE)
       {
          //The user must be satisfied with data already on hand
-         if(*received > 0)
+         if(totalLength > 0)
          {
             //Some data are pending in the receive buffer
             break;

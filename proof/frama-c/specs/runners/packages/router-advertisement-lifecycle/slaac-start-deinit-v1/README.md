@@ -1,0 +1,1 @@
+Fresh SLAAC Start/Deinit automatic diagnostic baseline, original profiles and15-second caps. Full source/share/native SDK plus complete installed runtime capture. No proof promotion from this baseline; current bodies/contracts are inspected before private original-body ACSL Importer candidates.

@@ -1,0 +1,19 @@
+function socketSendTo:
+  contract:
+ requires written_storage: written != \null ==> \valid(written);
+ terminates socket == \null;
+ exits !\old(socket == \null);
+ behavior absent_no_count:
+  assumes socket == \null && written == \null;
+  assigns \result \from indirect:socket, indirect:written;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior absent_count:
+  assumes socket == \null && written != \null;
+  assigns *written \from indirect:written;
+  assigns \result \from indirect:socket, indirect:written;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+  ensures zero: *written == 0;
+ behavior active:
+  assumes socket != \null;
+ complete behaviors;
+ disjoint behaviors;

@@ -1,0 +1,27 @@
+--- materialize.py
++++ materialize_v2.py
+@@ -11,10 +11,21 @@
+ def tokens(s):return ''.join(m[0] for m in LEX.finditer(s) if not m[0].isspace() and not m[0].startswith(('/*','//')))
+ def masked(s):return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',lambda m:''.join('\n' if c=='\n' else ' ' for c in m[0]),s,flags=re.S)
+ def spans(s):
+- names=re.findall(r'(?m)^[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*?\)\s*\{',masked(s))
+- result=[]
++ mask=masked(s);chars=list(mask)
++ for match in re.finditer(r'__attribute__\s*\(',mask):
++  a=mask.index('(',match.start());depth=1;b=a+1
++  while depth and b<len(mask):depth+=(mask[b]=='(')-(mask[b]==')');b+=1
++  for i in range(match.start(),b):
++   if chars[i]!='\n':chars[i]=' '
++ mask=''.join(chars)
++ matches=re.finditer(r'(?m)^[ \t]*[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*?\)\s*\{',mask)
++ names=[]
++ for match in matches:
++  if mask[:match.start()].count('{')!=mask[:match.start()].count('}'):continue
++  if match[1] not in ('if','for','while','switch','__attribute__'):names.append(match[1])
++ result=[];ls=s.splitlines(keepends=True)
+  for name in dict.fromkeys(names):
+-  lo,hi=function_span(s,name);ls=s.splitlines(keepends=True);a=sum(map(len,ls[:lo-1]));b=sum(map(len,ls[:hi]));result.append((a,b,name))
++  lo,hi=function_span(s,name);a=sum(map(len,ls[:lo-1]));b=sum(map(len,ls[:hi]));result.append((a,b,name))
+  return result
+ HOOKS={
+  ('messages','dhcpv6ClientParseAdvertise'):'   proofObserveAdvertise(context, message, length);\n',

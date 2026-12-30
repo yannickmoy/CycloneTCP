@@ -1,0 +1,35 @@
+{
+  "producer": {
+    "argv": [
+      "/usr/bin/python3",
+      "../tmp/tftp-client-error-data-drafts/prepare_from_revision.py"
+    ],
+    "cwd": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP",
+    "sha256": "9e7770fb9a94a25578dbd04196663d07df859b534b72f433ebae883e8873f27f"
+  },
+  "revision": 2,
+  "source_refinement_count": 1,
+  "initial_seal_sha256": "dee7c50d00a20897959b472ece1def2a320df4e557437680848e602c97c49d71",
+  "initial_files": 1893,
+  "changes": {
+    "tftpClientProcessDataPacket.acsl.in": {
+      "before_sha256": "7df491a4bf41cdc8936dc15b39b40007308d710d07543d0dca2d5493f776d0f7",
+      "after_sha256": "8e3e1d29f24900d8a877c9fb37254bc0c1dcad7cb282ce43b404714ffff5cab9",
+      "diff": "--- /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/contracts/packages/tftp-client-error-data/tftpClientProcessDataPacket.acsl.in\n+++ /home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/proof/frama-c/specs/contracts/packages/tftp-client-error-data/v2/tftpClientProcessDataPacket.acsl.in\n@@ -13,7 +13,7 @@\n   assigns \\nothing;\n  behavior rrq:\n   assumes length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_RRQ && (uint16_t)HTONS(dataPacket->block) == context->block;\n-  assigns context->state,context->inDataLen,context->inDataPos \\from length,indirect:context,indirect:context->state,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block;\n+  assigns context->state,context->inDataLen,context->inDataPos \\from length,indirect:length,indirect:context,indirect:context->state,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block;\n   assigns context->serverTid \\from srcPort,indirect:context,indirect:context->state,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block,indirect:length;\n   ensures state: context->state == TFTP_CLIENT_STATE_DATA;\n   ensures length: context->inDataLen == length-sizeof(TftpDataPacket) && context->inDataPos == 0;\n@@ -21,7 +21,7 @@\n   ensures initialized_output: \\initialized(&context->state) && \\initialized(&context->inDataLen) && \\initialized(&context->inDataPos) && \\initialized(&context->serverTid);\n  behavior ack:\n   assumes length >= sizeof(TftpDataPacket) && context->state == TFTP_CLIENT_STATE_ACK && srcPort == context->serverTid && (uint16_t)HTONS(dataPacket->block) == context->block;\n-  assigns context->state,context->inDataLen,context->inDataPos \\from length,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block;\n+  assigns context->state,context->inDataLen,context->inDataPos \\from length,indirect:length,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:dataPacket,indirect:dataPacket->block;\n   ensures state: context->state == TFTP_CLIENT_STATE_DATA;\n   ensures length: context->inDataLen == length-sizeof(TftpDataPacket) && context->inDataPos == 0;\n   ensures tid: context->serverTid == \\old(context->serverTid);\n"
+    }
+  },
+  "rationale": "Length controls whether the body reaches any write, even where an output value is constant. Both RRQ and ACK grouped From clauses previously named direct length but omitted its indirect guard dependency. Add indirect:length while retaining direct length for stored inDataLen. Rejected/ignored/retry behavior, every precondition/postcondition and all eight other interfaces unchanged.",
+  "evidence": {
+    "reader": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/tmp/tftp-client-error-data/from-inspection-01/summary.json",
+    "sha256": "52141a873e6e16250cacdee0732fc1005954c459a473c8e96f3b2a5649baa910"
+  },
+  "consumers": [
+    "tftpClientProcessPacket",
+    "tftpClientProcessEvents via dispatcher",
+    "direct RRQ/ACK and alias/readonly fixtures"
+  ],
+  "scope_change": "Dependency upper bound widened only; no input exclusion, assertion, executable change, initialization or callback/clock bridge. Fresh final Eva\u2192WP and independent WP required.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

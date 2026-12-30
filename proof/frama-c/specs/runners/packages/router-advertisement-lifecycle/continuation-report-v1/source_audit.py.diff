@@ -1,0 +1,11 @@
+--- paused/source_audit.py
++++ source/source_audit.py
+@@ -1,7 +1,7 @@
+ """Read-only final source, effective contracts, native extraction and freeze audit."""
+ import pathlib,json,re,hashlib,sys,os,argparse
+ R=pathlib.Path.cwd();W=R.parent/'tmp/repaired-ndp-router-adv-init';A=W/'candidate1';J=lambda p:json.loads(pathlib.Path(p).read_text());H=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest();hb=lambda b:hashlib.sha256(b).hexdigest();sys.path.insert(0,str(R/'proof/frama-c'));import verify
+-p=argparse.ArgumentParser();p.add_argument('--prefix',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();P=a.prefix.resolve();O=a.out.resolve();O.mkdir()
++p=argparse.ArgumentParser();p.add_argument('--task',type=pathlib.Path,required=True);p.add_argument('--prefix',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();W=a.task.resolve();A=W/'candidate1';P=a.prefix.resolve();O=a.out.resolve();O.mkdir()
+ def region(text,fn):
+  ms=list(re.finditer(r'(?m)^[A-Za-z_][^\n;{}]*\b'+re.escape(fn)+r'\s*\([^;{}]*\)\s*\{',text));assert len(ms)==1,(fn,len(ms));m=ms[0];b=m.end()-1;depth=0
+  for t in re.finditer(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\n]*|[{}]',text[b:]):

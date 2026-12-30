@@ -1,3 +1,28 @@
+## Integration completed (2026-12-30)
+
+The requested integration is complete. Investigators stopped at closed capture
+boundaries; new pools remain paused. The coordinator has registered 193 submitted packages covering
+290 distinct primary functions, including 36 previously unregistered historical
+packages. Exact result hashes, unchanged handoffs and preserved prior queue
+records are in [the investigation index](investigations/README.md). Historical
+overlap does not supersede newer results; no proof acceptance is promoted.
+
+There are 1,609 functions with an investigation record among 6,613 selected
+functions, including partial and historical-source results. The other 5,004 have
+no investigation record. Review flags are separate; 582 remain set after the
+TFTP changed-source invalidation.
+
+The [integration report](INTEGRATION_20261230.md) records source publication, all
+three lane inventories, candidate contracts, code repairs and exact evidence.
+The shared tooling suite passes 110 tests on standard PATH; policy checks pass 49.
+TFTP validation is sealed and registered: 14 Eva contexts, 10 WP exports and
+eight timeouts, with both independent targets still incomplete. The corrected
+alias assertion is Valid in Eva; WP remains partial. Server Init/Start remains
+checkpointed unfinished. No new investigation pool is active.
+
+Older snapshots below are historical. The current integration record governs
+work allocation.
+
 ## ACSL Importer and source/evidence separation (2026-12-30)
 
 The user prioritized migration. Reusable function-contract templates and runners are now under `proof/frama-c/specs/`; unreviewed historical packages migrate at review. All three investigators paused their proof phases at closed capture boundaries for migration work. Pending native/finalization stages are not completed proofs. Updated LEANin adoption: `/home/moy/framac-proof-evidence/importer-migration-20261230/leanin-adoption/adoption.json`. Original source annotations remain checked compatibility mirrors; no prior result is promoted by conversion.
@@ -6,7 +31,7 @@ The user prioritized migration. Reusable function-contract templates and runners
 
 Future investigations use the current LEANin working tree (SKILL SHA256 f444477164d9f036fad9c191bbbe16b7a5ad2d1619fca868f46de0884403e864). Adoption and captured documentation: `/home/moy/framac_parallel_repaired_20261228_082231/leanin-adoption-20261229_073754/adoption.json`. All lanes were instructed to adopt it on future targets/successor attempts without changing active frozen inputs. Shared-contract publication/consumer invalidation and final two-mode campaign checks remain explicit coordinator obligations; this update does not claim that existing private harnesses already implement all required infrastructure. Prior results remain historical and unreviewed as recorded.
 
-## Latest investigator dispatch and continuous reassignment
+## Historical dispatch snapshot and continuing reassignment policy
 
 The user explicitly requires reassignment whenever an investigator finishes its pool. The coordinator must act on completion notices, keep two successors prepared per lane, and arrange the next pool before the last assigned item closes where possible. Investigators notify the coordinator before exhaustion and continue eligible work within their lease without routine feedback. Cross-pool claims require fresh deduplication and coordinator assignment; blockers must be reported promptly.
 

@@ -1,0 +1,12 @@
+{
+  "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-v1/baseline.py",
+  "predecessor_sha256": "f55ff082d32aef012efa8ecb0b09ab87cec585043abb5c001ff15b3649c559ba",
+  "current_sha256": "e8311c4b937eac08725be71dd32d313a99c9dce2e69482eba503b8f70ad167ee",
+  "diff": "--- \n+++ \n@@ -33,7 +33,7 @@\n     if out.exists() or root == out or root in out.parents or specs == out or specs in out.parents:\n         raise ValueError('Use a fresh external evidence output, outside project/source directories')\n     profile = json.loads((HERE / 'profile.json').read_text())\n-    identities = ['dns_sd/dns_sd_responder.c:' + target + ':1' for target in args.target]\n+    identities = ['dns_sd/dns_sd_responder_misc.c:' + target + ':1' for target in args.target]\n     if len(identities)!=len(set(identities)) or any(identity not in profile['targets'] for identity in identities):\n         raise ValueError('Unprepared or duplicate target')\n     codebase = root / 'proof/frama-c/codebase'\n@@ -46,7 +46,7 @@\n     os.environ['PATH'] = str(root.parent / '.proof-tools/bin') + ':/home/moy/.opam/default/bin:' + os.environ['PATH']\n     out.mkdir(parents=True)\n     write(out / 'selection.json', identities)\n-    write(out / 'target-overrides.json', [dict(file='dns_sd/dns_sd_responder.c', name=target,\n+    write(out / 'target-overrides.json', [dict(file='dns_sd/dns_sd_responder_misc.c', name=target,\n         model='Typed', strategy='DnsParseSMT', units=['proof/frama-c/codebase/strategies/dns_parse.c'],\n         model_headers=[], split=False, pruning=True, inline=[], init_const=True, variant_with_terminates=True) for target in args.target])\n     command = [sys.executable, '-B', str(codebase / 'verify_codebase.py'), '--all-codebase', '--individual',\n",
+  "new_profile": {
+    "source_template": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/tick-v1/profile.json",
+    "template_sha256": "def35bcb31e4f8576056d3080ac14c1f3dcb845a513bc613ee6a597f068f12ea",
+    "current_sha256": "3072056d41ea077affe0d69d072292615bcb3ae1f53bbd5576e86519f3409f21"
+  },
+  "scope": "Preserve v1 missing-profile setup failure. Fresh v2 supplies required target profile and corrects exactly two source selectors from responder.c to responder_misc.c. Limits/runtime/diagnostic sequence unchanged; no substantive analysis had started."
+}

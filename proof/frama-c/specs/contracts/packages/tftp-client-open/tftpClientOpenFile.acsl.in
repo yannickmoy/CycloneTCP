@@ -1,0 +1,26 @@
+function tftpClientOpenFile:
+  contract:
+ requires state_storage: context != \null && filename != \null ==> \valid_read(&context->state);
+ requires state_initialized: context != \null && filename != \null ==> \initialized(&context->state);
+ terminates context == \null || filename == \null ||
+   (((mode & TFTP_FILE_MODE_WRITE) != 0 && context->state == TFTP_CLIENT_STATE_ACK) ||
+    ((mode & TFTP_FILE_MODE_WRITE) == 0 && context->state == TFTP_CLIENT_STATE_DATA));
+ exits !(\old(context == \null || filename == \null ||
+   (((mode & TFTP_FILE_MODE_WRITE) != 0 && context->state == TFTP_CLIENT_STATE_ACK) ||
+    ((mode & TFTP_FILE_MODE_WRITE) == 0 && context->state == TFTP_CLIENT_STATE_DATA))));
+ behavior invalid:
+  assumes context == \null || filename == \null;
+  assigns \result \from indirect:context, indirect:filename;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+ behavior ready:
+  assumes context != \null && filename != \null;
+  assumes ((mode & TFTP_FILE_MODE_WRITE) != 0 && context->state == TFTP_CLIENT_STATE_ACK) ||
+    ((mode & TFTP_FILE_MODE_WRITE) == 0 && context->state == TFTP_CLIENT_STATE_DATA);
+  assigns \result \from indirect:context, indirect:filename, indirect:mode, indirect:context->state;
+  ensures success: \result == NO_ERROR;
+ behavior active:
+  assumes context != \null && filename != \null;
+  assumes !(((mode & TFTP_FILE_MODE_WRITE) != 0 && context->state == TFTP_CLIENT_STATE_ACK) ||
+    ((mode & TFTP_FILE_MODE_WRITE) == 0 && context->state == TFTP_CLIENT_STATE_DATA));
+ complete behaviors;
+ disjoint behaviors;

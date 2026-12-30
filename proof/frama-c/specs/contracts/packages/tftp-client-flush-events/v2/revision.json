@@ -1,0 +1,26 @@
+{
+  "status": "Prepared v2; initial captures sealed; one substantive refinement",
+  "observed_residue": "Flush independent run reports open conditional termination/exits and loop read/callee obligations. General active-path requirements remain intentionally incomplete.",
+  "proposed_annotation": "At the actual Flush while loop only: if the Pre state is not DATA/ACK/LAST_DATA, retain valid_read, initialized and unchanged state at the loop head. This follows from the actual quiet branches, which call no helper and only break or set local error. Do not add a loop variant that would falsely promise progress for legitimate active transfers.",
+  "domain_changes": "No requirement changes or new readonly/future/backend exclusions. Positive postconditions strengthen only existing quiet behaviors. Invariant/frame cuts require independent establishment/preservation.",
+  "validation": "Fresh materialization with six explicit quiet postconditions, then one body comment in candidate/false whole and unit C. Helper interfaces and executable bodies unchanged; actual establishment/preservation/call obligations remain open until checked.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "concrete_residue": "Initial independent Flush 51/89, COMPLETE/rejected return and frame obligations open, plus conditional termination and active-path cuts.",
+  "conditional_frame": "If supported by the installed parser, add behavior-qualified loop assigns error for complete/rejected only, independently checked with the guarded invariant. Active loop effects remain unrestricted. No unconditional loop variant is introduced.",
+  "caller_obstruction": "proofFlushComplete modular 3/4: SMT goal has an unconstrained post-call c.state. WP emits pedantic-assigns: active behavior has no assigns, despite complete/rejected result-only frames. This is separate from target loop-state loss.",
+  "proposed_guarded_postconditions": {
+    "behaviors": [
+      "complete",
+      "rejected"
+    ],
+    "guarantees": [
+      "context->state == \\old(context->state)",
+      "\\valid_read(&context->state)",
+      "\\initialized(&context->state)"
+    ],
+    "rationale": "Explicitly expose the actual quiet no-write state/initialization preservation instead of inventing a global frame for active transfers. Each is a new body proof obligation; unchanged preconditions and active behavior. Logically implied by existing quiet frame, but not currently available to modular caller through weak active assigns."
+  },
+  "affected_consumers": "Regenerate C/H/importer; fresh final Eva for all12 entries; rerun all five Flush modular callers and target-containing Complete/Rejected/ACK combined contexts, plus Events target-containing future context and both independent targets. No helper contract change."
+}

@@ -1,0 +1,7 @@
+# Administrative versus captured evidence
+
+The formal/native/preparation/identity/validator/native-audit/test commands have their named before/after runtime captures. Their raw argv, sources, logs and status are primary observations.
+
+Map generation, proposal metadata, exact source/driver diffs, the four-field geometry comparison, schedule-delta summary, source-selection/profile-interpretation notes and publication/anchor bookkeeping are read-only administrative derivations. Some were produced by direct Python heredocs and do not have a separately captured producer script/runtime. Their JSON/source hashes bind their contents and referenced primary inputs; that is not a claim of contemporaneous producer capture. Where supplied, preserved generator/lineage sources make the derivation reviewable. The final captured validator independently regenerates and checks the actual final schedule, and the captured native audit independently computes corrected geometry against unchanged raw logs. Their primary checks do not depend on accepting a manual summary as a proof.
+
+The one-shot seal runs after all captures close. It verifies source/raw/prior hashes before and after publication and writes exact manifests; it does not pretend to capture its own recursively changing output tree. No later rehash expands an earlier input census or turns a failed/omitted export into evidence. Historical setup failures and old-reader outputs remain byte-stable.

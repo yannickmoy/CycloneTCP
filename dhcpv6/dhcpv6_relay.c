@@ -356,6 +356,11 @@ error_t dhcpv6RelayStop(Dhcpv6RelayContext *context)
          socketClose(context->clientSockets[i]);
          context->clientSockets[i] = NULL;
       }
+
+#if (NET_RTOS_SUPPORT == DISABLED)
+      //Mark the relay agent as stopped
+      context->running = FALSE;
+#endif
    }
 
    //Successful processing

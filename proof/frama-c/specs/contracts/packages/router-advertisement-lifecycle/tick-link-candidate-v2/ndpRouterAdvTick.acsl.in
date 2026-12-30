@@ -1,0 +1,13 @@
+function ndpRouterAdvTick:
+  contract:
+    requires containing_context: context == \null || \valid_read(context);
+    requires interface_pointer: context != \null ==> \initialized(&context->interface);
+    requires reached_interface: context != \null ==> \valid_read(context->interface);
+    requires reached_link: context != \null ==> \initialized(&context->interface->linkState);
+    requires reached_running: context != \null && context->interface->linkState != 0 ==> \initialized(&context->running);
+    requires reached_state: context != \null && context->interface->linkState != 0 && context->running != 0 ==> \initialized(&context->interface->ipv6Context.addrList[0].state);
+    requires quiet_scope: context == \null || context->interface->linkState == 0 || context->running == 0 || context->interface->ipv6Context.addrList[0].state != 2;
+    requires reached_clock: context != \null ==> \initialized(&systemTicks);
+    terminates \true;
+    exits \false;
+    assigns \nothing;

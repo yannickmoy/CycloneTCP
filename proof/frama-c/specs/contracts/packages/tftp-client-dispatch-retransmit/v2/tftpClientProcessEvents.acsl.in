@@ -1,0 +1,16 @@
+function tftpClientProcessEvents:
+  contract:
+requires socket_read: \valid_read(&context->socket) && \initialized(&context->socket);
+ requires length_write: \valid(&context->inPacketLen);
+ terminates context->socket == \null;
+ exits !\old(context->socket == \null);
+ behavior absent:
+  assumes context->socket == \null;
+  assigns context->inPacketLen \from indirect:context;
+  assigns \result \from indirect:context, indirect:context->socket;
+  ensures error: \result == ERROR_INVALID_PARAMETER;
+  ensures count_zero: context->inPacketLen == 0;
+ behavior active:
+  assumes context->socket != \null;
+ complete behaviors;
+ disjoint behaviors;

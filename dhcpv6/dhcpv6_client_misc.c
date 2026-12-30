@@ -554,7 +554,7 @@ void dhcpv6ClientProcessMessage(NetInterface *interface,
 void dhcpv6ClientParseAdvertise(Dhcpv6ClientContext *context,
    const Dhcpv6Message *message, size_t length)
 {
-   uint_t i;
+   size_t i;
    int_t serverPreference;
    NetInterface *interface;
    Dhcpv6StatusCode status;
@@ -716,7 +716,8 @@ void dhcpv6ClientParseAdvertise(Dhcpv6ClientContext *context,
       }
 
       //Jump to the next option
-      i += sizeof(Dhcpv6Option) + ntohs(option->length);
+      i = (const uint8_t *) option - message->options +
+         sizeof(Dhcpv6Option) + ntohs(option->length);
    }
 
    //Record the highest server preference value
@@ -759,7 +760,7 @@ void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
    const Dhcpv6Message *message, size_t length)
 {
    error_t error;
-   uint_t i;
+   size_t i;
    uint_t k;
    uint_t n;
    bool_t iaNaOptionFound;
@@ -1044,7 +1045,8 @@ void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
       }
 
       //Jump to the next option
-      i += sizeof(Dhcpv6Option) + ntohs(option->length);
+      i = (const uint8_t *) option - message->options +
+         sizeof(Dhcpv6Option) + ntohs(option->length);
    }
 
    //No usable addresses in any of the IAs?
@@ -1279,7 +1281,8 @@ error_t dhcpv6ClientParseIaNaOption(Dhcpv6ClientContext *context,
       }
 
       //Jump to the next option
-      i += sizeof(Dhcpv6Option) + ntohs(option->length);
+      i = (const uint8_t *) option - iaNaOption->options +
+         sizeof(Dhcpv6Option) + ntohs(option->length);
    }
 
    //No usable addresses in the IA_NA option?
@@ -1545,7 +1548,7 @@ error_t dhcpv6ClientGenerateDuid(Dhcpv6ClientContext *context)
    //Generate a DUID-LL from the EUI-64 identifier
    duid->type = HTONS(DHCPV6_DUID_LL);
    duid->hardwareType = HTONS(DHCPV6_HARDWARE_TYPE_EUI64);
-   duid->linkLayerAddr = interface->eui64;
+   duid->linkLayerAddr = context->interface->eui64;
 #endif
 
    //Length of the newly generated DUID

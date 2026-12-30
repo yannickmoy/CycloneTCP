@@ -1,0 +1,9 @@
+# Unexecuted ParseQuestion reader draft
+
+Bind exact successful export status, full function/goal/behavior/property identities, strict passed/Valid boolean and announced nonempty count. Missing, timed-out, empty and malformed reports remain diagnostics, never inferred results. Preserve every seven-column physical TSV byte and duplicate/recognized continuation. Require exact stage argv and canonical sidecar/source hashes. Keep independent helpers, selected behaviors, full target, ordinary caller, finite Eva/From and combined scopes distinct; detect overlaps without summing a whole-function claim.
+
+Four false contexts bind exact negative_post source lines and their own target end blocks. Require actual non-bottom return recognition and no earlier/parallel requirement/pointer/loop cuts for effective_invalid. Preserve raw Invalid-or-unreachable/Unknown/Dead and explicit absence. A completed false WP goal that remains unproved is sensitivity only. Requirements controls require their actual raw precondition/init diagnostics.
+
+Native reader predictions are not evidence until the final actual schedule closes. Bind all 318 argv, 92 actual-M sets, 46 original/candidate preprocessing pairs, four typed delegate symbols, sole direct IP abort and exact object-specific sign-compare logs. Derive first sanitizer fault frames and source hashes, reported widths and allocation offsets; never infer width from signals. Compare original/candidate positive outputs. No resource branch is scheduled in this target, and no existing resource theorem is reused. Fixture/source token identity and ordinary caller reachability must be audited separately from API validity.
+
+All readers remain outside substantive capture roots until frozen for their own read-only capture. Exact drafts and changes are retained. Historical failure/reuse lineage is preserved. reviewed/accepted/certified remain false.

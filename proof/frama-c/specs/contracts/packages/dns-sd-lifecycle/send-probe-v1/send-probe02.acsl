@@ -1,0 +1,11 @@
+function dnsSdResponderSendProbe:
+  contract:
+    requires service_context_readable: \valid_read(&service->context);
+    requires service_context_initialized: \initialized(&service->context);
+    requires interface_readable: \valid_read(&service->context->interface);
+    requires interface_initialized: \initialized(&service->context->interface);
+    terminates \false;
+    exits \true;
+    ensures result_set: \result == NO_ERROR || \result == ERROR_FAILURE ||
+      \result == ERROR_OUT_OF_RESOURCES || \result == ERROR_OUT_OF_MEMORY ||
+      \result == ERROR_INVALID_NAME || \result == ERROR_MESSAGE_TOO_LONG;

@@ -1,0 +1,39 @@
+--- materialize.py
++++ materialize_v2.py
+@@ -2,7 +2,7 @@
+ sys.dont_write_bytecode=True
+ from source_span import function_span
+ sys.path.insert(0,str(pathlib.Path.cwd()/'proof/frama-c/specs/tools'));import import_contracts as ic
+-p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);z=p.parse_args();R=pathlib.Path.cwd();A=z.out.resolve();assert (R/'proof/frama-c/specs') not in A.parents;A.mkdir();H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();J=lambda p,x:p.write_text(json.dumps(x,indent=2)+'\n')
++p=argparse.ArgumentParser();p.add_argument('--source-overrides',type=pathlib.Path);p.add_argument('--fixtures',type=pathlib.Path);p.add_argument('--out',type=pathlib.Path,required=True);z=p.parse_args();R=pathlib.Path.cwd();A=z.out.resolve();assert (R/'proof/frama-c/specs') not in A.parents;A.mkdir();H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();J=lambda p,x:p.write_text(json.dumps(x,indent=2)+'\n')
+ source_dir=pathlib.Path(__file__).resolve().parents[3]/'contracts/packages/tftp-client-open'
+ spec={}
+ for f in sorted(source_dir.glob('*.acsl.in')):
+@@ -22,7 +22,14 @@
+  'Common/cpu_endian.c':(['swapInt16'],'swapInt16'),
+  'Common/os_port_none.c':(['osAcquireMutex','osReleaseMutex','osGetSystemTime','osSetEvent','osResetEvent','osWaitForEvent'],'osInitKernel')}
+ 
+-def path(rel):return (R.parent if rel.startswith('Common/')else R)/rel
++overrides={};override_audit={}
++if z.source_overrides:
++ cfg=json.loads(z.source_overrides.read_text())
++ for rel,entry in cfg.items():
++  old=(R.parent if rel.startswith('Common/') else R)/rel;new=(z.source_overrides.resolve().parent/entry['path']).resolve()
++  assert H(old) in [entry['before_sha256'],entry['after_sha256']] and H(new)==entry['after_sha256']
++  overrides[rel]=new;override_audit[rel]={'original_path':str(old),'original_sha256':H(old),'override_path':str(new),'override_sha256':H(new),'expected_before':entry['before_sha256'],'qualification':'Explicit tested repair candidate baseline; not a silent original-body equivalence claim.'}
++def path(rel):return overrides.get(rel,(R.parent if rel.startswith('Common/')else R)/rel)
+ def contract_span(s,fn):
+  m=re.search(r'(?m)^\w[^\n]*\b'+fn+r'\s*\(',s);assert m,fn;i=m.start();l=s.rfind('/*@',0,i);e=s.find('*/',l)+2
+  return (l,e)if l>=0 and not s[e:i].strip()else(i,i)
+@@ -56,9 +63,9 @@
+ (A/'contracts').mkdir()
+ for fn,s in spec.items():(A/'contracts'/f'{fn}.acsl').write_text(s+'\n')
+ J(A/'catalog.json',{'scope':'Lane-local candidates; root canonical integration/invalidation pending; not project-wide reuse.','entries':{fn:{'artifact':f'contracts/{fn}.acsl','sha256':H(A/'contracts'/f'{fn}.acsl'),'consumers':{'tftpClientOpenConnection':['tftpClientOpenFile','direct fixtures'],'tftpClientOpenFile':['public API / direct fixtures'],'tftpClientCloseConnection':['tftpClientOpenConnection','tftpClientOpenFile'],'osAcquireMutex':['netLock'],'osReleaseMutex':['netUnlock'],'osGetSystemTime':['tcpKillOldestConnection','tftpClientProcessEvents','tftpClientSendRrqPacket','tftpClientSendWrqPacket']}[fn],'status':'candidate','reviewed':False,'accepted':False,'certified':False}for fn in spec}})
+-J(A/'source-lineage.json',{'files':{f:{'path':str(path(f)),'sha256':H(path(f))}for f in sorted(files)},'units':list(units),'selected':{f:x[0]for f,x in units.items()},'contracts':spec,'targets':['tftpClientOpenConnection','tftpClientOpenFile'],'limitations':['Active target domains remain incomplete for downstream storage, aliases, loops and library/backend effects.','Actual selected helper bodies retained; excluded native backend implementations are abort-only. Formal missing bodies are explicit unsupported boundaries, not successful providers.','Random primitive is excluded from proof views/selections. Existing functional wrapper contracts remain unaccepted dependencies; unchanged whole net_misc.c supplies the native library implementation only.','Actual volatile clock body/prefix retained, no value or equality guarantee.']})
++J(A/'source-lineage.json',{'source_overrides':override_audit,'files':{f:{'path':str(path(f)),'sha256':H(path(f))}for f in sorted(files)},'units':list(units),'selected':{f:x[0]for f,x in units.items()},'contracts':spec,'targets':['tftpClientOpenConnection','tftpClientOpenFile'],'limitations':['Active target domains remain incomplete for downstream storage, aliases, loops and library/backend effects.','Actual selected helper bodies retained; excluded native backend implementations are abort-only. Formal missing bodies are explicit unsupported boundaries, not successful providers.','Random primitive is excluded from proof views/selections. Existing functional wrapper contracts remain unaccepted dependencies; unchanged whole net_misc.c supplies the native library implementation only.','Actual volatile clock body/prefix retained, no value or equality guarantee.']})
+ patch=''.join(''.join(difflib.unified_diff((A/'original'/f).read_text().splitlines(True),(A/'candidate'/f).read_text().splitlines(True),fromfile='a/'+f,tofile='b/'+f))for f in sorted(files));(A/'candidate.patch').write_text(patch)
+ shutil.copy2(pathlib.Path(__file__).parent/'baseline-profile/selection.json',A/'selection.json')
+ 
+-for n in ['callers.c','negative.c','native.c','backends.c']:shutil.copy2(pathlib.Path(__file__).parent/n,A/n)
++for n in ['callers.c','negative.c','native.c','backends.c']:shutil.copy2((z.fixtures.resolve() if z.fixtures else pathlib.Path(__file__).parent)/n,A/n)
+ print(A)

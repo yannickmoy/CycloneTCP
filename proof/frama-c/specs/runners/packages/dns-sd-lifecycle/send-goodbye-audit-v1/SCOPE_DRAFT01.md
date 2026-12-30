@@ -1,0 +1,15 @@
+# SendGoodbye draft result scope
+
+This is a worker-local candidate package for functional return/memory/call-contract investigation, not a proof certificate. Original executable bodies and existing helper contracts remain unchanged. Candidate source fields are necessary pointer-value prefix requirements; they are insufficient for every allocation-success path. The current target gets fresh finite Eva/From and Eva→WP, plus independent WP. RegisterService and UnregisterService are separately attempted actual callers. No ordinary caller native execution is implied.
+
+The original-body ACSL Importer imports only the selected C/H interface into a disposable source view. Body/loop annotations and original libc/model paths remain; all759 effective interfaces across21 units match the inline reference, including unchanged helpers. Canonical source/template/site resolution precedes analysis. The candidate is published in its private source package; coordinator publication and affected-consumer invalidation are separate.
+
+The baseline local-no-non-escaping string model remains an explicit assumption: its non_escaping clauses are removed, strncmp has a length case split and memset declares byte-range initialization. No model edit is made here; byte initialization is not a Typed pointer-initialization bridge. Both IP families and actual no-RTOS helpers remain in the measured profile. Trace macros absent from the source configuration are not advertised as explicit zero definitions.
+
+Helper references bind all3372 source inputs and15 effective interfaces to the preceding Announcement snapshot, but its incomplete independent outcomes remain historical and unaccepted. Actual helper bodies are present in fresh Eva/From; their modular interfaces are assumptions for fresh target/caller WP. No helper numerator is counted in this target package.
+
+Current finite observations include unsupported memchr logic, library strncasecmp specification, Unknown netBufferAt/length-sum annotations and mdnsCompareName pointer-creation pruning. Surviving return values do not demonstrate all helper paths. Sparse and initialized NULL-interface contexts remain separate. From rows are finite/surviving-path observations, not a universal target dependency theorem. A direct false-post alarm is qualified by its own target exit and earlier/parallel pruning.
+
+Native results and final independent totals are pending. Do not publish this draft as a completed result. The native oracle checks zero TTLs, four-record order, partial error counts and actual cleanup/ignored UDP error behavior; no packet-delivery claim. Captured compiler/ABI controls do not establish portable pointer-provenance/alias theorems. Existing prefix requirements do not exclude the NULL interface pointee success-path failure.
+
+No new source/model repair or body change. All final review/acceptance/certification flags remain false. Exact schedules, provenance, input capture and control reports will bind final outcomes; any missing export remains incomplete.

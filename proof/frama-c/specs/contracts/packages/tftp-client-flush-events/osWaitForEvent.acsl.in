@@ -1,0 +1,18 @@
+function osWaitForEvent:
+  contract:
+ requires read: \valid_read(event) && \initialized(event);
+ requires write_if_set: *event != 0 ==> \valid(event);
+ terminates \true;
+ exits \false;
+ behavior set:
+  assumes *event != 0;
+  assigns *event \from indirect:event;
+  assigns \result \from indirect:event, indirect:*event;
+  ensures cleared: *event == FALSE;
+  ensures yes: \result == TRUE;
+ behavior clear:
+  assumes *event == 0;
+  assigns \result \from indirect:event, indirect:*event;
+  ensures no: \result == FALSE;
+ complete behaviors;
+ disjoint behaviors;

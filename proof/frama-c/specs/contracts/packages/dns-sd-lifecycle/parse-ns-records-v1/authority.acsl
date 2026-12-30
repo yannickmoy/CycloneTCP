@@ -1,0 +1,35 @@
+function dnsSdResponderParseNsRecords:
+  contract:
+    requires interface_nonnull: interface != \null;
+    requires responder_pointer_readable: \valid_read(&interface->dnsSdResponderContext);
+    requires responder_pointer_initialized: \initialized(&interface->dnsSdResponderContext);
+    requires count_readable: interface->dnsSdResponderContext != 
+ull ==> \valid_read(&interface->dnsSdResponderContext->numServices);
+    requires count_initialized: interface->dnsSdResponderContext != 
+ull ==> \initialized(&interface->dnsSdResponderContext->numServices);
+    requires list_pointer_readable: interface->dnsSdResponderContext != 
+ull && interface->dnsSdResponderContext->numServices > 0 ==> \valid_read(&interface->dnsSdResponderContext->services);
+    requires list_pointer_initialized: interface->dnsSdResponderContext != 
+ull && interface->dnsSdResponderContext->numServices > 0 ==> \initialized(&interface->dnsSdResponderContext->services);
+    terminates interface->dnsSdResponderContext == \null || (interface->dnsSdResponderContext != 
+ull && (\forall integer j; 0 <= j < interface->dnsSdResponderContext->numServices ==> (\valid_read(&interface->dnsSdResponderContext->services[j].instanceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].instanceName[0]) && (interface->dnsSdResponderContext->services[j].instanceName[0] == 0 || (\valid_read(&interface->dnsSdResponderContext->services[j].serviceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].serviceName[0]) && interface->dnsSdResponderContext->services[j].serviceName[0] == 0)))));
+    exits \true;
+    behavior absent:
+      assumes interface->dnsSdResponderContext == \null;
+      assigns \nothing;
+      exits \false;
+    behavior empty:
+      assumes interface->dnsSdResponderContext != 
+ull && interface->dnsSdResponderContext->numServices == 0;
+      assigns \nothing;
+      exits \false;
+    behavior nonempty:
+      assumes interface->dnsSdResponderContext != 
+ull && interface->dnsSdResponderContext->numServices > 0;
+    behavior quiet:
+      assumes no_records: (interface->dnsSdResponderContext != 
+ull && (\forall integer j; 0 <= j < interface->dnsSdResponderContext->numServices ==> (\valid_read(&interface->dnsSdResponderContext->services[j].instanceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].instanceName[0]) && (interface->dnsSdResponderContext->services[j].instanceName[0] == 0 || (\valid_read(&interface->dnsSdResponderContext->services[j].serviceName[0]) && \initialized(&interface->dnsSdResponderContext->services[j].serviceName[0]) && interface->dnsSdResponderContext->services[j].serviceName[0] == 0)))));
+      assigns \nothing;
+      exits \false;
+    complete behaviors absent, empty, nonempty;
+    disjoint behaviors absent, empty, nonempty;

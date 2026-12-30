@@ -1,0 +1,36 @@
+--- run_v3.py
++++ run_v4.py
+@@ -10,7 +10,7 @@
+ def files(root):
+  return {p.resolve() for p in root.rglob('*') if p.is_file()} if root.is_dir() else set()
+ def main():
+- p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--gcc',default='gcc');p.add_argument('--out',type=Path,required=True);z=p.parse_args();R=z.root.resolve();A=z.assets.resolve();O=z.out.resolve()
++ p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--gcc',default='gcc');p.add_argument('--groups',nargs='+',choices=['relay','ia','messages','duid','status'],default=['relay','ia','messages','duid','status']);p.add_argument('--duid-modes',nargs='+',choices=['ethernet','nonethernet','nonethernet-vlan-off'],default=['ethernet','nonethernet','nonethernet-vlan-off']);p.add_argument('--out',type=Path,required=True);z=p.parse_args();R=z.root.resolve();A=z.assets.resolve();O=z.out.resolve()
+  assert not O.exists() and not (R/'proof/frama-c/specs') in O.parents;O.mkdir(parents=True)
+  env=dict(os.environ);env.update(PYTHONDONTWRITEBYTECODE='1',ASAN_OPTIONS='detect_leaks=0:abort_on_error=1',UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=1')
+  env['PATH']='/home/moy/.opam/default/bin:'+env['PATH'];gcc=Path(shutil.which(z.gcc,path=env['PATH'])).resolve()
+@@ -74,9 +74,9 @@
+    f=Path(path);assert f.is_file();runtime[str(f.resolve())]=sha(f.resolve())
+   write(O/'runtime-before-execution.json',runtime);return symbols
+  try:
+-  for g in ('relay','ia','messages','duid','status'):
++  for g in z.groups:
+    D=A/g;units=sorted(D.glob('*.c'));units=[f for f in units if f.name in ('native-unit.c','unit.c','fixed-direct.c','Common__cpu_endian.c','Common__os_port_none.c','abort-backends.c')]
+-   modes=['ethernet','nonethernet','nonethernet-vlan-off'] if g=='duid' else [None]
++   modes=z.duid_modes if g=='duid' else [None]
+    for mode in modes:
+     tag=g+('-'+mode if mode else '');base=front(g,mode)
+     execute(tag+'-syntax',base+['-fsyntax-only',*units,*[f for f in D.glob('*.c') if f not in units]])
+@@ -101,6 +101,12 @@
+      if row['unit'] not in span_cache:span_cache[row['unit']]={n:(a,b) for a,b,n in spans(us)}
+      if row['source'] not in span_cache:span_cache[row['source']]={n:(a,b) for a,b,n in spans(ss)}
+      un=span_cache[row['unit']];sn=span_cache[row['source']];fn=row['function'];active=fn in un
++     if not active and g=='duid' and mode in ('nonethernet','nonethernet-vlan-off') and fn=='nicGetLogicalInterface':
++      assert fn in sn and 'dhcpv6ClientGenerateDuid' in un
++      ta,tb=un['dhcpv6ClientGenerateDuid'];target=tokens(us[ta:tb])
++      assert 'nicGetLogicalInterface(' not in target and 'context->interface->eui64' in target
++      identities.append({'group':tag,'function':fn,'active':False,'matched':None,'classification':'Explicit unused helper exclusion in non-Ethernet selected unit; not a compiled-body comparison','target_no_nic_call':True,'target_uses_actual_eui64':True})
++      continue
+      if not active:
+       for source_text in (us,ss):
+        try:function_span(source_text,fn)

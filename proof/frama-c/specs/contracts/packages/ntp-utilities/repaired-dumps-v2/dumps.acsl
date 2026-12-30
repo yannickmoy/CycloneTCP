@@ -1,0 +1,36 @@
+function ntpDumpExtensions:
+  contract:
+    requires reached_pointer: length >= 4 ==> \object_pointer(extensions);
+    requires first_length_readable: length >= 4 ==> \valid_read(&((const NtpExtension *)extensions)->length);
+    requires first_length_initialized: length >= 4 ==> \initialized(&((const NtpExtension *)extensions)->length);
+    terminates length < 4;
+    exits \true;
+    behavior short_input:
+      assumes length < 4;
+      assigns \nothing;
+      exits \false;
+    behavior first_invalid:
+      assumes length >= 4;
+      assumes (((const NtpExtension *)extensions)->length % 256) * 256 + ((const NtpExtension *)extensions)->length / 256 < 4 || (((const NtpExtension *)extensions)->length % 256) * 256 + ((const NtpExtension *)extensions)->length / 256 > length;
+      assigns \nothing;
+      exits \false;
+    behavior active:
+      assumes length >= 4;
+      assumes 4 <= (((const NtpExtension *)extensions)->length % 256) * 256 + ((const NtpExtension *)extensions)->length / 256 <= length;
+    complete behaviors short_input, first_invalid, active;
+    disjoint behaviors short_input, first_invalid, active;
+
+function ntpDumpPacket:
+  contract:
+    requires header_readable: length >= 48 ==> \valid_read((const unsigned char *)packet + (0 .. 47));
+    requires header_initialized: length >= 48 ==> \initialized((const unsigned char *)packet + (0 .. 47));
+    terminates length < 48;
+    exits \true;
+    behavior short_input:
+      assumes length < 48;
+      assigns \nothing;
+      exits \false;
+    behavior active:
+      assumes length >= 48;
+    complete behaviors short_input, active;
+    disjoint behaviors short_input, active;

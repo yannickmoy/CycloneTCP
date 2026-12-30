@@ -1,0 +1,43 @@
+function dnsSdResponderTick:
+  contract:
+    requires interface_readable: context != \null ==> \valid_read(&context->interface);
+    requires interface_initialized: context != \null ==> \initialized(&context->interface);
+    requires count_readable: context != \null ==> \valid_read(&context->numServices);
+    requires count_initialized: context != \null ==> \initialized(&context->numServices);
+    requires list_readable: context != \null && context->numServices > 0 ==> \valid_read(&context->services);
+    requires list_initialized: context != \null && context->numServices > 0 ==> \initialized(&context->services);
+    requires actual_clock_initialized: context != \null ==> \initialized(&systemTicks);
+    terminates context == \null || (context != \null && (\forall integer j; 0 <= j < context->numServices ==> (\valid_read(&context->services[j].instanceName[0]) && \initialized(&context->services[j].instanceName[0]) && (context->services[j].instanceName[0] == 0 || (\valid_read(&context->services[j].serviceName[0]) && \initialized(&context->services[j].serviceName[0]) && (context->services[j].serviceName[0] == 0 || ((\valid_read(&context->services[j].state) && \initialized(&context->services[j].state)) && ((context->services[j].state != MDNS_STATE_INIT && context->services[j].state != MDNS_STATE_PROBING && context->services[j].state != MDNS_STATE_ANNOUNCING && context->services[j].state != MDNS_STATE_IDLE) || (context->services[j].state == MDNS_STATE_INIT && \valid_read(&context->running) && \initialized(&context->running) && context->running == 0) || (context->services[j].state == MDNS_STATE_IDLE && \valid_read(&context->services[j].conflict) && \initialized(&context->services[j].conflict) && context->services[j].conflict == 0)))))))));
+    exits \true;
+    behavior absent:
+      assumes context == \null;
+      assigns \nothing;
+      exits \false;
+    behavior empty:
+      assumes context != \null && context->numServices == 0;
+      assigns \nothing;
+      exits \false;
+    behavior nonempty:
+      assumes context != \null && context->numServices > 0;
+    behavior quiet:
+      assumes no_action_slots: (context != \null && (\forall integer j; 0 <= j < context->numServices ==> (\valid_read(&context->services[j].instanceName[0]) && \initialized(&context->services[j].instanceName[0]) && (context->services[j].instanceName[0] == 0 || (\valid_read(&context->services[j].serviceName[0]) && \initialized(&context->services[j].serviceName[0]) && (context->services[j].serviceName[0] == 0 || ((\valid_read(&context->services[j].state) && \initialized(&context->services[j].state)) && ((context->services[j].state != MDNS_STATE_INIT && context->services[j].state != MDNS_STATE_PROBING && context->services[j].state != MDNS_STATE_ANNOUNCING && context->services[j].state != MDNS_STATE_IDLE) || (context->services[j].state == MDNS_STATE_INIT && \valid_read(&context->running) && \initialized(&context->running) && context->running == 0) || (context->services[j].state == MDNS_STATE_IDLE && \valid_read(&context->services[j].conflict) && \initialized(&context->services[j].conflict) && context->services[j].conflict == 0)))))))));
+      assigns \nothing;
+      exits \false;
+    complete behaviors absent, empty, nonempty;
+    disjoint behaviors absent, empty, nonempty;
+function osGetSystemTime:
+  contract:
+    requires actual_clock_initialized: \initialized(&systemTicks);
+    terminates \true;
+    exits \false;
+    assigns \result \from systemTicks;
+function osAcquireMutex:
+  contract:
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+function osReleaseMutex:
+  contract:
+    terminates \true;
+    exits \false;
+    assigns \nothing;

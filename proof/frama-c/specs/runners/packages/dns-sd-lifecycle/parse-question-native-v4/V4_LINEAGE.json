@@ -1,0 +1,49 @@
+{
+  "old": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-native-v3",
+  "new": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-native-v4",
+  "changes": [
+    {
+      "path": "LINEAGE.json",
+      "old_sha256": "37a97157d917c669934af75f975852e744afa45e22f398e3c1a12e8bd5c957c2",
+      "new_sha256": "37a97157d917c669934af75f975852e744afa45e22f398e3c1a12e8bd5c957c2",
+      "diff": ""
+    },
+    {
+      "path": "SOURCE_SCOPE.md",
+      "old_sha256": "05d3aaefc8a8719ea352a04bdf7e451922915ee2f16dff77c2de40d9ca63afc2",
+      "new_sha256": "05d3aaefc8a8719ea352a04bdf7e451922915ee2f16dff77c2de40d9ca63afc2",
+      "diff": ""
+    },
+    {
+      "path": "SOURCE_SCOPE_V3.md",
+      "old_sha256": "2e027e5ce5ab9b272684f419ed5581ba9433d2790d95acb18963e12c8f4150b2",
+      "new_sha256": "2e027e5ce5ab9b272684f419ed5581ba9433d2790d95acb18963e12c8f4150b2",
+      "diff": ""
+    },
+    {
+      "path": "V2_LINEAGE.json",
+      "old_sha256": "4a5357f279ea74f4d2a0d898b2cc7d50f33005407398e3f318e4968004d6fe10",
+      "new_sha256": "4a5357f279ea74f4d2a0d898b2cc7d50f33005407398e3f318e4968004d6fe10",
+      "diff": ""
+    },
+    {
+      "path": "V3_LINEAGE.json",
+      "old_sha256": "210ff4bb6447edd322903b10326f597f1167fae5f8d7ba42a1c32e80129da40a",
+      "new_sha256": "210ff4bb6447edd322903b10326f597f1167fae5f8d7ba42a1c32e80129da40a",
+      "diff": ""
+    },
+    {
+      "path": "native.c",
+      "old_sha256": "de87b543d9696d3e878cadd4d2098b3c14d37e8f995ffba932844b7d26c36f89",
+      "new_sha256": "372357d0f0cd87b43cc5d19c242fd4d9ddca682be68349a1a30bc33b6fa8f993",
+      "diff": "--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-native-v3/native.c\n+++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/dns-sd-lifecycle/parse-question-native-v4/native.c\n@@ -50,5 +50,5 @@\n static void ordinary(void){Fixture f;setup(&f,0,DNS_RR_TYPE_PTR,1,MDNS_PORT,MDNS_STATE_IDLE);IpPseudoHeader pseudo={0};pseudo.length=sizeof(Ipv4PseudoHeader);pseudo.ipv4Data.destAddr=MDNS_IPV4_MULTICAST_ADDR;f.query.pseudoHeader=&pseudo;size_t at=f.query.length;assert(at+4<=sizeof(f.bytes));memcpy(f.bytes+at,&f.question,4);f.query.length+=4;f.query.dnsHeader->qdcount=HTONS(1);f.mdns.state=MDNS_STATE_INIT;unsigned calls=target_calls;mdnsResponderProcessQuery(&f.iface,&f.query);assert(target_calls==calls+1);assert(f.mdns.ipv4Response.buffer&&f.mdns.ipv4Response.dnsHeader->ancount==1&&f.mdns.ipv4Response.sharedRecordCount==1);mdnsDeleteMessage(&f.mdns.ipv4Response);positive++;caller_count++;}\n static void alias(void){Fixture f;setup(&f,2,DNS_RR_TYPE_ANY,1,MDNS_PORT,MDNS_STATE_IDLE);assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);size_t n=f.query.length;memcpy((uint8_t*)f.response.dnsHeader+12,f.bytes+12,n-12);f.query.dnsHeader=f.response.dnsHeader;f.response.length=n;assert(call(&f)==NO_ERROR);unsigned types[]={DNS_RR_TYPE_SRV,DNS_RR_TYPE_TXT,DNS_RR_TYPE_NSEC};assert(f.response.dnsHeader->ancount==3);inspect(&f,2,types,3,MDNS_PORT,n);mdnsDeleteMessage(&f.response);positive++;alias_count++;}\n static void multiple(void){Fixture f;setup(&f,1,DNS_RR_TYPE_PTR,1,MDNS_PORT,MDNS_STATE_IDLE);DnsSdResponderService services[2];memcpy(&services[0],&f.service,sizeof(f.service));memcpy(&services[1],&f.service,sizeof(f.service));strcpy(services[1].instanceName,\"Other\");f.dns.services=services;f.dns.numServices=2;assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);assert(call(&f)==NO_ERROR);assert(f.response.dnsHeader->ancount==2&&f.response.sharedRecordCount==2);uint8_t*b=(uint8_t*)f.response.dnsHeader;size_t off=12;char text[160];for(unsigned k=0;k<2;k++){off=read_name(b,f.response.length,off,text,sizeof(text));assert(!strcmp(text,\"_test._tcp.local\"));assert(off+10<=f.response.length&&get16(b+off)==DNS_RR_TYPE_PTR&&get16(b+off+2)==DNS_RR_CLASS_IN&&get32(b+off+4)==120);size_t end=off+10+get16(b+off+8);off=read_name(b,end,off+10,text,sizeof(text));assert(off==end&&!strcmp(text,k?\"Other._test._tcp.local\":\"Node._test._tcp.local\"));}assert(off==f.response.length);mdnsDeleteMessage(&f.response);positive++;multi_count++;setup(&f,2,DNS_RR_TYPE_ANY,1,MDNS_PORT,MDNS_STATE_IDLE);DnsSdResponderService*one=malloc(sizeof(*one));assert(one);memcpy(one,&f.service,sizeof(*one));f.dns.services=one;f.dns.numServices=2;strcpy(f.mdns.hostname,\".\");assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);assert(call(&f)==ERROR_INVALID_NAME);assert(f.response.length==12&&f.response.dnsHeader->ancount==0);mdnsDeleteMessage(&f.response);free(one);positive++;multi_count++;}\n-static void controls(unsigned mode){Fixture f;setup(&f,2,DNS_RR_TYPE_ANY,1,MDNS_PORT,MDNS_STATE_IDLE);assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);error_t e=0;if(mode==1)e=dnsSdResponderParseQuestion(NULL,NULL,0,NULL,NULL);if(mode==2){NetInterface*p=malloc(1);assert(p);e=dnsSdResponderParseQuestion(p,NULL,0,NULL,NULL);}if(mode==3)e=dnsSdResponderParseQuestion(&f.iface,&f.query,12,NULL,&f.response);if(mode==4){f.query.udpHeader=NULL;e=call(&f);}if(mode==5){f.dns.services=NULL;f.question.qclass=HTONS(2);e=call(&f);}if(mode==6)e=dnsSdResponderParseQuestion(&f.iface,&f.query,12,&f.question,NULL);if(mode==7){DnsSdResponderService*p=malloc(sizeof(*p));assert(p);memcpy(p,&f.service,sizeof(*p));f.dns.services=p;free(p);e=call(&f);}if(mode==8){uint8_t*p=malloc(13);assert(p);memset(p,0,13);p[12]=9;f.query.dnsHeader=(DnsHeader*)p;f.query.length=128;e=call(&f);}if(mode==9){DnsHeader*p=malloc(1);assert(p);f.response.dnsHeader=p;e=call(&f);}if(mode==10){f.question.qclass=HTONS(2);e=call(&f);assert(e!=NO_ERROR&&\"FALSE_REJECTED_CLASS_ERROR\");}if(mode==11){setup(&f,1,DNS_RR_TYPE_PTR,1,MDNS_PORT,MDNS_STATE_IDLE);assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);assert(call(&f)==NO_ERROR);assert(call(&f)==NO_ERROR);assert(f.response.sharedRecordCount==1&&\"FALSE_DUPLICATE_SHARED_COUNT\");}if(mode==12){f.udp.srcPort=HTONS(1);assert(call(&f)==NO_ERROR);uint8_t*b=(uint8_t*)f.response.dnsHeader;char name[128];size_t p=read_name(b,f.response.length,12,name,sizeof(name));assert(get32(b+p+4)==120&&\"FALSE_LEGACY_TTL\");}if(mode==13)e=ipSendDatagram(NULL,NULL,NULL,0,NULL);fprintf(stderr,\"CONTROL_RETURNED %u %d\\n\",mode,e);exit(99);}\n+static void controls(unsigned mode){Fixture f;setup(&f,2,DNS_RR_TYPE_ANY,1,MDNS_PORT,MDNS_STATE_IDLE);assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);error_t e=0;if(mode==1)e=dnsSdResponderParseQuestion(NULL,NULL,0,NULL,NULL);if(mode==2){uint8_t*p=malloc(1);assert(p);e=dnsSdResponderParseQuestion((NetInterface*)p,NULL,0,NULL,NULL);}if(mode==3)e=dnsSdResponderParseQuestion(&f.iface,&f.query,12,NULL,&f.response);if(mode==4){f.query.udpHeader=NULL;e=call(&f);}if(mode==5){f.dns.services=NULL;f.question.qclass=HTONS(2);e=call(&f);}if(mode==6)e=dnsSdResponderParseQuestion(&f.iface,&f.query,12,&f.question,NULL);if(mode==7){DnsSdResponderService*p=malloc(sizeof(*p));assert(p);memcpy(p,&f.service,sizeof(*p));f.dns.services=p;free(p);e=call(&f);}if(mode==8){uint8_t*p=malloc(13);assert(p);memset(p,0,13);p[12]=9;f.query.dnsHeader=(DnsHeader*)p;f.query.length=128;e=call(&f);}if(mode==9){uint8_t*p=malloc(1);assert(p);f.response.dnsHeader=(DnsHeader*)p;e=call(&f);}if(mode==10){f.question.qclass=HTONS(2);e=call(&f);assert(e!=NO_ERROR&&\"FALSE_REJECTED_CLASS_ERROR\");}if(mode==11){setup(&f,1,DNS_RR_TYPE_PTR,1,MDNS_PORT,MDNS_STATE_IDLE);assert(mdnsCreateMessage(&f.response,TRUE)==NO_ERROR);assert(call(&f)==NO_ERROR);assert(call(&f)==NO_ERROR);assert(f.response.sharedRecordCount==1&&\"FALSE_DUPLICATE_SHARED_COUNT\");}if(mode==12){f.udp.srcPort=HTONS(1);assert(call(&f)==NO_ERROR);uint8_t*b=(uint8_t*)f.response.dnsHeader;char name[128];size_t p=read_name(b,f.response.length,12,name,sizeof(name));assert(get32(b+p+4)==120&&\"FALSE_LEGACY_TTL\");}if(mode==13)e=ipSendDatagram(NULL,NULL,NULL,0,NULL);fprintf(stderr,\"CONTROL_RETURNED %u %d\\n\",mode,e);exit(99);}\n int main(int argc,char**argv){assert(argc==2);unsigned mode=(unsigned)strtoul(argv[1],NULL,10);if(mode){controls(mode);return 99;}matrix();quiet();duplicates();partial_error();ordinary();alias();multiple();assert(creates==deletes&&deletes==frees);printf(\"POSITIVE=%u MATRIX=%u QUIET=%u DUPLICATE=%u ERROR_PATH=%u CALLER=%u ALIAS=%u MULTISERVICE=%u\\n\",positive,matrix_count,quiet_count,duplicate_count,error_count,caller_count,alias_count,multi_count);return 0;}\n"
+    },
+    {
+      "path": "replay_native.py",
+      "old_sha256": "0f3c030426900819634958582ce47cffb27756bfa0297ea316266a26e410ef44",
+      "new_sha256": "0f3c030426900819634958582ce47cffb27756bfa0297ea316266a26e410ef44",
+      "diff": ""
+    }
+  ],
+  "scope": "Two deliberate negative allocations now byte storage cast at use; same one-byte extent and invalid-memory intent. No warning suppression, positive fixture, helper, production, or formal change."
+}

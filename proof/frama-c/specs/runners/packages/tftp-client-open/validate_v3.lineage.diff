@@ -1,0 +1,31 @@
+--- validate_v2.py
++++ validate_v3.py
+@@ -18,9 +18,10 @@
+  inv=J(P/'invocation.json');D=pathlib.Path(inv['argv'][inv['argv'].index('--assets')+1]).resolve();M=J(D/'source-lineage.json');assert inv['catalog_sha256']==H(D/'catalog.json');wrapped=J(S/'child-argv.json');python_args=wrapped[1:];python_flags=[]
+  if python_args and python_args[0]=='-B':python_flags=['-B'];python_args=python_args[1:]
+  assert python_args==inv['argv'][1:];summary.setdefault('python_invocation_binding',{})[str(P)]={'actual_outer_argv':wrapped,'inner_sys_argv':inv['argv'],'interpreter_flags':python_flags,'qualification':'Python removes its -B switch from sys.argv; outer argv is preserved verbatim.'};cs=J(P/'commands.json');assert st['commands']==len(cs)and st['failed_commands']==[c['name']for c in cs if c['exit']!=0];mode=inv['phase'];assert label not in summary['phases'];assert mode==({'initial-native':'native','final-native':'native'}.get(label,label));F=['proofOpenAvailable','proofOpenFull','proofFileAbsent','proofFileNullName','proofFileReadReady','proofFileWriteReady','proofFileRejected','proofFileFull']
++ if mode.startswith('final'):F+=['proofFileLongRead','proofFileLongWrite']
+  if mode.endswith('eva'):assert [c['name']for c in cs]==[f+'-eva'for f in F]
+  if mode.endswith('wp'):
+-  expected=(['helper-'+x for x in ['locks','clock-events','ports','window','tcp-fallback','allocator','open-setters','socket-close','connection','udp-receive','socket-receive']]+['false-targets','missing']+[f+'-modular'for f in F] if mode=='assess-wp' else [])+['tftpClientOpenConnection-independent','tftpClientOpenFile-independent']
++  expected=(['helper-'+x for x in ['locks','clock-events','ports','window','tcp-fallback','allocator','open-setters','socket-close','connection','udp-receive','socket-receive']]+['false-targets','missing']+[f+'-modular'for f in F] if mode=='assess-wp' else ['false-targets'])+['tftpClientOpenConnection-independent','tftpClientOpenFile-independent']
+   actual=[c['name']for c in cs];assert actual[:len(expected)]==expected
+   for f in F:
+    name=f+'-combined'
+@@ -45,6 +46,7 @@
+   if mode=='native' and n.endswith('-build'):
+    view=n.removesuffix('-build');expected_c=[str(D/'native.c'),str(D/'backends.c')]+[str(D/view/(rel if rel=='core/net_misc.c' else rel.replace('.c','-unit.c')))for rel in M['units']if rel!='core/net.c'];assert [x for x in cmd if x.endswith('.c')]==expected_c,(n,'ordered native source census');assert all(str(pathlib.Path(f).resolve())in J(P/'inputs-before.json')for f in expected_c)
+   if '-wp'in cmd:
++   if mode=='final-wp' and n=='false-targets':assert cmd[cmd.index('-wp-prop')+1]=='false_post'
+    assert cmd[cmd.index('-wp-model')+1]=='Typed'and cmd[cmd.index('-wp-par')+1]=='1'and cmd[cmd.index('-wp-timeout')+1]=='1';jp=pathlib.Path(cmd[cmd.index('-wp-report-json')+1]);rec={'complete':False,'exit':c['exit'],'timeout':c['timeout'],'selected':cmd[cmd.index('-wp-fct')+1].split(','),'console_scheduled':re.findall(r'\[wp\] (\d+) goals? scheduled',raw)}
+    if jp.exists():
+     rec['json_sha256']=H(jp)
+@@ -62,7 +64,7 @@
+     for gp in sorted((P/(n+'-goals')).rglob('*.ae')):
+      text=gp.read_text()
+      if 'goal wp_goal : false' in text:formulas.append({'path':str(gp),'sha256':H(gp),'literal':'goal wp_goal : false'})
+-    rec['constant_false_formula_diagnostic']={'exports':formulas,'missing_active_assigns_warning':"No assigns for (at least) 'active'"in raw,'qualification':'The actual NULL branch is no-write, but the modular interface lacks a bounded active frame. A literal false exported caller frame is an abstraction gap, not simply insufficient solver time. No false formula is accepted as a theorem.'}
++    rec['constant_false_formula_diagnostic']={'exports':formulas,'missing_active_assigns_warning':"No assigns for (at least) 'active'"in raw,'qualification':'The actual NULL and already-ready branches do not write caller-visible state, but the modular interface lacks a bounded active frame. A literal false exported caller frame is an abstraction gap, not simply insufficient solver time. No false formula is accepted as a theorem.'}
+    pr['wp'][n]=rec
+   if '-report-csv'in cmd:
+    cp=pathlib.Path(cmd[cmd.index('-report-csv')+1])

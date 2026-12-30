@@ -1,0 +1,3 @@
+# Candidate source preparation only
+
+ParseAnRecord preserves the same actual context/count/list/quiet-first-character prefix as ParseNsRecords. No active packet, record, metadata, service or output assumptions are added. Absent context, empty list and conditional quiet slots do not access the response/record. Conditional termination covers absent/quiet only. Active writes/dependencies and pointer initialization/lifetime remain open. Helper contracts are unchanged. Function has no state gate: any matching IN/cacheflush SRV/TXT comparison inequality can set conflict TRUE. Nonmatching name may leave record unused. This source-only candidate has not been parsed or analyzed; no prior result transfers.

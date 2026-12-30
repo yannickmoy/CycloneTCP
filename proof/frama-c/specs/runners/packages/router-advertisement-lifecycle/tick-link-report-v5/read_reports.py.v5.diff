@@ -1,0 +1,24 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v4/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/tick-link-report-v5/read_reports.py
+@@ -60,9 +60,11 @@
+   statuses=json.loads((e/phase/'stages.json').read_text());assert len(statuses)=={'assess1':8,'final1':8,'final2':8,'final3':8,'controls1':17,'callers1':5}[phase];assert len({x['name'] for x in statuses})==len(statuses);result['phases'][phase]=[read_stage(e/phase/s['name'],s) for s in statuses]
+  # Read every completed capture, retaining setup failures separately.
+  for f in sorted(e.glob('*-full/freeze.json')):
+-  freeze=json.loads(f.read_text());assert freeze['unchanged'],f
+-  parent=f.parent;assert json.loads((parent/'inputs-before.json').read_text())==json.loads((parent/'inputs-after.json').read_text()),parent
+-  result['freezes'][parent.name]={'count':freeze['count'],'freeze_sha256':sha(f),'exit':json.loads((parent/'status.json').read_text())['exit']}
++  freeze=json.loads(f.read_text());parent=f.parent
++  if not freeze['unchanged']:
++   assert parent.name=='final3-full';q=json.loads((e/'qualification1/qualification.json').read_text());assert q['outer_freeze_unchanged'] is False and q['all_other_declared_inputs_unchanged'];assert q['inner_actual_input_freezes_unchanged']
++  else:assert json.loads((parent/'inputs-before.json').read_text())==json.loads((parent/'inputs-after.json').read_text()),parent
++  result['freezes'][parent.name]={'unchanged':freeze['unchanged'],'count':freeze['count'],'freeze_sha256':sha(f),'exit':json.loads((parent/'status.json').read_text())['exit']}
+  labels=['interface_pointer','reached_link','reached_running','reached_state','containing_interface','context_inputs','reached_state']
+  for s in result['phases']['controls1']:
+   name=s['name'];rows=s['reports'].get('eva-properties.csv',{}).get('selected_rows',[]);d=e/'controls1'/name;log=(d/'analysis.log').read_text(errors='replace') if (d/'analysis.log').exists() else '';alarms=list(re.finditer(r'\[eva:alarm\]',log));first=log[alarms[0].start():alarms[0].start()+1400] if alarms else ''
+@@ -88,5 +90,6 @@
+  result['native']={'identity':identity,'stages':stages,'source_identity_file_sha256':sha(native/'native-identity.json'),'outputs_independently_checked':True}
+  for phase,rows in result['phases'].items():
+   result.setdefault('accounting',{})[phase]={'completed_nonempty':sum(x['wp']['classification']=='completed_nonempty' for x in rows),'empty':sum(x['wp']['classification']=='empty_not_certificate' for x in rows),'missing':sum(x['wp']['classification']=='missing_export' for x in rows),'wp_not_requested':sum(x['wp']['classification']=='not_requested' for x in rows),'csv_files':sum(len(x['reports']) for x in rows),'no_goal_sum_across_modes_or_profiles':True}
++ result['final_runtime_provenance_qualification']=json.loads((e/'qualification1/qualification.json').read_text())
+  (out/'result.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print(json.dumps(result['accounting'],indent=2))
+ if __name__=='__main__':main()

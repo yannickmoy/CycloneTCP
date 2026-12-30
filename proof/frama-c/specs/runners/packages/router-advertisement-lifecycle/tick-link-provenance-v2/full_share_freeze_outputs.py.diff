@@ -1,0 +1,30 @@
+--- proof-v3
++++ provenance-v1
+@@ -11,8 +11,18 @@
+ for option in ['-print-file-name=include','-print-file-name=include-fixed']:
+  header=pathlib.Path(subprocess.check_output([compiler,option],text=True).strip())
+  if header.is_absolute() and header.is_dir():native_headers.append(header)
++# The installed advertised lib path may be non-existent (this installation).
++frama_binary=pathlib.Path(shutil.which('frama-c',path=env['PATH'])).resolve()
++advertised_lib=subprocess.check_output([str(frama_binary),'-print-lib-path'],text=True).strip()
++installed_lib=frama_binary.parent.parent/'lib'
++plugin_roots=[installed_lib/'frama-c']+sorted(installed_lib.glob('frama-c-*'))
++assert plugin_roots and all(x.is_dir() for x in plugin_roots)
++assert any((x/'core/wp.cmxs').is_file() for x in plugin_roots)
++assert any((x/'core/eva.cmxs').is_file() for x in plugin_roots)
++assert any((x/'core/from.cmxs').is_file() for x in plugin_roots)
+ def capture():
+  extra={p for root in shares+native_headers for p in root.rglob('*') if p.is_file()};extra.update(p for p in w.rglob('*') if p.is_file() and '__pycache__' not in p.parts);extra.update(configs)
++ for plugin_root in plugin_roots:extra.update(p for p in plugin_root.rglob('*') if p.is_file())
+  for root in readonly_roots:
+   assert root.is_dir();extra.update(p for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+  for config in configs:
+@@ -22,7 +32,7 @@
+  for tool in ['frama-c','gcc','why3','alt-ergo','z3','cvc5']:
+   located=shutil.which(tool,path=env['PATH']);assert located;extra.add(pathlib.Path(located).resolve())
+  return v.inputs(extra)
+-before=capture();v.write_json(out/'inputs-before.json',before);v.write_json(out/'argv.json',cmd);v.write_json(out/'capture-scope.json',{'share_roots':[str(x) for x in shares],'all_share_files':True,'native_system_header_roots':[str(x) for x in native_headers],'native_system_headers_all_files':True,'native_header_discovery':[[compiler,'-print-file-name=include'],[compiler,'-print-file-name=include-fixed']],'configurations':[str(x) for x in configs],'readonly_input_roots':[str(x) for x in readonly_roots],'readonly_input_roots_all_files_except_pycache':True,'historical_runs_not_retroactively_covered':True})
++before=capture();v.write_json(out/'inputs-before.json',before);v.write_json(out/'argv.json',cmd);v.write_json(out/'capture-scope.json',{'share_roots':[str(x) for x in shares],'all_share_files':True,'native_system_header_roots':[str(x) for x in native_headers],'native_system_headers_all_files':True,'native_header_discovery':[[compiler,'-print-file-name=include'],[compiler,'-print-file-name=include-fixed']],'configurations':[str(x) for x in configs],'readonly_input_roots':[str(x) for x in readonly_roots],'readonly_input_roots_all_files_except_pycache':True,'historical_runs_not_retroactively_covered':True,'advertised_lib_path':advertised_lib,'advertised_lib_exists':pathlib.Path(advertised_lib).exists(),'explicit_installed_plugin_roots':[str(x) for x in plugin_roots],'installed_plugin_roots_all_files':True})
+ try:
+  with (out/'command.log').open('w') as stream:rc=subprocess.run(cmd,cwd=r,env=env,stdout=stream,stderr=subprocess.STDOUT).returncode
+  v.write_json(out/'status.json',{'exit':rc})

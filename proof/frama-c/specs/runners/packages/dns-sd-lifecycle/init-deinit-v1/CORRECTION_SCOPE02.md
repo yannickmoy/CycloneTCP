@@ -1,0 +1,7 @@
+# Existing zero-goal preparation completion
+
+prepared01 retains three successful zero-goal parse outputs and its subsequent strict body-token guard failure. Reference/bare Init bodies match; the importer inserts exactly one compound block around four unchanged loop-body assignment/call statements, before the unchanged increment. It introduces no declaration, VLA, label, jump or new lifetime. All501 effective interfaces already match; bare omits only the two targets/two empty mutex helper candidates. No clause or executable source byte changes.
+
+prepare02.py is a future fresh-output runner with only this narrow comparison rule. finish_preparation02.py is the current read-only continuation: it validates the closed earlier input manifest, reconstructs the exact C/H views and original-profile argv, checks all current source/header dependencies, then validates the one documented scope grouping and emits consumption metadata at a fresh path. It invokes no Frama-C, solver, GCC or program. Existing successful parse commands are not repeated. The original guard failure and all old files remain unchanged.
+
+The comparison is not a general brace-removal algorithm and is not an all-program equivalence theorem. It fails unless the exact four-statement sequence and entire remaining body match. The real analysis still uses original source bodies with external interfaces; printed normalized C is an audit artifact only. Other helper clauses and all body annotations remain in the source views.
