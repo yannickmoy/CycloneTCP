@@ -1,0 +1,193 @@
+--- a/ntp/ntp_debug.c
++++ b/ntp/ntp_debug.c
+@@ -114,6 +114,7 @@
+ void ntpDumpPacket(const NtpHeader *packet, size_t length)
+ {
+    uint32_t value;
++   uint8_t poll;
+    const char_t *name;
+    const NtpHeader *header;
+ 
+@@ -163,7 +164,18 @@
+    }
+ 
+    //Dump other fields
+-   TRACE_DEBUG("  Poll = %" PRIu8 " (%us)\r\n", header->poll, 1U << header->poll);
++   //Cache the exponent so logging cannot change it between the guard and shift
++   poll = header->poll;
++   if(poll < 32)
++   {
++      TRACE_DEBUG("  Poll = %" PRIu8 " (%" PRIu32 "s)\r\n",
++         poll, UINT32_C(1) << poll);
++   }
++   else
++   {
++      //Keep large exponents printable without an out-of-range shift
++      TRACE_DEBUG("  Poll = %" PRIu8 " (2^%" PRIu8 "s)\r\n", poll, poll);
++   }
+    TRACE_DEBUG("  Precision = %" PRId8 "\r\n", header->precision);
+    TRACE_DEBUG("  Root Delay = %" PRIu32 "\r\n", ntohl(header->rootDelay));
+    TRACE_DEBUG("  Root Dispersion = %" PRIu32 "\r\n", ntohl(header->rootDispersion));
+@@ -233,7 +245,7 @@
+    for(i = 0; i < length; i += n)
+    {
+       //Malformed extension?
+-      if(length < sizeof(NtpExtension))
++      if((length - i) < sizeof(NtpExtension))
+       {
+          break;
+       }
+@@ -244,7 +256,7 @@
+       n = ntohs(extension->length);
+ 
+       //Malformed extension?
+-      if(n < sizeof(NtpExtension) || (i + n) > length)
++      if(n < sizeof(NtpExtension) || n > (length - i))
+       {
+          break;
+       }
+@@ -288,11 +300,11 @@
+    //Display the name of the current extension
+    if(osStrcmp(name, "Unknown") != 0)
+    {
+-      TRACE_DEBUG("  %s Extension (%" PRIu8 " bytes)\r\n", name, length);
++      TRACE_DEBUG("  %s Extension (%zu bytes)\r\n", name, length);
+    }
+    else
+    {
+-      TRACE_DEBUG("  Extension %" PRIu16 " (%" PRIu8 " bytes)\r\n", type,
++      TRACE_DEBUG("  Extension %" PRIu16 " (%zu bytes)\r\n", type,
+          length);
+    }
+ 
+--- a/dns/dns_debug.c
++++ b/dns/dns_debug.c
+@@ -361,6 +361,13 @@
+    }
+    else if(ntohs(record->rtype) == DNS_RR_TYPE_SRV)
+    {
++      //The fixed fields need six bytes, followed by at least a root label
++      if(ntohs(record->rdlength) <
++         (sizeof(DnsSrvResourceRecord) - sizeof(DnsResourceRecord) + 1))
++      {
++         return 0;
++      }
++
+       //Cast resource record
+       srvRecord = (DnsSrvResourceRecord *) record;
+ 
+@@ -371,7 +378,8 @@
+       TRACE_DEBUG("      Target = ");
+ 
+       //Dump target name
+-      pos = dnsDumpName(message, length, n + sizeof(DnsSrvResourceRecord), 0);
++      pos = dnsDumpName(message, n + sizeof(DnsResourceRecord) +
++         ntohs(record->rdlength), n + sizeof(DnsSrvResourceRecord), 0);
+       //Invalid domain name?
+       if(pos == 0)
+       {
+--- a/dns_sd/dns_sd_responder_misc.c
++++ b/dns_sd/dns_sd_responder_misc.c
+@@ -1631,6 +1631,9 @@
+ {
+    int_t res;
+    size_t offset;
++   size_t i;
++   size_t n;
++   uint8_t expected;
+    uint16_t value;
+    MdnsResponderContext *mdnsResponderContext;
+    DnsSrvResourceRecord *srvRecord;
+@@ -1673,61 +1676,43 @@
+    {
+    }
+ 
+-   //If the rrtype and rrclass both match, then the rdata is compared
++   //Compare the fixed network-order bytes without reading past a short rdata
++   n = ntohs(record->rdlength);
++   for(i = 0; i < 6 && i < n; i++)
++   {
++      if(i < 2)
++         value = service->priority;
++      else if(i < 4)
++         value = service->weight;
++      else
++         value = service->port;
++
++      expected = (i & 1) ? (value & 0xFF) : (value >> 8);
++      if(record->rdata[i] < expected)
++         return -1;
++      else if(record->rdata[i] > expected)
++         return 1;
++   }
++
++   //An equal prefix that ends before the target name is lexicographically first
++   if(n <= 6)
++   {
++      return -1;
++   }
++
+    srvRecord = (DnsSrvResourceRecord *) record;
+-   //Convert the Priority field to host byte order
+-   value = ntohs(srvRecord->priority);
+-
+-   //Compare Priority fields
+-   if(value < service->priority)
+-   {
+-      return -1;
+-   }
+-   else if(value > service->priority)
+-   {
+-      return 1;
+-   }
+-   else
+-   {
+-   }
+-
+-   //Convert the Weight field to host byte order
+-   value = ntohs(srvRecord->weight);
+-
+-   //Compare Weight fields
+-   if(value < service->weight)
+-   {
+-      return -1;
+-   }
+-   else if(value > service->weight)
+-   {
+-      return 1;
+-   }
+-   else
+-   {
+-   }
+-
+-   //Convert the Port field to host byte order
+-   value = ntohs(srvRecord->port);
+-
+-   //Compare Port fields
+-   if(value < service->port)
+-   {
+-      return -1;
+-   }
+-   else if(value > service->port)
+-   {
+-      return 1;
+-   }
+-   else
+-   {
+-   }
+ 
+    //Compute the offset of the first byte of the Target field
+    offset = srvRecord->target - (uint8_t *) message->dnsHeader;
+ 
++   //Keep the target comparison within this resource record's advertised extent
++   if(offset > message->length || (n - 6) > (message->length - offset))
++   {
++      return -1;
++   }
++
+    //Compare Target fields
+-   res = mdnsCompareName(message->dnsHeader, message->length, offset,
++   res = mdnsCompareName(message->dnsHeader, offset + n - 6, offset,
+       "", mdnsResponderContext->hostname, ".local", 0);
+ 
+    //Return comparison result

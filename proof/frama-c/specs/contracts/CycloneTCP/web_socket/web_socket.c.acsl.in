@@ -1,0 +1,319 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function webSocketInit:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns ((char *)webSocketTable)[0..sizeof(webSocketTable)-1] \from \nothing;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized((char *)webSocketTable+(0..sizeof(webSocketTable)-1));
+   ensures \forall integer k; 0<=k<sizeof(webSocketTable) ==> ((char *)webSocketTable)[k]==0;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function webSocketRegisterRandCallback:
+  contract:
+
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes callback == \null;
+      assigns \result \from indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes callback != \null;
+      assigns webSockRandCallback \from callback,indirect:callback;
+      assigns \result \from indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures webSockRandCallback == callback;
+      ensures \initialized(&webSockRandCallback);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function webSocketOpen:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function webSocketUpgradeSocket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function webSocketUpgradeSecureSocket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function webSocketRegisterTlsInitCallback:
+  contract:
+
+   requires webSocket != \null && callback != \null ==> \valid(webSocket);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes webSocket == \null || callback == \null;
+      assigns \result \from indirect:webSocket, indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes webSocket != \null && callback != \null;
+      assigns webSocket->tlsInitCallback \from callback, indirect:webSocket, indirect:callback;
+      assigns \result \from indirect:webSocket, indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures webSocket->tlsInitCallback == callback;
+      ensures \initialized(&webSocket->tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function webSocketSetTimeout:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+ requires webSocket!=\null ==> \valid(&webSocket->timeout);
+ requires webSocket!=\null ==> \valid_read(&webSocket->socket);
+ requires webSocket!=\null ==> \initialized(&webSocket->socket);
+ requires webSocket!=\null ==> webSocket->socket==\null || \object_pointer(webSocket->socket);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \valid(&webSocket->socket->timeout);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \valid_read(&webSocket->socket->netContext);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \initialized(&webSocket->socket->netContext);
+ requires (webSocket!=\null && webSocket->socket!=\null) ==> \valid_read(webSocket->socket->netContext);
+ terminates \true;
+ exits \false;
+ assigns \result \from indirect:webSocket;
+ assigns webSocket[0 .. (webSocket!=\null?0:-1)].timeout \from timeout,indirect:webSocket;
+ assigns webSocket->socket[0 .. ((webSocket!=\null && webSocket->socket!=\null)?0:-1)].timeout \from timeout,indirect:webSocket,indirect:webSocket[0 .. (webSocket!=\null?0:-1)].socket;
+ ensures \result==(webSocket==\null?ERROR_INVALID_PARAMETER:NO_ERROR);
+ ensures webSocket!=\null ==> webSocket->timeout==timeout;
+ ensures webSocket!=\null ==> \initialized(&webSocket->timeout);
+ ensures (webSocket!=\null && webSocket->socket!=\null) ==> webSocket->socket->timeout==timeout;
+ ensures (webSocket!=\null && webSocket->socket!=\null) ==> \initialized(&webSocket->socket->timeout);
+#else
+ terminates \false;
+ exits \true;
+ //Other lock backends remain unproved.
+#endif
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function webSocketSetHost:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function webSocketSetOrigin:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function webSocketSetSubProtocol:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function webSocketSetAuthInfo:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function webSocketBindToInterface:
+  contract:
+
+   requires webSocket != \null ==> \valid(webSocket);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes webSocket == \null;
+      assigns \result \from indirect:webSocket;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes webSocket != \null;
+      assigns webSocket->interface \from interface,indirect:webSocket;
+      assigns \result \from indirect:webSocket;
+      ensures \result == NO_ERROR;
+      ensures webSocket->interface == interface;
+      ensures \initialized(&webSocket->interface);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function webSocketConnect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function webSocketSetClientKey:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function webSocketParseClientHandshake:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function webSocketSendServerHandshake:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function webSocketSendErrorResponse:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function webSocketSend:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function webSocketSendEx:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function webSocketReceive:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function webSocketReceiveEx:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function webSocketIsRxReady:
+  contract:
+
+#if (WEB_SOCKET_TLS_SUPPORT == ENABLED && DTLS_SUPPORT == DISABLED)
+   requires \valid_read(&webSocket->tlsContext);
+   requires \initialized(&webSocket->tlsContext);
+   requires webSocket->tlsContext != \null ==> \object_pointer(webSocket->tlsContext);
+   requires webSocket->tlsContext != \null ==> \valid_read(&webSocket->tlsContext->rxBufferLen);
+   requires webSocket->tlsContext != \null ==> \initialized(&webSocket->tlsContext->rxBufferLen);
+   terminates \true;
+   exits \false;
+   behavior plain:
+      assumes webSocket->tlsContext == \null;
+      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext;
+      ensures \result == FALSE;
+   behavior secure:
+      assumes webSocket->tlsContext != \null;
+      assigns \result \from indirect:webSocket, indirect:webSocket->tlsContext, webSocket->tlsContext->rxBufferLen, indirect:webSocket->tlsContext->rxBufferLen;
+      ensures \result == (webSocket->tlsContext->rxBufferLen > 0 ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   //Other feature profiles require separate proof.
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function webSocketShutdown:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function webSocketClose:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 23

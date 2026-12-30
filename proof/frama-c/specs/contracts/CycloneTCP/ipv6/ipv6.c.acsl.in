@@ -1,0 +1,502 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6Init:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6SetMtu:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv6GetMtu:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> \initialized(&interface->ipv6Context.linkMtu);
+   requires mtu == \null || \valid(mtu);
+   requires interface != \null && mtu != \null ==> \separated(interface, mtu);
+   assigns *mtu;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv6SetDefaultHopLimit:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv6Context.defaultHopLimit, interface->ipv6Context.curHopLimit;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv6SetLinkLocalAddr:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv6GetLinkLocalAddr:
+  contract:
+
+   requires interface == \null || addr == \null || \valid(interface);
+   requires addr == \null || \valid(addr);
+   requires interface == \null || addr == \null || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || \valid(interface->netContext);
+   requires interface == \null || addr == \null || \separated(interface, addr);
+   requires interface == \null || addr == \null ||
+      (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.addrList[k].state) &&
+         \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && addr != \null;
+      assigns *addr;
+      ensures \initialized(addr->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv6GetLinkLocalAddrState:
+  contract:
+
+   requires interface == \null || \valid_read(interface);
+   requires interface != \null ==> \initialized(&interface->ipv6Context.addrList[0].state);
+   assigns \nothing;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv6SetGlobalAddr:
+  contract:
+
+   requires interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \valid(interface);
+   requires interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \initialized(&interface->netContext);
+   requires interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \valid(interface->netContext);
+   terminates interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1;
+   exits interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_index:
+      assumes interface != \null && addr != \null && index >= IPV6_ADDR_LIST_SIZE-1;
+      assigns \nothing;
+      ensures \result == ERROR_OUT_OF_RANGE;
+   behavior active:
+      assumes interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1;
+      //Actual address/backend effects remain unresolved.
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv6GetGlobalAddr:
+  contract:
+
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \valid(interface);
+   requires addr == \null || \valid(addr);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \valid(interface->netContext);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \separated(interface, addr);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 ||
+      (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.addrList[k].state) &&
+         \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_index:
+      assumes interface != \null && addr != \null && index >= IPV6_ADDR_LIST_SIZE-1;
+      assigns *addr;
+      ensures \result == ERROR_OUT_OF_RANGE;
+      ensures \forall integer k; 0 <= k < 16 ==> addr->b[k] == IPV6_UNSPECIFIED_ADDR.b[k];
+   behavior active:
+      assumes interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1;
+      assigns *addr;
+      ensures \initialized(addr->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ipv6GetGlobalAddrState:
+  contract:
+
+   requires interface != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \valid_read(interface);
+   requires interface != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \initialized(&interface->ipv6Context.addrList[index+1].state);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || index >= IPV6_ADDR_LIST_SIZE-1;
+      assigns \result \from indirect:interface,indirect:index;
+      ensures \result == IPV6_ADDR_STATE_INVALID;
+   behavior read:
+      assumes interface != \null && index < IPV6_ADDR_LIST_SIZE-1;
+      assigns \result \from interface->ipv6Context.addrList[index+1].state,indirect:interface,indirect:index;
+      ensures \result == interface->ipv6Context.addrList[index+1].state;
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ipv6SetAnycastAddr:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ipv6GetAnycastAddr:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> \initialized(interface->ipv6Context.anycastAddrList + (0 .. IPV6_ANYCAST_ADDR_LIST_SIZE - 1));
+   requires \initialized(&IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output_block: \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_interface_block: \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output: \separated(addr, &IPV6_UNSPECIFIED_ADDR);
+   assigns *addr;
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ipv6SetPrefix:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires prefix == \null || \valid_read(prefix);
+   requires prefix != \null ==> \initialized(prefix);
+   requires interface != \null && prefix != \null ==> \separated(interface, prefix);
+   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1];
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ipv6GetPrefix:
+  contract:
+
+   requires interface == \null || prefix == \null || \valid(interface);
+   requires prefix == \null || \valid(prefix);
+   requires interface == \null || prefix == \null || \initialized(&interface->netContext);
+   requires interface == \null || prefix == \null || \valid(interface->netContext);
+   requires interface == \null || prefix == \null || \separated(interface, prefix);
+   requires interface == \null || prefix == \null ||
+      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(prefix + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires interface == \null || prefix == \null || \valid(length);
+   requires interface == \null || prefix == \null || \separated(interface, prefix, length);
+   requires interface == \null || prefix == \null ||
+      (\forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].prefixLen));
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || prefix == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && prefix != \null;
+      assigns *prefix, *length;
+      ensures \initialized(prefix->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ipv6SetDefaultRouter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function ipv6GetDefaultRouter:
+  contract:
+
+   requires interface == \null || addr == \null || \valid(interface);
+   requires addr == \null || \valid(addr);
+   requires interface == \null || addr == \null || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || \valid(interface->netContext);
+   requires interface == \null || addr == \null || \separated(interface, addr);
+   requires interface == \null || addr == \null ||
+      (\forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+         \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15)));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+   behavior active:
+      assumes interface != \null && addr != \null;
+      assigns *addr;
+      ensures \initialized(addr->b + (0 .. 15));
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function ipv6SetDnsServer:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid_read(addr);
+   requires addr != \null ==> \initialized(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   assigns interface->ipv6Context.dnsServerList[0 .. IPV6_DNS_SERVER_LIST_SIZE - 1];
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function ipv6GetDnsServer:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires addr == \null || \valid(addr);
+   requires interface != \null && addr != \null ==> \separated(interface, addr);
+   requires interface != \null ==> \initialized(interface->ipv6Context.dnsServerList + (0 .. IPV6_DNS_SERVER_LIST_SIZE - 1));
+   requires \initialized(&IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output_block: \separated(addr + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_interface_block: \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   requires unspecified_output: \separated(addr, &IPV6_UNSPECIFIED_ADDR);
+   assigns *addr;
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function ipv6LinkChangeEvent:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function ipv6ProcessPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function ipv6ParseHopByHopOptHeader:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function ipv6ParseDestOptHeader:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function ipv6ParseRoutingHeader:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function ipv6ParseAhHeader:
+  contract:
+
+#if IPV6_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_FAILURE;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function ipv6ParseEspHeader:
+  contract:
+
+#if IPV6_TRACE_LEVEL == 0
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_FAILURE;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function ipv6ParseOptions:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 25
+// BEGIN CONTRACT 26
+function ipv6SkipExtensionHeaders:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 26
+// BEGIN CONTRACT 27
+function ipv6SendDatagram:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 27
+// BEGIN CONTRACT 28
+function ipv6SendPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 28
+// BEGIN CONTRACT 29
+function ipv6FormatHopByHopOptHeader:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 29
+// BEGIN CONTRACT 30
+function ipv6FormatFragmentHeader:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 30
+// BEGIN CONTRACT 31
+function ipv6StringToAddr:
+  contract:
+
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(ipAddr);
+   requires \separated(str + (0 .. strlen(str)), ipAddr);
+   terminates \true;
+   exits \false;
+   assigns ipAddr->w[0 .. 7];
+   ensures \result == NO_ERROR ==> \initialized(ipAddr->w + (0 .. 7));
+
+// END CONTRACT 31
+// BEGIN CONTRACT 32
+function ipv6AddrToString:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 32
+// BEGIN CONTRACT 33
+function ipv6DumpHeader:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 33

@@ -1,0 +1,785 @@
+--- a/modbus/modbus_server_pdu.c
++++ b/modbus/modbus_server_pdu.c
+@@ -516,8 +516,11 @@
+    {
+       //Retrieve the value of the current register
+       error = modbusServerReadHoldingReg(connection, address + i, &value);
+-      //Convert the value to network byte order
+-      response->regValue[i] = htons(value);
++      //The read callback only supplies a value on success
++      if(!error)
++      {
++         response->regValue[i] = htons(value);
++      }
+    }
+ 
+    //Unlock access to Modbus table
+@@ -606,8 +609,11 @@
+    {
+       //Retrieve the value of the current register
+       error = modbusServerReadInputReg(connection, address + i, &value);
+-      //Convert the value to network byte order
+-      response->regValue[i] = htons(value);
++      //The read callback only supplies a value on success
++      if(!error)
++      {
++         response->regValue[i] = htons(value);
++      }
+    }
+ 
+    //Unlock access to Modbus table
+@@ -1214,8 +1220,11 @@
+       //Retrieve the value of the current register
+       error = modbusServerReadHoldingReg(connection, readAddress + i, &value);
+ 
+-      //Convert the value to network byte order
+-      response->readRegValue[i] = htons(value);
++      //The read callback only supplies a value on success
++      if(!error)
++      {
++         response->readRegValue[i] = htons(value);
++      }
+    }
+ 
+    //Unlock access to Modbus table
+--- a/mqtt/mqtt_client.c
++++ b/mqtt/mqtt_client.c
+@@ -868,7 +868,7 @@
+          indirect:packetId, indirect:context->packetId;
+       assigns \result \from indirect:context, indirect:packetId;
+       ensures \result == NO_ERROR;
+-      ensures context->packetId == (\old(context->packetId) > 1 ? packetId - 1 : UINT16_MAX);
++      ensures context->packetId == (packetId > 1 ? packetId - 1 : UINT16_MAX);
+       ensures \initialized(&context->packetId);
+    complete behaviors;
+    disjoint behaviors;
+@@ -882,7 +882,7 @@
+    }
+ 
+    //Restore packet identifier
+-   if(context->packetId > 1)
++   if(packetId > 1)
+    {
+       context->packetId = packetId - 1;
+    }
+--- a/mqtt/mqtt_client.h
++++ b/mqtt/mqtt_client.h
+@@ -615,7 +615,7 @@
+          indirect:packetId, indirect:context->packetId;
+       assigns \result \from indirect:context, indirect:packetId;
+       ensures \result == NO_ERROR;
+-      ensures context->packetId == (\old(context->packetId) > 1 ? packetId - 1 : UINT16_MAX);
++      ensures context->packetId == (packetId > 1 ? packetId - 1 : UINT16_MAX);
+       ensures \initialized(&context->packetId);
+    complete behaviors;
+    disjoint behaviors;
+--- a/mqtt/mqtt_client_misc.c
++++ b/mqtt/mqtt_client_misc.c
+@@ -411,7 +411,7 @@
+    n = *pos;
+ 
+    //Make sure the output buffer is large enough
+-   if((n + sizeof(uint8_t)) > bufferLen)
++   if(n > bufferLen || sizeof(uint8_t) > (bufferLen - n))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -470,7 +470,7 @@
+    n = *pos;
+ 
+    //Make sure the output buffer is large enough
+-   if((n + sizeof(uint16_t)) > bufferLen)
++   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -500,29 +500,29 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
++   requires *pos+2+stringLen <= bufferLen ==> (\valid(pos));
++   requires *pos+2+stringLen <= bufferLen ==> (\valid(buffer+*pos));
++   requires *pos+2+stringLen <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
++   requires *pos+2+stringLen <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
++   requires *pos+2+stringLen <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
++   requires *pos+2+stringLen <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
++   requires *pos+2+stringLen <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
+          (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
+          (\forall integer k; 0<=k<stringLen &&
+          (const char *)string+k != (char *)buffer+*pos &&
+          (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
+          \initialized((const char *)string+k)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
++   requires *pos+2+stringLen <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
+          buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
+    terminates \true;
+    exits \false;
+    behavior insufficient:
+-      assumes (size_t)(*pos+2+stringLen) > bufferLen;
++      assumes *pos+2+stringLen > bufferLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+       ensures *pos == \old(*pos);
+    behavior success:
+-      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
++      assumes *pos+2+stringLen <= bufferLen;
+       assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+       assigns buffer[*pos],buffer[(size_t)(*pos+1)],
+          buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
+@@ -559,7 +559,8 @@
+    n = *pos;
+ 
+    //Make sure the output buffer is large enough to hold the string
+-   if((n + sizeof(uint16_t) + stringLen) > bufferLen)
++   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n) ||
++      stringLen > (bufferLen - n - sizeof(uint16_t)))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -595,12 +596,12 @@
+    terminates \true;
+    exits \false;
+    behavior insufficient:
+-      assumes (size_t)(*pos+dataLen) > bufferLen;
++      assumes *pos+dataLen > bufferLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:dataLen,indirect:bufferLen;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+       ensures *pos == \old(*pos);
+    behavior success:
+-      assumes (size_t)(*pos+dataLen) <= bufferLen;
++      assumes *pos+dataLen <= bufferLen;
+       requires \valid(pos);
+       requires \object_pointer(buffer+*pos);
+       requires valid_or_empty(buffer+*pos,dataLen);
+@@ -627,7 +628,7 @@
+    n = *pos;
+ 
+    //Make sure the output buffer is large enough to hold the data
+-   if((n + dataLen) > bufferLen)
++   if(n > bufferLen || dataLen > (bufferLen - n))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -673,7 +674,7 @@
+    n = *pos;
+ 
+    //Make sure the input buffer is large enough
+-   if((n + sizeof(MqttPacketHeader)) > bufferLen)
++   if(n > bufferLen || sizeof(MqttPacketHeader) > (bufferLen - n))
+    {
+       return ERROR_INVALID_LENGTH;
+    }
+@@ -704,7 +705,7 @@
+    for(i = 0; i < 4; i++)
+    {
+       //Sanity check
+-      if((n + sizeof(uint8_t)) > bufferLen)
++      if(n > bufferLen || sizeof(uint8_t) > (bufferLen - n))
+       {
+          return ERROR_INVALID_LENGTH;
+       }
+@@ -787,7 +788,7 @@
+    n = *pos;
+ 
+    //Make sure the input buffer is large enough
+-   if((n + sizeof(uint8_t)) > bufferLen)
++   if(n > bufferLen || sizeof(uint8_t) > (bufferLen - n))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -848,7 +849,7 @@
+    n = *pos;
+ 
+    //Make sure the input buffer is large enough
+-   if((n + sizeof(uint16_t)) > bufferLen)
++   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -923,7 +924,7 @@
+    n = *pos;
+ 
+    //Make sure the input buffer is large enough
+-   if((n + sizeof(uint16_t)) > bufferLen)
++   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -932,7 +933,7 @@
+    *stringLen = (buffer[n] << 8) | buffer[n + 1];
+ 
+    //Make sure the input buffer is large enough
+-   if((n + sizeof(uint16_t) + *stringLen) > bufferLen)
++   if(*stringLen > (bufferLen - n - sizeof(uint16_t)))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+--- a/mqtt/mqtt_client_misc.h
++++ b/mqtt/mqtt_client_misc.h
+@@ -171,29 +171,29 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
++   requires *pos+2+stringLen <= bufferLen ==> (\valid(pos));
++   requires *pos+2+stringLen <= bufferLen ==> (\valid(buffer+*pos));
++   requires *pos+2+stringLen <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
++   requires *pos+2+stringLen <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
++   requires *pos+2+stringLen <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
++   requires *pos+2+stringLen <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
++   requires *pos+2+stringLen <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
+          (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
+          (\forall integer k; 0<=k<stringLen &&
+          (const char *)string+k != (char *)buffer+*pos &&
+          (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
+          \initialized((const char *)string+k)));
+-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
++   requires *pos+2+stringLen <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
+          buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
+    terminates \true;
+    exits \false;
+    behavior insufficient:
+-      assumes (size_t)(*pos+2+stringLen) > bufferLen;
++      assumes *pos+2+stringLen > bufferLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+       ensures *pos == \old(*pos);
+    behavior success:
+-      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
++      assumes *pos+2+stringLen <= bufferLen;
+       assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
+       assigns buffer[*pos],buffer[(size_t)(*pos+1)],
+          buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
+@@ -230,12 +230,12 @@
+    terminates \true;
+    exits \false;
+    behavior insufficient:
+-      assumes (size_t)(*pos+dataLen) > bufferLen;
++      assumes *pos+dataLen > bufferLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:dataLen,indirect:bufferLen;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+       ensures *pos == \old(*pos);
+    behavior success:
+-      assumes (size_t)(*pos+dataLen) <= bufferLen;
++      assumes *pos+dataLen <= bufferLen;
+       requires \valid(pos);
+       requires \object_pointer(buffer+*pos);
+       requires valid_or_empty(buffer+*pos,dataLen);
+--- a/mqtt/mqtt_client_packet.c
++++ b/mqtt/mqtt_client_packet.c
+@@ -1265,6 +1265,12 @@
+       //Calculate the length of the variable header
+       context->packetLen = n - MQTT_MAX_HEADER_SIZE;
+ 
++      //Reject an unrepresentable remaining length before adding the payload
++      if(publishInfo->payloadLen > (SIZE_MAX - context->packetLen))
++      {
++         return ERROR_INVALID_LENGTH;
++      }
++
+       //The fixed header will be encoded in reverse order
+       n = MQTT_MAX_HEADER_SIZE;
+ 
+--- a/mqtt_sn/mqtt_sn_client_message.c
++++ b/mqtt_sn/mqtt_sn_client_message.c
+@@ -1799,10 +1799,11 @@
+          flags.topicIdType = MQTT_SN_NORMAL_TOPIC_NAME;
+       }
+ 
+-      //Format SUBSCRIBE message
+-      error = mqttSnFormatSubscribe(&context->message, flags,
+-         context->msgId, topicId, topicName);
+-   }
++   }
++
++   //Format every topic representation, including predefined identifiers
++   error = mqttSnFormatSubscribe(&context->message, flags,
++      context->msgId, topicId, topicName);
+ 
+    //Check status code
+    if(!error)
+@@ -1886,10 +1887,11 @@
+          flags.topicIdType = MQTT_SN_NORMAL_TOPIC_NAME;
+       }
+ 
+-      //Format UNSUBSCRIBE message
+-      error = mqttSnFormatUnsubscribe(&context->message, flags,
+-         context->msgId, topicId, topicName);
+-   }
++   }
++
++   //Format every topic representation, including predefined identifiers
++   error = mqttSnFormatUnsubscribe(&context->message, flags,
++      context->msgId, topicId, topicName);
+ 
+    //Check status code
+    if(!error)
+--- a/mibs/mib_common.c
++++ b/mibs/mib_common.c
+@@ -47,18 +47,18 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+    terminates \true;
+    exits \false;
+    behavior overflow:
+-      assumes (size_t)(*pos + mibOidSubIdLength(index)) > maxOidLen;
++      assumes (*pos + mibOidSubIdLength(index)) > maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+    behavior encoded:
+-      assumes (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen;
++      assumes (*pos + mibOidSubIdLength(index)) <= maxOidLen;
+       assigns *pos \from *pos,indirect:*pos,indirect:pos,index,indirect:index,indirect:maxOidLen;
+       assigns oid[*pos .. *pos+mibOidSubIdLength(index)-1] \from index,indirect:index,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
+@@ -163,18 +163,18 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+    terminates \true;
+    exits \false;
+    behavior overflow:
+-      assumes (size_t)(*pos + mibOidSubIdLength(value)) > maxOidLen;
++      assumes (*pos + mibOidSubIdLength(value)) > maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+    behavior encoded:
+-      assumes (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen;
++      assumes (*pos + mibOidSubIdLength(value)) <= maxOidLen;
+       assigns *pos \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
+       assigns oid[*pos .. *pos+mibOidSubIdLength(value)-1] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
+@@ -736,7 +736,7 @@
+          }
+ 
+          //Encode the second sub-identifier
+-         objectId[0] |= value;
++         objectId[0] += value;
+          //Prepare to decode the next node
+          *objectIdLen = 1;
+       }
+@@ -770,18 +770,18 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+    terminates \true;
+    exits \false;
+    behavior overflow:
+-      assumes (size_t)(*pos + mibOidSubIdLength(port)) > maxOidLen;
++      assumes (*pos + mibOidSubIdLength(port)) > maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+    behavior encoded:
+-      assumes (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen;
++      assumes (*pos + mibOidSubIdLength(port)) <= maxOidLen;
+       assigns *pos \from *pos,indirect:*pos,indirect:pos,port,indirect:port,indirect:maxOidLen;
+       assigns oid[*pos .. *pos+mibOidSubIdLength(port)-1] \from port,indirect:port,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
+--- a/mibs/mib_common.h
++++ b/mibs/mib_common.h
+@@ -326,18 +326,18 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
++   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+    terminates \true;
+    exits \false;
+    behavior overflow:
+-      assumes (size_t)(*pos + mibOidSubIdLength(index)) > maxOidLen;
++      assumes (*pos + mibOidSubIdLength(index)) > maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+    behavior encoded:
+-      assumes (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen;
++      assumes (*pos + mibOidSubIdLength(index)) <= maxOidLen;
+       assigns *pos \from *pos,indirect:*pos,indirect:pos,index,indirect:index,indirect:maxOidLen;
+       assigns oid[*pos .. *pos+mibOidSubIdLength(index)-1] \from index,indirect:index,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
+@@ -401,18 +401,18 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
++   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+    terminates \true;
+    exits \false;
+    behavior overflow:
+-      assumes (size_t)(*pos + mibOidSubIdLength(value)) > maxOidLen;
++      assumes (*pos + mibOidSubIdLength(value)) > maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+    behavior encoded:
+-      assumes (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen;
++      assumes (*pos + mibOidSubIdLength(value)) <= maxOidLen;
+       assigns *pos \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
+       assigns oid[*pos .. *pos+mibOidSubIdLength(value)-1] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
+@@ -574,18 +574,18 @@
+ /*@
+    requires \valid_read(pos);
+    requires \initialized(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
++   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+    terminates \true;
+    exits \false;
+    behavior overflow:
+-      assumes (size_t)(*pos + mibOidSubIdLength(port)) > maxOidLen;
++      assumes (*pos + mibOidSubIdLength(port)) > maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
+       ensures \result == ERROR_BUFFER_OVERFLOW;
+    behavior encoded:
+-      assumes (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen;
++      assumes (*pos + mibOidSubIdLength(port)) <= maxOidLen;
+       assigns *pos \from *pos,indirect:*pos,indirect:pos,port,indirect:port,indirect:maxOidLen;
+       assigns oid[*pos .. *pos+mibOidSubIdLength(port)-1] \from port,indirect:port,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
+       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
+--- a/coap/coap_debug.c
++++ b/coap/coap_debug.c
+@@ -441,8 +441,7 @@
+    requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
+    requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
+    requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
+-   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
+-   terminates paramListLen <= (uint_t)-1;
++   terminates \true;
+    exits \false;
+    assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
+    ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
+@@ -453,7 +452,7 @@
+ const char_t *coapGetParamName(uint_t value, const CoapParamName *paramList,
+    size_t paramListLen)
+ {
+-   uint_t i;
++   size_t i;
+ 
+    //Default name for unknown values
+    static const char_t defaultName[] = "Unknown";
+--- a/coap/coap_debug.h
++++ b/coap/coap_debug.h
+@@ -87,8 +87,7 @@
+    requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
+    requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
+    requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
+-   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
+-   terminates paramListLen <= (uint_t)-1;
++   terminates \true;
+    exits \false;
+    assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
+    ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
+--- a/http/http_common.c
++++ b/http/http_common.c
+@@ -551,7 +551,7 @@
+  **/
+ 
+ /*@
+-   requires inputLen <= INT32_MAX/2+1;
++   requires inputLen <= (SIZE_MAX-1)/2;
+    requires \valid_read(input+(0 .. inputLen-1));
+    requires \initialized(input+(0 .. inputLen-1));
+    requires \valid(output+(0 .. 2*inputLen));
+@@ -565,7 +565,7 @@
+ */
+ void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
+ {
+-   int_t i;
++   size_t i;
+ 
+    //Hex conversion table
+    static const char_t hexDigit[16] =
+@@ -577,17 +577,18 @@
+    //Process byte array
+    /*@ assert table_mapping: \forall integer n;0<=n<16 ==> hexDigit[n]==httpHexDigit(n); */
+    /*@
+-      loop invariant -1<=i<inputLen;
++      loop invariant 0<=i<=inputLen;
+       loop invariant \initialized(input+(0 .. inputLen-1));
+-      loop invariant \initialized(output+(2*(i+1) .. 2*inputLen-1));
+-      loop invariant \forall integer k;2*(i+1)<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+-      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
+-      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<=i ==> input[k]==\at(input[k],Pre));
++      loop invariant \initialized(output+(2*i .. 2*inputLen-1));
++      loop invariant \forall integer k;2*i<=k<2*inputLen ==> httpIsHexDigit(output[k]);
++      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<=k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
++      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<i ==> input[k]==\at(input[k],Pre));
+       loop assigns i,output[0 .. 2*inputLen-1];
+-      loop variant i+1;
++      loop variant i;
+    */
+-   for(i = inputLen - 1; i >= 0; i--)
+-   {
++   for(i = inputLen; i > 0; )
++   {
++      i--;
+       /*@ assert lower_nibble: 0 <= (input[i] & 0x0F) <= 15; */
+       //Convert lower nibble
+       output[i * 2 + 1] = hexDigit[input[i] & 0x0F];
+--- a/http/http_common.h
++++ b/http/http_common.h
+@@ -249,7 +249,7 @@
+ */
+ 
+ /*@
+-   requires inputLen <= INT32_MAX/2+1;
++   requires inputLen <= (SIZE_MAX-1)/2;
+    requires \valid_read(input+(0 .. inputLen-1));
+    requires \initialized(input+(0 .. inputLen-1));
+    requires \valid(output+(0 .. 2*inputLen));
+--- a/core/bsd_socket.h
++++ b/core/bsd_socket.h
+@@ -613,7 +613,7 @@
+ 
+ //Macros for manipulating ancillary data object information
+ #define CMSG_DATA(cmsg) ((uint8_t *) (cmsg) + sizeof(CMSGHDR))
+-#define CMSG_ALIGN(len) (((len) + sizeof(int_t) - 1) & ~(sizeof(int_t) - 1))
++#define CMSG_ALIGN(len) (((len) + sizeof(size_t) - 1) & ~(sizeof(size_t) - 1))
+ #define CMSG_SPACE(len) (sizeof(CMSGHDR) + CMSG_ALIGN(len))
+ #define CMSG_LEN(len) (sizeof(CMSGHDR) + (len))
+ #define CMSG_FIRSTHDR(msg) socketCmsgFirstHdr(msg)
+--- a/netbios/nbns_common.c
++++ b/netbios/nbns_common.c
+@@ -310,26 +310,26 @@
+  **/
+ 
+ /*@
+-   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
++   requires (pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+    //Only a wrapped guard that admits the scan is excluded; early errors are retained.
+-   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+-   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+-   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+-   requires (size_t)(pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
++   requires (pos + 34) < length ==> pos <= SIZE_MAX - 34;
++   requires (pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
+    terminates \true;
+    exits \false;
+    ensures \result == 0 || \result == \old(pos) + 34;
+    ensures \result != 0 ==> \result < length;
+    ensures \result != 0 && dest != \null ==> (\exists integer k; 0 <= k <= 15 && \initialized(dest + (0 .. k)) && dest[k] == 0);
+    behavior skipped:
+-      assumes (size_t)(pos + 34) >= length;
++      assumes (pos + 34) >= length;
+       assigns \result \from indirect:length, indirect:pos;
+       ensures \result == 0;
+    behavior scan_only:
+-      assumes (size_t)(pos + 34) < length && dest == \null;
++      assumes (pos + 34) < length && dest == \null;
+       assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+    behavior decode:
+-      assumes (size_t)(pos + 34) < length && dest != \null;
++      assumes (pos + 34) < length && dest != \null;
+       assigns dest[0 .. 15] \from dest[0 .. 15], ((const uint8_t *)message)[pos .. pos+33], indirect:message, indirect:pos, indirect:length, indirect:dest, indirect:((const uint8_t *)message)[pos .. pos+33];
+       assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+    complete behaviors;
+@@ -346,7 +346,7 @@
+    uint8_t *src = (uint8_t *) message;
+ 
+    //Malformed NBNS message?
+-   if((pos + 34) >= length)
++   if(pos >= length || (length - pos) <= 34)
+    {
+       return 0;
+    }
+@@ -458,21 +458,21 @@
+  **/
+ 
+ /*@
+-   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+-   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+-   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+-   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length ==> \object_pointer((const uint8_t *)message);
++   requires (pos + 34) < length ==> pos <= SIZE_MAX - 34;
++   requires (pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+    //Read the initialized reference prefix through NUL, or all fifteen bytes when no NUL appears.
+-   requires (size_t)(pos + 34) < length && (((const uint8_t *)message)[pos] == 32 && 'A' <= ((const uint8_t *)message)[pos+1] <= 'P' && 'A' <= ((const uint8_t *)message)[pos+2] <= 'P') ==> (\forall integer k; 0 <= k < 15 && (\forall integer j; 0 <= j < k ==> name[j] != 0) ==> \valid_read(name+k) && \initialized(name+k));
++   requires (pos + 34) < length && (((const uint8_t *)message)[pos] == 32 && 'A' <= ((const uint8_t *)message)[pos+1] <= 'P' && 'A' <= ((const uint8_t *)message)[pos+2] <= 'P') ==> (\forall integer k; 0 <= k < 15 && (\forall integer j; 0 <= j < k ==> name[j] != 0) ==> \valid_read(name+k) && \initialized(name+k));
+    terminates \true;
+    exits \false;
+    ensures \result == FALSE || \result == TRUE;
+    behavior skipped:
+-      assumes (size_t)(pos + 34) >= length;
++      assumes (pos + 34) >= length;
+       assigns \result \from indirect:length, indirect:pos;
+       ensures \result == FALSE;
+    behavior scan:
+-      assumes (size_t)(pos + 34) < length;
++      assumes (pos + 34) < length;
+       assigns \result \from indirect:message, indirect:length, indirect:pos, indirect:name,
+          indirect:((const uint8_t *)message)[pos .. pos+33], indirect:name[0 .. 14];
+    complete behaviors;
+@@ -489,7 +489,7 @@
+    uint8_t *src = (uint8_t *) message;
+ 
+    //Malformed NBNS message?
+-   if((pos + 34) >= length)
++   if(pos >= length || (length - pos) <= 34)
+    {
+       return FALSE;
+    }
+--- a/netbios/nbns_common.h
++++ b/netbios/nbns_common.h
+@@ -254,26 +254,26 @@
+ size_t nbnsEncodeName(const char_t *src, uint8_t *dest);
+ 
+ /*@
+-   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
++   requires (pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+    //Only a wrapped guard that admits the scan is excluded; early errors are retained.
+-   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+-   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+-   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+-   requires (size_t)(pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
++   requires (pos + 34) < length ==> pos <= SIZE_MAX - 34;
++   requires (pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length && dest != \null ==> \valid(dest + (0 .. 15));
+    terminates \true;
+    exits \false;
+    ensures \result == 0 || \result == \old(pos) + 34;
+    ensures \result != 0 ==> \result < length;
+    ensures \result != 0 && dest != \null ==> (\exists integer k; 0 <= k <= 15 && \initialized(dest + (0 .. k)) && dest[k] == 0);
+    behavior skipped:
+-      assumes (size_t)(pos + 34) >= length;
++      assumes (pos + 34) >= length;
+       assigns \result \from indirect:length, indirect:pos;
+       ensures \result == 0;
+    behavior scan_only:
+-      assumes (size_t)(pos + 34) < length && dest == \null;
++      assumes (pos + 34) < length && dest == \null;
+       assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+    behavior decode:
+-      assumes (size_t)(pos + 34) < length && dest != \null;
++      assumes (pos + 34) < length && dest != \null;
+       assigns dest[0 .. 15] \from dest[0 .. 15], ((const uint8_t *)message)[pos .. pos+33], indirect:message, indirect:pos, indirect:length, indirect:dest, indirect:((const uint8_t *)message)[pos .. pos+33];
+       assigns \result \from ((const uint8_t *)message)[pos .. pos+33], pos, indirect:message, indirect:length, indirect:dest, indirect:pos, indirect:((const uint8_t *)message)[pos .. pos+33];
+    complete behaviors;
+@@ -283,21 +283,21 @@
+    char_t *dest);
+ 
+ /*@
+-   requires (size_t)(pos + 34) < length ==> \object_pointer((const uint8_t *)message);
+-   requires (size_t)(pos + 34) < length ==> pos <= SIZE_MAX - 34;
+-   requires (size_t)(pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
+-   requires (size_t)(pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length ==> \object_pointer((const uint8_t *)message);
++   requires (pos + 34) < length ==> pos <= SIZE_MAX - 34;
++   requires (pos + 34) < length ==> \valid_read((const uint8_t *)message + (pos .. pos+33));
++   requires (pos + 34) < length ==> \initialized((const uint8_t *)message + (pos .. pos+33));
+    //Read the initialized reference prefix through NUL, or all fifteen bytes when no NUL appears.
+-   requires (size_t)(pos + 34) < length && (((const uint8_t *)message)[pos] == 32 && 'A' <= ((const uint8_t *)message)[pos+1] <= 'P' && 'A' <= ((const uint8_t *)message)[pos+2] <= 'P') ==> (\forall integer k; 0 <= k < 15 && (\forall integer j; 0 <= j < k ==> name[j] != 0) ==> \valid_read(name+k) && \initialized(name+k));
++   requires (pos + 34) < length && (((const uint8_t *)message)[pos] == 32 && 'A' <= ((const uint8_t *)message)[pos+1] <= 'P' && 'A' <= ((const uint8_t *)message)[pos+2] <= 'P') ==> (\forall integer k; 0 <= k < 15 && (\forall integer j; 0 <= j < k ==> name[j] != 0) ==> \valid_read(name+k) && \initialized(name+k));
+    terminates \true;
+    exits \false;
+    ensures \result == FALSE || \result == TRUE;
+    behavior skipped:
+-      assumes (size_t)(pos + 34) >= length;
++      assumes (pos + 34) >= length;
+       assigns \result \from indirect:length, indirect:pos;
+       ensures \result == FALSE;
+    behavior scan:
+-      assumes (size_t)(pos + 34) < length;
++      assumes (pos + 34) < length;
+       assigns \result \from indirect:message, indirect:length, indirect:pos, indirect:name,
+          indirect:((const uint8_t *)message)[pos .. pos+33], indirect:name[0 .. 14];
+    complete behaviors;
+--- a/core/bsd_socket_misc.c
++++ b/core/bsd_socket_misc.c
+@@ -110,6 +110,7 @@
+ struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg)
+ {
+    size_t n;
++   size_t step;
+    CMSGHDR *next;
+ 
+    //Initialize pointer
+@@ -120,17 +121,20 @@
+    {
+       //Valid ancillary data header?
+       if(cmsg->cmsg_len >= sizeof(CMSGHDR) &&
+-         cmsg->cmsg_len <= msg->msg_controllen)
+-      {
+-         //Offset to the next ancillary data header
+-         n = (uint8_t *) cmsg - (uint8_t *) msg->msg_control +
+-            CMSG_ALIGN(cmsg->cmsg_len);
+-
+-         //Check the length of the ancillary data buffer
+-         if((n + sizeof(CMSGHDR)) <= msg->msg_controllen)
++         cmsg->cmsg_len <= msg->msg_controllen &&
++         cmsg->cmsg_len <= SIZE_MAX - (sizeof(size_t) - 1))
++      {
++         //Check the aligned extent before forming the next header offset
++         n = (uint8_t *) cmsg - (uint8_t *) msg->msg_control;
++         step = CMSG_ALIGN(cmsg->cmsg_len);
++
++         if(n <= msg->msg_controllen && step <= msg->msg_controllen - n)
+          {
+-            //Point to the next ancillary data header
+-            next = (CMSGHDR *) ((uint8_t *) msg->msg_control + n);
++            n += step;
++            if(sizeof(CMSGHDR) <= msg->msg_controllen - n)
++            {
++               next = (CMSGHDR *) ((uint8_t *) msg->msg_control + n);
++            }
+          }
+       }
+    }

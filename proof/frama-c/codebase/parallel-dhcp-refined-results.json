@@ -1,0 +1,1006 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "certified": false,
+  "classification": "expanded_error_domain_with_unresolved_append_and_caller_obligations",
+  "worker": {
+    "schema_version": 1,
+    "function": "dhcp/dhcp_common.c:dhcpAddOption:1",
+    "reviewed": false,
+    "accepted_independent": false,
+    "accepted_context": false,
+    "status": "refined_annotation_candidate_unresolved",
+    "initial_artifacts_preserved": {
+      "path": "tmp/refined/initial-evidence-check.json",
+      "sha256": "c973ceb863c6b98ed0a4f40579f6a466c9f977335b42a1114b2c0274142fe59c"
+    },
+    "source_hashes": {
+      "dhcp/dhcp_common.c": {
+        "initial_candidate_sha256": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6",
+        "captured_baseline_sha256": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+        "refined_sha256": "6cf677eed21607885ffe897ea849abf3b6817c66d45f7422362eb1f558a53f1b",
+        "tokens_equal_initial": true,
+        "tokens_equal_capture": true
+      },
+      "dhcp/dhcp_common.h": {
+        "initial_candidate_sha256": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a",
+        "captured_baseline_sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+        "refined_sha256": "e096f1fc7072c5f30649ca77f26743c22f542609c2a70f669850fbfd4a0290e5",
+        "tokens_equal_initial": true,
+        "tokens_equal_capture": true
+      }
+    },
+    "patches": {
+      "against_initial_candidate": {
+        "path": "tmp/refined/annotations-from-initial.patch",
+        "sha256": "8268ceb9b171a8926a44fcd6ac51352b60d2150b7884cf7b02b478dff4cfb056"
+      },
+      "against_captured_dirty_baseline": {
+        "path": "tmp/refined/annotations-from-capture.patch",
+        "sha256": "c8770d3d64ad841204e076e4f078c8fbc5811c0804408fd30742febcd2991aca"
+      }
+    },
+    "scope": {
+      "global_requirements": [
+        "When message and count are both nonnull: count readable and initialized.",
+        "Only when the capacity check is reached: count <= SIZE_MAX-sizeof(DhcpOption)-optionLen. This excludes the actual wrap defect and is not a property established by the code."
+      ],
+      "append_requirements": [
+        "Writable count only for append.",
+        "Writable exact option/end byte tail only for append; no full548-byte capacity requirement.",
+        "Count separate from exact written tail.",
+        "Nonnull positive-length payload readable and initialized only for append.",
+        "Memcpy source separate only from the copy destination; source may alias the freshly written option header or count."
+      ],
+      "behaviors": [
+        "null_parameter",
+        "short_message",
+        "null_payload",
+        "long_option",
+        "full_message",
+        "append"
+      ],
+      "error_precedence": "NULL message/count; short message count; NULL positive payload; oversized nonnull payload; nonwrapping capacity error; append.",
+      "limitations": [
+        "Payload bytes are still required initialized on append entry, including header-source aliases whose bytes the body may overwrite before copying. This is a declared append-domain restriction.",
+        "No universal arbitrary-pointer representation proof; Eva retains pointer-value/comparison Unknowns without adding unused-pointer validity assumptions.",
+        "Tail-only storage leaves pointer-provenance/validity obligations unresolved in Typed; no general safety theorem.",
+        "No universal payload-copy equality or protocol-conformance theorem.",
+        "The capacity-sum nonwrapping restriction remains explicit; count SIZE_MAX with zero payload is outside it."
+      ]
+    },
+    "independent": {
+      "report": {
+        "path": "tmp/refined/complete-01/independent.json",
+        "sha256": "c28b36a398cd6077ebc605a96036621c21d30b73912144ca8d3193d5cb11a088"
+      },
+      "log": {
+        "path": "tmp/refined/complete-01/independent/command.log",
+        "sha256": "399898b4df1200b544005b25ab5e562d3ae33d7129d8d51e0c7a6befdb6b157e"
+      },
+      "scheduled": 165,
+      "valid": 151,
+      "rte": 23,
+      "rte_valid": 17,
+      "unproved": [
+        "typed_dhcpAddOption_assert_rte_pointer_value",
+        "typed_dhcpAddOption_assert_rte_mem_access_4",
+        "typed_dhcpAddOption_assert_rte_mem_access_5",
+        "typed_dhcpAddOption_assert_rte_initialization_10",
+        "typed_dhcpAddOption_assert_rte_mem_access_7",
+        "typed_dhcpAddOption_assert_rte_mem_access_8",
+        "typed_dhcpAddOption_call_memcpy_requires_valid_dest",
+        "typed_dhcpAddOption_call_memcpy_requires_valid_src",
+        "typed_dhcpAddOption_call_memcpy_requires_separation",
+        "typed_dhcpAddOption_append_assigns_normal_part08",
+        "typed_dhcpAddOption_append_assigns_normal_part09",
+        "typed_dhcpAddOption_append_assigns_normal_part10",
+        "typed_dhcpAddOption_append_assigns_exit_part3",
+        "typed_dhcpAddOption_append_assigns_exit_part4"
+      ],
+      "functions": {
+        "dhcpAddOption": {
+          "scheduled": 165,
+          "valid": 151
+        }
+      }
+    },
+    "proved_postconditions": [
+      "typed_dhcpAddOption_append_ensures",
+      "typed_dhcpAddOption_append_ensures_2",
+      "typed_dhcpAddOption_append_ensures_3",
+      "typed_dhcpAddOption_append_ensures_4",
+      "typed_dhcpAddOption_full_message_ensures",
+      "typed_dhcpAddOption_long_option_ensures",
+      "typed_dhcpAddOption_null_parameter_ensures",
+      "typed_dhcpAddOption_null_payload_ensures",
+      "typed_dhcpAddOption_short_message_ensures"
+    ],
+    "caller_independent": {
+      "report": {
+        "path": "tmp/refined/complete-01/caller-independent.json",
+        "sha256": "2b5267d2c541470e96c726854a87f8cb3b3b4c67f2570d75cc4b0f260b25b08b"
+      },
+      "log": {
+        "path": "tmp/refined/complete-01/caller-independent/command.log",
+        "sha256": "34026b9496a9ea9cc9c55e2a3c1f18be19be261ea8a86c023aec6430cc523885"
+      },
+      "scheduled": 138,
+      "valid": 110,
+      "rte": 13,
+      "rte_valid": 13,
+      "unproved": [
+        "typed_proofAppendContext_assert_append_small_allocation",
+        "typed_proofAppendContext_assert_zero_payload",
+        "typed_proofAppendContext_assert_header_source_alias",
+        "typed_proofAppendContext_call_dhcpAddOption_append_requires_append_storage",
+        "typed_proofAppendContext_call_dhcpAddOption_append_requires_separate_count",
+        "typed_proofAppendContext_call_dhcpAddOption_append_requires_payload_readable",
+        "typed_proofAppendContext_call_dhcpAddOption_append_requires_payload_initialized",
+        "typed_proofAppendContext_call_dhcpAddOption_append_requires_copy_separated",
+        "typed_proofAppendContext_call_dhcpAddOption_2_requires_count_initialized",
+        "typed_proofAppendContext_call_dhcpAddOption_2_append_requires_append_storage",
+        "typed_proofAppendContext_call_dhcpAddOption_3_append_requires_payload_readable",
+        "typed_proofAppendContext_call_dhcpAddOption_3_append_requires_payload_initialized",
+        "typed_proofAppendContext_call_dhcpAddOption_3_append_requires_copy_separated",
+        "typed_proofErrorDomain_assert_short_zero_precedence",
+        "typed_proofErrorDomain_assert_full_unreadable_payload",
+        "typed_proofErrorDomain_assert_readonly_counts_preserved",
+        "typed_proofErrorDomain_call_dhcpAddOption_4_requires_count_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_5_requires_count_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_6_requires_count_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_7_requires_count_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_8_requires_count_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_requires_count_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_requires_nonwrapping_capacity",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_append_requires_append_storage",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_append_requires_separate_count",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_append_requires_payload_readable",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_append_requires_payload_initialized",
+        "typed_proofErrorDomain_call_dhcpAddOption_9_append_requires_copy_separated"
+      ],
+      "functions": {
+        "proofAppendContext": {
+          "scheduled": 36,
+          "valid": 23
+        },
+        "proofErrorDomain": {
+          "scheduled": 102,
+          "valid": 87
+        }
+      }
+    },
+    "eva": {
+      "error_target": {
+        "counts": {
+          "Valid": 22,
+          "Unknown": 1,
+          "Dead": 22
+        },
+        "target_preconditions": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "57",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "count_readable: message \u2262 \\null \u2227 messageLen \u2262 \\null \u21d2 \\valid_read(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "58",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "count_initialized: message \u2262 \\null \u2227 messageLen \u2262 \\null \u21d2 \\initialized(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "59",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "nonwrapping_capacity: message \u2262 \\null \u2227 messageLen \u2262 \\null \u2227 *messageLen \u2265 sizeof(DhcpMessage) + 1 \u2227 optionLen \u2264 255 \u2227 (optionLen \u2261 0 \u2228 optionValue \u2262 \\null) \u21d2 *messageLen \u2264 (18446744073709551615UL - sizeof(DhcpOption)) - optionLen"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "84",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "count_writable: \\valid(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "85",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "append_storage: \\valid(&message->options[(*messageLen - sizeof(DhcpMessage)) - 1 .. ((*messageLen - sizeof(DhcpMessage)) + optionLen) + 1])"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "86",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "separate_count: \\separated(messageLen, &message->options[(*messageLen - sizeof(DhcpMessage)) - 1 .. ((*messageLen - sizeof(DhcpMessage)) + optionLen) + 1])"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "87",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "payload_readable: optionLen > 0 \u21d2 \\valid_read((uint8_t *)optionValue + (0 .. optionLen - 1))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "88",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "payload_initialized: optionLen > 0 \u21d2 \\initialized((uint8_t *)optionValue + (0 .. optionLen - 1))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "89",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "copy_separated: optionLen > 0 \u21d2 \\separated((uint8_t *)optionValue + (0 .. optionLen - 1), &message->options[(*messageLen - sizeof(DhcpMessage)) + 1 .. (*messageLen - sizeof(DhcpMessage)) + optionLen])"
+          }
+        ],
+        "call_preconditions": {
+          "Dead": 3
+        },
+        "nonvalid": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "117",
+            "function": "dhcpAddOption",
+            "property kind": "ptr_comparison",
+            "status": "Unknown",
+            "property": "\\pointer_comparable(optionValue, (void const *)0)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "135",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "135",
+            "function": "dhcpAddOption",
+            "property kind": "mem_access",
+            "status": "Dead",
+            "property": "\\valid_read(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "138",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&n)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "138",
+            "function": "dhcpAddOption",
+            "property kind": "pointer_alignment",
+            "status": "Dead",
+            "property": "\\aligned(&message->options[n],alignof(DhcpOption))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "138",
+            "function": "dhcpAddOption",
+            "property kind": "pointer_value",
+            "status": "Dead",
+            "property": "\\null \u2261 &message->options[n] \u2228 \\object_pointer(&message->options[n])"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "141",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&option)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "141",
+            "function": "dhcpAddOption",
+            "property kind": "mem_access",
+            "status": "Dead",
+            "property": "\\valid(&option->code)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "143",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&option)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "143",
+            "function": "dhcpAddOption",
+            "property kind": "mem_access",
+            "status": "Dead",
+            "property": "\\valid(&option->length)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "148",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&option)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "148",
+            "function": "dhcpAddOption",
+            "property kind": "precondition of memcpy",
+            "status": "Dead",
+            "property": "separation: \\separated((char *)dest + (0 .. n - 1), (char *)src + (0 .. n - 1))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "148",
+            "function": "dhcpAddOption",
+            "property kind": "precondition of memcpy",
+            "status": "Dead",
+            "property": "valid_dest: valid_or_empty(dest, n)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "148",
+            "function": "dhcpAddOption",
+            "property kind": "precondition of memcpy",
+            "status": "Dead",
+            "property": "valid_src: valid_read_or_empty(src, n)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "148",
+            "function": "dhcpAddOption",
+            "property kind": "pointer_value",
+            "status": "Dead",
+            "property": "\\null \u2261 &(option->value[0]) \u2228 \\object_pointer(&(option->value[0]))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "152",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&n)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "152",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&option)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "152",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&option->length)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "152",
+            "function": "dhcpAddOption",
+            "property kind": "mem_access",
+            "status": "Dead",
+            "property": "\\valid_read(&option->length)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "155",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&n)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "155",
+            "function": "dhcpAddOption",
+            "property kind": "mem_access",
+            "status": "Dead",
+            "property": "\\valid(&message->options[tmp])"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "158",
+            "function": "dhcpAddOption",
+            "property kind": "initialization",
+            "status": "Dead",
+            "property": "\\initialized(&n)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "158",
+            "function": "dhcpAddOption",
+            "property kind": "mem_access",
+            "status": "Dead",
+            "property": "\\valid(messageLen)"
+          }
+        ]
+      },
+      "error_caller": {
+        "counts": {
+          "Unknown": 2,
+          "Valid": 91
+        },
+        "target_preconditions": [],
+        "call_preconditions": {
+          "Valid": 81
+        },
+        "nonvalid": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined",
+            "file": "callers.c",
+            "line": "7",
+            "function": "proofErrorDomain",
+            "property kind": "pointer_value",
+            "status": "Unknown",
+            "property": "\\null \u2261 unusedPayload \u2228 \\object_pointer(unusedPayload)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined",
+            "file": "callers.c",
+            "line": "19",
+            "function": "proofErrorDomain",
+            "property kind": "ptr_comparison",
+            "status": "Unknown",
+            "property": "\\pointer_comparable(unusedPayload, (void const *)0)"
+          }
+        ]
+      },
+      "append_target": {
+        "counts": {
+          "Valid": 44
+        },
+        "target_preconditions": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "57",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "count_readable: message \u2262 \\null \u2227 messageLen \u2262 \\null \u21d2 \\valid_read(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "58",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "count_initialized: message \u2262 \\null \u2227 messageLen \u2262 \\null \u21d2 \\initialized(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "59",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "nonwrapping_capacity: message \u2262 \\null \u2227 messageLen \u2262 \\null \u2227 *messageLen \u2265 sizeof(DhcpMessage) + 1 \u2227 optionLen \u2264 255 \u2227 (optionLen \u2261 0 \u2228 optionValue \u2262 \\null) \u21d2 *messageLen \u2264 (18446744073709551615UL - sizeof(DhcpOption)) - optionLen"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "84",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "count_writable: \\valid(messageLen)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "85",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "append_storage: \\valid(&message->options[(*messageLen - sizeof(DhcpMessage)) - 1 .. ((*messageLen - sizeof(DhcpMessage)) + optionLen) + 1])"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "86",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "separate_count: \\separated(messageLen, &message->options[(*messageLen - sizeof(DhcpMessage)) - 1 .. ((*messageLen - sizeof(DhcpMessage)) + optionLen) + 1])"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "87",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "payload_readable: optionLen > 0 \u21d2 \\valid_read((uint8_t *)optionValue + (0 .. optionLen - 1))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "88",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "payload_initialized: optionLen > 0 \u21d2 \\initialized((uint8_t *)optionValue + (0 .. optionLen - 1))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/tmp/refined/view2/dhcp",
+            "file": "dhcp_common.c",
+            "line": "89",
+            "function": "dhcpAddOption",
+            "property kind": "precondition",
+            "status": "Valid",
+            "property": "copy_separated: optionLen > 0 \u21d2 \\separated((uint8_t *)optionValue + (0 .. optionLen - 1), &message->options[(*messageLen - sizeof(DhcpMessage)) + 1 .. (*messageLen - sizeof(DhcpMessage)) + optionLen])"
+          }
+        ],
+        "call_preconditions": {
+          "Valid": 3
+        },
+        "nonvalid": []
+      },
+      "append_caller": {
+        "counts": {
+          "Valid": 30
+        },
+        "target_preconditions": [],
+        "call_preconditions": {
+          "Valid": 27
+        },
+        "nonvalid": []
+      },
+      "qualification": "Error-only entry has22 Dead append-related target properties; no general success coverage inferred from them. The separate append entry has44 target and30 caller Valid properties. Error entry pointer guards remain Unknown and may restrict representable input states."
+    },
+    "from": {
+      "proposed_clauses": 0,
+      "checked_clauses": 0,
+      "claim": "No From theorem or fabricated dependency clause."
+    },
+    "negative_false_post": {
+      "report": {
+        "path": "tmp/refined/false-post-final/report.json",
+        "sha256": "9c0b5eed8e92889589be9fb498bf890a3f399a29194d72f7b3d9587ae5ba31a6"
+      },
+      "log": {
+        "path": "tmp/refined/false-post-final/command.log",
+        "sha256": "c5ab76608c70f937ac8efbec6102b73832dfafde0b526568086a8d3b9a20bbc0"
+      },
+      "scheduled": 1,
+      "valid": 0,
+      "rte": 0,
+      "rte_valid": 0,
+      "unproved": [
+        "typed_dhcpAddOption_ensures_deliberate_false"
+      ],
+      "functions": {
+        "dhcpAddOption": {
+          "scheduled": 1,
+          "valid": 0
+        }
+      }
+    },
+    "negative_missing_requirements": {
+      "report": {
+        "path": "tmp/refined/complete-01/missing-requirements.json",
+        "sha256": "9f19fd931b5431be563807e50bc31edd191799a7448c1063c305144749cb7e02"
+      },
+      "log": {
+        "path": "tmp/refined/complete-01/missing-requirements/command.log",
+        "sha256": "9e299250ba993a52a2d89da8604ca73f4696154216756e0afc521e2f32fe94a0"
+      },
+      "scheduled": 36,
+      "valid": 22,
+      "rte": 3,
+      "rte_valid": 0,
+      "unproved": [
+        "typed_badCapacity_call_dhcpAddOption_requires_nonwrapping_capacity",
+        "typed_badPayload_assert_rte_pointer_value",
+        "typed_badPayload_call_dhcpAddOption_append_requires_append_storage",
+        "typed_badPayload_call_dhcpAddOption_append_requires_separate_count",
+        "typed_badPayload_call_dhcpAddOption_append_requires_payload_readable",
+        "typed_badPayload_call_dhcpAddOption_append_requires_payload_initialized",
+        "typed_badPayload_call_dhcpAddOption_append_requires_copy_separated",
+        "typed_badReadableCount_assert_rte_pointer_value",
+        "typed_badReadableCount_assert_rte_pointer_value_2",
+        "typed_badReadableCount_call_dhcpAddOption_requires_count_readable",
+        "typed_badReadableCount_call_dhcpAddOption_requires_count_initialized",
+        "typed_badReadableCount_call_dhcpAddOption_requires_nonwrapping_capacity",
+        "typed_badReadableCount_call_dhcpAddOption_append_requires_count_writable",
+        "typed_badReadableCount_call_dhcpAddOption_append_requires_append_storage"
+      ],
+      "functions": {
+        "badCapacity": {
+          "scheduled": 11,
+          "valid": 10
+        },
+        "badPayload": {
+          "scheduled": 12,
+          "valid": 6
+        },
+        "badReadableCount": {
+          "scheduled": 13,
+          "valid": 6
+        }
+      }
+    },
+    "native": {
+      "original_calls": 1270008,
+      "refined_calls": 1270008,
+      "original_log": {
+        "path": "tmp/refined/complete-01/original-native-run/command.log",
+        "sha256": "32c889b6cd623b14b14a7474aa17336ee4dc9ac12fca055352263cf86aa1042d"
+      },
+      "refined_log": {
+        "path": "tmp/refined/complete-01/refined-native-run/command.log",
+        "sha256": "32c889b6cd623b14b14a7474aa17336ee4dc9ac12fca055352263cf86aa1042d"
+      },
+      "identity": {
+        "path": "tmp/refined/complete-01/identity.json",
+        "sha256": "4ead251db77ca76d500fbf570f8d785fca647a1bd09a7c8daaf82e1910a0eb22"
+      },
+      "status": {
+        "path": "tmp/refined/complete-01/status.json",
+        "sha256": "024bc9adb3c5871d3c1050963e077ab7401ad2dc46c048848ca95d6a0789876e"
+      },
+      "scope": "Both actual original and refined annotation-only builds. Bounded length/payload matrix plus readonly error counts, integer-pointer/one-past representatives for unused arguments, error precedence, large nonwrapping counts,244-byte storage and source/header alias. ASan/UBSan; original/refined enabled client/server translation units compile with strict pointer/prototype checks."
+    },
+    "out_of_domain_wrap": {
+      "log": {
+        "path": "tmp/refined/complete-01/outside-domain-wrap/command.log",
+        "sha256": "3ad7d5b6624360772d0bfbcd8f68de87b4100b9da526aac6b67c2241ef7a7208"
+      },
+      "input": "548-byte allocation; count SIZE_MAX; optionCode1; NULL payload; optionLen0",
+      "outcome": "Actual unchanged body ASan stack-buffer-overflow before allocation. No executable fix. No remote reachability claim."
+    },
+    "inputs": {
+      "complete_before": {
+        "path": "tmp/refined/complete-01/inputs-before.json",
+        "sha256": "5508a5269569e1279e31d926867d85a58e618781637503ed3f6cd52c7f297b8b"
+      },
+      "complete_after": {
+        "path": "tmp/refined/complete-01/inputs-after.json",
+        "sha256": "5508a5269569e1279e31d926867d85a58e618781637503ed3f6cd52c7f297b8b"
+      },
+      "negative_before": {
+        "path": "tmp/refined/false-post-final/inputs-before.json",
+        "sha256": "1dbdeef2738af4696178e1fb5bbfa79812c73d06fb48c873f781cee15752abcb"
+      },
+      "negative_after": {
+        "path": "tmp/refined/false-post-final/inputs-after.json",
+        "sha256": "1dbdeef2738af4696178e1fb5bbfa79812c73d06fb48c873f781cee15752abcb"
+      },
+      "unchanged_during_each_run": true,
+      "installed_model_files": 333,
+      "model": "Typed; existing local-no-non-escaping string model; same actual bodies, features and pinned tools as initial handoff"
+    },
+    "replay": {
+      "runner": {
+        "path": "tmp/refined/run_refinement.py",
+        "sha256": "abecab2432a728805c6db587f92751702437ef2f98abd9dba65ebbb3308c024d"
+      },
+      "archived_complete01_runner": {
+        "path": "tmp/refined/run_refinement-complete01.py",
+        "sha256": "a7fc137dbc35157877fd887d67a4109cad5dc974755245798355a0abbff33765"
+      },
+      "false_control_runner": {
+        "path": "tmp/refined/run_false_control.py",
+        "sha256": "b6401d5413789dc1bc34dd8e0a8592e981caef9bdf95e9192d515694a8166dae"
+      },
+      "assets": "tmp/refined",
+      "full_command": "python3 ASSETS/run_refinement.py --run FRESH_LOCAL_BASELINE --out FRESH_OUTPUT --assets ASSETS",
+      "false_control_command": "python3 ASSETS/run_false_control.py PRIOR_COMPLETE_OUTPUT FRESH_FALSE_OUTPUT",
+      "qualification": "Current runner corrects false-post selection placement before the reporting stage. Its corrected negative command is exercised in false-post-final. Complete01 retains the exact earlier runner and all original commands."
+    },
+    "discarded_attempts": [
+      {
+        "path": "tmp/refined/independent-01",
+        "reason": "Old header contract merged through earlier includes; deliberately stopped, inputs unchanged, no proof acceptance."
+      },
+      {
+        "path": "tmp/refined/independent-02",
+        "reason": "Ordinary-I overlay still lost to quote include search; old header merged; deliberately stopped with stable inputs."
+      },
+      {
+        "path": "tmp/refined/independent-03",
+        "reason": "Parsing succeeded with-iquote; diagnostic checker selected earlier prototype instead of definition. No WP run; stable inputs."
+      },
+      {
+        "path": "tmp/refined/complete-01/false-post",
+        "reason": "Staged selector caused166 and1 schedules, so its166-row JSON is not accepted as an exact negative-control schedule. Replaced only for reporting by fresh single-goal false-post-final; raw output preserved."
+      }
+    ],
+    "tests": {
+      "policy": {
+        "count": 31,
+        "status": "passed",
+        "log": {
+          "path": "tmp/refined/policy-tests.log",
+          "sha256": "9d7248ee9afbfc3f801ee1e0111def5ceb3dd0c885d69fa15dc3941f727000cf"
+        }
+      },
+      "features": {
+        "count": 15,
+        "status": "passed",
+        "log": {
+          "path": "tmp/refined/feature-tests.log",
+          "sha256": "3798a854ef382714e01d873e45a1d27e59ba00ed514665c342ad7ada3b3082af"
+        }
+      }
+    },
+    "annotation_counts_per_declaration_and_definition": {
+      "global_requires": 3,
+      "append_behavior_requires": 6,
+      "behaviors": 6,
+      "assigns": 6,
+      "ensures": 9,
+      "terminates": 1,
+      "exits": 1,
+      "complete": 1,
+      "disjoint": 1
+    },
+    "production_executable_changes": false
+  },
+  "coordinator": {
+    "reviewed": false,
+    "certified": false,
+    "classification": "guarded_error_domain_refinement_with_unresolved_append_and_caller_obligations",
+    "evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-dhcp-refined-01",
+    "status": {
+      "original-syntax": {
+        "exit": 0
+      },
+      "original-preprocess": {
+        "exit": 0
+      },
+      "original-dhcp_client_misc": {
+        "exit": 0
+      },
+      "original-dhcp_server_misc": {
+        "exit": 0
+      },
+      "original-native-compile": {
+        "exit": 0
+      },
+      "original-native-run": {
+        "exit": 0
+      },
+      "refined-syntax": {
+        "exit": 0
+      },
+      "refined-preprocess": {
+        "exit": 0
+      },
+      "refined-dhcp_client_misc": {
+        "exit": 0
+      },
+      "refined-dhcp_server_misc": {
+        "exit": 0
+      },
+      "refined-native-compile": {
+        "exit": 0
+      },
+      "refined-native-run": {
+        "exit": 0
+      },
+      "outside-domain-wrap": {
+        "exit": 1
+      },
+      "parse": {
+        "exit": 0
+      },
+      "header_contract_matches": true,
+      "independent": {
+        "exit": 0,
+        "goals": 165,
+        "valid": 151,
+        "rte": 23,
+        "rte_valid": 17,
+        "unique": true,
+        "scheduled": [
+          "165"
+        ],
+        "unproved": [
+          "typed_dhcpAddOption_assert_rte_pointer_value",
+          "typed_dhcpAddOption_assert_rte_mem_access_4",
+          "typed_dhcpAddOption_assert_rte_mem_access_5",
+          "typed_dhcpAddOption_assert_rte_initialization_10",
+          "typed_dhcpAddOption_assert_rte_mem_access_7",
+          "typed_dhcpAddOption_assert_rte_mem_access_8",
+          "typed_dhcpAddOption_call_memcpy_requires_valid_dest",
+          "typed_dhcpAddOption_call_memcpy_requires_valid_src",
+          "typed_dhcpAddOption_call_memcpy_requires_separation",
+          "typed_dhcpAddOption_append_assigns_normal_part08",
+          "typed_dhcpAddOption_append_assigns_normal_part09",
+          "typed_dhcpAddOption_append_assigns_normal_part10",
+          "typed_dhcpAddOption_append_assigns_exit_part3",
+          "typed_dhcpAddOption_append_assigns_exit_part4"
+        ]
+      },
+      "caller-independent": {
+        "wall_timeout": 120
+      },
+      "false-post": {
+        "exit": 0,
+        "goals": 1,
+        "valid": 0,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "1"
+        ],
+        "unproved": [
+          "typed_dhcpAddOption_ensures_deliberate_false"
+        ]
+      },
+      "missing-requirements": {
+        "exit": 0,
+        "goals": 36,
+        "valid": 22,
+        "rte": 3,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "36"
+        ],
+        "unproved": [
+          "typed_badCapacity_call_dhcpAddOption_requires_nonwrapping_capacity",
+          "typed_badPayload_assert_rte_pointer_value",
+          "typed_badPayload_call_dhcpAddOption_append_requires_append_storage",
+          "typed_badPayload_call_dhcpAddOption_append_requires_separate_count",
+          "typed_badPayload_call_dhcpAddOption_append_requires_payload_readable",
+          "typed_badPayload_call_dhcpAddOption_append_requires_payload_initialized",
+          "typed_badPayload_call_dhcpAddOption_append_requires_copy_separated",
+          "typed_badReadableCount_assert_rte_pointer_value",
+          "typed_badReadableCount_assert_rte_pointer_value_2",
+          "typed_badReadableCount_call_dhcpAddOption_requires_count_readable",
+          "typed_badReadableCount_call_dhcpAddOption_requires_count_initialized",
+          "typed_badReadableCount_call_dhcpAddOption_requires_nonwrapping_capacity",
+          "typed_badReadableCount_call_dhcpAddOption_append_requires_count_writable",
+          "typed_badReadableCount_call_dhcpAddOption_append_requires_append_storage"
+        ]
+      },
+      "error-context": {
+        "exit": 0
+      },
+      "append-context": {
+        "exit": 0
+      },
+      "inputs_unchanged": true,
+      "installed_model_files": 333,
+      "error-context-dhcpAddOption": {
+        "Valid": 22,
+        "Unknown": 1,
+        "Dead": 22
+      },
+      "error-context-proofErrorDomain": {
+        "Unknown": 2,
+        "Valid": 91
+      },
+      "error-context-proofAppendContext": {
+        "Dead": 30
+      },
+      "append-context-dhcpAddOption": {
+        "Valid": 44
+      },
+      "append-context-proofErrorDomain": {
+        "Dead": 91
+      },
+      "append-context-proofAppendContext": {
+        "Valid": 30
+      }
+    },
+    "identity": {
+      "dhcp_common.c": {
+        "tokens_equal": true,
+        "original_sha256": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+        "candidate_sha256": "6cf677eed21607885ffe897ea849abf3b6817c66d45f7422362eb1f558a53f1b"
+      },
+      "dhcp_common.h": {
+        "tokens_equal": true,
+        "original_sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+        "candidate_sha256": "e096f1fc7072c5f30649ca77f26743c22f542609c2a70f669850fbfd4a0290e5"
+      },
+      "native_preprocessing_equal": true
+    },
+    "proved_postconditions": 9,
+    "caller_replay": {
+      "wall_timeout": 120,
+      "announced_goals": 138,
+      "complete_json": false,
+      "partial_success_counted": false,
+      "worker_complete_result": "110/138 in frozen worker run; retained separately"
+    },
+    "outer_freeze_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-dhcp-refined-model-freeze-01",
+    "outer_freeze": {
+      "command_returncode": 0,
+      "installed_inputs_unchanged": true,
+      "input_count": 402,
+      "started_unix": 1798348740.1670377,
+      "finished_unix": 1798348964.6061876,
+      "certificate": false
+    },
+    "worker_result_sha256": "ac795ca2053f84de9cc0b22db6b28ecbc84d8665935d8e5b87e9ee2f139ba26e",
+    "worker_handoff_sha256": "4b5822e1599f16e4b3bc72dfbfbee13aeed9b36b4853332d0152fbd1fafb0fc5",
+    "production_contract_adopted": false
+  },
+  "report": "# DHCP guarded error-domain refinement\n\nThe refined dhcpAddOption candidate removes unnecessary storage requirements from early returns. The coordinator reproduces151/165 independent target goals, all nine specified postcondition goals, actual-body contexts and native/negative controls. Fourteen target obligations remain unresolved, and the candidate remains reviewed=false and uncertified. Production C/H and installed models are unchanged.\n\nSix behaviors follow the actual order of checks: NULL message/count, short count, NULL positive-length payload, oversized nonnull payload, nonwrapping capacity error and append. Only a count actually read must be readable/initialized. Writable count/tail and separation requirements apply only to append; readable/initialized payload is required only for a reached nonempty copy. Read-only early-error counts and unused payload pointers are retained.\n\nWhen capacity arithmetic is reached, the caller must still establish *messageLen <= SIZE_MAX - sizeof(DhcpOption) - optionLen. The implementation does not validate this assumption. The SIZE_MAX/zero-payload wrap control still produces an actual ASan write before the allocation and remains outside the declared domain. No executable fix or remote-reachability claim is made.\n\nAppend requires only its written tail, count/tail separation and source/copy-destination separation. A244-byte allocation and source/header alias are exercised. Source bytes are still required initialized on entry even where header aliases are overwritten before copying. Tail-only allocation/provenance obligations remain open, so this is not a complete C API-domain proof.\n\n| Check | Worker evidence | Coordinator replay |\n| --- | --- | --- |\n| Independent target |151/165;RTE17/23|Same exact nonempty schedule and failures|\n| Specified postconditions |9/9|9/9|\n| Independent constructed callers |110/138;caller RTE13/13|120-second wall timeout after138 goals announced; no complete JSON or partial success count|\n| Actual append Eva context |44 target Valid;30 caller Valid|Same|\n| Actual error Eva context |22 target Valid/1 Unknown/22 Dead;91 caller Valid/2 Unknown|Same|\n| Native original/refined |1,270,008 calls per build|Same, ASan/UBSan|\n| False postcondition |0/1 in corrected standalone control|0/1 in complete corrected runner|\n| Missing requirements |22/36|Same intended requirements remain unproved|\n\nThe remaining target goals are six pointer/memory/initialization RTE obligations, three memcpy requirements and five append frames. Green postcondition goals do not discharge these prerequisites. The worker's caller result remains separate from the coordinator timeout. The budget was not increased and missing JSON is not counted as a proof.\n\nThe error caller does not reach append; its22 Dead target rows are excluded from coverage. It retains three pointer representation/comparison Unknowns across target/caller for an unconstrained unused payload. No proof over all arbitrary pointer representations is claimed. The separate append fixture validates its own actual-body accesses and requirements. No From clauses were proposed or checked. The existing memcpy/string specification remains an external model assumption; no Bytes result is accepted.\n\nBoth native builds execute the unchanged body over the original length/payload/code/offset matrix plus read-only counts, NULL/short/NULL-payload/oversize precedence, unused integer-pointer and one-past representatives, large nonwrapping counts, narrow allocation and source/header alias. Whole-buffer/count frames pass. Original/refined source tokens and preprocessing match; enabled client/server translation units pass matching pointer/prototype warning-as-error checks. These finite native observations do not remove formal pointer-model gaps.\n\nEarlier private include attempts merged old header assumptions and were rejected. The corrected -iquote view is parsed and checked for all six behaviors and absence of old value_storage/bounded_length clauses. The first false-control invocation produced two schedules and is retained as rejected control evidence. Its corrected one-goal selector is exercised in the coordinator's complete replay. No production contract is installed.\n\nThe worker's initial160-file evidence guard remains unchanged. Coordinator source/model manifests match before/after and are rechecked before subsequent edits; its outer capture includes402 installed-source/header/model/tool inputs. The inner runner captures333 installed theory/driver/header files. Thirty-one policy and fifteen feature tests pass after importing the maintained proof assets.\n\nUse [run_refinement.py](parallel-dhcp-refined/run_refinement.py) from an isolated CycloneTCP checkout with --run FRESH_LOCAL_DHCP_BASELINE --out FRESH_OUTPUT --assets pointing to [the bundle](parallel-dhcp-refined/WORKER_HANDOFF.md). It uses the supplied views without installing annotations. Patches against both the initial candidate and captured dirty baseline are retained. The [integration index](parallel-dhcp-refined-results.json) preserves both worker and coordinator outcomes. The earlier [initial DHCP/DHCPv6 investigation](PARALLEL_DHCP_RESULTS.md) remains available; this refinement updates one existing target and does not decrement the remaining-target count.\n",
+  "previous_record": "parallel-dhcp-results.json",
+  "artifacts": {
+    "WORKER_HANDOFF.md": "4b5822e1599f16e4b3bc72dfbfbee13aeed9b36b4853332d0152fbd1fafb0fc5",
+    "annotations-from-capture.patch": "c8770d3d64ad841204e076e4f078c8fbc5811c0804408fd30742febcd2991aca",
+    "annotations-from-initial.patch": "8268ceb9b171a8926a44fcd6ac51352b60d2150b7884cf7b02b478dff4cfb056",
+    "callers.c": "d6b0045bbb3d79d074177eddbc9cdf18923a9b1c0ebd51b7d3a5153ae2c3be12",
+    "contract.acsl": "c081322a6d164c43666ba67356eca5d964cc6692d703f84c526e1bc28004993d",
+    "coordinator-review.json": "a872d9977ddc73dac7e4b6f96f3c5330559fee4212f5f99a049db0e7ee04a9e4",
+    "native.c": "9e518b3ef2f448e42ec605124aa8bd9e55c938e29f3a7b353d39c4552299b78f",
+    "original/dhcp/dhcp_common.c": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+    "original/dhcp/dhcp_common.h": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+    "run_false_control.py": "b6401d5413789dc1bc34dd8e0a8592e981caef9bdf95e9192d515694a8166dae",
+    "run_refinement-complete01.py": "a7fc137dbc35157877fd887d67a4109cad5dc974755245798355a0abbff33765",
+    "run_refinement.py": "abecab2432a728805c6db587f92751702437ef2f98abd9dba65ebbb3308c024d",
+    "view2/dhcp/dhcp_common.c": "6cf677eed21607885ffe897ea849abf3b6817c66d45f7422362eb1f558a53f1b",
+    "view2/dhcp/dhcp_common.h": "e096f1fc7072c5f30649ca77f26743c22f542609c2a70f669850fbfd4a0290e5",
+    "worker-result.json": "ac795ca2053f84de9cc0b22db6b28ecbc84d8665935d8e5b87e9ee2f139ba26e"
+  },
+  "validation": {
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcp-refined-integration/validation/policy.log": "d9c2f64129d1e6cd6d2859d3fc322ec330f11a24d64b01f4611d4837b0f4f1ca",
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcp-refined-integration/validation/features.log": "174f661e0ae782023312c3c52500f8cc0a58ca558c4744b611fd1a11de8d7e38"
+  }
+}

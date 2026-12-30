@@ -1,0 +1,34 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function httpCheckCharset:
+  contract:
+
+   requires \valid_read(s+(0 .. length-1));
+   requires \initialized(s+(0 .. length-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from s[0 .. length-1], charset, indirect:s, indirect:length, indirect:charset, indirect:s[0 .. length-1];
+   ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
+   ensures length==0 ==> \result==NO_ERROR;
+   ensures (charset & HTTP_CHARSET_OCTET)!=0 ==> \result==NO_ERROR;
+   ensures length>0 && charset==0 ==> \result==ERROR_INVALID_SYNTAX;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function httpEncodeHexString:
+  contract:
+
+   requires inputLen <= (SIZE_MAX-1)/2;
+   requires \valid_read(input+(0 .. inputLen-1));
+   requires \initialized(input+(0 .. inputLen-1));
+   requires \valid(output+(0 .. 2*inputLen));
+   terminates \true;
+   exits \false;
+   assigns output[0 .. 2*inputLen] \from input[0 .. inputLen-1],indirect:input[0 .. inputLen-1],indirect:input,indirect:inputLen,indirect:output;
+   ensures output[2*inputLen]=='\0';
+   ensures \initialized(output+(0 .. 2*inputLen));
+   ensures \forall integer k;0<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+   ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
+
+// END CONTRACT 1

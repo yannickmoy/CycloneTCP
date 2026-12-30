@@ -1,0 +1,202 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function mkv5xEthInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function mkv5xEthInitGpio:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function mkv5xEthInitBufferDesc:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function mkv5xEthTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function mkv5xEthEnableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function mkv5xEthDisableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ENET_Transmit_IRQHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ENET_Receive_IRQHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ENET_Error_IRQHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function mkv5xEthEventHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function mkv5xEthSendPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function mkv5xEthReceivePacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function mkv5xEthUpdateMacAddrFilter:
+  contract:
+
+#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+   // The platform maps these physical registers. This is an explicit environment
+   // requirement, not a claim that the host C runtime allocates peripheral memory.
+   requires \object_pointer(ENET);
+   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
+   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
+   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
+   requires \separated(interface, ENET);
+   terminates \true;
+   exits \false;
+   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
+      ENET->GALR, ENET->GAUR, \result
+      \from interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
+      indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   ensures \result == NO_ERROR;
+#else
+   // Enabled debug tracing requires its own I/O effects contract.
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function mkv5xEthUpdateMacConfig:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function mkv5xEthWritePhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function mkv5xEthReadPhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function mkv5xEthCalcCrc:
+  contract:
+
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
+   exits \false;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
+
+// END CONTRACT 16

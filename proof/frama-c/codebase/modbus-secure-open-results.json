@@ -1,0 +1,867 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "classification": "modbus_secure_open_allocation_lookup_and_frame_proof_open",
+  "report": "# Secure Modbus connection allocation and setup\n\nmodbusServerOpenSecureConnection remains unproved. The callback-free candidate retains allocation, byte-memory, lookup and frame obligations; completed native checks do not replace them. Production C/H, target registry and installed models remain unchanged.\n\nThe existing profile enables server TLS 1.2/1.3 and disables DTLS, tickets and RTOS support. The candidate requires a writable connection, initialized NULL-or-object socket, a readable initialized NULL server callback and separate server/connection storage. The old TLS pointer and other connection fields need not be initialized. Intended postconditions describe allocation failure or the initialized server TLS configuration, with only the connection TLS pointer assigned and the new TLS object allocated. This is a candidate contract, not an accepted heap certificate. No dependency guarantee is claimed.\n\nThe final source view contains original tlsInit and five TLS setter bodies, actual no-RTOS allocation, key-structure initializers, group-support predicates and OID lookup bodies. The original curve-data and OID source units are included. No cryptographic arithmetic or handshake is invoked. Scoped integer-array initialization invariants are annotations only. Native preprocessing compares every extracted helper body against its original profile. malloc, memset and memcmp retain their installed/local model boundaries; no successful allocator or lookup provider is invented.\n\nThe full caller analysis reports 3,707 Valid, 17,849 Dead, 64 Unknown and one deliberately false terminal assertion Invalid. All 12 target caller requirements validate. Four of eight positive caller assertions validate; the other four remain Unknown. The 64 unknown properties comprise 55 pointer-value checks in OID lookup, four memcmp requirements, four caller assertions and one target assigns clause. Dead lookup paths are not coverage. Typed union, pointer-cast, alignment and function-pointer limitations remain visible. Inspect the result JSON for exact independent and combined run outcomes and any complete schedules; an absent JSON report is never counted as zero failures or a proved function.\n\nThe first formal attempt exposed a missing cipher-suite header, fixed only in the proof view. The next retained the group predicate as an unresolved declaration: Eva rejected the missing specification, and independent WP timed out after scheduling 645 goals. The final attempt includes the actual lookup closure, which expands the caller substantially. Both its independent and combined runs hit the 180-second wall limit before printing a complete schedule or exporting a goal JSON report; neither is counted as a proved obligation set. The automatic baseline also times out. These failed or incomplete runs are retained rather than replaced by native evidence.\n\nThree entry controls pass: a checked false statement stays unproved; the absent-callback check proves under its requirement and fails when that requirement is removed. These controls deliberately avoid callee inlining and RTE generation because they check only entry assumptions; they are not execution certificates. Two strict baseline/candidate caller builds and exact C/H contract matching pass. The original fully inlined control attempt is retained separately.\n\nNative GCC O1 without inlining and ASan/UBSan execute 131,072 calls through the original opener and complete original TLS/initialization source units. malloc/free wrappers explicitly inject failure or track a real allocation; successful blocks begin nonzero so clearing is exercised. The checks cover NULL and real socket handles, allocation success/failure, configured TLS fields, key-structure initialization and complete surrounding server/connection/socket frames. Callback-free cases match the formal scope; additional callbacks inspect configuration and return success or positive/negative errors. On callback error, the allocated context remains attached and is not freed by this function. The harness releases every successful allocation. Three excluded socket/certificate backends abort, with direct controls proving each sentinel is live.\n\nThirty-one proof-policy and fifteen feature tests pass. Replay verify_modbus_secure_open_lookup.py and verify_modbus_secure_open_native.py with --run out-modbus-secure-open-baseline and fresh --out. Results remain reviewed=false. [Raw outcomes, candidate patch, controls and hashes](modbus-secure-open-results.json) retain the evidence.\n",
+  "formal": {
+    "general-first": {
+      "status": {
+        "eva": "command failed: exit 1",
+        "independent": "command failed: exit 1",
+        "combined": "command failed: exit 1",
+        "inputs_unchanged": true
+      },
+      "artifacts": [
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/eva/command.json",
+          "sha256": "5cf7b3de22e4920525fa974c5b4aaf35ab0201ec0ceda79a749842823cc9cd92"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/eva/command.log",
+          "sha256": "084ac970e8bfec884cf3ae533defb457c61b2d5b29c879000e0287bf99d92f6c"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/independent/command.json",
+          "sha256": "fb8bb234cab0a7b30d166a1950a550f2483f0395bedef290ac1e75a90bd11a46"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/independent/command.log",
+          "sha256": "0ac3aa55dae47474be0146f2cc78b889f05cf22607267e95f6453204eae4b322"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/combined/command.json",
+          "sha256": "153961c5e11ea50055911108ec2738d2b1cbdbf1ea3389973ab718fa3fd8d55c"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/combined/command.log",
+          "sha256": "084ac970e8bfec884cf3ae533defb457c61b2d5b29c879000e0287bf99d92f6c"
+        }
+      ],
+      "goals": {
+        "eva": {
+          "complete_report": false,
+          "printed_schedules": []
+        },
+        "independent": {
+          "complete_report": false,
+          "printed_schedules": []
+        },
+        "combined": {
+          "complete_report": false,
+          "printed_schedules": []
+        }
+      }
+    },
+    "general-headers": {
+      "status": {
+        "eva": "command failed: exit 1",
+        "independent": "Command '['frama-c', '-wp-why3-config', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/why3.conf', '-machdep', 'x86_64', '-cpp-extra-args=-include /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/string-no-non-escaping/string.h -D__GNUC__=14 -U__linux__ -U__FreeBSD__ -I/home/moy/framac_by_llm_project/Common -I. -I/home/moy/framac_by_llm_project/CycloneTCP/modbus -I/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/modbus__modbus_server_security.c/config -Iproof/frama-c/config -I/home/moy/framac_by_llm_project/CycloneTCP/config -I/home/moy/framac_by_llm_project/CycloneCRYPTO -I/home/moy/framac_by_llm_project/CycloneCRYPTO/config -I/home/moy/framac_by_llm_project/CycloneSSL -I/home/moy/framac_by_llm_project/CycloneSSL/config -include /home/moy/framac_by_llm_project/Common/error.h -include strings.h -include /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/view/profile.h', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/unit.c', 'proof/frama-c/strategies.c', 'proof/frama-c/core/strategies.c', '-inline-calls', 'tlsInit,tlsSetVersion,tlsSetConnectionEnd,tlsSetSocketCallbacks,tlsSetBufferSize,tlsSetCertificateVerifyCallback,dhInit,dhInitParameters,rsaInitPublicKey,mpiInit,ecdhInit,ecInitPrivateKey,ecInitPublicKey,ecScalarSetInt,osAllocMem', '-generated-spec-mode', 'safe', '-then', '-wp', '-wp-rte', '-wp-fct', 'modbusServerOpenSecureConnection', '-rte-initialized', 'modbusServerOpenSecureConnection', '-warn-invalid-pointer', '-wp-init-const', '-wp-no-init-summarize-array', '-wp-literals', '-wp-pruning', '-wp-cache', 'none', '-wp-par', '2', '-wp-timeout', '1', '-wp-report-json', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/independent/report.json', '-wp-session', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/independent/session', '-wp-script', 'init', '-wp-prover', 'alt-ergo,z3,cvc5', '-wp-no-filter-init', '-wp-print', '-wp-model', 'Typed']' timed out after 179.99998584901914 seconds",
+        "combined": "command failed: exit 1",
+        "inputs_unchanged": true
+      },
+      "artifacts": [
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/eva/command.json",
+          "sha256": "7737248e2fe0429408b189eb81c08c515b6dd225f7975d876eff5fad1121dce8"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/eva/command.log",
+          "sha256": "d55a782aefcef91f2071375dcc3cf5efb8b3a7365772482124a7e3b976482bc4"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/independent/command.json",
+          "sha256": "888e97947029b4ffe80699eaf595c0def7c2873c7caf8ea0ec1b67232d5d2125"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/independent/command.log",
+          "sha256": "182a08b3ee2a3761a761a616997cec2003fc794ae7a9d090439b68e764c0c2b1"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/combined/command.json",
+          "sha256": "a852621fe8de39685e67035ded3050f3dc1afedbeb774d1da7aced39ab55fc2a"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/combined/command.log",
+          "sha256": "d55a782aefcef91f2071375dcc3cf5efb8b3a7365772482124a7e3b976482bc4"
+        }
+      ],
+      "goals": {
+        "eva": {
+          "complete_report": false,
+          "printed_schedules": []
+        },
+        "independent": {
+          "complete_report": false,
+          "printed_schedules": [
+            "645"
+          ]
+        },
+        "combined": {
+          "complete_report": false,
+          "printed_schedules": []
+        }
+      }
+    },
+    "general-active-lookup": {
+      "status": {
+        "independent": "Command '['frama-c', '-wp-why3-config', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/why3.conf', '-machdep', 'x86_64', '-cpp-extra-args=-include /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/string-no-non-escaping/string.h -D__GNUC__=14 -U__linux__ -U__FreeBSD__ -I/home/moy/framac_by_llm_project/Common -I. -I/home/moy/framac_by_llm_project/CycloneTCP/modbus -I/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/modbus__modbus_server_security.c/config -Iproof/frama-c/config -I/home/moy/framac_by_llm_project/CycloneTCP/config -I/home/moy/framac_by_llm_project/CycloneCRYPTO -I/home/moy/framac_by_llm_project/CycloneCRYPTO/config -I/home/moy/framac_by_llm_project/CycloneSSL -I/home/moy/framac_by_llm_project/CycloneSSL/config -include /home/moy/framac_by_llm_project/Common/error.h -include strings.h -include /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/view/profile.h', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/unit.c', 'proof/frama-c/strategies.c', 'proof/frama-c/core/strategies.c', '-inline-calls', 'tlsInit,tlsSetVersion,tlsSetConnectionEnd,tlsSetSocketCallbacks,tlsSetBufferSize,tlsSetCertificateVerifyCallback,dhInit,dhInitParameters,rsaInitPublicKey,mpiInit,ecdhInit,ecInitPrivateKey,ecInitPublicKey,ecScalarSetInt,tls13IsGroupSupported,tls13IsFfdheGroupSupported,tls13IsEcdheGroupSupported,tls13IsMlkemGroupSupported,tls13IsHybridGroupSupported,tlsGetCurve,osAllocMem,ecGetCurve,oidComp', '-generated-spec-mode', 'safe', '-then', '-wp', '-wp-rte', '-wp-fct', 'modbusServerOpenSecureConnection', '-rte-initialized', 'modbusServerOpenSecureConnection', '-warn-invalid-pointer', '-wp-init-const', '-wp-no-init-summarize-array', '-wp-literals', '-wp-pruning', '-wp-cache', 'none', '-wp-par', '2', '-wp-timeout', '1', '-wp-report-json', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/independent/report.json', '-wp-session', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/independent/session', '-wp-script', 'init', '-wp-prover', 'alt-ergo,z3,cvc5', '-wp-no-filter-init', '-wp-print', '-wp-model', 'Typed']' timed out after 179.99998362897895 seconds",
+        "combined": "Command '['frama-c', '-wp-why3-config', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/why3.conf', '-machdep', 'x86_64', '-cpp-extra-args=-include /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/models/string-no-non-escaping/string.h -D__GNUC__=14 -U__linux__ -U__FreeBSD__ -I/home/moy/framac_by_llm_project/Common -I. -I/home/moy/framac_by_llm_project/CycloneTCP/modbus -I/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/modbus__modbus_server_security.c/config -Iproof/frama-c/config -I/home/moy/framac_by_llm_project/CycloneTCP/config -I/home/moy/framac_by_llm_project/CycloneCRYPTO -I/home/moy/framac_by_llm_project/CycloneCRYPTO/config -I/home/moy/framac_by_llm_project/CycloneSSL -I/home/moy/framac_by_llm_project/CycloneSSL/config -include /home/moy/framac_by_llm_project/Common/error.h -include strings.h -include /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/view/profile.h', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/entry.c', 'proof/frama-c/strategies.c', 'proof/frama-c/core/strategies.c', '-inline-calls', 'tlsInit,tlsSetVersion,tlsSetConnectionEnd,tlsSetSocketCallbacks,tlsSetBufferSize,tlsSetCertificateVerifyCallback,dhInit,dhInitParameters,rsaInitPublicKey,mpiInit,ecdhInit,ecInitPrivateKey,ecInitPublicKey,ecScalarSetInt,tls13IsGroupSupported,tls13IsFfdheGroupSupported,tls13IsEcdheGroupSupported,tls13IsMlkemGroupSupported,tls13IsHybridGroupSupported,tlsGetCurve,osAllocMem,ecGetCurve,oidComp', '-generated-spec-mode', 'safe', '-main', 'proofEvaGeneratedEntry', '-lib-entry', '-then', '-warn-invalid-pointer', '-rte', '-rte-select', 'modbusServerOpenSecureConnection', '-rte-initialized', 'modbusServerOpenSecureConnection', '-then', '-no-rte', '-deps', '-show-indirect-deps', '-from-verify-assigns', '-eva', '-eva-precision', '4', '-eva-no-skip-stdlib-specs', '-eva-no-remove-redundant-alarms', '-eva-context-depth', '1', '-eva-context-width', '1', '-then', '-report', '-report-csv', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/eva/properties.csv', '-save', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/eva/eva.sav', '-then', '-no-eva', '-lib-entry', '-wp-why3-config', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/why3.conf', '-wp', '-wp-fct', 'modbusServerOpenSecureConnection,proofEvaGeneratedEntry', '-rte-initialized', 'modbusServerOpenSecureConnection', '-warn-invalid-pointer', '-wp-init-const', '-wp-no-init-summarize-array', '-wp-literals', '-wp-pruning', '-wp-cache', 'none', '-wp-par', '2', '-wp-timeout', '1', '-wp-report-json', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/combined/report.json', '-wp-session', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/combined/session', '-wp-script', 'init', '-wp-prover', 'alt-ergo,z3,cvc5', '-wp-no-filter-init', '-wp-model', 'Typed', '-then', '-report', '-report-csv', '/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/combined/properties.csv']' timed out after 179.99998243898153 seconds",
+        "inputs_unchanged": true
+      },
+      "artifacts": [
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/eva/command.json",
+          "sha256": "86858ebc75a2411a4c2924ec6b3d1a02cad8a741be443f37e3b9b672fb618f02"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/eva/command.log",
+          "sha256": "bb19b0f79d4503c96a224c1d29cad8e6060519cea196b404bbfffcb567e28749"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/eva/properties.json",
+          "sha256": "c0a0613af9d7dbdb37688de083b8b6696f146e3972865fdf4f49bb07ddabec63"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/independent/command.json",
+          "sha256": "71c178a65b6f861ee0de063bbc16cc3b128ddd61cd743198835814f566de5b47"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/independent/command.log",
+          "sha256": "cb6dd4f26e14a282fee16ed3ceaa8d73439751a7c6e819f231dab16234e58276"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/combined/command.json",
+          "sha256": "f8b1c31916e381846c87cb9560c3f7188653e5fdf2816c437fe5404e17b64462"
+        },
+        {
+          "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/combined/command.log",
+          "sha256": "a97afdfee83467de03421839fe31ad961f5c92f87734e0125f7c14d460c361f2"
+        }
+      ],
+      "goals": {
+        "eva": {
+          "complete_report": false,
+          "printed_schedules": []
+        },
+        "independent": {
+          "complete_report": false,
+          "printed_schedules": []
+        },
+        "combined": {
+          "complete_report": false,
+          "printed_schedules": []
+        }
+      }
+    }
+  },
+  "eva_counts": {
+    "Valid": 3707,
+    "Dead": 17849,
+    "Unknown": 64,
+    "Invalid or unreachable": 1
+  },
+  "eva_unknown": [
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "precondition of memcmp",
+      "status": "Unknown",
+      "property": "initialization: s1: \\initialized((char *)s1 + (0 .. n - 1))"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "precondition of memcmp",
+      "status": "Unknown",
+      "property": "initialization: s2: \\initialized((char *)s2 + (0 .. n - 1))"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "precondition of memcmp",
+      "status": "Unknown",
+      "property": "valid_s1: valid_read_or_empty(s1, n)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "precondition of memcmp",
+      "status": "Unknown",
+      "property": "valid_s2: valid_read_or_empty(s2, n)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_1211 + pos1_1218) - n1_1216 \u2228 \\object_pointer((oid1_1211 + pos1_1218) - n1_1216)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2613 + pos1_2620) - n1_2618 \u2228 \\object_pointer((oid1_2613 + pos1_2620) - n1_2618)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2624 + pos1_2631) - n1_2629 \u2228 \\object_pointer((oid1_2624 + pos1_2631) - n1_2629)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2668 + pos1_2675) - n1_2673 \u2228 \\object_pointer((oid1_2668 + pos1_2675) - n1_2673)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2679 + pos1_2686) - n1_2684 \u2228 \\object_pointer((oid1_2679 + pos1_2686) - n1_2684)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2712 + pos1_2719) - n1_2717 \u2228 \\object_pointer((oid1_2712 + pos1_2719) - n1_2717)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2767 + pos1_2774) - n1_2772 \u2228 \\object_pointer((oid1_2767 + pos1_2774) - n1_2772)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2811 + pos1_2818) - n1_2816 \u2228 \\object_pointer((oid1_2811 + pos1_2818) - n1_2816)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2855 + pos1_2862) - n1_2860 \u2228 \\object_pointer((oid1_2855 + pos1_2862) - n1_2860)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2899 + pos1_2906) - n1_2904 \u2228 \\object_pointer((oid1_2899 + pos1_2906) - n1_2904)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_2943 + pos1_2950) - n1_2948 \u2228 \\object_pointer((oid1_2943 + pos1_2950) - n1_2948)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_903 + pos1_910) - n1_908 \u2228 \\object_pointer((oid1_903 + pos1_910) - n1_908)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_947 + pos1_954) - n1_952 \u2228 \\object_pointer((oid1_947 + pos1_954) - n1_952)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid1_991 + pos1_998) - n1_996 \u2228 \\object_pointer((oid1_991 + pos1_998) - n1_996)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2613 + pos1_2620 \u2228 \\object_pointer(oid1_2613 + pos1_2620)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2624 + pos1_2631 \u2228 \\object_pointer(oid1_2624 + pos1_2631)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2668 + pos1_2675 \u2228 \\object_pointer(oid1_2668 + pos1_2675)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2679 + pos1_2686 \u2228 \\object_pointer(oid1_2679 + pos1_2686)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2767 + pos1_2774 \u2228 \\object_pointer(oid1_2767 + pos1_2774)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2811 + pos1_2818 \u2228 \\object_pointer(oid1_2811 + pos1_2818)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2855 + pos1_2862 \u2228 \\object_pointer(oid1_2855 + pos1_2862)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2899 + pos1_2906 \u2228 \\object_pointer(oid1_2899 + pos1_2906)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid1_2943 + pos1_2950 \u2228 \\object_pointer(oid1_2943 + pos1_2950)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_1026 + pos2_1032) - n2_1030 \u2228 \\object_pointer((oid2_1026 + pos2_1032) - n2_1030)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_1070 + pos2_1076) - n2_1074 \u2228 \\object_pointer((oid2_1070 + pos2_1076) - n2_1074)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_1114 + pos2_1120) - n2_1118 \u2228 \\object_pointer((oid2_1114 + pos2_1120) - n2_1118)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_1158 + pos2_1164) - n2_1162 \u2228 \\object_pointer((oid2_1158 + pos2_1164) - n2_1162)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_1213 + pos2_1219) - n2_1217 \u2228 \\object_pointer((oid2_1213 + pos2_1219) - n2_1217)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2615 + pos2_2621) - n2_2619 \u2228 \\object_pointer((oid2_2615 + pos2_2621) - n2_2619)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2626 + pos2_2632) - n2_2630 \u2228 \\object_pointer((oid2_2626 + pos2_2632) - n2_2630)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2670 + pos2_2676) - n2_2674 \u2228 \\object_pointer((oid2_2670 + pos2_2676) - n2_2674)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2681 + pos2_2687) - n2_2685 \u2228 \\object_pointer((oid2_2681 + pos2_2687) - n2_2685)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2714 + pos2_2720) - n2_2718 \u2228 \\object_pointer((oid2_2714 + pos2_2720) - n2_2718)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2769 + pos2_2775) - n2_2773 \u2228 \\object_pointer((oid2_2769 + pos2_2775) - n2_2773)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2813 + pos2_2819) - n2_2817 \u2228 \\object_pointer((oid2_2813 + pos2_2819) - n2_2817)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2857 + pos2_2863) - n2_2861 \u2228 \\object_pointer((oid2_2857 + pos2_2863) - n2_2861)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2901 + pos2_2907) - n2_2905 \u2228 \\object_pointer((oid2_2901 + pos2_2907) - n2_2905)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_2945 + pos2_2951) - n2_2949 \u2228 \\object_pointer((oid2_2945 + pos2_2951) - n2_2949)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_905 + pos2_911) - n2_909 \u2228 \\object_pointer((oid2_905 + pos2_911) - n2_909)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_949 + pos2_955) - n2_953 \u2228 \\object_pointer((oid2_949 + pos2_955) - n2_953)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 (oid2_993 + pos2_999) - n2_997 \u2228 \\object_pointer((oid2_993 + pos2_999) - n2_997)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_1026 + pos2_1032 \u2228 \\object_pointer(oid2_1026 + pos2_1032)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_1070 + pos2_1076 \u2228 \\object_pointer(oid2_1070 + pos2_1076)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_1114 + pos2_1120 \u2228 \\object_pointer(oid2_1114 + pos2_1120)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_1158 + pos2_1164 \u2228 \\object_pointer(oid2_1158 + pos2_1164)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2626 + pos2_2632 \u2228 \\object_pointer(oid2_2626 + pos2_2632)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2670 + pos2_2676 \u2228 \\object_pointer(oid2_2670 + pos2_2676)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2681 + pos2_2687 \u2228 \\object_pointer(oid2_2681 + pos2_2687)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2769 + pos2_2775 \u2228 \\object_pointer(oid2_2769 + pos2_2775)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2813 + pos2_2819 \u2228 \\object_pointer(oid2_2813 + pos2_2819)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2857 + pos2_2863 \u2228 \\object_pointer(oid2_2857 + pos2_2863)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_2901 + pos2_2907 \u2228 \\object_pointer(oid2_2901 + pos2_2907)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_905 + pos2_911 \u2228 \\object_pointer(oid2_905 + pos2_911)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_949 + pos2_955 \u2228 \\object_pointer(oid2_949 + pos2_955)"
+    },
+    {
+      "directory": "/home/moy/framac_by_llm_project/CycloneCRYPTO/encoding",
+      "file": "oid.c",
+      "line": "231",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "pointer_value",
+      "status": "Unknown",
+      "property": "\\null \u2261 oid2_993 + pos2_999 \u2228 \\object_pointer(oid2_993 + pos2_999)"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup",
+      "file": "entry.c",
+      "line": "6",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "c.tlsContext \u2261 (struct _TlsContext *)0 \u21d2 e \u2261 ERROR_OPEN_FAILED"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup",
+      "file": "entry.c",
+      "line": "7",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "c.tlsContext \u2262 (struct _TlsContext *)0 \u21d2 e \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup",
+      "file": "entry.c",
+      "line": "12",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "c_0.tlsContext \u2261 (struct _TlsContext *)0 \u21d2 e_0 \u2261 ERROR_OPEN_FAILED"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup",
+      "file": "entry.c",
+      "line": "13",
+      "function": "proofEvaGeneratedEntry",
+      "property kind": "user assertion",
+      "status": "Unknown",
+      "property": "c_0.tlsContext \u2262 (struct _TlsContext *)0 \u21d2 e_0 \u2261 NO_ERROR"
+    },
+    {
+      "directory": "proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/view/modbus",
+      "file": "modbus_server_security.h",
+      "line": "70",
+      "function": "modbusServerOpenSecureConnection",
+      "property kind": "assigns clause",
+      "status": "Unknown",
+      "property": "assigns connection->tlsContext;"
+    }
+  ],
+  "caller_requirements_valid": 12,
+  "source_audit": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/source-audit.json",
+    "sha256": "f3309873e1d4c5de998a994557aa30a88b14318b5547098e7ecfb4942d803fa7"
+  },
+  "controls": {
+    "strict_callers": 2,
+    "matching_target_contract": "/*@\n requires \\valid(connection);\n requires \\initialized(&connection->socket);\n requires connection->socket==\\null || \\object_pointer(connection->socket);\n requires \\valid_read(&context->tlsInitCallback) && \\initialized(&context->tlsInitCallback);\n requires context->tlsInitCallback==\\null;\n requires \\separated(context,connection);\n terminates \\true; exits \\false;\n assigns connection->tlsContext;\n allocates connection->tlsContext;\n frees \\nothing;\n ensures \\initialized(&connection->tlsContext);\n ensures connection->tlsContext==\\null ==> \\result==ERROR_OPEN_FAILED;\n ensures connection->tlsContext!=\\null ==> \\result==NO_ERROR;\n ensures connection->tlsContext!=\\null ==> \\valid(connection->tlsContext) && \\initialized(connection->tlsContext);\n ensures connection->tlsContext!=\\null ==> connection->tlsContext->entity==TLS_CONNECTION_END_SERVER;\n ensures connection->tlsContext!=\\null ==> connection->tlsContext->versionMin==TLS_VERSION_1_2 && connection->tlsContext->versionMax==TLS_VERSION_1_3;\n ensures connection->tlsContext!=\\null ==> connection->tlsContext->socketHandle==connection->socket;\n ensures connection->tlsContext!=\\null ==> connection->tlsContext->txBufferMaxLen==MODBUS_SERVER_TLS_TX_BUFFER_SIZE && connection->tlsContext->rxBufferMaxLen==MODBUS_SERVER_TLS_RX_BUFFER_SIZE;\n ensures connection->tlsContext!=\\null ==> connection->tlsContext->certVerifyParam==connection;\n*/",
+    "results": [
+      {
+        "control": "false-entry",
+        "passed": 0,
+        "goals": 1,
+        "expectation_met": true
+      },
+      {
+        "control": "callback",
+        "passed": 1,
+        "goals": 1,
+        "expectation_met": true
+      },
+      {
+        "control": "removed-callback",
+        "passed": 0,
+        "goals": 1,
+        "expectation_met": true
+      }
+    ]
+  },
+  "native": {
+    "all_passed": true,
+    "source_cases": 131072,
+    "results": [
+      {
+        "case": "run",
+        "exit_code": 0,
+        "expectation_met": true
+      },
+      {
+        "case": "excluded-0",
+        "exit_code": -6,
+        "expectation_met": true
+      },
+      {
+        "case": "excluded-1",
+        "exit_code": -6,
+        "expectation_met": true
+      },
+      {
+        "case": "excluded-2",
+        "exit_code": -6,
+        "expectation_met": true
+      }
+    ],
+    "qualification": "Original selected opener and full original TLS/initialization units. malloc/free wrapped for tracked success and explicit failure. Callback tests supplement the callback-free formal scope. No cryptographic operations invoked."
+  },
+  "native_log": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/native-oid/run.log",
+    "sha256": "7f25fbb5d55d1f45e8646ec9d35ab5497d038652b6241a0ef620cf25b7d6c109"
+  },
+  "native_source_audit": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/native-oid/source-audit.json",
+    "sha256": "009f4f1d1027c415f7a2b89051209f92e2f3de68dd212c593a7b86a670b7dcfc"
+  },
+  "patch": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/modbus-secure-open-proof.patch",
+    "sha256": "cca84e3ea28a05b224f9effa3368c63ebb904037e602b0ab0dc5c0bbebae728a"
+  },
+  "replay_drivers": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/verify_modbus_secure_open_lookup.py",
+      "sha256": "34e56deb1b1653e7c5c0df47b200e686bff3a6b3b988febd0689b944a5611015"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/verify_modbus_secure_open_native.py",
+      "sha256": "541cf3366e911c25d011629142b74e54bf0ac02ba32b6b54f2d1e133b0326fc0"
+    }
+  ],
+  "manifests": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/controls-first/inputs-before.json",
+      "sha256": "6d998b27845c4c9acbc29651915bfc19243624de0786497fb93507079a7dcb6d"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/entry-controls/inputs-before.json",
+      "sha256": "b535bdacc0692f76455e78b3e574fcecdfda214b9fa34844e80efbcc42be1b07"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-active-lookup/inputs-before.json",
+      "sha256": "543a88e070d9ecc2297eb0cbea9484319434b7d0e6260b799ab2fa308e3b96d1"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-first/inputs-before.json",
+      "sha256": "095bff92dfa1dcc48782ed58a7e56b9d9ff0b907bb662d159c5073cd3d2707c5"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/general-headers/inputs-before.json",
+      "sha256": "c9774338de049a5f08961752be5762ae525785011d886dce1a6f157d99bf3247"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/native-declaration/inputs-before.json",
+      "sha256": "de8f12220d8af6aa3dfb4a03cfe6dbbcaed2b54d994e665cf211cf4e7b98172d"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/native-first/inputs-before.json",
+      "sha256": "cb88d832c3248b6aca81b7ac15f685e3d7d8fb154b7600f9e2a351c4a9ea7f5f"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/native-oid/inputs-before.json",
+      "sha256": "45b162e9b714b04843ef75135fd12e798e548884410880a03809ad59513e162e"
+    }
+  ],
+  "baseline_summary": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-baseline/summary.json",
+    "sha256": "5934f6cf3a3fa0e8bf4bc8a95958ffcc368926d3628ebc6fff293aa8bcee5ddd"
+  },
+  "validation": [
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/validation/policy.log",
+      "sha256": "084448b2e2966a3ee9d14d525e617cae3c176d13270dd64bc2f4b7ae44dc9cde"
+    },
+    {
+      "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-modbus-secure-open-next/validation/features.log",
+      "sha256": "ac3541149405cb1ada33738ab381bb792fbcf0aeaa557a9b342d4be4406a3398"
+    }
+  ]
+}

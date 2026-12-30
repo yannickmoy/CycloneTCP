@@ -955,7 +955,7 @@ void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
    //Automatic DNS server configuration?
    if(!context->manualDnsConfig)
    {
-      Dhcpv6DnsServersOption *dnsServersOption;
+      Ipv6Addr dnsServer;
 
       //Search for the DNS Recursive Name Server option
       option = dhcpv6GetOption(message->options, length,
@@ -964,9 +964,6 @@ void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
       //Option found?
       if(option != NULL && ntohs(option->length) >= sizeof(Dhcpv6DnsServersOption))
       {
-         //Point to the DNS Recursive Name Server option
-         dnsServersOption = (Dhcpv6DnsServersOption *) option->value;
-
          //Retrieve the number of addresses
          n = ntohs(option->length) / sizeof(Ipv6Addr);
 
@@ -974,7 +971,9 @@ void dhcpv6ClientParseReply(Dhcpv6ClientContext *context,
          for(i = 0; i < n && i < IPV6_DNS_SERVER_LIST_SIZE; i++)
          {
             //Record DNS server address
-            interface->ipv6Context.dnsServerList[i] = dnsServersOption->address[i];
+            osMemcpy(&dnsServer, option->value + i * sizeof(Ipv6Addr),
+               sizeof(Ipv6Addr));
+            interface->ipv6Context.dnsServerList[i] = dnsServer;
          }
       }
    }

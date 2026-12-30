@@ -1,0 +1,57 @@
+/*@
+ requires length > 0 ==> \valid_read(data+(0 .. length-1));
+ requires length > 0 ==> \initialized(data+(0 .. length-1));
+ requires length > 0 ==> \valid(tag);
+ requires length > 0 ==> \separated(tag,data+(0 .. length-1));
+ terminates \true;
+ exits \false;
+ assigns \result \from indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+ assigns tag[0 .. (length>0 ? 0 : -1)] \from
+   tag[0 .. (length>0 ? 0 : -1)],data,data[0 .. length-1],length,indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+ ensures result_code: \result == NO_ERROR || \result == ERROR_INVALID_TAG;
+ ensures short_error: length < 2 ==> \result == ERROR_INVALID_TAG;
+ ensures short_form_result:
+   length >= 2 && (data[0]&31)<31 && (data[1]&128)==0 ==>
+   \result == (data[1]<=length-2 ? NO_ERROR : ERROR_INVALID_TAG);
+ ensures success_initialized: \result == NO_ERROR ==>
+   \initialized(&tag->constructed) && \initialized(&tag->objClass) &&
+   \initialized(&tag->objType) && \initialized(&tag->length) &&
+   \initialized(&tag->value) && \initialized(&tag->totalLength);
+ ensures success_bounds: \result == NO_ERROR ==>
+   2 <= tag->totalLength <= length && tag->length <= tag->totalLength-2;
+ ensures success_view: \result == NO_ERROR ==>
+   tag->value == data+(tag->totalLength-tag->length);
+ ensures success_readable: \result == NO_ERROR ==>
+   \valid_read(tag->value+(0 .. tag->length-1));
+ ensures success_payload_initialized: \result == NO_ERROR ==>
+   \initialized(tag->value+(0 .. tag->length-1));
+ ensures success_class: \result == NO_ERROR ==> tag->objClass == (data[0]&192);
+ ensures success_encoding: \result == NO_ERROR ==>
+   tag->constructed == ((data[0]&32)!=0 ? TRUE : FALSE);
+ ensures success_low_type: \result == NO_ERROR && (data[0]&31)<31 ==>
+   tag->objType == (data[0]&31);
+ behavior empty:
+   assumes length == 0;
+   assigns \result \from indirect:length;
+ behavior short_valid:
+   assumes length>=2 && (data[0]&31)<31 && (data[1]&128)==0 && data[1]<=length-2;
+   assigns tag->constructed,tag->objClass,tag->objType \from data[0],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. 1];
+   assigns tag->length,tag->totalLength \from data[1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. 1];
+   assigns tag->value \from data,indirect:tag,indirect:data,indirect:length,indirect:data[0 .. 1];
+   assigns \result \from indirect:tag,indirect:data,indirect:length,indirect:data[0 .. 1];
+   ensures \result == NO_ERROR;
+   ensures short_payload_length: tag->length == \old(data[1]);
+   ensures short_payload_pointer: tag->value == data+2;
+   ensures short_total_length: tag->totalLength == 2+\old(data[1]);
+ behavior other:
+   assumes length>0 && !(length>=2 && (data[0]&31)<31 && (data[1]&128)==0 && data[1]<=length-2);
+   assigns tag->constructed \from tag->constructed,data[0 .. length-1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+   assigns tag->objClass \from tag->objClass,data[0 .. length-1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+   assigns tag->objType \from tag->objType,data[0 .. length-1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+   assigns tag->length \from tag->length,data[0 .. length-1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+   assigns tag->totalLength \from tag->totalLength,data[0 .. length-1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+   assigns tag->value \from tag->value,data,data[0 .. length-1],indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+   assigns \result \from indirect:tag,indirect:data,indirect:length,indirect:data[0 .. length-1];
+ complete behaviors;
+ disjoint behaviors;
+*/

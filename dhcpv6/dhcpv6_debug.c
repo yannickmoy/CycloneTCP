@@ -571,7 +571,7 @@ error_t dhcpv6DumpOroOption(const Dhcpv6Option *option, uint_t level)
    uint_t n;
    uint16_t code;
    const char_t *label;
-   Dhcpv6OroOption *oroOption;
+   const uint8_t *requestedOptions;
 
    //Check the length of the option
    if(ntohs(option->length) % 2)
@@ -580,7 +580,7 @@ error_t dhcpv6DumpOroOption(const Dhcpv6Option *option, uint_t level)
    }
 
    //Point to the option contents
-   oroOption = (Dhcpv6OroOption *) option->value;
+   requestedOptions = option->value;
    //Get the number of requested options
    n = ntohs(option->length) / 2;
 
@@ -591,7 +591,7 @@ error_t dhcpv6DumpOroOption(const Dhcpv6Option *option, uint_t level)
    for(i = 0; i < n; i++)
    {
       //Get current option code
-      code = ntohs(oroOption->requestedOption[i]);
+      code = LOAD16BE(requestedOptions + i * sizeof(uint16_t));
       //Find the name associated with this option code
       label = (code < arraysize(optionLabel)) ? optionLabel[code] : "Unknown";
       //Display option code and option name
@@ -1077,7 +1077,7 @@ error_t dhcpv6DumpDnsServersOption(const Dhcpv6Option *option, uint_t level)
 {
    uint_t i;
    uint_t n;
-   Dhcpv6DnsServersOption *dnsServersOption;
+   Ipv6Addr address;
 
    //Check the length of the option
    if(ntohs(option->length) % sizeof(Ipv6Addr))
@@ -1085,8 +1085,6 @@ error_t dhcpv6DumpDnsServersOption(const Dhcpv6Option *option, uint_t level)
       return ERROR_INVALID_OPTION;
    }
 
-   //Point to the option contents
-   dnsServersOption = (Dhcpv6DnsServersOption *) option->value;
    //Calculate the number of IPv6 addresses in the list
    n = ntohs(option->length) / sizeof(Ipv6Addr);
 
@@ -1097,7 +1095,9 @@ error_t dhcpv6DumpDnsServersOption(const Dhcpv6Option *option, uint_t level)
    //Diplay the DNS servers
    for(i = 0; i < n; i++)
    {
-      TRACE_DEBUG("%s%s\r\n", prefix[level + 1], ipv6AddrToString(dnsServersOption->address + i, NULL));
+      //Read each address from the variable-length byte payload
+      osMemcpy(&address, option->value + i * sizeof(Ipv6Addr), sizeof(Ipv6Addr));
+      TRACE_DEBUG("%s%s\r\n", prefix[level + 1], ipv6AddrToString(&address, NULL));
    }
 
    //No error to report

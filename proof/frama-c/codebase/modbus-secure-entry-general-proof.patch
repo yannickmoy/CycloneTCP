@@ -1,0 +1,58 @@
+--- a/modbus/modbus_server_security.c
++++ b/modbus/modbus_server_security.c
+@@ -282,10 +282,22 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->tlsContext) && \initialized(&connection->tlsContext);
++ requires connection->tlsContext!=\null ==> \object_pointer(connection->tlsContext) && \valid_read(connection->tlsContext);
++ requires connection->tlsContext!=\null ==> \initialized(&connection->tlsContext->socketSendCallback);
++ requires connection->tlsContext!=\null && connection->tlsContext->socketSendCallback!=\null ==> \valid_function(connection->tlsContext->socketSendCallback) && \initialized(&connection->tlsContext->socketReceiveCallback);
++ requires connection->tlsContext!=\null && connection->tlsContext->socketSendCallback!=\null && connection->tlsContext->socketReceiveCallback!=\null ==> \valid_function(connection->tlsContext->socketReceiveCallback) && \initialized(&connection->tlsContext->prngAlgo);
++ requires connection->tlsContext!=\null && connection->tlsContext->socketSendCallback!=\null && connection->tlsContext->socketReceiveCallback!=\null && connection->tlsContext->prngAlgo!=\null ==> \object_pointer(connection->tlsContext->prngAlgo) && \initialized(&connection->tlsContext->prngContext) && connection->tlsContext->prngContext==\null;
++ terminates \true; exits \false;
++ behavior no_tls:
++ assumes connection->tlsContext==\null;
++ assigns \result \from indirect:connection,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior missing_configuration:
++ assumes connection->tlsContext!=\null;
++ assigns \result \from indirect:connection,indirect:connection->tlsContext,indirect:connection->tlsContext->socketSendCallback,indirect:connection->tlsContext->socketReceiveCallback,indirect:connection->tlsContext->prngAlgo,indirect:connection->tlsContext->prngContext;
++ ensures \result==ERROR_NOT_CONFIGURED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerEstablishSecureConnection(ModbusClientConnection *connection)
+ {
+--- a/modbus/modbus_server_security.h
++++ b/modbus/modbus_server_security.h
+@@ -69,10 +69,22 @@
+    ModbusClientConnection *connection);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(&connection->tlsContext) && \initialized(&connection->tlsContext);
++ requires connection->tlsContext!=\null ==> \object_pointer(connection->tlsContext) && \valid_read(connection->tlsContext);
++ requires connection->tlsContext!=\null ==> \initialized(&connection->tlsContext->socketSendCallback);
++ requires connection->tlsContext!=\null && connection->tlsContext->socketSendCallback!=\null ==> \valid_function(connection->tlsContext->socketSendCallback) && \initialized(&connection->tlsContext->socketReceiveCallback);
++ requires connection->tlsContext!=\null && connection->tlsContext->socketSendCallback!=\null && connection->tlsContext->socketReceiveCallback!=\null ==> \valid_function(connection->tlsContext->socketReceiveCallback) && \initialized(&connection->tlsContext->prngAlgo);
++ requires connection->tlsContext!=\null && connection->tlsContext->socketSendCallback!=\null && connection->tlsContext->socketReceiveCallback!=\null && connection->tlsContext->prngAlgo!=\null ==> \object_pointer(connection->tlsContext->prngAlgo) && \initialized(&connection->tlsContext->prngContext) && connection->tlsContext->prngContext==\null;
++ terminates \true; exits \false;
++ behavior no_tls:
++ assumes connection->tlsContext==\null;
++ assigns \result \from indirect:connection,indirect:connection->tlsContext;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior missing_configuration:
++ assumes connection->tlsContext!=\null;
++ assigns \result \from indirect:connection,indirect:connection->tlsContext,indirect:connection->tlsContext->socketSendCallback,indirect:connection->tlsContext->socketReceiveCallback,indirect:connection->tlsContext->prngAlgo,indirect:connection->tlsContext->prngContext;
++ ensures \result==ERROR_NOT_CONFIGURED;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusServerEstablishSecureConnection(ModbusClientConnection *connection);
+ 

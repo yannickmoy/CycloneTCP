@@ -1,0 +1,357 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv4AddRouterAlertOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv4CheckSourceAddr:
+  contract:
+
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   assigns \nothing;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv4CheckDestAddr:
+  contract:
+
+   requires \valid_read(interface);
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   requires interface != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv4SelectSourceAddr:
+  contract:
+
+   requires \valid_read(context);
+   requires \initialized(&context->numInterfaces) && \initialized(&context->interfaces);
+   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
+   requires \valid(interface) && \initialized(interface);
+   requires *interface == \null || \valid_read(*interface);
+   requires \valid(srcAddr);
+   requires \separated(interface, srcAddr, context, context->interfaces + (0 .. context->numInterfaces - 1));
+   requires \forall integer k; 0 <= k < context->numInterfaces ==>
+      \initialized(&context->interfaces[k].linkState);
+   requires \forall integer k, l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE ==>
+      \initialized(&context->interfaces[k].ipv4Context.addrList[l]);
+   terminates \true;
+   assigns *interface, *srcAddr;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv4SelectDefaultGateway:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid(defaultGatewayAddr);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].defaultGateway);
+   terminates \true;
+   assigns *defaultGatewayAddr;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv4IsHostAddrValid:
+  contract:
+
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_VALID) ? TRUE : FALSE);
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv4IsOnLink:
+  contract:
+
+   requires \valid_read(interface);
+   requires (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr))) ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr))) && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID ==> \initialized(&interface->ipv4Context.addrList[k].addr) && \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:ipAddr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr))) ? TRUE : FALSE);
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv4IsBroadcastAddr:
+  contract:
+
+   requires ipAddr != IPV4_BROADCAST_ADDR ==> \valid_read(interface);
+   requires ipAddr != IPV4_BROADCAST_ADDR ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr) && interface->ipv4Context.addrList[j].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[j].subnetMask) == IPV4_BROADCAST_ADDR)) ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires ipAddr != IPV4_BROADCAST_ADDR ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> !(interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[j],ipAddr) && interface->ipv4Context.addrList[j].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[j].subnetMask) == IPV4_BROADCAST_ADDR)) && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID ==> \initialized(&interface->ipv4Context.addrList[k].addr) && \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   terminates \true;
+   exits \false;
+   behavior global:
+      assumes ipAddr == IPV4_BROADCAST_ADDR;
+      assigns \result \from indirect:ipAddr;
+      ensures \result == TRUE;
+   behavior table:
+      assumes ipAddr != IPV4_BROADCAST_ADDR;
+   assigns \result \from indirect:interface,indirect:ipAddr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr) && interface->ipv4Context.addrList[k].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[k].subnetMask) == IPV4_BROADCAST_ADDR)) ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv4IsTentativeAddr:
+  contract:
+
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_TENTATIVE || interface->ipv4Context.addrList[j].addr != ipAddr) ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state != IPV4_ADDR_STATE_TENTATIVE || interface->ipv4Context.addrList[j].addr != ipAddr) && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:ipAddr,
+      indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,
+      indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
+   ensures \result == ((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE && interface->ipv4Context.addrList[k].addr == ipAddr) ? TRUE : FALSE);
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ipv4IsLocalHostAddr:
+  contract:
+
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> \valid_read(context);
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> \initialized(&context->numInterfaces);
+   requires !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0 ==> \initialized(&context->interfaces);
+   requires !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0 ==> \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> (\forall integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && (\forall integer a,c; 0 <= a <= k && 0 <= c < IPV4_ADDR_LIST_SIZE && (a < k || c < l) ==> context->interfaces[a].ipv4Context.addrList[c].state != IPV4_ADDR_STATE_VALID || context->interfaces[a].ipv4Context.addrList[c].addr != ipAddr) ==> \initialized(&context->interfaces[k].ipv4Context.addrList[l].state));
+   requires !ipv4IsLoopbackAddr(ipAddr) ==> (\forall integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && (\forall integer a,c; 0 <= a <= k && 0 <= c < IPV4_ADDR_LIST_SIZE && (a < k || c < l) ==> context->interfaces[a].ipv4Context.addrList[c].state != IPV4_ADDR_STATE_VALID || context->interfaces[a].ipv4Context.addrList[c].addr != ipAddr) && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID ==> \initialized(&context->interfaces[k].ipv4Context.addrList[l].addr));
+   terminates \true;
+   exits \false;
+   behavior loopback:
+      assumes ipv4IsLoopbackAddr(ipAddr);
+      assigns \result \from indirect:ipAddr;
+      ensures \result == TRUE;
+   behavior empty:
+      assumes !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces == 0;
+      assigns \result \from indirect:ipAddr,indirect:context,indirect:context->numInterfaces;
+      ensures \result == FALSE;
+   behavior table:
+      assumes !ipv4IsLoopbackAddr(ipAddr) && context->numInterfaces > 0;
+      assigns \result \from indirect:ipAddr,indirect:context,indirect:context->numInterfaces,indirect:context->interfaces,
+         indirect:context->interfaces[0 .. context->numInterfaces-1].ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state,
+         indirect:context->interfaces[0 .. context->numInterfaces-1].ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr;
+      ensures \result == ((\exists integer k,l; 0 <= k < context->numInterfaces && 0 <= l < IPV4_ADDR_LIST_SIZE && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && context->interfaces[k].ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ipv4CompPrefix:
+  contract:
+
+   terminates \true;
+   exits \false;
+   behavior zero:
+      assumes length == 0;
+      assigns \result \from indirect:length;
+      ensures \result == TRUE;
+   behavior partial:
+      assumes 0 < length < 32;
+      assigns \result \from ipAddr1,ipAddr2,length,indirect:length;
+      ensures \let n = (0 < length < 32) ? length : 1;
+         \result == (((ipAddr1 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n))) == (ipAddr2 & (uint32_t)HTONL((uint32_t)((1 << n)-1) << (32-n)))) ? TRUE : FALSE);
+   behavior full:
+      assumes length == 32;
+      assigns \result \from ipAddr1,ipAddr2,indirect:length;
+      ensures prefix_full_exact: \result == ((ipAddr1 == ipAddr2) ? TRUE : FALSE);
+   behavior oversized:
+      assumes length > 32;
+      assigns \result \from indirect:length;
+      ensures \result == FALSE;
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ipv4GetAddrScope:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:ipAddr;
+   ensures \result == (((ipAddr & IPV4_LOOPBACK_MASK) == IPV4_LOOPBACK_PREFIX) ? IPV4_ADDR_SCOPE_INTERFACE_LOCAL :
+      (ipAddr == IPV4_BROADCAST_ADDR || (ipAddr & IPV4_MULTICAST_LNCB_MASK) == IPV4_MULTICAST_LNCB_PREFIX || (ipAddr & IPV4_LINK_LOCAL_MASK) == IPV4_LINK_LOCAL_PREFIX) ? IPV4_ADDR_SCOPE_LINK_LOCAL : IPV4_ADDR_SCOPE_GLOBAL);
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ipv4GetPrefixLength:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:mask;
+   ensures 0 <= \result <= 32;
+   ensures \forall integer k; 0 <= k < \result ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-k))) != 0;
+   ensures \result < 32 ==> ((uint32_t)NTOHL(\old(mask)) & (1 << (31-\result))) == 0;
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ipv4GetBroadcastAddr:
+  contract:
+
+   requires interface != \null && addr != \null ==> \valid_read(interface);
+   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) ==> \initialized(&interface->ipv4Context.addrList[k].state));
+   requires (interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID)) ==> \valid(addr);
+   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) ==> \initialized(&interface->ipv4Context.addrList[k].addr));
+   requires interface != \null && addr != \null ==> (\forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID) && addr != &interface->ipv4Context.addrList[k].subnetMask ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask));
+   terminates \true;
+   exits \false;
+   assigns addr[0 .. ((interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID)) ? 0 : -1)];
+   behavior invalid:
+      assumes !(interface != \null && addr != \null);
+      assigns \result \from indirect:interface,indirect:addr;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior absent:
+      assumes interface != \null && addr != \null && !(\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID);
+      assigns \result \from indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+      ensures \result == ERROR_NO_ADDRESS;
+   behavior found:
+      assumes (interface != \null && addr != \null && (\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID));
+      assigns *addr \from interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].addr,interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].subnetMask,indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+      assigns \result \from indirect:interface,indirect:addr,indirect:interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE-1].state;
+      ensures \result == NO_ERROR;
+      ensures \initialized(addr);
+      ensures \exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \old(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID)) && *addr == (addr == &interface->ipv4Context.addrList[k].subnetMask ? (Ipv4Addr)-1 : (\old(interface->ipv4Context.addrList[k].addr) | (Ipv4Addr)~\old(interface->ipv4Context.addrList[k].subnetMask)));
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ipv4TrapIgmpPacket:
+  contract:
+
+ requires \valid_read(&header->fragmentOffset);
+ requires \initialized(&header->fragmentOffset);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \valid_read(&header->destAddr);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) ==> \initialized(&header->destAddr);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \valid_read(&header->protocol);
+ requires (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) ==> \initialized(&header->protocol);
+ terminates \true;
+ exits \false;
+ ensures \result==(((((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX) && header->protocol==IPV4_PROTOCOL_IGMP)?TRUE:FALSE);
+ behavior fragmented:
+  assumes !(((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0);
+  assigns \result \from indirect:header,indirect:header->fragmentOffset;
+ behavior unicast:
+  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && !((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
+  assigns \result \from indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr;
+ behavior protocol:
+  assumes (((uint16_t) NTOHS(header->fragmentOffset) & 16383)==0) && ((header->destAddr & IPV4_MULTICAST_MASK)==IPV4_MULTICAST_PREFIX);
+  assigns \result \from header->protocol,indirect:header,indirect:header->fragmentOffset,indirect:header->destAddr,indirect:header->protocol;
+ complete behaviors;
+ disjoint behaviors;
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function ipv4UpdateInStats:
+  contract:
+
+   requires \valid(interface);
+   requires \initialized(&interface->netContext);
+   requires \valid(interface->netContext);
+   requires \separated(interface, interface->netContext);
+   requires \initialized(&interface->ipv4IfStats);
+   requires \initialized(&interface->netContext->ipv4SystemStats);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
+   terminates \true;
+   assigns interface->ipv4IfStats, interface->netContext->ipv4SystemStats;
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function ipv4UpdateOutStats:
+  contract:
+
+   requires \valid(interface);
+   requires \initialized(&interface->netContext);
+   requires \valid(interface->netContext);
+   requires \separated(interface, interface->netContext);
+   requires \initialized(&interface->ipv4IfStats);
+   requires \initialized(&interface->netContext->ipv4SystemStats);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].addr);
+   requires \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[k].subnetMask);
+   terminates \true;
+   assigns interface->ipv4IfStats, interface->netContext->ipv4SystemStats;
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function ipv4UpdateErrorStats:
+  contract:
+
+#if (IPV4_STATS_SUPPORT == ENABLED)
+ requires (error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH) ==> \valid_read(&interface->netContext);
+ requires (error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH) ==> \initialized(&interface->netContext);
+ requires (error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH) ==> \object_pointer(interface->netContext);
+ requires error==ERROR_INVALID_HEADER ==> \valid(&interface->ipv4IfStats.inHdrErrors) && \valid(&interface->netContext->ipv4SystemStats.inHdrErrors);
+ requires error==ERROR_INVALID_HEADER ==> \initialized(&interface->ipv4IfStats.inHdrErrors) && \initialized(&interface->netContext->ipv4SystemStats.inHdrErrors);
+ requires error==ERROR_INVALID_ADDRESS ==> \valid(&interface->ipv4IfStats.inAddrErrors) && \valid(&interface->netContext->ipv4SystemStats.inAddrErrors);
+ requires error==ERROR_INVALID_ADDRESS ==> \initialized(&interface->ipv4IfStats.inAddrErrors) && \initialized(&interface->netContext->ipv4SystemStats.inAddrErrors);
+ requires error==ERROR_PROTOCOL_UNREACHABLE ==> \valid(&interface->ipv4IfStats.inUnknownProtos) && \valid(&interface->netContext->ipv4SystemStats.inUnknownProtos);
+ requires error==ERROR_PROTOCOL_UNREACHABLE ==> \initialized(&interface->ipv4IfStats.inUnknownProtos) && \initialized(&interface->netContext->ipv4SystemStats.inUnknownProtos);
+ requires error==ERROR_INVALID_LENGTH ==> \valid(&interface->ipv4IfStats.inTruncatedPkts) && \valid(&interface->netContext->ipv4SystemStats.inTruncatedPkts);
+ requires error==ERROR_INVALID_LENGTH ==> \initialized(&interface->ipv4IfStats.inTruncatedPkts) && \initialized(&interface->netContext->ipv4SystemStats.inTruncatedPkts);
+ requires error==ERROR_INVALID_HEADER ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inHdrErrors==&interface->netContext->ipv4SystemStats.inHdrErrors);
+ requires error==ERROR_INVALID_ADDRESS ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inAddrErrors==&interface->netContext->ipv4SystemStats.inAddrErrors);
+ requires error==ERROR_PROTOCOL_UNREACHABLE ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inUnknownProtos==&interface->netContext->ipv4SystemStats.inUnknownProtos);
+ requires error==ERROR_INVALID_LENGTH ==> (\separated(interface,interface->netContext) || &interface->ipv4IfStats.inTruncatedPkts==&interface->netContext->ipv4SystemStats.inTruncatedPkts);
+ terminates \true;
+ exits \false;
+ behavior ignored:
+  assumes !(error==ERROR_INVALID_HEADER || error==ERROR_INVALID_ADDRESS || error==ERROR_PROTOCOL_UNREACHABLE || error==ERROR_INVALID_LENGTH);
+  assigns \nothing;
+ behavior header:
+  assumes error==ERROR_INVALID_HEADER;
+  assigns interface->ipv4IfStats.inHdrErrors,interface->netContext->ipv4SystemStats.inHdrErrors \from interface->ipv4IfStats.inHdrErrors,interface->netContext->ipv4SystemStats.inHdrErrors,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inHdrErrors==(uint32_t)(\old(interface->ipv4IfStats.inHdrErrors)+1+((&interface->ipv4IfStats.inHdrErrors==\old(&interface->netContext->ipv4SystemStats.inHdrErrors))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inHdrErrors==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inHdrErrors)+1+((&interface->ipv4IfStats.inHdrErrors==\old(&interface->netContext->ipv4SystemStats.inHdrErrors))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inHdrErrors) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inHdrErrors);
+ behavior address:
+  assumes error==ERROR_INVALID_ADDRESS;
+  assigns interface->ipv4IfStats.inAddrErrors,interface->netContext->ipv4SystemStats.inAddrErrors \from interface->ipv4IfStats.inAddrErrors,interface->netContext->ipv4SystemStats.inAddrErrors,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inAddrErrors==(uint32_t)(\old(interface->ipv4IfStats.inAddrErrors)+1+((&interface->ipv4IfStats.inAddrErrors==\old(&interface->netContext->ipv4SystemStats.inAddrErrors))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inAddrErrors==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inAddrErrors)+1+((&interface->ipv4IfStats.inAddrErrors==\old(&interface->netContext->ipv4SystemStats.inAddrErrors))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inAddrErrors) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inAddrErrors);
+ behavior protocol:
+  assumes error==ERROR_PROTOCOL_UNREACHABLE;
+  assigns interface->ipv4IfStats.inUnknownProtos,interface->netContext->ipv4SystemStats.inUnknownProtos \from interface->ipv4IfStats.inUnknownProtos,interface->netContext->ipv4SystemStats.inUnknownProtos,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inUnknownProtos==(uint32_t)(\old(interface->ipv4IfStats.inUnknownProtos)+1+((&interface->ipv4IfStats.inUnknownProtos==\old(&interface->netContext->ipv4SystemStats.inUnknownProtos))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inUnknownProtos==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inUnknownProtos)+1+((&interface->ipv4IfStats.inUnknownProtos==\old(&interface->netContext->ipv4SystemStats.inUnknownProtos))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inUnknownProtos) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inUnknownProtos);
+ behavior length:
+  assumes error==ERROR_INVALID_LENGTH;
+  assigns interface->ipv4IfStats.inTruncatedPkts,interface->netContext->ipv4SystemStats.inTruncatedPkts \from interface->ipv4IfStats.inTruncatedPkts,interface->netContext->ipv4SystemStats.inTruncatedPkts,indirect:interface,indirect:interface->netContext,indirect:error;
+  ensures interface->ipv4IfStats.inTruncatedPkts==(uint32_t)(\old(interface->ipv4IfStats.inTruncatedPkts)+1+((&interface->ipv4IfStats.inTruncatedPkts==\old(&interface->netContext->ipv4SystemStats.inTruncatedPkts))?1:0));
+  ensures \old(interface->netContext)->ipv4SystemStats.inTruncatedPkts==(uint32_t)(\old(interface->netContext->ipv4SystemStats.inTruncatedPkts)+1+((&interface->ipv4IfStats.inTruncatedPkts==\old(&interface->netContext->ipv4SystemStats.inTruncatedPkts))?1:0));
+  ensures \initialized(&interface->ipv4IfStats.inTruncatedPkts) && \initialized(&\old(interface->netContext)->ipv4SystemStats.inTruncatedPkts);
+ complete behaviors;
+ disjoint behaviors;
+#else
+ terminates \false;
+ exits \true;
+ //Disabled statistics profile is outside this reviewed proof.
+#endif
+
+// END CONTRACT 17

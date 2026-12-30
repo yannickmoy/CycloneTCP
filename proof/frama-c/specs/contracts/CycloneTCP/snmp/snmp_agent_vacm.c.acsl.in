@@ -1,0 +1,125 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function snmpIsAccessAllowed:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function snmpCreateGroupEntry:
+  contract:
+
+   requires \valid(context);
+   requires (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==> \initialized(&context->groupTable[k].status));
+   terminates \true;
+   exits \false;
+      assigns \result \from context, indirect: context, indirect: context->groupTable[0 .. SNMP_AGENT_GROUP_TABLE_SIZE-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE ==>
+         context->groupTable[k].status != MIB_ROW_STATUS_UNUSED && context->groupTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_GROUP_TABLE_SIZE &&
+         \result == &context->groupTable[k] &&
+         ((context->groupTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->groupTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->groupTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_GROUP_TABLE_SIZE ==> context->groupTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->groupTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function snmpFindGroupEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function snmpCreateAccessEntry:
+  contract:
+
+   requires \valid(context);
+   requires (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==> \initialized(&context->accessTable[k].status));
+   terminates \true;
+   exits \false;
+      assigns \result \from context, indirect: context, indirect: context->accessTable[0 .. SNMP_AGENT_ACCESS_TABLE_SIZE-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE ==>
+         context->accessTable[k].status != MIB_ROW_STATUS_UNUSED && context->accessTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_ACCESS_TABLE_SIZE &&
+         \result == &context->accessTable[k] &&
+         ((context->accessTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->accessTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->accessTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_ACCESS_TABLE_SIZE ==> context->accessTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->accessTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function snmpFindAccessEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function snmpSelectAccessEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function snmpCreateViewEntry:
+  contract:
+
+   requires \valid(context);
+   requires (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==> \initialized(&context->viewTable[k].status));
+   terminates \true;
+   exits \false;
+      assigns \result \from context, indirect: context, indirect: context->viewTable[0 .. SNMP_AGENT_VIEW_TABLE_SIZE-1].status;
+      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
+      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE ==>
+         context->viewTable[k].status != MIB_ROW_STATUS_UNUSED && context->viewTable[k].status != MIB_ROW_STATUS_NOT_READY);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_VIEW_TABLE_SIZE &&
+         \result == &context->viewTable[k] &&
+         ((context->viewTable[k].status == MIB_ROW_STATUS_UNUSED &&
+           (\forall integer j; 0 <= j < k ==> context->viewTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
+          (context->viewTable[k].status == MIB_ROW_STATUS_NOT_READY &&
+           (\forall integer j; 0 <= j < SNMP_AGENT_VIEW_TABLE_SIZE ==> context->viewTable[j].status != MIB_ROW_STATUS_UNUSED) &&
+           (\forall integer j; 0 <= j < k ==> context->viewTable[j].status != MIB_ROW_STATUS_NOT_READY))));
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function snmpFindViewEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function snmpSelectViewEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8

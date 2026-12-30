@@ -1,0 +1,68 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -49,10 +49,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires context!=\null ==> \valid(context);
++ requires context!=\null ==> \initialized(&netDefaultContext) && \valid(netDefaultContext);
++ requires context!=\null ==> \initialized(&netDefaultContext->running) && \initialized(&netDefaultContext->entropy) && \initialized(netDefaultContext->randState.s+(0 .. 35));
++ requires context!=\null ==> \separated(context,netDefaultContext,&netDefaultContext);
++ terminates \true; exits \false;
++ behavior absent:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior present:
++ assumes context!=\null;
++ assigns *context \from netDefaultContext,netDefaultContext->randState.s[0 .. 35],netDefaultContext->entropy,indirect:context,indirect:netDefaultContext,indirect:netDefaultContext->running;
++ assigns netDefaultContext->randState.s[0 .. 35] \from netDefaultContext->randState.s[0 .. 35],indirect:context,indirect:netDefaultContext;
++ assigns \result \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures \initialized(context) && \initialized(netDefaultContext->randState.s+(0 .. 35));
++ ensures context->netContext==\old(netDefaultContext);
++ ensures context->state==MODBUS_CLIENT_STATE_DISCONNECTED && context->timeout==MODBUS_CLIENT_DEFAULT_TIMEOUT && context->unitId==MODBUS_DEFAULT_UNIT_ID;
++ ensures context->socket==\null && context->tlsContext==\null && context->tlsInitCallback==\null;
++ ensures context->tlsSession.ticket==\null && context->tlsSession.ticketAlpn==\null && context->tlsSession.serverName==\null;
++ ensures context->requestAduLen==0 && context->requestAduPos==0 && context->responseAduLen==0 && context->responseAduPos==0;
++ complete behaviors; disjoint behaviors;
+ */
+ error_t modbusClientInit(ModbusClientContext *context)
+ {
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -152,6 +152,30 @@
+ 
+ 
+ //Modbus/TCP client related functions
++/*@
++ requires context!=\null ==> \valid(context);
++ requires context!=\null ==> \initialized(&netDefaultContext) && \valid(netDefaultContext);
++ requires context!=\null ==> \initialized(&netDefaultContext->running) && \initialized(&netDefaultContext->entropy) && \initialized(netDefaultContext->randState.s+(0 .. 35));
++ requires context!=\null ==> \separated(context,netDefaultContext,&netDefaultContext);
++ terminates \true; exits \false;
++ behavior absent:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior present:
++ assumes context!=\null;
++ assigns *context \from netDefaultContext,netDefaultContext->randState.s[0 .. 35],netDefaultContext->entropy,indirect:context,indirect:netDefaultContext,indirect:netDefaultContext->running;
++ assigns netDefaultContext->randState.s[0 .. 35] \from netDefaultContext->randState.s[0 .. 35],indirect:context,indirect:netDefaultContext;
++ assigns \result \from indirect:context;
++ ensures \result==NO_ERROR;
++ ensures \initialized(context) && \initialized(netDefaultContext->randState.s+(0 .. 35));
++ ensures context->netContext==\old(netDefaultContext);
++ ensures context->state==MODBUS_CLIENT_STATE_DISCONNECTED && context->timeout==MODBUS_CLIENT_DEFAULT_TIMEOUT && context->unitId==MODBUS_DEFAULT_UNIT_ID;
++ ensures context->socket==\null && context->tlsContext==\null && context->tlsInitCallback==\null;
++ ensures context->tlsSession.ticket==\null && context->tlsSession.ticketAlpn==\null && context->tlsSession.serverName==\null;
++ ensures context->requestAduLen==0 && context->requestAduPos==0 && context->responseAduLen==0 && context->responseAduPos==0;
++ complete behaviors; disjoint behaviors;
++*/
+ error_t modbusClientInit(ModbusClientContext *context);
+ 
+ #if (MODBUS_CLIENT_TLS_SUPPORT == ENABLED)

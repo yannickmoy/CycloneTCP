@@ -1,0 +1,183 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function pppGetDefaultSettings:
+  contract:
+
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->mru, settings->accm, settings->authProtocol, settings->randCallback, settings->authCallback \from indirect:settings;
+   ensures settings->interface == \null;
+   ensures \initialized(&settings->interface);
+   ensures settings->mru == PPP_DEFAULT_MRU;
+   ensures \initialized(&settings->mru);
+   ensures settings->accm == PPP_DEFAULT_ACCM;
+   ensures \initialized(&settings->accm);
+   ensures settings->authProtocol == (PPP_AUTH_PROTOCOL_PAP | PPP_AUTH_PROTOCOL_CHAP_MD5);
+   ensures \initialized(&settings->authProtocol);
+   ensures settings->randCallback == \null;
+   ensures \initialized(&settings->randCallback);
+   ensures settings->authCallback == \null;
+   ensures \initialized(&settings->authCallback);
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function pppInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function pppSetAuthInfo:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function pppCheckPassword:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function pppSendAtCommand:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function pppReceiveAtCommand:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function pppConnect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function pppClose:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function pppTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function pppProcessFrame:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function pppSendFrame:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function pppParseFrameHeader:
+  contract:
+
+   requires length>0 ==> \valid_read(frame);
+   requires length>0 ==> \initialized(frame);
+   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
+   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
+   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
+   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
+   terminates \true;
+   exits \false;
+   ensures 0<=\result<=4 && \result<=length;
+   ensures \result==\old(pppFrameHeaderSize(frame,length));
+   behavior incomplete:
+      assumes pppFrameHeaderSize(frame,length)==0;
+      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      ensures \result==0;
+   behavior parsed:
+      assumes pppFrameHeaderSize(frame,length)>0;
+      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
+      ensures \result>0;
+      ensures \initialized(protocol);
+      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function pppCalcFcsEx:
+  contract:
+
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires length > 0 ==> netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length));
+   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].address));
+   requires length > 0 ==> netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires length > 0 ==> netBufferRangeInitializedTail(&buffer->chunk[0],buffer->chunkCount,offset,length);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \at(length,Pre) == 0 || buffer->chunkCount == 0 ==> \result == 0;
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function pppAllocBuffer:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 13

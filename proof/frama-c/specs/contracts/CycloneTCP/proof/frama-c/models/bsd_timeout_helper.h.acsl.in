@@ -1,0 +1,26 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function socketSetTimeout:
+  contract:
+
+   requires socket==\null || \valid(socket);
+   requires socket!=\null ==> \initialized(&socket->netContext);
+   requires socket!=\null ==> \valid(socket->netContext);
+   terminates \true;
+   exits \false;
+   behavior null_socket:
+      assumes socket==\null;
+      assigns \result \from indirect:socket;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior live_socket:
+      assumes socket!=\null;
+      assigns socket->timeout \from timeout,indirect:socket;
+      assigns \result \from indirect:socket;
+      ensures \result==NO_ERROR;
+      ensures socket->timeout==timeout;
+      ensures \initialized(&socket->timeout);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 0

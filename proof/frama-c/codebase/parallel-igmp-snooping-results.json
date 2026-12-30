@@ -1,0 +1,2458 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "general_api_certified": false,
+  "scoped_independent_goal_closure": true,
+  "classification": "scoped_actual_chain_closed_with_caller_context_and_general_domain_limits",
+  "worker": {
+    "batch": "igmp-snooping-start-stop",
+    "reviewed": false,
+    "status": "scoped-independent-proof-with-caller-gaps-and-separate-domain-defect",
+    "general_api_proved": false,
+    "independent_scoped_chain_complete": true,
+    "targets": [
+      {
+        "identity": "igmp/igmp_snooping.c:igmpSnoopingStart:1",
+        "reviewed": false,
+        "independent": {
+          "total": 69,
+          "valid": 69,
+          "rte_total": 12,
+          "rte_valid": 12
+        },
+        "baseline_status": "wall_timeout"
+      },
+      {
+        "identity": "igmp/igmp_snooping.c:igmpSnoopingStop:1",
+        "reviewed": false,
+        "independent": {
+          "total": 169,
+          "valid": 169,
+          "rte_total": 34,
+          "rte_valid": 34
+        },
+        "baseline_status": "wall_timeout"
+      }
+    ],
+    "theorem": {
+      "profile": "Captured x86_64 feature-enabled native profile: IPv4, IGMP_SNOOPING, ETH; actual no-RTOS; IGMP trace off. No feature silently disabled. Neither NIC_REGISTER_MODEL nor SWITCH_BUS_MODEL enabled.",
+      "null": "No pointed storage requirement; returns ERROR_INVALID_PARAMETER; no writes",
+      "common_nonnull": [
+        "Writable context; initialized netContext and interface pointers; valid_read NetContext inherited real lock contract",
+        "Readable interface; initialized switchDriver pointer; readable driver if nonnull",
+        "Monitoring and unknown-multicast hooks are initialized NULL when driver exists",
+        "Context separated from interface and any driver storage that its output writes could overlap"
+      ],
+      "start": "Requires only initialized floodUnknownMulticastPackets in addition to common fields; no count/array or initial running requirements. Sets and initializes running=TRUE, returns NO_ERROR, no other writes.",
+      "stop_requirements": [
+        "Initialized numPorts,numGroups,ports,groups; dynamic numPorts<=32; dynamic numGroups unrestricted beyond valid extent and native uint_t domain",
+        "Valid writable port/group arrays when corresponding count>0; initialized pointer fields even when count=0 (NULL is allowed)",
+        "Every group.state initialized; only active groups require addr and port initialized. Inactive addr/port and all timers need no initialization",
+        "Existing driver addStaticFdbEntry/deleteStaticFdbEntry hooks initialized NULL",
+        "Context/interface/port-array/group-array mutually separated; optional driver separated from mutable context/arrays"
+      ],
+      "stop_guarantees": "Sets/initializes every selected port.routerPresent=FALSE, every selected group.state=NO_MEMBERS_PRESENT, and context.running=FALSE; returns NO_ERROR; preserves all other fields/storage",
+      "stop_active_groups": "Arbitrary initialized states, mixed/active groups and duplicate addresses are retained; not restricted to all-inactive groups",
+      "dependencies": "Conservative From clauses include previous port flags for computed SELF overapproximation and direct/indirect group-state data/control dependencies; functional constant-output posts remain unchanged",
+      "excluded": [
+        "Non-NULL optional hardware callbacks",
+        "Port counts above32, even when accepted by Init",
+        "RTOS synchronization/concurrency",
+        "Trace-enabled configurations",
+        "Overlapping mutable arrays/context/interface/driver storage",
+        "Whole-object or padding initialization guarantees",
+        "General network reachability/exploitability conclusions"
+      ]
+    },
+    "independent": {
+      "total": 510,
+      "valid": 510,
+      "unproved": [],
+      "by_function": {
+        "igmpSnoopingStop": {
+          "total": 169,
+          "valid": 169,
+          "rte_total": 34,
+          "rte_valid": 34
+        },
+        "igmpSnoopingSetUnknownMcastFwdPorts": {
+          "total": 28,
+          "valid": 28,
+          "rte_total": 23,
+          "rte_valid": 23
+        },
+        "igmpSnoopingDeleteGroup": {
+          "total": 25,
+          "valid": 25,
+          "rte_total": 3,
+          "rte_valid": 3
+        },
+        "igmpSnoopingGetRouterPorts": {
+          "total": 31,
+          "valid": 31,
+          "rte_total": 16,
+          "rte_valid": 16
+        },
+        "igmpSnoopingUpdateStaticFdbEntry": {
+          "total": 151,
+          "valid": 151,
+          "rte_total": 85,
+          "rte_valid": 85
+        },
+        "netLock": {
+          "total": 5,
+          "valid": 5,
+          "rte_total": 1,
+          "rte_valid": 1
+        },
+        "igmpSnoopingStart": {
+          "total": 69,
+          "valid": 69,
+          "rte_total": 12,
+          "rte_valid": 12
+        },
+        "osAcquireMutex": {
+          "total": 1,
+          "valid": 1,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "netUnlock": {
+          "total": 5,
+          "valid": 5,
+          "rte_total": 1,
+          "rte_valid": 1
+        },
+        "osReleaseMutex": {
+          "total": 1,
+          "valid": 1,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingEnableMonitoring": {
+          "total": 25,
+          "valid": 25,
+          "rte_total": 21,
+          "rte_valid": 21
+        }
+      }
+    },
+    "modular_caller": {
+      "total": 179,
+      "valid": 175,
+      "unproved": [
+        "typed_proofSnoopingLifecycleEntry_assert_ports_clear_part1",
+        "typed_proofSnoopingLifecycleEntry_assert_ports_clear_part2",
+        "typed_proofSnoopingLifecycleEntry_assert_groups_clear_part1",
+        "typed_proofSnoopingLifecycleEntry_assert_groups_clear_part2"
+      ],
+      "by_function": {
+        "proofSnoopingLifecycleEntry": {
+          "total": 179,
+          "valid": 175,
+          "rte_total": 0,
+          "rte_valid": 0
+        }
+      },
+      "requirements": {
+        "total": 160,
+        "valid": 160,
+        "unproved": []
+      }
+    },
+    "combined_new_goals": {
+      "total": 64,
+      "valid": 64,
+      "unproved": [],
+      "by_function": {
+        "igmpSnoopingStop": {
+          "total": 23,
+          "valid": 23,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingSetUnknownMcastFwdPorts": {
+          "total": 2,
+          "valid": 2,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingGetRouterPorts": {
+          "total": 5,
+          "valid": 5,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingDeleteGroup": {
+          "total": 3,
+          "valid": 3,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingUpdateStaticFdbEntry": {
+          "total": 19,
+          "valid": 19,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "netLock": {
+          "total": 2,
+          "valid": 2,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingStart": {
+          "total": 6,
+          "valid": 6,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "netUnlock": {
+          "total": 2,
+          "valid": 2,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "igmpSnoopingEnableMonitoring": {
+          "total": 2,
+          "valid": 2,
+          "rte_total": 0,
+          "rte_valid": 0
+        }
+      }
+    },
+    "contexts": {
+      "eva": {
+        "properties": {
+          "Valid": 468,
+          "Unknown": 7,
+          "Dead": 57
+        },
+        "by_function": {
+          "igmpSnoopingStart": {
+            "Valid": 52
+          },
+          "igmpSnoopingStop": {
+            "Valid": 115,
+            "Unknown": 3
+          },
+          "igmpSnoopingEnableMonitoring": {
+            "Valid": 24,
+            "Dead": 9
+          },
+          "igmpSnoopingSetUnknownMcastFwdPorts": {
+            "Valid": 24,
+            "Dead": 13
+          },
+          "igmpSnoopingDeleteGroup": {
+            "Valid": 37,
+            "Unknown": 2
+          },
+          "igmpSnoopingUpdateStaticFdbEntry": {
+            "Valid": 82,
+            "Unknown": 1,
+            "Dead": 32
+          },
+          "igmpSnoopingGetRouterPorts": {
+            "Valid": 24,
+            "Dead": 3
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofSnoopingLifecycleEntry": {
+            "Valid": 102,
+            "Unknown": 1
+          }
+        },
+        "from": {
+          "counts": {
+            "Valid": 10
+          },
+          "rows": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "70",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns group->state \\from (indirect: group);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "106",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "110",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "111",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "145",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "149",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "150",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "154",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "155",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+              "file": "igmp_snooping_misc.h",
+              "line": "206",
+              "function": "igmpSnoopingGetRouterPorts",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->numPorts), (indirect: context->ports);"
+            }
+          ]
+        },
+        "unproved_non_dead": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofSnoopingLifecycleEntry",
+            "property kind": "precondition of igmpSnoopingStop",
+            "status": "Unknown",
+            "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "41",
+            "function": "igmpSnoopingUpdateStaticFdbEntry",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "62",
+            "function": "igmpSnoopingDeleteGroup",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "138",
+            "function": "igmpSnoopingStop",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+            "file": "igmp_snooping.c",
+            "line": "366",
+            "function": "igmpSnoopingStop",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+            "file": "igmp_snooping.c",
+            "line": "377",
+            "function": "igmpSnoopingStop",
+            "property kind": "precondition of igmpSnoopingDeleteGroup",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+            "file": "igmp_snooping_misc.c",
+            "line": "833",
+            "function": "igmpSnoopingDeleteGroup",
+            "property kind": "precondition of igmpSnoopingUpdateStaticFdbEntry",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          }
+        ],
+        "dead_by_function": {
+          "igmpSnoopingEnableMonitoring": 9,
+          "igmpSnoopingUpdateStaticFdbEntry": 32,
+          "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+          "igmpSnoopingGetRouterPorts": 3
+        }
+      },
+      "combined": {
+        "properties": {
+          "Valid": 503,
+          "Unknown": 2,
+          "Dead": 57
+        },
+        "by_function": {
+          "igmpSnoopingStart": {
+            "Valid": 56
+          },
+          "igmpSnoopingStop": {
+            "Valid": 123,
+            "Unknown": 1
+          },
+          "igmpSnoopingEnableMonitoring": {
+            "Valid": 26,
+            "Dead": 9
+          },
+          "igmpSnoopingSetUnknownMcastFwdPorts": {
+            "Valid": 26,
+            "Dead": 13
+          },
+          "igmpSnoopingDeleteGroup": {
+            "Valid": 41
+          },
+          "igmpSnoopingUpdateStaticFdbEntry": {
+            "Valid": 86,
+            "Dead": 32
+          },
+          "igmpSnoopingGetRouterPorts": {
+            "Valid": 27,
+            "Dead": 3
+          },
+          "netLock": {
+            "Valid": 5
+          },
+          "netUnlock": {
+            "Valid": 5
+          },
+          "osAcquireMutex": {
+            "Valid": 3
+          },
+          "osReleaseMutex": {
+            "Valid": 3
+          },
+          "proofSnoopingLifecycleEntry": {
+            "Valid": 102,
+            "Unknown": 1
+          }
+        },
+        "from": {
+          "counts": {
+            "Valid": 10
+          },
+          "rows": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "70",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns group->state \\from (indirect: group);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "106",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "110",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "111",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "145",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "149",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "150",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "154",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "155",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+              "file": "igmp_snooping_misc.h",
+              "line": "206",
+              "function": "igmpSnoopingGetRouterPorts",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->numPorts), (indirect: context->ports);"
+            }
+          ]
+        },
+        "unproved_non_dead": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "entry.c",
+            "line": "43",
+            "function": "proofSnoopingLifecycleEntry",
+            "property kind": "precondition of igmpSnoopingStop",
+            "status": "Unknown",
+            "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "138",
+            "function": "igmpSnoopingStop",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+          }
+        ],
+        "dead_by_function": {
+          "igmpSnoopingEnableMonitoring": 9,
+          "igmpSnoopingUpdateStaticFdbEntry": 32,
+          "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+          "igmpSnoopingGetRouterPorts": 3
+        }
+      },
+      "eva-fixed": {
+        "properties": {
+          "Valid": 434,
+          "Unknown": 7,
+          "Dead": 57
+        },
+        "by_function": {
+          "igmpSnoopingStart": {
+            "Valid": 52
+          },
+          "igmpSnoopingStop": {
+            "Valid": 115,
+            "Unknown": 3
+          },
+          "igmpSnoopingEnableMonitoring": {
+            "Valid": 24,
+            "Dead": 9
+          },
+          "igmpSnoopingSetUnknownMcastFwdPorts": {
+            "Valid": 24,
+            "Dead": 13
+          },
+          "igmpSnoopingDeleteGroup": {
+            "Valid": 37,
+            "Unknown": 2
+          },
+          "igmpSnoopingUpdateStaticFdbEntry": {
+            "Valid": 82,
+            "Unknown": 1,
+            "Dead": 32
+          },
+          "igmpSnoopingGetRouterPorts": {
+            "Valid": 24,
+            "Dead": 3
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofFixedEntry": {
+            "Valid": 68,
+            "Unknown": 1
+          }
+        },
+        "from": {
+          "counts": {
+            "Valid": 10
+          },
+          "rows": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "70",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns group->state \\from (indirect: group);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "106",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "110",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "111",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "145",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "149",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "150",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "154",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "155",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+              "file": "igmp_snooping_misc.h",
+              "line": "206",
+              "function": "igmpSnoopingGetRouterPorts",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->numPorts), (indirect: context->ports);"
+            }
+          ]
+        },
+        "unproved_non_dead": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "entry-fixed.c",
+            "line": "36",
+            "function": "proofFixedEntry",
+            "property kind": "precondition of igmpSnoopingStop",
+            "status": "Unknown",
+            "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "41",
+            "function": "igmpSnoopingUpdateStaticFdbEntry",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "62",
+            "function": "igmpSnoopingDeleteGroup",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+            "file": "provider.c",
+            "line": "138",
+            "function": "igmpSnoopingStop",
+            "property kind": "precondition",
+            "status": "Unknown",
+            "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+            "file": "igmp_snooping.c",
+            "line": "366",
+            "function": "igmpSnoopingStop",
+            "property kind": "loop invariant",
+            "status": "Unknown",
+            "property": "\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+            "file": "igmp_snooping.c",
+            "line": "377",
+            "function": "igmpSnoopingStop",
+            "property kind": "precondition of igmpSnoopingDeleteGroup",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/view/igmp",
+            "file": "igmp_snooping_misc.c",
+            "line": "833",
+            "function": "igmpSnoopingDeleteGroup",
+            "property kind": "precondition of igmpSnoopingUpdateStaticFdbEntry",
+            "status": "Unknown",
+            "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+          }
+        ],
+        "dead_by_function": {
+          "igmpSnoopingEnableMonitoring": 9,
+          "igmpSnoopingUpdateStaticFdbEntry": 32,
+          "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+          "igmpSnoopingGetRouterPorts": 3
+        }
+      },
+      "eva-empty": {
+        "properties": {
+          "Valid": 287,
+          "Dead": 203
+        },
+        "by_function": {
+          "igmpSnoopingStart": {
+            "Valid": 52
+          },
+          "igmpSnoopingStop": {
+            "Valid": 75,
+            "Dead": 43
+          },
+          "igmpSnoopingEnableMonitoring": {
+            "Valid": 24,
+            "Dead": 9
+          },
+          "igmpSnoopingSetUnknownMcastFwdPorts": {
+            "Valid": 24,
+            "Dead": 13
+          },
+          "igmpSnoopingDeleteGroup": {
+            "Valid": 18,
+            "Dead": 17
+          },
+          "igmpSnoopingUpdateStaticFdbEntry": {
+            "Valid": 14,
+            "Dead": 101
+          },
+          "igmpSnoopingGetRouterPorts": {
+            "Dead": 20,
+            "Valid": 5
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofEmptyEntry": {
+            "Valid": 67
+          }
+        },
+        "from": {
+          "counts": {
+            "Valid": 8
+          },
+          "rows": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "106",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "110",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "111",
+              "function": "igmpSnoopingStart",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "145",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "149",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns context->running \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "150",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: context);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "154",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+              "file": "provider.c",
+              "line": "155",
+              "function": "igmpSnoopingStop",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+            }
+          ]
+        },
+        "unproved_non_dead": [],
+        "dead_by_function": {
+          "igmpSnoopingStop": 43,
+          "igmpSnoopingDeleteGroup": 17,
+          "igmpSnoopingEnableMonitoring": 9,
+          "igmpSnoopingUpdateStaticFdbEntry": 101,
+          "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+          "igmpSnoopingGetRouterPorts": 20
+        }
+      }
+    },
+    "context_interpretation": "Actual bodies; arbitrary choice/flood input; NULL, absent driver, four absent hooks, empty arrays and three-element mixed groups. Inactive group addr/port and timers remain uninitialized. -no-lib-entry retains irrelevant C-initial globals; selected chain uses no mutable globals. Fixed/empty supplementary contexts are separate finite evidence.",
+    "split_coverage_exact_match": true,
+    "supplemental_independent_inputs": {
+      "before": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-snooping-start-stop-independent-5/inputs-before.json",
+      "after": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-snooping-start-stop-independent-5/inputs-after.json",
+      "count": 5933,
+      "unchanged": true,
+      "current_hashes_match": true
+    },
+    "original_independent_batch_status": {
+      "exit": "wall_timeout"
+    },
+    "from_scope": "Context-specific dependencies only; no universal dependency certificate",
+    "dead_paths": "Dead properties are excluded from success counts. Positive main context prunes non-NULL hardware callbacks and GetRouterPorts true router-flag branch (Stop has already cleared flags). Empty context additionally prunes all group deletion/scans.",
+    "controls": {
+      "negative-requirement-igmpSnoopingStart": {
+        "predicate": "flood_initialized",
+        "status": "Invalid or unreachable",
+        "dead_selected": 97
+      },
+      "negative-driver-igmpSnoopingStart": {
+        "predicate": "absent_enableIgmpSnooping",
+        "status": "Invalid or unreachable",
+        "dead_selected": 97
+      },
+      "negative-requirement-igmpSnoopingStop": {
+        "predicate": "active_fields",
+        "status": "Invalid or unreachable",
+        "dead_selected": 99
+      },
+      "negative-driver-igmpSnoopingStop": {
+        "predicate": "absent_enableIgmpSnooping",
+        "status": "Invalid or unreachable",
+        "dead_selected": 99
+      },
+      "port_bound": {
+        "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop",
+        "file": "overbound-stop.c",
+        "line": "11",
+        "function": "proofNegative",
+        "property kind": "precondition of igmpSnoopingStop",
+        "status": "Invalid or unreachable",
+        "property": "port_bound: context \u2262 \\null \u21d2 context->numPorts \u2264 32"
+      }
+    },
+    "false_post_controls": {
+      "igmpSnoopingStart": {
+        "total": 3,
+        "valid": 0,
+        "unproved": [
+          "typed_igmpSnoopingStart_ensures_false_control_part1",
+          "typed_igmpSnoopingStart_ensures_false_control_part2",
+          "typed_igmpSnoopingStart_ensures_false_control_part3"
+        ],
+        "by_function": {
+          "igmpSnoopingStart": {
+            "total": 3,
+            "valid": 0,
+            "rte_total": 0,
+            "rte_valid": 0
+          }
+        }
+      },
+      "igmpSnoopingStop": {
+        "total": 2,
+        "valid": 0,
+        "unproved": [
+          "typed_igmpSnoopingStop_ensures_false_control_part1",
+          "typed_igmpSnoopingStop_ensures_false_control_part2"
+        ],
+        "by_function": {
+          "igmpSnoopingStop": {
+            "total": 2,
+            "valid": 0,
+            "rte_total": 0,
+            "rte_valid": 0
+          }
+        }
+      }
+    },
+    "trace_control": "Trace-enabled native preprocessing rejected by private profile guard",
+    "native": {
+      "cases_each_original_and_candidate": 98308,
+      "actual_original_bodies": true,
+      "instrumented": false,
+      "identity": {
+        "tokens_identical": true,
+        "preprocessing_identical": true,
+        "preprocessed_hashes": {
+          "igmp/igmp_snooping.c": "8867bf38290608d55c7a7339087b785c8097474515677a06fd2237b539b1b0ce",
+          "igmp/igmp_snooping_misc.c": "1ab7cbe6ce9ef508b252ac7c81326f851a444fe05f98b29ac5694508e54a5223"
+        }
+      },
+      "strict_caller_checks": true,
+      "compiler": "GCC Wall/Wextra/Werror except actual no-RTOS unused parameters. Full linked builds also permit existing ipv4FindSrcAddr sign-compare warning; target/misc/harness separately compile under strict Werror without that exception. UBSan enabled.",
+      "case_matrix": "2 NULL calls;256 byte patterns x2 driver modes x4 port counts(0,1,3,32) x4 group counts(0,1,2,5) x3 states(inactive,mixed,active) x2 flood values x2 operations;2 fresh partial-initialization calls",
+      "checks": "return/running, all selected flags/states; every other context/port/group byte, entire interface and NetContext preserved",
+      "providers": "No fabricated successful hardware or backend provider; actual full router-free snooping/misc/net/Common no-RTOS and ipv4_multicast TUs. Unused native sections discarded. No excluded backend sentinel used."
+    },
+    "domain_defect": {
+      "classification": "Additional original-body shift site/caller path in the already-recorded IGMP port-mask defect family; outside scoped <=32 precondition; no executable fix applied",
+      "related_review": {
+        "identity": "igmp/igmp_snooping_misc.c:igmpSnoopingGetRouterPorts:1",
+        "stage": "reviewed_runtime_defect_reproduced",
+        "document": "proof/frama-c/codebase/IGMP_PORT_MAPS.md",
+        "record": "proof/frama-c/codebase/igmp-ports-results.json",
+        "record_sha256": "478b89488410a0b5a524fc188697f470da089ab9f0df425b269fd8e0c37804b5",
+        "distinction": "Earlier direct getter witness shifts1U<<i at i32 with router flag set. This witness executes actual Init then Stop and fails at UpdateStaticFdbEntry group-port shift before GetRouterPorts; Stop already cleared router flags. New <=32 helper proof does not supersede the general reviewed defect."
+      },
+      "path": "actual igmpSnoopingInit accepts33 ports -> two active same-address port33 groups -> actual Stop -> DeleteGroup -> UpdateStaticFdbEntry -> 1U << 32",
+      "input_extent": "live NetContext; zero-initialized NetInterface with netContext set and switchDriver=NULL; ports[33]; groups[2]; zero-initialized valid settings populated with those addresses/counts; actual Init asserts NO_ERROR; both groups then get MEMBERS_PRESENT, IPV4_ADDR(224,1,2,3), port33",
+      "partial_initialization": "NetContext and port/group timers need not be initialized: real no-RTOS lock reads no mutex value, Stop writes routerPresent before any read, Init initializes group states; subsequently every read group addr/port is explicitly initialized",
+      "runtime_result": "Original and annotation candidate UBSan both exit1 with shift exponent32 too large for32-bit unsigned int at original igmp_snooping_misc.c:889",
+      "command": "Run either retained native binary with --unsafe-shift; replay performs both runs and verifies the exact sanitizer diagnostic",
+      "claims_not_made": [
+        "Physical switch configuration feasibility",
+        "Packet-triggered path",
+        "Remote exploitability",
+        "All contexts with>32 ports fail"
+      ]
+    },
+    "hardware_boundary": {
+      "audited": "drivers/switch/ksz8895_driver.c; actual monitoring/unknown forwarding read-modify-write switch registers; FDB operations traverse/update register-backed tables",
+      "providers_needed": "SPI chip-select/transfer, SMI or NIC PHY-register backend; no board backend selected or proved",
+      "optional_hooks": "Four NULL hook fields model supported guard branches, not a named shipping switch descriptor. All25 audited shipping switch descriptors populate these hooks. Physical-symbol negative fixture is rejected before target execution.",
+      "model_assumptions_added": false
+    },
+    "limitations": [
+      "Scoped helper/theorem closure does not prove general Start/Stop API or physical callback operation",
+      "Conditional active_fields initialization remains Unknown in main Eva; exact modular caller requirements are separate WP evidence",
+      "Four modular caller clear-array postcondition instantiations remain unresolved at timeout1",
+      "Combined goals are remaining obligations after Eva, not a fresh independent reproof of the full schedule",
+      "WP reports skipped/unsupported function-pointer guards in excluded callback branches; scoped absence requirements prove those calls unreachable. No active hardware-call certificate is claimed",
+      "Private complete-type provider exactly matches definitions; field contracts cannot be expressed at incomplete NetInterface public declarations, so private header views remove fallbacks. No contract globally installed",
+      "Source annotation guards only no-RTOS; private profile also enforces feature/trace/model exclusions; patch must not be globally installed in unrelated profiles",
+      "Empty no-RTOS locks provide no synchronization guarantee",
+      "Original unrelated core/net.c netStart callback conversion and native ipv4FindSrcAddr signedness warning are retained"
+    ],
+    "production_changes_this_batch": [],
+    "contracts_globally_installed": false,
+    "patch": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/snooping-start-stop/candidate.patch",
+    "patch_basis": "captured dirty production baseline, not upstream",
+    "hashes": {
+      "captured": {
+        "igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+        "igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+        "igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+        "igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000"
+      },
+      "candidate": {
+        "igmp/igmp_snooping.c": "811d571b3587084e62814957f702b9a6e742c3acf8c6a1efe91b25618f7382a8",
+        "igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+        "igmp/igmp_snooping_misc.c": "0ad7d5e5e52f9ce5b5b6373d8876b8eca6615d489b7c021a0d74bd29eef90e3a",
+        "igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8"
+      },
+      "assets": {
+        "files.json": "53df04b4bdaa898f01223d2ef2f5e5ddfd92bccfce562bb3da4d7ba33ed69514",
+        "missing-igmpSnoopingStop.c": "080fad0d952163aba3ee6bf4bf2812490ebf830343bc8b92408f294cc40eeeec",
+        "wrong-hook-igmpSnoopingStart.c": "755df371d5809399b0127f39244c7ac1aecba7379ba17c531b06334a9eafabc4",
+        "overbound-stop.c": "e9b7af0ff862d5f882dc6ae4d4952e1816ee72b1b6ef41561897b7720c11636d",
+        "candidate.patch": "48d8cd9a4a7694b6f5298ee7d2b17aff1c17e541ed1db5fb8ef627f8435ca8e5",
+        "missing-igmpSnoopingStart.c": "1e785a26ab0f7ba540aaeb3a09f7aea745a2ac12ade99fafc5977947ac2c3d9a",
+        "independent.py": "71a18db52d07fc0ee40196c874f2e5c5ca7974f4e960884dad8620f17412e273",
+        "expected-independent-goals.json": "a2fa2ebbc7f2183b5794ddb3fdcb23dd1a1d1cfb1473e76299f465103ed6914a",
+        "entry-empty.c": "77d15ea57b17e611947431dea1951f5ce11b18646bb0fa0cf9527ea026828586",
+        "profile.h": "6e0f2aa7e6526f31ee0cf3aae04c7e309513eeceaa77c43f36e73b4d9ce4fa30",
+        "prepare.py": "9fec43eb12eced9b28bbff842d2d2b0fea5f6a784737172a6df9d984487ef6d9",
+        "validate.py": "285d38ee7d0184dd2a367dd69d39fb5b16c2d1ee044867a8dd33f2d99ad82fd8",
+        "false-igmpSnoopingStop.c": "a686d891bcf0d11f1df6945320f9616c6428960c2d0c3f60c3b8474aab9db57c",
+        "false-igmpSnoopingStart.c": "353ac8630f649e90d1dc2ce02451e01644a2762c14cebcd3c93489a9c4c7830a",
+        "wrong-hook-igmpSnoopingStop.c": "f1ec82eca4f2b3fd39fa1e1130e54e0b294ac570168251273728900bc37c878b",
+        "native.c": "5a3bff6ae3e34ace1fe1fea7bd964628d60c29494655b9e5ef7531f5db91d4db",
+        "entry.c": "f6136ad23afad2fa567f79a3b4f5c7ba97e9ef9db41eef3ed2a00553705061ba",
+        "entry-fixed.c": "b82b55fabfda08950ebb6fb64298d23193e1e24aea2fd2f41b89818e83880691",
+        "contracts.json": "1ef32c739af48ca0e8222e84bb17e4a36511a6f167befa09682fa0e2cacd0a8b",
+        "refine_5.py": "ab952aff75245a5c307ed27fb35ea06be1a542e21c9010f13e53c9ddb2541965",
+        "replay.py": "bf20f7705c43db99f9df827e3bfa22bdf24f2cc10000424c9990023688402db9",
+        "refine_4.py": "535425a350486b390cfcfc5d7fe9c8c69af7d5e701ade83c723fa2828f0c6726",
+        "validate_final.py": "39ad313d6fbff4bceefe3424c0f4408fd9b7564af85be13da9398d01a9b96dfa",
+        "provider.c": "75f7236e9e15ace5af285171ade718bf44d7b7398385118359819711079fffcd",
+        "selection.json": "d4b1bd11a8c753eba9dd3375351c86db7ec3f9618586b968c7249abbe7ca5d93",
+        "finalize.py": "49ba43e01f14fe04840a6ab4ceadd7f0a9bcd1ad042794d9779721e82aca1dbd",
+        "original/igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+        "original/igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+        "original/igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+        "original/igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000",
+        "archive-4/files.json": "53df04b4bdaa898f01223d2ef2f5e5ddfd92bccfce562bb3da4d7ba33ed69514",
+        "archive-4/missing-igmpSnoopingStop.c": "080fad0d952163aba3ee6bf4bf2812490ebf830343bc8b92408f294cc40eeeec",
+        "archive-4/wrong-hook-igmpSnoopingStart.c": "755df371d5809399b0127f39244c7ac1aecba7379ba17c531b06334a9eafabc4",
+        "archive-4/overbound-stop.c": "e9b7af0ff862d5f882dc6ae4d4952e1816ee72b1b6ef41561897b7720c11636d",
+        "archive-4/candidate.patch": "eb0f700f2f670e9482c7461faf37afcbbccb78c34ce9887f984cf8c5480696ce",
+        "archive-4/missing-igmpSnoopingStart.c": "1e785a26ab0f7ba540aaeb3a09f7aea745a2ac12ade99fafc5977947ac2c3d9a",
+        "archive-4/entry-empty.c": "77d15ea57b17e611947431dea1951f5ce11b18646bb0fa0cf9527ea026828586",
+        "archive-4/profile.h": "6e0f2aa7e6526f31ee0cf3aae04c7e309513eeceaa77c43f36e73b4d9ce4fa30",
+        "archive-4/prepare.py": "9fec43eb12eced9b28bbff842d2d2b0fea5f6a784737172a6df9d984487ef6d9",
+        "archive-4/validate.py": "6f3634c091821f3dd936026b6095f3564ef8da3764957ab1b2d812323f500b0c",
+        "archive-4/false-igmpSnoopingStop.c": "115e860170bb00c99a3b4885893c3f5d26018c48dc567904ab1cf628a324887b",
+        "archive-4/false-igmpSnoopingStart.c": "893422b4261aa826ee70be60d9033d83d6ef10ca1a4350b75d088e9a276e26cc",
+        "archive-4/wrong-hook-igmpSnoopingStop.c": "f1ec82eca4f2b3fd39fa1e1130e54e0b294ac570168251273728900bc37c878b",
+        "archive-4/native.c": "5a3bff6ae3e34ace1fe1fea7bd964628d60c29494655b9e5ef7531f5db91d4db",
+        "archive-4/entry.c": "f6136ad23afad2fa567f79a3b4f5c7ba97e9ef9db41eef3ed2a00553705061ba",
+        "archive-4/entry-fixed.c": "b82b55fabfda08950ebb6fb64298d23193e1e24aea2fd2f41b89818e83880691",
+        "archive-4/contracts.json": "498133d50ad7050eb44069ac64bb74662b6bde32fa0ca2eac6fa75f23919cb65",
+        "archive-4/replay.py": "531a25256ef632430c4e330834e039adbb416b85c21de5c96b2061f9fc16fe1f",
+        "archive-4/refine_4.py": "535425a350486b390cfcfc5d7fe9c8c69af7d5e701ade83c723fa2828f0c6726",
+        "archive-4/provider.c": "fbc1a185dfc5be8241737f7bce02166f7d05993bd769e9655222a283ee3e91fe",
+        "archive-4/selection.json": "d4b1bd11a8c753eba9dd3375351c86db7ec3f9618586b968c7249abbe7ca5d93",
+        "archive-4/original/igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+        "archive-4/original/igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+        "archive-4/original/igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+        "archive-4/original/igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000",
+        "archive-4/view/igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+        "archive-4/view/igmp/igmp_snooping_misc.c": "0ad7d5e5e52f9ce5b5b6373d8876b8eca6615d489b7c021a0d74bd29eef90e3a",
+        "archive-4/view/igmp/igmp_snooping.c": "0ba39f1e9cef8cc5513a2c99553fd28e0dbd1af9780c0deb2d67b2db30ed8676",
+        "archive-4/view/igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8",
+        "archive-2/replay.py": "b4eec40ad8ccce4d0528e6127f8f92d3773b9437dcfac2890391bcd464442578",
+        "archive-3/files.json": "53df04b4bdaa898f01223d2ef2f5e5ddfd92bccfce562bb3da4d7ba33ed69514",
+        "archive-3/missing-igmpSnoopingStop.c": "080fad0d952163aba3ee6bf4bf2812490ebf830343bc8b92408f294cc40eeeec",
+        "archive-3/wrong-hook-igmpSnoopingStart.c": "129c4e0a79973043daa3213d52947a1ecb692d5fc3763126c47bec9c1f420626",
+        "archive-3/overbound-stop.c": "840f40811731d95f6ebb5ea0aa781e91f55973ef17c122556564cd1a290a9314",
+        "archive-3/candidate.patch": "443481e873045ac9281e04ec40ab691284ab022680cf9b405a311ce09a234357",
+        "archive-3/missing-igmpSnoopingStart.c": "233076d88f89feaf1cb48fb2f3609ca56b945da2a343e0699f213640d74f133d",
+        "archive-3/profile.h": "3e4bd29bec7c41810a91a201adb356b7a0afec2112bca987ea5242649f8253a3",
+        "archive-3/prepare.py": "9fec43eb12eced9b28bbff842d2d2b0fea5f6a784737172a6df9d984487ef6d9",
+        "archive-3/false-igmpSnoopingStop.c": "a54c998034125ef11b34d696d952e8e158d84f0426090b37907a2687c15e2637",
+        "archive-3/false-igmpSnoopingStart.c": "e09bd1fc0d21cccbf014818a3e6d1ccdafb4d54edee5ce6924ed7322db4039e4",
+        "archive-3/wrong-hook-igmpSnoopingStop.c": "96434d7720ba293df27f1a448f82701f4e423ef4e5b68679fa1bf644c0313198",
+        "archive-3/native.c": "a9e28374863f71fd22277360e55351ffefedce6db3afa703b3f2cd2b70058523",
+        "archive-3/entry.c": "0647e08e6a6d94bce6f384980becd6a143d3d093110dc224a100b559cd732d90",
+        "archive-3/contracts.json": "987b2e7ee50311bf84f55dcb76d5b4fcf66403ead3ca78bc355084bb5ee9b6fd",
+        "archive-3/replay.py": "0e54479c86a4cebc9786ee635e3139087a29cec0f422a0fb8054fd3efd6bc66e",
+        "archive-3/provider.c": "43be3090b544198a8674bbdee4606bca0169f0bedc5105d8890307093f08c351",
+        "archive-3/selection.json": "d4b1bd11a8c753eba9dd3375351c86db7ec3f9618586b968c7249abbe7ca5d93",
+        "archive-3/original/igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+        "archive-3/original/igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+        "archive-3/original/igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+        "archive-3/original/igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000",
+        "archive-3/view/igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+        "archive-3/view/igmp/igmp_snooping_misc.c": "0ad7d5e5e52f9ce5b5b6373d8876b8eca6615d489b7c021a0d74bd29eef90e3a",
+        "archive-3/view/igmp/igmp_snooping.c": "73ccb752b44bab1549024024fbc2c81cfe3542b3b2833e83106c728d8813da9c",
+        "archive-3/view/igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8",
+        "archive-1/files.json": "53df04b4bdaa898f01223d2ef2f5e5ddfd92bccfce562bb3da4d7ba33ed69514",
+        "archive-1/missing-igmpSnoopingStop.c": "080fad0d952163aba3ee6bf4bf2812490ebf830343bc8b92408f294cc40eeeec",
+        "archive-1/wrong-hook-igmpSnoopingStart.c": "129c4e0a79973043daa3213d52947a1ecb692d5fc3763126c47bec9c1f420626",
+        "archive-1/overbound-stop.c": "840f40811731d95f6ebb5ea0aa781e91f55973ef17c122556564cd1a290a9314",
+        "archive-1/candidate.patch": "b1ffb76f0ae7529d8f096310561bce57dae1be8dd814047b2c783dbb17c098f1",
+        "archive-1/missing-igmpSnoopingStart.c": "233076d88f89feaf1cb48fb2f3609ca56b945da2a343e0699f213640d74f133d",
+        "archive-1/profile.h": "3e4bd29bec7c41810a91a201adb356b7a0afec2112bca987ea5242649f8253a3",
+        "archive-1/prepare.py": "bcf7d4eefb42b8f67c608321bb2053d619f2c886f556d6209e532a567fb9c429",
+        "archive-1/false-igmpSnoopingStop.c": "a54c998034125ef11b34d696d952e8e158d84f0426090b37907a2687c15e2637",
+        "archive-1/false-igmpSnoopingStart.c": "e09bd1fc0d21cccbf014818a3e6d1ccdafb4d54edee5ce6924ed7322db4039e4",
+        "archive-1/wrong-hook-igmpSnoopingStop.c": "96434d7720ba293df27f1a448f82701f4e423ef4e5b68679fa1bf644c0313198",
+        "archive-1/native.c": "a9e28374863f71fd22277360e55351ffefedce6db3afa703b3f2cd2b70058523",
+        "archive-1/entry.c": "0647e08e6a6d94bce6f384980becd6a143d3d093110dc224a100b559cd732d90",
+        "archive-1/contracts.json": "987b2e7ee50311bf84f55dcb76d5b4fcf66403ead3ca78bc355084bb5ee9b6fd",
+        "archive-1/replay.py": "b4eec40ad8ccce4d0528e6127f8f92d3773b9437dcfac2890391bcd464442578",
+        "archive-1/provider.c": "43be3090b544198a8674bbdee4606bca0169f0bedc5105d8890307093f08c351",
+        "archive-1/selection.json": "d4b1bd11a8c753eba9dd3375351c86db7ec3f9618586b968c7249abbe7ca5d93",
+        "archive-1/original/igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+        "archive-1/original/igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+        "archive-1/original/igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+        "archive-1/original/igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000",
+        "archive-1/view/igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+        "archive-1/view/igmp/igmp_snooping_misc.c": "5303e68044162c2a951ba003c4cfae230318ef06bb8b649a61ad031ffb626612",
+        "archive-1/view/igmp/igmp_snooping.c": "73ccb752b44bab1549024024fbc2c81cfe3542b3b2833e83106c728d8813da9c",
+        "archive-1/view/igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8",
+        "view/igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+        "view/igmp/igmp_snooping_misc.c": "0ad7d5e5e52f9ce5b5b6373d8876b8eca6615d489b7c021a0d74bd29eef90e3a",
+        "view/igmp/igmp_snooping.c": "811d571b3587084e62814957f702b9a6e742c3acf8c6a1efe91b25618f7382a8",
+        "view/igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8"
+      },
+      "dependencies": {
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/Common/os_port_none.h": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/ipv4/ipv4_multicast.c": "07cc66e07d9c6eac75e8b3650e572c0971ce7761754c8341aa98b75cfd7b02a5",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/drivers/switch/ksz8895_driver.c": "82349be25ed87c8e27313e4b9484a2c237b9d2e0e7c082e42a3bf24d0e636e03",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/drivers/switch/ksz8895_driver.h": "85ceefc4c20ac17f3f8dea40369bd3813a535d24a185d94332de24397efe0bdd"
+      },
+      "preexisting_init_candidate": "013d6b9176bea6ce2c0e1c5f2f1456a9797cd9eb9fbea6293b9ab8a27cb55cda",
+      "prior_reports": {
+        "HANDOFF.md": "f3807019db0625e1341c3f988f04a3f738c28db93008505be9a695762c3f6e31",
+        "result.json": "78d18cd42bdafdda757565950c2c4e9d4d126d143be527d972c60e9faecea8d4",
+        "HANDOFF_DEINIT.md": "0dd4e900e931360b37f58ec6768e29297bc0eb4b99dc9e9b8ec5e6589ad910a6",
+        "result-deinit.json": "01f7c7a5e245129bdcfa11d454a09d9ca476c34d9eb74af0c844dd505195b321",
+        "HANDOFF_ROUTER_START_STOP.md": "02ab21dc3a6d65ee47b14fbc7232aa5d502493620a2e2b725d826b28fb0a8b83",
+        "result-router-start-stop.json": "b8e2376813fd3f2954c9fd19a6a89dec6e655d54ca47cebd99dcc854113777ae"
+      },
+      "provider_definition_match": true
+    },
+    "inputs": {
+      "before": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-snooping-start-stop-candidate-5/inputs-before.json",
+      "after": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-snooping-start-stop-candidate-5/inputs-after.json",
+      "count": 5927,
+      "unchanged": true,
+      "current_hashes_match": true,
+      "installed_model_headers_theories_drivers_frozen": true,
+      "prior_batches_preserved": {
+        "out-igmp-init-final-2": {
+          "count": 5828,
+          "changed": []
+        },
+        "out-igmp-deinit-candidate-4": {
+          "count": 5887,
+          "changed": []
+        },
+        "out-igmp-router-start-stop-candidate-3": {
+          "count": 5863,
+          "changed": []
+        },
+        "out-igmp-router-start-stop-native-plain": {
+          "count": 5643,
+          "changed": []
+        }
+      }
+    },
+    "models": {
+      "wp": "Typed",
+      "Bytes_accepted": false,
+      "common_helpers": "Existing mutex contracts independently checked against actual no-RTOS bodies under snooping feature layout",
+      "string": "Unchanged local-no-non-escaping forced before common_helpers; selected formal chain calls no string functions",
+      "tools": {
+        "frama-c": "33.0 (Arsenic)",
+        "gcc": "14.2.0",
+        "why3": "Why3 platform, version 1.8.2",
+        "alt-ergo": "2.4.3",
+        "z3": "Z3 version 4.13.3 - 64 bit",
+        "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+      }
+    },
+    "tests": {
+      "policy": 31,
+      "features": 15,
+      "passed": true,
+      "run_after_freezes": true
+    },
+    "diagnostics": {
+      "candidate1": "Native preprocessing identity rejected misplaced loop annotation indentation; no proof accepted",
+      "candidate2": "Native build rejected stale unused source path and unrelated signedness warning; no proof accepted",
+      "candidate3": "Independent487/492; missing/invalid false-post schedules, not accepted final control evidence; preserved",
+      "candidate4": "Independent510/510 with explicit proved loop invariants; From8/10, same partial-init gaps; effective false/rejected controls",
+      "candidate5": "Final conservative dependencies and strict caller checks; monolithic independent batch wall_timeout preserved. Unchanged final contracts replayed per function in supplemental directory at same limits"
+    },
+    "evidence": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-snooping-start-stop-candidate-5",
+    "replay": {
+      "cwd": "CycloneTCP",
+      "baseline": "python3 ../tmp/replay_baseline.py --selection ../tmp/snooping-start-stop/selection.json --out FRESH_BASELINE",
+      "candidate": "python3 ../tmp/snooping-start-stop/replay.py --run FRESH_BASELINE/run --out FRESH_CANDIDATE",
+      "independent": "python3 ../tmp/snooping-start-stop/independent.py --run FRESH_CANDIDATE --out FRESH_INDEPENDENT",
+      "validate": "python3 ../tmp/snooping-start-stop/validate_final.py --out FRESH_CANDIDATE --independent FRESH_INDEPENDENT"
+    }
+  },
+  "coordinator": {
+    "reviewed": false,
+    "general_api_certified": false,
+    "scoped_independent_goal_closure": true,
+    "validation": {
+      "reviewed": false,
+      "inputs_unchanged": true,
+      "current_hashes_match": true,
+      "input_count": 5859,
+      "schedules": {
+        "independent": {
+          "total": 510,
+          "valid": 510,
+          "unproved": [],
+          "by_function": {
+            "igmpSnoopingStop": {
+              "total": 169,
+              "valid": 169,
+              "rte_total": 34,
+              "rte_valid": 34
+            },
+            "igmpSnoopingStart": {
+              "total": 69,
+              "valid": 69,
+              "rte_total": 12,
+              "rte_valid": 12
+            },
+            "netUnlock": {
+              "total": 5,
+              "valid": 5,
+              "rte_total": 1,
+              "rte_valid": 1
+            },
+            "igmpSnoopingSetUnknownMcastFwdPorts": {
+              "total": 28,
+              "valid": 28,
+              "rte_total": 23,
+              "rte_valid": 23
+            },
+            "igmpSnoopingDeleteGroup": {
+              "total": 25,
+              "valid": 25,
+              "rte_total": 3,
+              "rte_valid": 3
+            },
+            "netLock": {
+              "total": 5,
+              "valid": 5,
+              "rte_total": 1,
+              "rte_valid": 1
+            },
+            "igmpSnoopingGetRouterPorts": {
+              "total": 31,
+              "valid": 31,
+              "rte_total": 16,
+              "rte_valid": 16
+            },
+            "igmpSnoopingUpdateStaticFdbEntry": {
+              "total": 151,
+              "valid": 151,
+              "rte_total": 85,
+              "rte_valid": 85
+            },
+            "osReleaseMutex": {
+              "total": 1,
+              "valid": 1,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingEnableMonitoring": {
+              "total": 25,
+              "valid": 25,
+              "rte_total": 21,
+              "rte_valid": 21
+            },
+            "osAcquireMutex": {
+              "total": 1,
+              "valid": 1,
+              "rte_total": 0,
+              "rte_valid": 0
+            }
+          }
+        },
+        "combined": {
+          "total": 64,
+          "valid": 64,
+          "unproved": [],
+          "by_function": {
+            "igmpSnoopingStop": {
+              "total": 23,
+              "valid": 23,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingStart": {
+              "total": 6,
+              "valid": 6,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "netUnlock": {
+              "total": 2,
+              "valid": 2,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingSetUnknownMcastFwdPorts": {
+              "total": 2,
+              "valid": 2,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingDeleteGroup": {
+              "total": 3,
+              "valid": 3,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "netLock": {
+              "total": 2,
+              "valid": 2,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingGetRouterPorts": {
+              "total": 5,
+              "valid": 5,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingUpdateStaticFdbEntry": {
+              "total": 19,
+              "valid": 19,
+              "rte_total": 0,
+              "rte_valid": 0
+            },
+            "igmpSnoopingEnableMonitoring": {
+              "total": 2,
+              "valid": 2,
+              "rte_total": 0,
+              "rte_valid": 0
+            }
+          }
+        },
+        "modular-caller": {
+          "total": 179,
+          "valid": 175,
+          "unproved": [
+            "typed_proofSnoopingLifecycleEntry_assert_ports_clear_part1",
+            "typed_proofSnoopingLifecycleEntry_assert_ports_clear_part2",
+            "typed_proofSnoopingLifecycleEntry_assert_groups_clear_part1",
+            "typed_proofSnoopingLifecycleEntry_assert_groups_clear_part2"
+          ],
+          "by_function": {
+            "proofSnoopingLifecycleEntry": {
+              "total": 179,
+              "valid": 175,
+              "rte_total": 0,
+              "rte_valid": 0
+            }
+          },
+          "requirements": {
+            "total": 160,
+            "valid": 160,
+            "unproved": []
+          }
+        },
+        "negative-false-igmpSnoopingStart": {
+          "total": 3,
+          "valid": 0,
+          "unproved": [
+            "typed_igmpSnoopingStart_ensures_false_control_part1",
+            "typed_igmpSnoopingStart_ensures_false_control_part2",
+            "typed_igmpSnoopingStart_ensures_false_control_part3"
+          ],
+          "by_function": {
+            "igmpSnoopingStart": {
+              "total": 3,
+              "valid": 0,
+              "rte_total": 0,
+              "rte_valid": 0
+            }
+          }
+        },
+        "negative-false-igmpSnoopingStop": {
+          "total": 2,
+          "valid": 0,
+          "unproved": [
+            "typed_igmpSnoopingStop_ensures_false_control_part1",
+            "typed_igmpSnoopingStop_ensures_false_control_part2"
+          ],
+          "by_function": {
+            "igmpSnoopingStop": {
+              "total": 2,
+              "valid": 0,
+              "rte_total": 0,
+              "rte_valid": 0
+            }
+          }
+        }
+      },
+      "contexts": {
+        "eva": {
+          "properties": {
+            "Valid": 468,
+            "Unknown": 7,
+            "Dead": 57
+          },
+          "by_function": {
+            "igmpSnoopingStart": {
+              "Valid": 52
+            },
+            "igmpSnoopingStop": {
+              "Valid": 115,
+              "Unknown": 3
+            },
+            "igmpSnoopingEnableMonitoring": {
+              "Valid": 24,
+              "Dead": 9
+            },
+            "igmpSnoopingSetUnknownMcastFwdPorts": {
+              "Valid": 24,
+              "Dead": 13
+            },
+            "igmpSnoopingDeleteGroup": {
+              "Valid": 37,
+              "Unknown": 2
+            },
+            "igmpSnoopingUpdateStaticFdbEntry": {
+              "Valid": 82,
+              "Unknown": 1,
+              "Dead": 32
+            },
+            "igmpSnoopingGetRouterPorts": {
+              "Valid": 24,
+              "Dead": 3
+            },
+            "netLock": {
+              "Valid": 3
+            },
+            "netUnlock": {
+              "Valid": 3
+            },
+            "osAcquireMutex": {
+              "Valid": 1
+            },
+            "osReleaseMutex": {
+              "Valid": 1
+            },
+            "proofSnoopingLifecycleEntry": {
+              "Valid": 102,
+              "Unknown": 1
+            }
+          },
+          "from": {
+            "counts": {
+              "Valid": 10
+            },
+            "rows": [
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "70",
+                "function": "igmpSnoopingDeleteGroup",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns group->state \\from (indirect: group);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "106",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "110",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "111",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "145",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "149",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "150",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "154",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "155",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+                "file": "igmp_snooping_misc.h",
+                "line": "206",
+                "function": "igmpSnoopingGetRouterPorts",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->numPorts), (indirect: context->ports);"
+              }
+            ]
+          },
+          "unproved_non_dead": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "entry.c",
+              "line": "43",
+              "function": "proofSnoopingLifecycleEntry",
+              "property kind": "precondition of igmpSnoopingStop",
+              "status": "Unknown",
+              "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "41",
+              "function": "igmpSnoopingUpdateStaticFdbEntry",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "62",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "138",
+              "function": "igmpSnoopingStop",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+              "file": "igmp_snooping.c",
+              "line": "366",
+              "function": "igmpSnoopingStop",
+              "property kind": "loop invariant",
+              "status": "Unknown",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+              "file": "igmp_snooping.c",
+              "line": "377",
+              "function": "igmpSnoopingStop",
+              "property kind": "precondition of igmpSnoopingDeleteGroup",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+              "file": "igmp_snooping_misc.c",
+              "line": "833",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "precondition of igmpSnoopingUpdateStaticFdbEntry",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            }
+          ],
+          "dead_by_function": {
+            "igmpSnoopingEnableMonitoring": 9,
+            "igmpSnoopingUpdateStaticFdbEntry": 32,
+            "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+            "igmpSnoopingGetRouterPorts": 3
+          }
+        },
+        "combined": {
+          "properties": {
+            "Valid": 503,
+            "Unknown": 2,
+            "Dead": 57
+          },
+          "by_function": {
+            "igmpSnoopingStart": {
+              "Valid": 56
+            },
+            "igmpSnoopingStop": {
+              "Valid": 123,
+              "Unknown": 1
+            },
+            "igmpSnoopingEnableMonitoring": {
+              "Valid": 26,
+              "Dead": 9
+            },
+            "igmpSnoopingSetUnknownMcastFwdPorts": {
+              "Valid": 26,
+              "Dead": 13
+            },
+            "igmpSnoopingDeleteGroup": {
+              "Valid": 41
+            },
+            "igmpSnoopingUpdateStaticFdbEntry": {
+              "Valid": 86,
+              "Dead": 32
+            },
+            "igmpSnoopingGetRouterPorts": {
+              "Valid": 27,
+              "Dead": 3
+            },
+            "netLock": {
+              "Valid": 5
+            },
+            "netUnlock": {
+              "Valid": 5
+            },
+            "osAcquireMutex": {
+              "Valid": 3
+            },
+            "osReleaseMutex": {
+              "Valid": 3
+            },
+            "proofSnoopingLifecycleEntry": {
+              "Valid": 102,
+              "Unknown": 1
+            }
+          },
+          "from": {
+            "counts": {
+              "Valid": 10
+            },
+            "rows": [
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "70",
+                "function": "igmpSnoopingDeleteGroup",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns group->state \\from (indirect: group);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "106",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "110",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "111",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "145",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "149",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "150",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "154",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "155",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+                "file": "igmp_snooping_misc.h",
+                "line": "206",
+                "function": "igmpSnoopingGetRouterPorts",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->numPorts), (indirect: context->ports);"
+              }
+            ]
+          },
+          "unproved_non_dead": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "entry.c",
+              "line": "43",
+              "function": "proofSnoopingLifecycleEntry",
+              "property kind": "precondition of igmpSnoopingStop",
+              "status": "Unknown",
+              "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "138",
+              "function": "igmpSnoopingStop",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+            }
+          ],
+          "dead_by_function": {
+            "igmpSnoopingEnableMonitoring": 9,
+            "igmpSnoopingUpdateStaticFdbEntry": 32,
+            "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+            "igmpSnoopingGetRouterPorts": 3
+          }
+        },
+        "eva-fixed": {
+          "properties": {
+            "Valid": 434,
+            "Unknown": 7,
+            "Dead": 57
+          },
+          "by_function": {
+            "igmpSnoopingStart": {
+              "Valid": 52
+            },
+            "igmpSnoopingStop": {
+              "Valid": 115,
+              "Unknown": 3
+            },
+            "igmpSnoopingEnableMonitoring": {
+              "Valid": 24,
+              "Dead": 9
+            },
+            "igmpSnoopingSetUnknownMcastFwdPorts": {
+              "Valid": 24,
+              "Dead": 13
+            },
+            "igmpSnoopingDeleteGroup": {
+              "Valid": 37,
+              "Unknown": 2
+            },
+            "igmpSnoopingUpdateStaticFdbEntry": {
+              "Valid": 82,
+              "Unknown": 1,
+              "Dead": 32
+            },
+            "igmpSnoopingGetRouterPorts": {
+              "Valid": 24,
+              "Dead": 3
+            },
+            "netLock": {
+              "Valid": 3
+            },
+            "netUnlock": {
+              "Valid": 3
+            },
+            "osAcquireMutex": {
+              "Valid": 1
+            },
+            "osReleaseMutex": {
+              "Valid": 1
+            },
+            "proofFixedEntry": {
+              "Valid": 68,
+              "Unknown": 1
+            }
+          },
+          "from": {
+            "counts": {
+              "Valid": 10
+            },
+            "rows": [
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "70",
+                "function": "igmpSnoopingDeleteGroup",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns group->state \\from (indirect: group);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "106",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "110",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "111",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "145",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "149",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "150",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "154",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "155",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+                "file": "igmp_snooping_misc.h",
+                "line": "206",
+                "function": "igmpSnoopingGetRouterPorts",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->numPorts), (indirect: context->ports);"
+              }
+            ]
+          },
+          "unproved_non_dead": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "entry-fixed.c",
+              "line": "36",
+              "function": "proofFixedEntry",
+              "property kind": "precondition of igmpSnoopingStop",
+              "status": "Unknown",
+              "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "41",
+              "function": "igmpSnoopingUpdateStaticFdbEntry",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "62",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+              "file": "provider.c",
+              "line": "138",
+              "function": "igmpSnoopingStop",
+              "property kind": "precondition",
+              "status": "Unknown",
+              "property": "active_fields: context \u2262 \\null \u21d2 (\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port))"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+              "file": "igmp_snooping.c",
+              "line": "366",
+              "function": "igmpSnoopingStop",
+              "property kind": "loop invariant",
+              "status": "Unknown",
+              "property": "\u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+              "file": "igmp_snooping.c",
+              "line": "377",
+              "function": "igmpSnoopingStop",
+              "property kind": "precondition of igmpSnoopingDeleteGroup",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            },
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping/view/igmp",
+              "file": "igmp_snooping_misc.c",
+              "line": "833",
+              "function": "igmpSnoopingDeleteGroup",
+              "property kind": "precondition of igmpSnoopingUpdateStaticFdbEntry",
+              "status": "Unknown",
+              "property": "active_fields: \u2200 \u2124 k; 0 \u2264 k < context->numGroups \u2227 (context->groups + k)->state \u2262 IGMP_SNOOPING_GROUP_STATE_NO_MEMBERS_PRESENT \u21d2 \\initialized(&(context->groups + k)->addr) \u2227 \\initialized(&(context->groups + k)->port)"
+            }
+          ],
+          "dead_by_function": {
+            "igmpSnoopingEnableMonitoring": 9,
+            "igmpSnoopingUpdateStaticFdbEntry": 32,
+            "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+            "igmpSnoopingGetRouterPorts": 3
+          }
+        },
+        "eva-empty": {
+          "properties": {
+            "Valid": 287,
+            "Dead": 203
+          },
+          "by_function": {
+            "igmpSnoopingStart": {
+              "Valid": 52
+            },
+            "igmpSnoopingStop": {
+              "Valid": 75,
+              "Dead": 43
+            },
+            "igmpSnoopingEnableMonitoring": {
+              "Valid": 24,
+              "Dead": 9
+            },
+            "igmpSnoopingSetUnknownMcastFwdPorts": {
+              "Valid": 24,
+              "Dead": 13
+            },
+            "igmpSnoopingDeleteGroup": {
+              "Valid": 18,
+              "Dead": 17
+            },
+            "igmpSnoopingUpdateStaticFdbEntry": {
+              "Valid": 14,
+              "Dead": 101
+            },
+            "igmpSnoopingGetRouterPorts": {
+              "Dead": 20,
+              "Valid": 5
+            },
+            "netLock": {
+              "Valid": 3
+            },
+            "netUnlock": {
+              "Valid": 3
+            },
+            "osAcquireMutex": {
+              "Valid": 1
+            },
+            "osReleaseMutex": {
+              "Valid": 1
+            },
+            "proofEmptyEntry": {
+              "Valid": 67
+            }
+          },
+          "from": {
+            "counts": {
+              "Valid": 8
+            },
+            "rows": [
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "106",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "110",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "111",
+                "function": "igmpSnoopingStart",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "145",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "149",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns context->running \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "150",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from (indirect: context);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "154",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->ports + (0 .. context->numPorts - 1))->routerPresent \\from (context->ports + (0 .. context->numPorts - 1))->routerPresent, (indirect: context), (indirect: context->ports), (indirect: context->numPorts);"
+              },
+              {
+                "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+                "file": "provider.c",
+                "line": "155",
+                "function": "igmpSnoopingStop",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns (context->groups + (0 .. context->numGroups - 1))->state \\from (context->groups + (0 .. context->numGroups - 1))->state, (indirect: context), (indirect: context->groups), (indirect: context->numGroups), (indirect: (context->groups + (0 .. context->numGroups - 1))->state);"
+              }
+            ]
+          },
+          "unproved_non_dead": [],
+          "dead_by_function": {
+            "igmpSnoopingStop": 43,
+            "igmpSnoopingDeleteGroup": 17,
+            "igmpSnoopingEnableMonitoring": 9,
+            "igmpSnoopingUpdateStaticFdbEntry": 101,
+            "igmpSnoopingSetUnknownMcastFwdPorts": 13,
+            "igmpSnoopingGetRouterPorts": 20
+          }
+        }
+      },
+      "controls": {
+        "negative-requirement-igmpSnoopingStart": {
+          "predicate": "flood_initialized",
+          "status": "Invalid or unreachable",
+          "dead_selected": 97
+        },
+        "negative-driver-igmpSnoopingStart": {
+          "predicate": "absent_enableIgmpSnooping",
+          "status": "Invalid or unreachable",
+          "dead_selected": 97
+        },
+        "negative-requirement-igmpSnoopingStop": {
+          "predicate": "active_fields",
+          "status": "Invalid or unreachable",
+          "dead_selected": 99
+        },
+        "negative-driver-igmpSnoopingStop": {
+          "predicate": "absent_enableIgmpSnooping",
+          "status": "Invalid or unreachable",
+          "dead_selected": 99
+        },
+        "port_bound": {
+          "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-igmp-snooping",
+          "file": "overbound-stop.c",
+          "line": "11",
+          "function": "proofNegative",
+          "property kind": "precondition of igmpSnoopingStop",
+          "status": "Invalid or unreachable",
+          "property": "port_bound: context \u2262 \\null \u21d2 context->numPorts \u2264 32"
+        }
+      },
+      "native_identity": {
+        "tokens_identical": true,
+        "preprocessing_identical": true,
+        "preprocessed_hashes": {
+          "igmp/igmp_snooping.c": "8867bf38290608d55c7a7339087b785c8097474515677a06fd2237b539b1b0ce",
+          "igmp/igmp_snooping_misc.c": "1ab7cbe6ce9ef508b252ac7c81326f851a444fe05f98b29ac5694508e54a5223"
+        }
+      },
+      "monolithic_coverage_exact_match": true,
+      "independent_inputs": {
+        "before": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-01/inputs-before.json",
+        "after": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-01/inputs-after.json",
+        "count": 5859,
+        "unchanged": true,
+        "current_hashes_match": true,
+        "schedule": "one actual nonempty complete monolithic schedule"
+      },
+      "original_independent_batch_status": {
+        "exit": 0
+      },
+      "independent_chain_complete": true
+    },
+    "worker_schedules_and_context_statuses_reproduced": true,
+    "evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-01",
+    "independent_evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-01/independent",
+    "independent_execution": "complete monolithic schedule; worker expected split coverage IDs matched",
+    "staging": {
+      "worker_assets_verified": true,
+      "originals_match_coordinator": true,
+      "profiles_equal_after_only_root_normalization": true,
+      "worker_profile_sha256": "4da876f465965537ca08300c8c5ad5385ecbfca0bca8e6689cb0212da8b573e5",
+      "coordinator_profile_sha256": "fb3a4773930c1db9e2d60166aa48f25dfd00fc984fccedb815fcdec3d2363aeb",
+      "files": {
+        "files.json": "53df04b4bdaa898f01223d2ef2f5e5ddfd92bccfce562bb3da4d7ba33ed69514",
+        "result-snooping-start-stop.json": "07100b890ca8b412415633652a357770cf49c051c48fff65671eb32ac5d3c5d6",
+        "missing-igmpSnoopingStop.c": "080fad0d952163aba3ee6bf4bf2812490ebf830343bc8b92408f294cc40eeeec",
+        "wrong-hook-igmpSnoopingStart.c": "755df371d5809399b0127f39244c7ac1aecba7379ba17c531b06334a9eafabc4",
+        "overbound-stop.c": "e9b7af0ff862d5f882dc6ae4d4952e1816ee72b1b6ef41561897b7720c11636d",
+        "candidate.patch": "48d8cd9a4a7694b6f5298ee7d2b17aff1c17e541ed1db5fb8ef627f8435ca8e5",
+        "missing-igmpSnoopingStart.c": "1e785a26ab0f7ba540aaeb3a09f7aea745a2ac12ade99fafc5977947ac2c3d9a",
+        "independent.py": "71a18db52d07fc0ee40196c874f2e5c5ca7974f4e960884dad8620f17412e273",
+        "expected-independent-goals.json": "a2fa2ebbc7f2183b5794ddb3fdcb23dd1a1d1cfb1473e76299f465103ed6914a",
+        "entry-empty.c": "77d15ea57b17e611947431dea1951f5ce11b18646bb0fa0cf9527ea026828586",
+        "profile.h": "6e0f2aa7e6526f31ee0cf3aae04c7e309513eeceaa77c43f36e73b4d9ce4fa30",
+        "validate.py": "285d38ee7d0184dd2a367dd69d39fb5b16c2d1ee044867a8dd33f2d99ad82fd8",
+        "HANDOFF_SNOOPING_START_STOP.md": "50613f90f1edf1cbc30210accd79349375094a4391fd1217e913568829b75f6a",
+        "false-igmpSnoopingStop.c": "a686d891bcf0d11f1df6945320f9616c6428960c2d0c3f60c3b8474aab9db57c",
+        "false-igmpSnoopingStart.c": "353ac8630f649e90d1dc2ce02451e01644a2762c14cebcd3c93489a9c4c7830a",
+        "wrong-hook-igmpSnoopingStop.c": "f1ec82eca4f2b3fd39fa1e1130e54e0b294ac570168251273728900bc37c878b",
+        "native.c": "5a3bff6ae3e34ace1fe1fea7bd964628d60c29494655b9e5ef7531f5db91d4db",
+        "entry.c": "f6136ad23afad2fa567f79a3b4f5c7ba97e9ef9db41eef3ed2a00553705061ba",
+        "entry-fixed.c": "b82b55fabfda08950ebb6fb64298d23193e1e24aea2fd2f41b89818e83880691",
+        "contracts.json": "1ef32c739af48ca0e8222e84bb17e4a36511a6f167befa09682fa0e2cacd0a8b",
+        "replay.py": "bf20f7705c43db99f9df827e3bfa22bdf24f2cc10000424c9990023688402db9",
+        "validate_final.py": "39ad313d6fbff4bceefe3424c0f4408fd9b7564af85be13da9398d01a9b96dfa",
+        "provider.c": "75f7236e9e15ace5af285171ade718bf44d7b7398385118359819711079fffcd",
+        "selection.json": "d4b1bd11a8c753eba9dd3375351c86db7ec3f9618586b968c7249abbe7ca5d93",
+        "original/igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+        "original/igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+        "original/igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+        "original/igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000",
+        "view/igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+        "view/igmp/igmp_snooping_misc.c": "0ad7d5e5e52f9ce5b5b6373d8876b8eca6615d489b7c021a0d74bd29eef90e3a",
+        "view/igmp/igmp_snooping.c": "811d571b3587084e62814957f702b9a6e742c3acf8c6a1efe91b25618f7382a8",
+        "view/igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8"
+      }
+    },
+    "worker_result_sha256": "07100b890ca8b412415633652a357770cf49c051c48fff65671eb32ac5d3c5d6",
+    "worker_handoff_sha256": "50613f90f1edf1cbc30210accd79349375094a4391fd1217e913568829b75f6a",
+    "freezes": {
+      "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-01": {
+        "count": 5859,
+        "unchanged": true,
+        "current_hashes_match": true
+      },
+      "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-model-freeze-01": {
+        "count": 402,
+        "unchanged": true,
+        "current_hashes_match": true
+      }
+    },
+    "outer_model_freezes": {
+      "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-snooping-model-freeze-01": {
+        "command_returncode": 0,
+        "installed_inputs_unchanged": true,
+        "input_count": 402,
+        "started_unix": 1798350482.4863071,
+        "finished_unix": 1798350727.112377,
+        "certificate": false
+      }
+    }
+  },
+  "report": "# Parallel IGMP snooping lifecycle investigation\n\nThe coordinator reproduced510/510 independent obligations, including196/196 RTE checks, in a private scoped proof of actual bodies. Newly investigated primaries are Start69/69 and Stop169/169; actual helpers contribute272/272. Both remain reviewed=false and no general API certificate is claimed. Four modular caller assertions and some Eva properties remain unresolved. Production C/H are unchanged.\n\n| Evidence | Result | Boundary |\n| --- | ---: | --- |\n| Start | 69/69; RTE12/12 | No switch driver or absent supported hooks |\n| Stop | 169/169; RTE34/34 | Dynamic arrays, active groups, at most32 ports |\n| Five snooping helpers | 260/260 | Actual bodies under explicit callback/port scope |\n| Locks and mutex bodies | 12/12 | Actual no-RTOS profile |\n| Modular caller | 175/179 | All160 requirements pass; four output assertions remain |\n| Main actual-body Eva | 468 Valid,7 Unknown,57 Dead | Conditional active-field initialization remains open |\n| From | 10/10 Valid | Constructed context, conservative dependencies |\n| Combined WP | 64/64 new | 503 Valid,2 Unknown,57 Dead properties; not an independent reproof |\n| Native | 98,308 per build | Original/candidate actual bodies, UBSan, field/frame checks |\n\nThe captured configuration enables IPv4, snooping and Ethernet, uses no RTOS and disables tracing. An explicit private profile guard rejects other relevant settings and hardware-register models. NULL context has no storage requirements and returns ERROR_INVALID_PARAMETER. Active contexts require initialized pointer inputs, writable context, readable interface/NetContext and a NULL or readable switch driver. Required optional hooks must be initialized NULL. Separation protects mutable context/arrays from interface/driver storage; NetContext separation is not added. No shipping switch descriptor is asserted to satisfy these absent-hook fixtures: all25 audited shipping descriptors populate the hooks.\n\nStart only additionally needs its initialized flood flag; it requires no table counts, pointers, timer bytes or initial running value. It sets running=TRUE and returns NO_ERROR. Stop requires initialized count/pointer pairs, allows NULL tables at zero length, and otherwise needs writable dynamic extents. Group count has no fixed small bound beyond valid extent/native uint_t. Every group state is initialized, but only active groups require initialized address/port. Inactive address/port fields, timers and original port flags can remain uninitialized. Active duplicate-address and mixed-state groups remain admitted. Stop clears all selected routerPresent/group.state fields and running, preserving other fields. Port0 or out-of-range group ports follow the implementation's CPU-port branch.\n\nThe actual helper chain includes monitoring, unknown-multicast forwarding, group deletion, static-FDB update, router-port lookup and real network/no-RTOS locks. Loop preservation and all selected independent RTE goals close. Unsupported callback guards are in paths excluded by NULL-hook requirements; this supplies no physical callback certificate. KSZ8895 source auditing reaches SPI/SMI/NIC providers outside the scope. Empty no-RTOS mutex bodies provide no synchronization theorem.\n\nThe main caller reaches131/147 selected statements. Its57 Dead properties concern excluded hardware hooks and the true-router-flag getter branch after Stop clears the flags; these are excluded from success coverage. Seven Eva Unknowns concern conditional active-field initialization across entry/call/invariant checks. Modular WP separately proves all160 requirement goals, but four array-clearing postcondition instantiations time out. Combined WP leaves two related property rows Unknown. Fixed mixed-group and empty-array contexts remain separately reported; pruned empty paths are not active-group proofs.\n\nTen From clauses validate in the constructed context. Dependencies conservatively include old port flags for the analysis's SELF overapproximation and group states as data/control dependencies, without requiring old flags initialized or changing constant-clearing postconditions. This weakens the dependency guarantee and is not a minimal-dependency theorem. The model remains Typed; no Bytes result or whole-object/padding initialization bridge is accepted.\n\nThe final worker monolithic510-goal attempt timed out at100 seconds. That failure remains recorded. The unchanged final command was partitioned into eleven sequential function runs, retaining1-second prover limits,100-second per-command limits and one prover job. The exact union matches every expected function/goal/behavior identity, including all helper/RTE goals. Each has a real nonempty schedule; no aggregate fake report is created. Historical candidate4 supplies expected coverage IDs only. The coordinator whole batch completed510/510 within the same100-second limit. A preserved validator adapter checks its one real complete schedule against the exact worker coverage IDs, without constructing split reports or repeating those established obligations. The different execution outcomes remain explicit in the machine review.\n\nOriginal and candidate native builds each pass98,308 cases: NULL,256 poison patterns, two driver modes, four port counts including32, four group counts, three state patterns, two flood values, both operations and fresh partial-initialization cases. Checks cover return values, cleared fields and all other context/table/interface/network bytes. All four C/H token streams and two full preprocessings match. Actual full translation units are linked, without callback instrumentation or successful backend stubs. Strict builds allow existing unused no-RTOS parameters; full linking also retains the unselected ipv4FindSrcAddr sign-compare warning.\n\nA separate actual-Init33-port witness extends the existing [port-map defect record](IGMP_PORT_MAPS.md). Valid settings and storage for33 ports/two groups are accepted by original igmpSnoopingInit. Two active multicast groups at port33 then reach Stop\u2192DeleteGroup\u2192UpdateStaticFdbEntry, evaluating1U<<(33-1). Both native builds report UBSan's shift-exponent32 failure. Stop has already cleared router flags, so this is a different shift site from the previously recorded GetRouterPorts failure. The private<=32 helper theorem does not supersede that existing defect record. No executable fix, physical-switch feasibility, packet-triggered reachability or exploitability is claimed.\n\nFalse posts remain0/3 for Start and0/2 for Stop. Missing flood/active-group initialization, actual physical hook addresses, port33 formal input and trace-enabled profile controls reject the intended requirements or profile; downstream Dead rows are excluded. Public headers see incomplete NetInterface, so exact complete-type providers remain proof-only and are not globally installed.\n\nThe coordinator verified profiles, captured originals, exact final assets, native/negative outcomes, exact complete coverage, context status rows and source/model freezes. Outer wrappers include402 installed model/tool inputs. Thirty-one policy and fifteen feature tests pass after import. Only the two primary queue entries are advanced; existing helper findings remain untouched. [Worker handoff](parallel-igmp-snooping/WORKER_HANDOFF.md) and [machine record](parallel-igmp-snooping-results.json) retain complete scopes, failed goals and hashes.\n\nReplay in an isolated CycloneTCP checkout with a fresh baseline for selection.json. Run replay.py --run BASELINE --out FRESH_RUN. If its complete independent report exports successfully, run validate_monolithic.py --out FRESH_RUN. Otherwise preserve the failure and run independent.py --run FRESH_RUN --out FRESH_SPLIT, then validate_final.py --out FRESH_RUN --independent FRESH_SPLIT. Scripts resolve final assets beside themselves; do not rerun historical preparation scripts. Use model_freeze.py around each stage for the broader installed-input bracket, with one active Frama-C process and one prover job.\n",
+  "artifacts": {
+    "WORKER_HANDOFF.md": "50613f90f1edf1cbc30210accd79349375094a4391fd1217e913568829b75f6a",
+    "candidate.patch": "48d8cd9a4a7694b6f5298ee7d2b17aff1c17e541ed1db5fb8ef627f8435ca8e5",
+    "contracts.json": "1ef32c739af48ca0e8222e84bb17e4a36511a6f167befa09682fa0e2cacd0a8b",
+    "coordinator-review.json": "69bf19a01a6ffe883a67b265345c118a0564b6abfd1876ab12f9dd3b7077cc32",
+    "entry-empty.c": "77d15ea57b17e611947431dea1951f5ce11b18646bb0fa0cf9527ea026828586",
+    "entry-fixed.c": "b82b55fabfda08950ebb6fb64298d23193e1e24aea2fd2f41b89818e83880691",
+    "entry.c": "f6136ad23afad2fa567f79a3b4f5c7ba97e9ef9db41eef3ed2a00553705061ba",
+    "expected-independent-goals.json": "a2fa2ebbc7f2183b5794ddb3fdcb23dd1a1d1cfb1473e76299f465103ed6914a",
+    "false-igmpSnoopingStart.c": "353ac8630f649e90d1dc2ce02451e01644a2762c14cebcd3c93489a9c4c7830a",
+    "false-igmpSnoopingStop.c": "a686d891bcf0d11f1df6945320f9616c6428960c2d0c3f60c3b8474aab9db57c",
+    "files.json": "53df04b4bdaa898f01223d2ef2f5e5ddfd92bccfce562bb3da4d7ba33ed69514",
+    "independent.py": "71a18db52d07fc0ee40196c874f2e5c5ca7974f4e960884dad8620f17412e273",
+    "missing-igmpSnoopingStart.c": "1e785a26ab0f7ba540aaeb3a09f7aea745a2ac12ade99fafc5977947ac2c3d9a",
+    "missing-igmpSnoopingStop.c": "080fad0d952163aba3ee6bf4bf2812490ebf830343bc8b92408f294cc40eeeec",
+    "model_freeze.py": "4d420daaf61ee232797e3cc479ad8f3cce26b3424bc94fcb2249b939568865dd",
+    "monolithic-adapter.json": "18c2927d3734e6b771fb3a07fa6c5080dba3da7513abdde41deb34a8c3bebdbb",
+    "monolithic-validator.diff": "71f854bc2898aeedbdf66bfb09b973dc6b8bd4cf8191bc6ad7715a2a347291c2",
+    "native.c": "5a3bff6ae3e34ace1fe1fea7bd964628d60c29494655b9e5ef7531f5db91d4db",
+    "original/igmp/igmp_snooping.c": "11f10575ec249752cf9252cf8805512ddc3de0602676ad9d54de8e82a4e41279",
+    "original/igmp/igmp_snooping.h": "b673beda9ada1a7480770d828fadaf9eedcf34cac178065878217e8f1099c0dc",
+    "original/igmp/igmp_snooping_misc.c": "6f67dd9145e2382b4af08a91460e39bbfbe250eecfed06e623dd1f1c739c83fe",
+    "original/igmp/igmp_snooping_misc.h": "bfd9980127223a67d22250ee5f4fd0cccae8d764e09a6e017e6d0c36634c5000",
+    "overbound-stop.c": "e9b7af0ff862d5f882dc6ae4d4952e1816ee72b1b6ef41561897b7720c11636d",
+    "profile.h": "6e0f2aa7e6526f31ee0cf3aae04c7e309513eeceaa77c43f36e73b4d9ce4fa30",
+    "provider.c": "75f7236e9e15ace5af285171ade718bf44d7b7398385118359819711079fffcd",
+    "replay.py": "bf20f7705c43db99f9df827e3bfa22bdf24f2cc10000424c9990023688402db9",
+    "selection.json": "d4b1bd11a8c753eba9dd3375351c86db7ec3f9618586b968c7249abbe7ca5d93",
+    "staging.json": "6169d9ab29f5e42f234b7617cde543ede5606de26a8f62460af0675278366b4c",
+    "validate.py": "285d38ee7d0184dd2a367dd69d39fb5b16c2d1ee044867a8dd33f2d99ad82fd8",
+    "validate_final.py": "39ad313d6fbff4bceefe3424c0f4408fd9b7564af85be13da9398d01a9b96dfa",
+    "validate_monolithic.py": "69bad978baabd91bdab50340a7dfdf2019aad0f4b3855145eb277f8dd2847b4c",
+    "view/igmp/igmp_snooping.c": "811d571b3587084e62814957f702b9a6e742c3acf8c6a1efe91b25618f7382a8",
+    "view/igmp/igmp_snooping.h": "89dc46c266eba34a3433d37903f0e457cb6932b7fbf4a5a92de26523e1897c18",
+    "view/igmp/igmp_snooping_misc.c": "0ad7d5e5e52f9ce5b5b6373d8876b8eca6615d489b7c021a0d74bd29eef90e3a",
+    "view/igmp/igmp_snooping_misc.h": "791c8062bd50676d27c9e05e19c5fb0d5a39212b136ec756c6f0c0c226c770b8",
+    "worker-result.json": "07100b890ca8b412415633652a357770cf49c051c48fff65671eb32ac5d3c5d6",
+    "wrong-hook-igmpSnoopingStart.c": "755df371d5809399b0127f39244c7ac1aecba7379ba17c531b06334a9eafabc4",
+    "wrong-hook-igmpSnoopingStop.c": "f1ec82eca4f2b3fd39fa1e1130e54e0b294ac570168251273728900bc37c878b"
+  },
+  "validation": {
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-igmp-snooping-integration/validation/policy.log": "e9d6822ebdc862562387819454e2551618749447b95706308363c231431e7a5c",
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-igmp-snooping-integration/validation/features.log": "df362d110c3834bd0ec1b238a84b7f5b666d5bffac9d6584f04d8d231f025f76"
+  }
+}

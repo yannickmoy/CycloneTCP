@@ -1,0 +1,13 @@
+# IGMP snooping independent proof with complete share-file capture
+
+A fresh coordinator replay reproduces510/510 independent obligations, including196/196 RTE checks, plus false-post controls0/3 for Start and0/2 for Stop. It captures all751 files under the three installed Frama-C/Why3 share roots, including .drv/.gen and detection files, plus six resolved executable files and the wrapper:758 outer inputs. Source and installed-input inventories, resolutions and hashes are unchanged before/after and rechecked afterward.
+
+The new complete schedule has exactly the earlier function/goal/behavior coverage. Commands differ only in output paths; source, annotations, configuration, selected helpers, model settings and1-second prover/100-second wall limits are unchanged. The actual source proof includes Start69/69, Stop169/169 and helper272/272. No report was synthesized and no earlier passed result was reused as proof.
+
+This strengthens the current independent proof's provenance after the [earlier capture qualification](PARALLEL_MODEL_COVERAGE.md). The previous result JSON and its incomplete historical capture remain unchanged. Earlier modular caller, Eva/From and native records remain separate; this supplement does not retroactively broaden their capture. The main queue links this new independent supplement without changing investigation counts or claiming complete provenance for the entire older batch.
+
+The theorem retains every [original scope restriction](PARALLEL_IGMP_SNOOPING.md): actual no-RTOS bodies, tracing off, no driver or absent supported switch hooks, Stop port count at most32, and explicit storage/initialization/separation requirements. The accepted33-port initializer boundary and general physical-driver behavior remain outside it. reviewed=false and general_api_certified=false remain. This is not a general API or complete-machine certificate.
+
+An initial wrapper launch from the parent directory failed to resolve z3 before capture or child execution. That setup failure is preserved and contributes no proof evidence. The corrected launch used the intended CycloneTCP cwd and a fresh output directory. Thirty-one policy and fifteen feature tests pass after importing the supplement.
+
+[Machine record](parallel-igmp-snooping-full-share.json) binds exact reports and manifests. Replay from the same isolated CycloneTCP checkout after producing a local full snooping run: model_freeze_all.py --out FRESH_CAPTURE -- python3 replay_independent_supplement.py --run PRIOR_LOCAL_RUN --out FRESH_SUPPLEMENT. The runner first rejects changed historical selected inputs, then executes fresh proof commands. Its installed-share capture is the outer wrapper's responsibility.

@@ -1,0 +1,200 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function gd32f2xxEthInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function gd32f2xxEthInitGpio:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function gd32f2xxEthInitDmaDesc:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function gd32f2xxEthTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function gd32f2xxEthEnableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function gd32f2xxEthDisableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ENET_IRQHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function gd32f2xxEthEventHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function gd32f2xxEthSendPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function gd32f2xxEthReceivePacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function gd32f2xxEthUpdateMacAddrFilter:
+  contract:
+
+#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(((volatile uint8_t *)ENET));
+   requires \valid(&(ENET_MAC_ADDR0H));
+   requires \valid(&(ENET_MAC_ADDR0L));
+   requires \valid(&(ENET_MAC_ADDR1H));
+   requires \valid(&(ENET_MAC_ADDR1L));
+   requires \valid(&(ENET_MAC_ADDR2L));
+   requires \valid(&(ENET_MAC_ADDR3H));
+   requires \valid(&(ENET_MAC_ADDR3L));
+   requires \valid(&(ENET_MAC_ADDT2H));
+   requires \valid(&(ENET_MAC_HLH));
+   requires \valid(&(ENET_MAC_HLL));
+   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
+   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns ENET_MAC_ADDR0H,
+      ENET_MAC_ADDR0L,
+      ENET_MAC_ADDR1H,
+      ENET_MAC_ADDR1L,
+      ENET_MAC_ADDR2L,
+      ENET_MAC_ADDR3H,
+      ENET_MAC_ADDR3L,
+      ENET_MAC_ADDT2H,
+      ENET_MAC_HLH,
+      ENET_MAC_HLL
+      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Enabled debug tracing needs its own I/O effects contract.
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function gd32f2xxEthUpdateMacConfig:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function gd32f2xxEthWritePhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function gd32f2xxEthReadPhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function gd32f2xxEthCalcCrc:
+  contract:
+
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
+   exits \false;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
+
+// END CONTRACT 14

@@ -1,0 +1,365 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function socketInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function socketOpen:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function socketOpenEx:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function socketSetTimeout:
+  contract:
+
+ requires socket!=\null ==> \valid(&socket->timeout);
+ requires socket!=\null ==> \valid_read(&socket->netContext);
+ requires socket!=\null ==> \initialized(&socket->netContext);
+ requires socket!=\null ==> \valid_read(socket->netContext);
+ terminates \true;
+ exits \false;
+ assigns \result \from indirect:socket;
+ assigns socket[0 .. (socket!=\null?0:-1)].timeout \from timeout,indirect:socket;
+ ensures \result==(socket==\null?ERROR_INVALID_PARAMETER:NO_ERROR);
+ ensures socket!=\null ==> socket->timeout==timeout;
+ ensures socket!=\null ==> \initialized(&socket->timeout);
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function socketJoinMulticastGroup:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function socketLeaveMulticastGroup:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function socketSetMulticastSourceFilter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function socketGetMulticastSourceFilter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function socketAddMulticastSource:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function socketDropMulticastSource:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function socketBlockMulticastSource:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function socketUnblockMulticastSource:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function socketSetTxBufferSize:
+  contract:
+
+#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
+requires socket==\null || \valid(socket);
+ requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->state) && \initialized(&socket->type);
+ requires socket!=\null ==> \valid(socket->netContext);
+ terminates \true; exits \false;
+ behavior null_socket:
+  assumes socket==\null;
+  assigns \result \from indirect:socket;
+  ensures \result==ERROR_INVALID_PARAMETER;
+ behavior rejected:
+  assumes socket!=\null;
+  assumes socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED || size<1 || size>TCP_MAX_TX_BUFFER_SIZE;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==(socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : ERROR_INVALID_PARAMETER);
+  ensures \initialized{Pre}(&socket->txBufferSize) ==> socket->txBufferSize==\old(socket->txBufferSize);
+ behavior accepted:
+  assumes socket!=\null;
+  assumes socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_CLOSED && 1<=size<=TCP_MAX_TX_BUFFER_SIZE;
+  assigns socket->txBufferSize \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==NO_ERROR;
+  ensures socket->txBufferSize==size;
+  ensures \initialized(&socket->txBufferSize);
+ complete behaviors; disjoint behaviors;
+#elif defined(_OS_PORT_NONE_H)
+requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->txBufferSize;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+#else
+ assigns \everything;
+#endif
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function socketSetRxBufferSize:
+  contract:
+
+#if TCP_SUPPORT == ENABLED && TCP_WINDOW_SCALE_SUPPORT == ENABLED && TCP_MAX_RX_BUFFER_SIZE <= UINT16_MAX && defined(_OS_PORT_NONE_H)
+requires socket==\null || \valid(socket);
+ requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->state) && \initialized(&socket->type);
+ requires socket!=\null ==> \valid(socket->netContext);
+ terminates \true; exits \false;
+ behavior null_socket:
+  assumes socket==\null;
+  assigns \result \from indirect:socket;
+  ensures \result==ERROR_INVALID_PARAMETER;
+ behavior rejected:
+  assumes socket!=\null;
+  assumes socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED || size<1 || size>TCP_MAX_RX_BUFFER_SIZE;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==(socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : ERROR_INVALID_PARAMETER);
+  ensures \initialized{Pre}(&socket->rxBufferSize) ==> socket->rxBufferSize==\old(socket->rxBufferSize);
+  ensures \initialized{Pre}(&socket->rcvWndShift) ==> socket->rcvWndShift==\old(socket->rcvWndShift);
+ behavior accepted:
+  assumes socket!=\null;
+  assumes socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_CLOSED && 1<=size<=TCP_MAX_RX_BUFFER_SIZE;
+  assigns socket->rxBufferSize \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
+  assigns socket->rcvWndShift \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
+  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
+  ensures \result==NO_ERROR;
+  ensures socket->rxBufferSize==size;
+  ensures \initialized(&socket->rxBufferSize);
+  ensures socket->rcvWndShift==0;
+  ensures \initialized(&socket->rcvWndShift);
+ complete behaviors; disjoint behaviors;
+#elif defined(_OS_PORT_NONE_H)
+requires socket: socket == \null || \valid(socket);
+   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
+      \initialized(&socket->state) &&
+      \initialized(&socket->type);
+   requires context: socket != \null ==> \valid(socket->netContext);
+   assigns socket->rcvWndShift, socket->rxBufferSize;
+   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
+#else
+ assigns \everything;
+#endif
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function socketBind:
+  contract:
+
+   requires socket == \null || localIpAddr == \null || \valid(socket);
+   requires socket != \null && localIpAddr != \null ==> \initialized(&socket->type);
+   requires socket != \null && localIpAddr != \null &&
+      (socket->type == SOCKET_TYPE_STREAM || socket->type == SOCKET_TYPE_DGRAM ||
+       socket->type == SOCKET_TYPE_RAW_IP) ==>
+      \valid_read(localIpAddr) && \initialized(localIpAddr);
+   //C aggregate assignment allows exact self-copy, but not partial overlap.
+   requires socket != \null && localIpAddr != \null ==>
+      localIpAddr == &socket->localIpAddr || \separated(socket, localIpAddr);
+   terminates \true;
+   exits \false;
+   assigns socket->localIpAddr, socket->localPort;
+   ensures \result == NO_ERROR ==> \initialized(&socket->localIpAddr) &&
+      \initialized(&socket->localPort);
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function socketConnect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function socketListen:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function socketAccept:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function socketSend:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function socketSendTo:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function socketSendMsg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function socketReceive:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function socketReceiveFrom:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function socketReceiveMsg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function socketShutdown:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function socketClose:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 25
+// BEGIN CONTRACT 26
+function socketPoll:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 26
+// BEGIN CONTRACT 27
+function getHostByName:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 27

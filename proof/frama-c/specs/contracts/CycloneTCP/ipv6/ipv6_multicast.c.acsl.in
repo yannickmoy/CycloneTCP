@@ -1,0 +1,279 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6MulticastFilter:
+  contract:
+
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].srcFilterMode);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].srcFilter.numSources);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> interface->ipv6Context.multicastFilter[k].srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \forall integer j; 0 <= j < interface->ipv6Context.multicastFilter[k].srcFilter.numSources ==> \initialized(interface->ipv6Context.multicastFilter[k].srcFilter.sources[j].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6JoinMulticastGroup:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv6LeaveMulticastGroup:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv6Context.multicastFilter[k].anySourceRefCount);
+   requires \valid_read(groupAddr);
+   requires \initialized(groupAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   terminates \true;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv6UpdateMulticastFilter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv6DeriveInterfaceState:
+  contract:
+
+   requires \valid(entry);
+   requires \valid_read(group);
+   requires \separated(entry, group);
+   requires \initialized(&entry->srcFilterMode);
+   requires \initialized(&entry->srcFilter.numSources);
+   requires entry->srcFilter.numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \initialized(&group->filterMode);
+   requires \initialized(&group->numSources);
+   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
+   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
+   requires \initialized(group->sources + (0 .. group->numSources - 1));
+   terminates \true;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv6AcceptMulticastAddr:
+  contract:
+
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+#endif
+   requires \valid_read(groupAddr);
+   requires \initialized(groupAddr->b + (0 .. 15));
+   requires ipv6IsMulticastAddr(groupAddr);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv6DropMulticastAddr:
+  contract:
+
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+#endif
+   requires \valid_read(groupAddr);
+   requires \initialized(groupAddr->b + (0 .. 15));
+   requires ipv6IsMulticastAddr(groupAddr);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv6MapMulticastAddrToMac:
+  contract:
+
+   requires \valid_read(&ipAddr->b[0]);
+   requires \initialized(&ipAddr->b[0]);
+   requires ipv6IsMulticastAddr(ipAddr) ==> \valid(macAddr);
+   requires ipv6IsMulticastAddr(ipAddr) ==> \valid_read(ipAddr->b + (12 .. 15));
+   requires ipv6IsMulticastAddr(ipAddr) ==> \initialized(ipAddr->b + (12 .. 15));
+   terminates \true;
+   exits \false;
+   behavior invalid_address:
+      assumes !ipv6IsMulticastAddr(ipAddr);
+      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
+      ensures \result == ERROR_INVALID_ADDRESS;
+   behavior mapped:
+      assumes ipv6IsMulticastAddr(ipAddr);
+      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
+      assigns macAddr->b[0 .. 5] \from ipAddr->b[12 .. 15], indirect: ipAddr,
+         indirect: macAddr, indirect: ipAddr->b[0];
+      ensures \result == NO_ERROR;
+      ensures \initialized(macAddr->b + (0 .. 5));
+      ensures macAddr->b[0] == 0x33 && macAddr->b[1] == 0x33;
+      ensures \separated(macAddr->b + (0 .. 4), ipAddr->b + (12 .. 15)) ==>
+         (\forall integer k; 0 <= k < 4 ==> macAddr->b[k+2] == \old(ipAddr->b[k+12]));
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv6CreateMulticastFilterEntry:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(multicastAddr);
+   requires \initialized(multicastAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
+      \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].addr,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].anySourceRefCount,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].macFilterConfigured,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilterMode,
+      interface->ipv6Context.multicastFilter[0 .. IPV6_MULTICAST_FILTER_SIZE - 1].srcFilter.numSources;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE &&
+         \result == &interface->ipv6Context.multicastFilter[k]);
+   ensures \result != \null ==> \initialized(\result->addr.b + (0 .. 15)) &&
+      \initialized(&\result->anySourceRefCount) && \initialized(&\result->macFilterConfigured) &&
+      \initialized(&\result->srcFilterMode) && \initialized(&\result->srcFilter.numSources);
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ipv6FindMulticastFilterEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(multicastAddr);
+   requires \initialized(multicastAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==>
+      \initialized(interface->ipv6Context.multicastFilter[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \result == &interface->ipv6Context.multicastFilter[k]);
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ipv6DeleteMulticastFilterEntry:
+  contract:
+
+   requires \valid(entry);
+   terminates \true;
+   exits \false;
+   assigns entry->addr \from IPV6_UNSPECIFIED_ADDR, indirect:entry;
+   ensures \initialized(entry->addr.b + (0 .. 15));
+   ensures \forall integer k; 0 <= k < 16 ==> entry->addr.b[k] == 0;
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ipv6AddSrcAddr:
+  contract:
+
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < list->numSources ==>
+      \initialized(list->sources[k].b + (0 .. 15));
+   terminates \true;
+   exits \false;
+   assigns list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ipv6RemoveSrcAddr:
+  contract:
+
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < list->numSources ==>
+      \initialized(list->sources[k].b + (0 .. 15));
+   terminates \true;
+   exits \false;
+   assigns list->numSources, list->sources[0 .. IPV6_MAX_MULTICAST_SOURCES - 1];
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ipv6FindSrcAddr:
+  contract:
+
+   requires \valid_read(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \valid_read(srcAddr);
+   requires \initialized(srcAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < list->numSources ==>
+      \initialized(list->sources[k].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ipv6CompareSrcAddrLists:
+  contract:
+
+   requires \valid_read(list1);
+   requires \initialized(&list1->numSources);
+   requires list1->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list1->numSources ==> \initialized(list1->sources[k].b + (0 .. 15));
+   requires \valid_read(list2);
+   requires \initialized(&list2->numSources);
+   requires list2->numSources <= IPV6_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list2->numSources ==> \initialized(list2->sources[k].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 14

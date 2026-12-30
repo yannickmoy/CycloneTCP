@@ -1,0 +1,118 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function arpChangeState:
+  contract:
+
+   requires \valid(entry);
+   requires \separated(entry, &systemTicks);
+#if !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   // The bare-metal no-RTOS clock reads systemTicks.
+   assigns entry->timestamp \from systemTicks, indirect:entry;
+#else
+   // Host clock backends have external dependencies not modeled here.
+   assigns entry->timestamp;
+#endif
+   assigns entry->state \from newState, indirect:entry;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function arpCreateEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function arpFindEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) ==> \initialized(&interface->arpCache[k].state);
+   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state != ARP_STATE_NONE ==> \initialized(&interface->arpCache[k].ipAddr);
+   terminates \true;
+   exits \false;
+   assigns \result \from interface,indirect:interface,indirect:ipAddr,
+      indirect:interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+      indirect:interface->arpCache[0 .. ARP_CACHE_SIZE-1].ipAddr;
+   ensures (\result == \null) <==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr);
+   ensures \result == \null || (\exists integer k; 0 <= k < ARP_CACHE_SIZE && \result == &interface->arpCache[k] && interface->arpCache[k].state != ARP_STATE_NONE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr));
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function arpFlushCache:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state);
+   requires \separated(interface, &systemTicks);
+   terminates \true;
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   // Direct comprehensions avoid WP concretizing a set-valued logic function.
+   // Includes packet descriptor writes and free()'s allocator-model bookkeeping.
+   assigns interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,
+      interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,
+      interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,
+      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize },
+      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize &&
+         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount }, __fc_heap_status
+      \from interface->arpCache[0 .. ARP_CACHE_SIZE-1],
+      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize },
+      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
+         0 <= a < ARP_CACHE_SIZE &&
+         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
+         0 <= b < interface->arpCache[a].queueSize &&
+         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
+      systemTicks, __fc_heap_status, indirect:interface;
+#endif
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function arpSendQueuedPackets:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function arpFlushQueuedPackets:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
+   assigns entry->queueSize, { entry->queue[b].buffer->chunkCount | integer b;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize },
+      { entry->queue[b].buffer->chunk[c] | integer b, c;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize &&
+         0 <= c < entry->queue[b].buffer->chunkCount }, __fc_heap_status
+      \from *entry, { entry->queue[b].buffer->chunkCount | integer b;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize },
+      { entry->queue[b].buffer->chunk[c] | integer b, c;
+         entry->state == ARP_STATE_INCOMPLETE &&
+         0 <= b < entry->queueSize &&
+         0 <= c < entry->queue[b].buffer->chunkCount }, __fc_heap_status, indirect:entry;
+#else
+   // Other allocator/hook implementations need their own effects contract.
+#endif
+
+// END CONTRACT 5

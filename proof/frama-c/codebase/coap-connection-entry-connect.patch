@@ -1,0 +1,84 @@
+--- a/coap/coap_client.c
++++ b/coap/coap_client.c
+@@ -372,10 +372,28 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (context!=\null && serverIpAddr!=\null) ==> \object_pointer(&context->mutex);
++ requires (context!=\null && serverIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && serverIpAddr!=\null) ==> (context->state!=COAP_CLIENT_STATE_DISCONNECTED && context->state!=COAP_CLIENT_STATE_CONNECTING);
++ requires (context!=\null && serverIpAddr!=\null) ==> \initialized(&systemTicks);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=COAP_CLIENT_STATE_CONNECTED) ==> (\valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS && \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=COAP_CLIENT_STATE_CONNECTED) ==> \valid(&context->state);
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes !(context!=\null && serverIpAddr!=\null);
++ assigns \result \from indirect:context,indirect:serverIpAddr;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior already_done:
++ assumes context!=\null && serverIpAddr!=\null && context->state==COAP_CLIENT_STATE_CONNECTED;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ ensures \result==NO_ERROR;
++ behavior wrong_state:
++ assumes (context!=\null && serverIpAddr!=\null) && context->state!=COAP_CLIENT_STATE_CONNECTED;
++ assigns \result,context->state \from indirect:context,indirect:serverIpAddr,indirect:context->transportProtocol,indirect:context->socket,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==COAP_CLIENT_STATE_DISCONNECTED;
++ ensures \initialized(&context->state);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t coapClientConnect(CoapClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort)
+@@ -396,6 +414,15 @@
+    error = NO_ERROR;
+ 
+    //Establish connection with the CoAP server
++   /*@
++ loop invariant context->state!=COAP_CLIENT_STATE_DISCONNECTED && context->state!=COAP_CLIENT_STATE_CONNECTING;
++ loop invariant context->state==\at(context->state,Pre);
++ loop invariant \initialized(&error) && \initialized(&context->state);
++ loop invariant error==NO_ERROR || error==ERROR_WRONG_STATE;
++ loop invariant context->state==COAP_CLIENT_STATE_CONNECTED ==> error==NO_ERROR;
++ loop assigns error,time;
++ loop variant error==NO_ERROR?1:0;
++ */
+    while(!error)
+    {
+       //Get current time
+--- a/coap/coap_client.h
++++ b/coap/coap_client.h
+@@ -249,6 +249,30 @@
+ error_t coapClientBindToInterface(CoapClientContext *context,
+    NetInterface *interface);
+ 
++/*@
++ requires (context!=\null && serverIpAddr!=\null) ==> \object_pointer(&context->mutex);
++ requires (context!=\null && serverIpAddr!=\null) ==> \valid_read(&context->state) && \initialized(&context->state);
++ requires (context!=\null && serverIpAddr!=\null) ==> (context->state!=COAP_CLIENT_STATE_DISCONNECTED && context->state!=COAP_CLIENT_STATE_CONNECTING);
++ requires (context!=\null && serverIpAddr!=\null) ==> \initialized(&systemTicks);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=COAP_CLIENT_STATE_CONNECTED) ==> (\valid_read(&context->transportProtocol) && \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS && \valid_read(&context->socket) && \initialized(&context->socket) && context->socket==\null);
++ requires ((context!=\null && serverIpAddr!=\null) && context->state!=COAP_CLIENT_STATE_CONNECTED) ==> \valid(&context->state);
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes !(context!=\null && serverIpAddr!=\null);
++ assigns \result \from indirect:context,indirect:serverIpAddr;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior already_done:
++ assumes context!=\null && serverIpAddr!=\null && context->state==COAP_CLIENT_STATE_CONNECTED;
++ assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
++ ensures \result==NO_ERROR;
++ behavior wrong_state:
++ assumes (context!=\null && serverIpAddr!=\null) && context->state!=COAP_CLIENT_STATE_CONNECTED;
++ assigns \result,context->state \from indirect:context,indirect:serverIpAddr,indirect:context->transportProtocol,indirect:context->socket,indirect:context->state;
++ ensures \result==ERROR_WRONG_STATE;
++ ensures context->state==COAP_CLIENT_STATE_DISCONNECTED;
++ ensures \initialized(&context->state);
++ complete behaviors; disjoint behaviors;
++*/
+ error_t coapClientConnect(CoapClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 

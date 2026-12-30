@@ -1,0 +1,3204 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "classification": "server_stop_deinit_with_unlock_memset_helper_caller_gaps",
+  "worker": {
+    "reviewed": false,
+    "accepted": false,
+    "stage": "investigate",
+    "targets": [
+      "dhcp/dhcp_server.c:dhcpServerStop:1",
+      "dhcp/dhcp_server.c:dhcpServerDeinit:1"
+    ],
+    "production_executable_changes": false,
+    "profile": {
+      "DHCP_SERVER_SUPPORT": "ENABLED",
+      "NET_RTOS_SUPPORT": "DISABLED",
+      "UDP_SUPPORT": "ENABLED",
+      "UDP_CALLBACK_TABLE_SIZE": "20",
+      "IPV4_SUPPORT": "ENABLED",
+      "IPV6_SUPPORT": "ENABLED",
+      "DHCP_SERVER_MAX_CLIENTS": "16",
+      "DHCP_SERVER_MAX_DNS_SERVERS": "2",
+      "IPV4_ADDR_LIST_SIZE": "1",
+      "DHCP_SERVER_PORT": "67",
+      "DHCP_TRACE_LEVEL": null,
+      "TRACE_LEVEL": "DHCP_TRACE_LEVEL",
+      "DHCP_SERVER_CONTEXT_PRIVATE": "",
+      "__BYTE_ORDER__": "__ORDER_LITTLE_ENDIAN__",
+      "__SIZEOF_LONG__": "8"
+    },
+    "limits": {
+      "model": "Typed",
+      "prover_timeout_seconds": 1,
+      "wall_timeout_seconds": 120,
+      "frama_processes": 1,
+      "prover_parallelism": 1,
+      "diagnostic_baseline_limits_seconds": 15
+    },
+    "theorems": {
+      "dhcpServerStop": {
+        "domain": "NULL context unrestricted. Non-NULL: only net pointer and running must be readable/initialized, with whole net valid_read inherited from no-RTOS helper. Stopped interface and context writes are unconstrained. Running requires writable running and readable/initialized interface (NULL allowed). Non-NULL interface requires whole interface and registry valid_read, initialized registry pointer and callback slots, ports only for occupied slots, entry interfaces only for occupied port-67 slots, matching callback fields writable and separated only from context.netContext. No blanket context/table separation. Callback-value posts are conditional on separation from final running write. Parameter fields, leases, bindings, option callbacks and other context fields need not be initialized. Returns NO_ERROR even for NULL interface or registry miss; no state reset.",
+        "valid": 65,
+        "goals": 66,
+        "rte_valid": 12,
+        "rte": 12,
+        "scope": "Independent target schedule uses unfinished exact UDP helper contract; open unlock precondition. Not closure."
+      },
+      "dhcpServerDeinit": {
+        "domain": "NULL context unrestricted no-op. Non-NULL full context writable for final memset, only net/interface pointer initialization; interface object pointer and writable attachment, whole net valid_read inherited from no-RTOS helper. Only attachment versus context.netContext separation. No running read or stopped precondition, whole-object initialization or blanket object separation. Cached interface is detached, context.netContext reread for unlock, then context cleared. Does not unregister callbacks or dispatch callbacks. Assigns whole context and attachment, so overlapped registry storage is not generally unchanged.",
+        "valid": 33,
+        "goals": 37,
+        "rte_valid": 11,
+        "rte": 11,
+        "scope": "Four open memset/storage/byte/pointer/frame obligations; Typed byte-cast and generated memset specification limitations."
+      }
+    },
+    "schedules": {
+      "independent-dhcpServerStop": {
+        "valid": 65,
+        "goals": 66,
+        "rte": 12,
+        "rte_valid": 12,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerStop_call_netUnlock_requires",
+            "behavior": null,
+            "property": "netUnlock_requires"
+          }
+        ],
+        "report_sha256": "97f7acdb4cb710aac3fb2a79a79e48c0293af4f35b50f079cb05e366a851d9dd",
+        "console_proved_totals": [
+          [
+            "65",
+            "66"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "independent-dhcpServerDeinit": {
+        "valid": 33,
+        "goals": 37,
+        "rte": 11,
+        "rte_valid": 11,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerDeinit_call_memset_requires_valid_s",
+            "behavior": null,
+            "property": "memset_requires_valid_s"
+          },
+          {
+            "goal": "typed_dhcpServerDeinit_detach_ensures_cleared_bytes",
+            "behavior": "detach",
+            "property": "dhcpServerDeinit_detach_ensures_cleared_bytes"
+          },
+          {
+            "goal": "typed_dhcpServerDeinit_detach_ensures_cleared_pointers",
+            "behavior": "detach",
+            "property": "dhcpServerDeinit_detach_ensures_cleared_pointers"
+          },
+          {
+            "goal": "typed_dhcpServerDeinit_detach_assigns_normal_part4",
+            "behavior": "detach",
+            "property": "dhcpServerDeinit_detach_assigns"
+          }
+        ],
+        "report_sha256": "a48565144b6164fbf2193040ddc0277304d99951fb1806339f71d261f238e7b7",
+        "console_proved_totals": [
+          [
+            "33",
+            "37"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "no-rtos-helpers": {
+        "valid": 12,
+        "goals": 12,
+        "rte": 2,
+        "rte_valid": 2,
+        "unproved": [],
+        "report_sha256": "385c673aa3f4320ed819413f8f543fdb06713d7539a31cd92b57c78a95e17d9c",
+        "console_proved_totals": [
+          [
+            "16",
+            "16"
+          ]
+        ],
+        "console_terminating": [
+          "2"
+        ],
+        "console_unreachable": [
+          "2"
+        ]
+      },
+      "udp-helper": {
+        "valid": 62,
+        "goals": 64,
+        "rte": 23,
+        "rte_valid": 21,
+        "unproved": [
+          {
+            "goal": "typed_udpUnregisterRxCallback_assert_rte_pointer_value_4",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_assert_rte_pointer_value_4"
+          },
+          {
+            "goal": "typed_udpUnregisterRxCallback_assert_rte_pointer_value_5",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_assert_rte_pointer_value_5"
+          }
+        ],
+        "report_sha256": "18c6a751c164b43abda1bcc8c32c2c48471726ce955a6258d2c484ae9d858cd1",
+        "console_proved_totals": [
+          [
+            "64",
+            "66"
+          ]
+        ],
+        "console_terminating": [
+          "1"
+        ],
+        "console_unreachable": [
+          "1"
+        ]
+      },
+      "proofStopNull": {
+        "valid": 16,
+        "goals": 16,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "7248549aaa7168df471fa3954507ec28e007c374915550e399bcdc87c4e41111",
+        "console_proved_totals": [
+          [
+            "16",
+            "16"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofStopped": {
+        "valid": 17,
+        "goals": 17,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "e5cd08be44ac9535608e3fc1728c6dc4e12da1cac04415808f988538dfa0c3ff",
+        "console_proved_totals": [
+          [
+            "17",
+            "17"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofNullInterface": {
+        "valid": 17,
+        "goals": 17,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "6f103709b1ca102bb25f73f3cb5ba23e91dd782feac6207cc89f78a2dff631d6",
+        "console_proved_totals": [
+          [
+            "17",
+            "17"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofRegistry": {
+        "valid": 18,
+        "goals": 18,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "44a0254f8ed99e84eabbda466f77840c844afd697bad094f744ba541cb93a6f6",
+        "console_proved_totals": [
+          [
+            "18",
+            "18"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofEmptyRegistry": {
+        "valid": 17,
+        "goals": 17,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "2485e1f980f83807f0f692ef0f9e7c10039f4ae4667921b599eceb71c5554bbd",
+        "console_proved_totals": [
+          [
+            "17",
+            "17"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofDeinitNull": {
+        "valid": 10,
+        "goals": 10,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "37ede2dbf9ff5969e09947d613e3bc1f2aa01073f97e4103d63678610e400d8b",
+        "console_proved_totals": [
+          [
+            "10",
+            "10"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofDetach": {
+        "valid": 11,
+        "goals": 11,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [],
+        "report_sha256": "2c1302a8b149c75454d9c7823105748486bde48e7ae2bae9472730d46528e0f2",
+        "console_proved_totals": [
+          [
+            "11",
+            "11"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "proofStopThenDeinit": {
+        "valid": 23,
+        "goals": 25,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_net_initialized",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_net_initialized"
+          },
+          {
+            "goal": "typed_proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_interface_initialized",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_interface_initialized"
+          }
+        ],
+        "report_sha256": "e2c36c32a6004c93d4294b40209afc897aef39af44252401c7f5a0157db605e4",
+        "console_proved_totals": [
+          [
+            "23",
+            "25"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "dhcpServerStop-false-post": {
+        "valid": 0,
+        "goals": 1,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerStop_ensures_deliberate_false",
+            "behavior": null,
+            "property": "dhcpServerStop_ensures_deliberate_false"
+          }
+        ],
+        "report_sha256": "09aaff2cc7e6945d5ab3aa4c25f1a0a00c6cee6b0a6fed140f3ebf2cf311f5bc",
+        "console_proved_totals": [
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "dhcpServerDeinit-false-post": {
+        "valid": 0,
+        "goals": 1,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerDeinit_ensures_deliberate_false",
+            "behavior": null,
+            "property": "dhcpServerDeinit_ensures_deliberate_false"
+          }
+        ],
+        "report_sha256": "4e6ea934ae2e6be29e210ff0f5b690127690fc9e15aad7b962a4bea886b207e3",
+        "console_proved_totals": [
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "missing": {
+        "valid": 51,
+        "goals": 63,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_badDeinitInterface_call_dhcpServerDeinit_detach_requires_interface_object",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_interface_object"
+          },
+          {
+            "goal": "typed_badDeinitInterface_call_dhcpServerDeinit_detach_requires_attachment_writable",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_attachment_writable"
+          },
+          {
+            "goal": "typed_badDeinitLock_call_dhcpServerDeinit_detach_requires_lock_domain",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_lock_domain_2"
+          },
+          {
+            "goal": "typed_badStopCallbacks_call_dhcpServerStop_running_registry_requires_callbacks_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_callbacks_read"
+          },
+          {
+            "goal": "typed_badStopCallbacks_call_dhcpServerStop_running_registry_requires_ports_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_ports_read"
+          },
+          {
+            "goal": "typed_badStopCallbacks_call_dhcpServerStop_running_registry_requires_interfaces_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_interfaces_read"
+          },
+          {
+            "goal": "typed_badStopLock_call_dhcpServerStop_requires_lock_domain",
+            "behavior": null,
+            "property": "dhcpServerStop_requires_lock_domain_2"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_registry_pointer",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_registry_pointer_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_callbacks_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_callbacks_read_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_ports_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_ports_read_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_interfaces_read_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_matches_writable",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_matches_writable_3"
+          }
+        ],
+        "report_sha256": "55f31b4ccc4fa5241263922b617aac9ddbb1f503093808935aaf3c7610e8807b",
+        "console_proved_totals": [
+          [
+            "51",
+            "63"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      },
+      "false-separation": {
+        "valid": 0,
+        "goals": 1,
+        "rte": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_falseSameField_assert_false_separation",
+            "behavior": null,
+            "property": "falseSameField_assert_false_separation"
+          }
+        ],
+        "report_sha256": "98379492566c06d0e4f7f16ea1a84da5b095c1f2a40456dfb0ee78a2e2151805",
+        "console_proved_totals": [
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "console_terminating": [],
+        "console_unreachable": []
+      }
+    },
+    "warnings": {
+      "independent-dhcpServerStop": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "independent-dhcpServerDeinit": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 2,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": true,
+        "missing_from": 1
+      },
+      "no-rtos-helpers": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 0
+      },
+      "udp-helper": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 1,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 1,
+        "missing_memset_spec": false,
+        "missing_from": 0
+      },
+      "proofStopNull": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofStopped": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofNullInterface": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofRegistry": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofEmptyRegistry": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofDeinitNull": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofDetach": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 1,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "proofStopThenDeinit": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 1,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 2
+      },
+      "dhcpServerStop-false-post": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 1
+      },
+      "dhcpServerDeinit-false-post": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 1,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": true,
+        "missing_from": 1
+      },
+      "missing": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 1,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 2
+      },
+      "false-separation": {
+        "union_unsoundness": 0,
+        "incompatible_pointer_casts": 0,
+        "valid_function_unimplemented": 0,
+        "unsupported_alignment": true,
+        "skipped_function_pointer_checks": true,
+        "degenerated_mentions": 0,
+        "missing_memset_spec": false,
+        "missing_from": 0
+      }
+    },
+    "eva_from": {
+      "proofEmptyRegistry-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 7,
+            "Dead": 17
+          },
+          "dhcpServerStop": {
+            "Valid": 47
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofEmptyRegistry": {
+            "Valid": 15
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 40,
+            "Dead": 10
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "osAcquireMutex": {},
+          "osReleaseMutex": {},
+          "proofEmptyRegistry": {},
+          "udpUnregisterRxCallback": {
+            "Valid": 2
+          }
+        }
+      },
+      "proofStopNull-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 7,
+            "Dead": 17
+          },
+          "dhcpServerStop": {
+            "Valid": 23,
+            "Dead": 24
+          },
+          "netLock": {
+            "Dead": 1,
+            "Valid": 1
+          },
+          "netUnlock": {
+            "Dead": 1,
+            "Valid": 1
+          },
+          "proofStopNull": {
+            "Valid": 14
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 7,
+            "Dead": 36
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "proofStopNull": {},
+          "udpUnregisterRxCallback": {}
+        }
+      },
+      "proofDetach-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 28
+          },
+          "dhcpServerStop": {
+            "Valid": 13,
+            "Dead": 24
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofDetach": {
+            "Valid": 9
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 7,
+            "Dead": 36
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "osAcquireMutex": {},
+          "osReleaseMutex": {},
+          "proofDetach": {},
+          "udpUnregisterRxCallback": {}
+        }
+      },
+      "proofNullInterface-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 7,
+            "Dead": 17
+          },
+          "dhcpServerStop": {
+            "Valid": 47
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofNullInterface": {
+            "Valid": 15
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 14,
+            "Dead": 36
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "osAcquireMutex": {},
+          "osReleaseMutex": {},
+          "proofNullInterface": {},
+          "udpUnregisterRxCallback": {
+            "Valid": 1
+          }
+        }
+      },
+      "proofDeinitNull-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 11,
+            "Dead": 17
+          },
+          "dhcpServerStop": {
+            "Valid": 13,
+            "Dead": 24
+          },
+          "netLock": {
+            "Dead": 1,
+            "Valid": 1
+          },
+          "netUnlock": {
+            "Dead": 1,
+            "Valid": 1
+          },
+          "proofDeinitNull": {
+            "Valid": 8
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 7,
+            "Dead": 36
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "proofDeinitNull": {},
+          "udpUnregisterRxCallback": {}
+        }
+      },
+      "proofRegistry-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 7,
+            "Dead": 17
+          },
+          "dhcpServerStop": {
+            "Valid": 41,
+            "Unknown": 6
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofRegistry": {
+            "Unknown": 2,
+            "Valid": 14
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 44,
+            "Unknown": 6
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "osAcquireMutex": {},
+          "osReleaseMutex": {},
+          "proofRegistry": {},
+          "udpUnregisterRxCallback": {
+            "Valid": 2
+          }
+        }
+      },
+      "proofStopThenDeinit-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 28
+          },
+          "dhcpServerStop": {
+            "Valid": 41,
+            "Unknown": 6
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofStopThenDeinit": {
+            "Unknown": 2,
+            "Valid": 21
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 44,
+            "Unknown": 6
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "osAcquireMutex": {},
+          "osReleaseMutex": {},
+          "proofStopThenDeinit": {},
+          "udpUnregisterRxCallback": {
+            "Valid": 2
+          }
+        }
+      },
+      "proofStopped-selected": {
+        "counts": {
+          "dhcpServerDeinit": {
+            "Valid": 7,
+            "Dead": 17
+          },
+          "dhcpServerStop": {
+            "Valid": 35,
+            "Dead": 12
+          },
+          "netLock": {
+            "Valid": 3
+          },
+          "netUnlock": {
+            "Valid": 3
+          },
+          "osAcquireMutex": {
+            "Valid": 1
+          },
+          "osReleaseMutex": {
+            "Valid": 1
+          },
+          "proofStopped": {
+            "Valid": 15
+          },
+          "udpUnregisterRxCallback": {
+            "Valid": 7,
+            "Dead": 36
+          }
+        },
+        "from_counts": {
+          "dhcpServerDeinit": {},
+          "dhcpServerStop": {},
+          "netLock": {},
+          "netUnlock": {},
+          "osAcquireMutex": {},
+          "osReleaseMutex": {},
+          "proofStopped": {},
+          "udpUnregisterRxCallback": {}
+        }
+      }
+    },
+    "native": {
+      "accepted_phase": "native-02",
+      "preserved_initial_phase": "native-01",
+      "assertions_per_build": 42547,
+      "stop_deinit_calls_per_build": 8976,
+      "callbacks": 0,
+      "builds": [
+        "original",
+        "candidate"
+      ],
+      "controls": {
+        "stop-null-lock": 1,
+        "stop-null-registry": 1,
+        "stop-alias-unlock": 1,
+        "deinit-null-lock": 1,
+        "deinit-null-interface": 1,
+        "deinit-alias-unlock": 1,
+        "ipv6-select-abort": -6,
+        "ipv6-send-abort": -6
+      },
+      "lifecycle": "Actual Init\u2192Start\u2192Deinit retains UDP callback and parameter in the disjoint registry while detaching and clearing the context; Stop\u2192Deinit clears callback. One retained-entry lifecycle fixture per build; no later dispatch, use-after-free or external reachability claim.",
+      "alias_qualification": "Benign context/lock overlap and cached interface-field alias are native diagnostics only; no Typed union theorem. Invalid alias controls assert equal addresses before actual unlock NULL failure.",
+      "backend": "Actual server protocol callback body and network support bodies linked but callback never invoked; two retained explicit IPv6 abort sentinels. Unused multicast sentinel definitions discarded by linker. No fabricated successful backend.",
+      "native_macro_delta": "PROOF_V4_NATIVE=1 selects only explicit native sentinel definitions; production feature configuration remains the measured baseline."
+    },
+    "source_hashes": {
+      "Common/cpu_endian.c": {
+        "original": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+        "candidate": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f"
+      },
+      "Common/cpu_endian.h": {
+        "original": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+        "candidate": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62"
+      },
+      "Common/os_port.h": {
+        "original": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+        "candidate": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0"
+      },
+      "Common/os_port_none.c": {
+        "original": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+        "candidate": "ce3fcc5b099be6d933c97fd61b53a2e93ed095c5f2120ed32884b2c8674add4d"
+      },
+      "Common/os_port_none.h": {
+        "original": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+        "candidate": "3298268bdf2b522e74c732d0ab5ad95113613599713eed661214e7403c16f7de"
+      },
+      "CycloneTCP/core/net.c": {
+        "original": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+        "candidate": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8"
+      },
+      "CycloneTCP/core/net.h": {
+        "original": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+        "candidate": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e"
+      },
+      "CycloneTCP/core/udp.c": {
+        "original": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+        "candidate": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150"
+      },
+      "CycloneTCP/core/udp.h": {
+        "original": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+        "candidate": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9"
+      },
+      "CycloneTCP/dhcp/dhcp_server.c": {
+        "original": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+        "candidate": "38ab5fd1c5d8bc13d379044ec1760f77ae95cc62c260467a3af1f554e99ce450"
+      },
+      "CycloneTCP/dhcp/dhcp_server.h": {
+        "original": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+        "candidate": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865"
+      },
+      "CycloneTCP/dhcp/dhcp_server_misc.c": {
+        "original": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+        "candidate": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a"
+      },
+      "CycloneTCP/dhcp/dhcp_server_misc.h": {
+        "original": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+        "candidate": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd"
+      }
+    },
+    "contract_identity": {
+      "dhcpServerStop": true,
+      "dhcpServerDeinit": true,
+      "udpUnregisterRxCallback": true,
+      "osAcquireMutex": true,
+      "osReleaseMutex": true,
+      "netLock": true,
+      "netUnlock": true
+    },
+    "historical_common_annotations": {
+      "dhcp/dhcp_common.c": {
+        "worker_sha256": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6",
+        "main_at_audit_sha256": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+        "tokens_equal": true,
+        "bytes_equal": false
+      },
+      "dhcp/dhcp_common.h": {
+        "worker_sha256": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a",
+        "main_at_audit_sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+        "tokens_equal": true,
+        "bytes_equal": false
+      },
+      "dhcpv6/dhcpv6_common.c": {
+        "worker_sha256": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a",
+        "main_at_audit_sha256": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+        "tokens_equal": true,
+        "bytes_equal": false
+      },
+      "dhcpv6/dhcpv6_common.h": {
+        "worker_sha256": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a",
+        "main_at_audit_sha256": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+        "tokens_equal": true,
+        "bytes_equal": false
+      }
+    },
+    "freezes": {
+      "parse-01": {
+        "inputs": 8002,
+        "installed_files": 751,
+        "inputs_unchanged": true,
+        "installed_paths_unchanged": true,
+        "selection_captured": true,
+        "inputs_manifest_sha256": "99a24807b10e19f43321a1c254e5e2721bcdf42b655b2358fa8871c27f997b9c",
+        "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+      },
+      "complete-01": {
+        "inputs": 8008,
+        "installed_files": 751,
+        "inputs_unchanged": true,
+        "installed_paths_unchanged": true,
+        "selection_captured": true,
+        "inputs_manifest_sha256": "64935ec5b1e09a903024c9306cec4afeded4e2516d5a4989f5c83f452e8f1b3a",
+        "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+      },
+      "native-01": {
+        "inputs": 8007,
+        "installed_files": 751,
+        "inputs_unchanged": true,
+        "installed_paths_unchanged": true,
+        "selection_captured": false,
+        "inputs_manifest_sha256": "b657ae5aa427b2c96136201858742a7bd2f208570284ff1b933d5cd435d98d5e",
+        "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+      },
+      "native-02": {
+        "inputs": 8010,
+        "installed_files": 751,
+        "inputs_unchanged": true,
+        "installed_paths_unchanged": true,
+        "selection_captured": true,
+        "inputs_manifest_sha256": "756a847e74f457699676395fa7deaff9b8e662f548c98fa788d0914b620db7b4",
+        "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+      }
+    },
+    "baseline": {
+      "status": {
+        "exit": 1,
+        "inputs_unchanged": true
+      },
+      "inputs": 6346,
+      "all_share_files_captured": true,
+      "diagnostic_only": true,
+      "config_and_named_executables": "Generated baseline run-inputs.json and command files; later proof/native phases explicitly freeze them before execution."
+    },
+    "capture_qualification": "All 751 installed share files including 158 .drv and 30 .gen, generated config, actual baseline commands, Why3 config and six named executables (Frama-C,gcc,Why3,Alt-Ergo,Z3,CVC5) captured. Not a complete operating-system/transitive-library/Python-interpreter image. Native-01 omitted selection.json; unchanged native fixture replayed in native-02 with explicit task-selection capture. No retroactive full-task-capture claim.",
+    "prior_guard_files": 5131,
+    "actual_argv_count": 66,
+    "policy_feature_checks": {
+      "current_models_match_all_phases": true,
+      "installed_files": 751,
+      "macro_profiles_equal": true,
+      "patch-check": 0,
+      "policy": {
+        "exit": 0,
+        "expected_tests": 31
+      },
+      "features": {
+        "exit": 0,
+        "expected_tests": 15
+      },
+      "test_inputs_unchanged": true
+    },
+    "diagnostics": [
+      "Diagnostic baseline exit 1 is not a certificate.",
+      "Initial audit comparison wrongly expected lists from regex findall tuples; audit-v1.py, audit-v1-failure.json and empty final-audit directory preserved. Corrected audit.py completed into final-audit02; no proof reports changed."
+    ],
+    "replay": {
+      "cwd": "CycloneTCP in an isolated source-matched snapshot with Common/CycloneCRYPTO/CycloneSSL siblings",
+      "commands": [
+        "python3 ../tmp/server-stop-deinit/run_baseline.py --out ../tmp/server-stop-deinit/replay-baseline",
+        "python3 ../tmp/server-stop-deinit/run_server.py --run ../tmp/server-stop-deinit/replay-baseline --out ../tmp/server-stop-deinit/replay-proof",
+        "python3 ../tmp/server-stop-deinit/run_native_complete.py --run ../tmp/server-stop-deinit/replay-baseline --out ../tmp/server-stop-deinit/replay-native"
+      ],
+      "entrypoints": {
+        "run_baseline.py": {
+          "path": "tmp/server-stop-deinit/run_baseline.py",
+          "sha256": "89d5078775fbeebd0846768e51852290c546a093b72086105cd928088a4656c9"
+        },
+        "run_server.py": {
+          "path": "tmp/server-stop-deinit/run_server.py",
+          "sha256": "bd47843895ccc135ca8505734d8c0de8404cf6bff8355840d2405e0a44659da3"
+        },
+        "run_native_complete.py": {
+          "path": "tmp/server-stop-deinit/run_native_complete.py",
+          "sha256": "14c763dc88ec95592e6b3a2955c6059414474ca61948f5c3850ceac7f90fbbbd"
+        },
+        "audit.py": {
+          "path": "tmp/server-stop-deinit/audit.py",
+          "sha256": "dbf87b3d7acf7fd92b671afa2bdac07cd9083567e4303cf8e6565a2e0a33f1fb"
+        },
+        "finish_checks.py": {
+          "path": "tmp/server-stop-deinit/finish_checks.py",
+          "sha256": "77b6281bc696385f723111d2c5440eacf07bc4ae1d21fa2f30255dce5d58ed3f"
+        }
+      },
+      "assets_option": "All entrypoints accept --assets; proof/native take fresh --run and unused --out. Never execute historical absolute command paths. Audit/finish scripts inspect the archival phase names; preserve old outputs and use fresh replay output paths. Prepared views must not be regenerated during a frozen run."
+    },
+    "patch": {
+      "path": "tmp/server-stop-deinit/final-audit02/annotations.patch",
+      "sha256": "3db2425a32ab41da247c4bc63087b9d680b08abe4eb6c28b4f306382f407b504",
+      "basis": "Captured dirty original snapshot, not upstream; dry-run passed."
+    },
+    "evidence_manifest": {
+      "path": "tmp/server-stop-deinit/final-evidence-manifest.json",
+      "sha256": "42d27665ee3ecb52b90b94b7659d7135a93518e42a0ec944f506f7d459c62e21",
+      "files": 399
+    }
+  },
+  "coordinator": {
+    "reviewed": false,
+    "accepted": false,
+    "certified": false,
+    "staging": {
+      "worker_seals": {
+        "HANDOFF_SERVER_STOP_DEINIT.md": "c8c5f202030e6da7f11408fb31044c8543df1d09995bf7d210833fdbd256501c",
+        "result-server-stop-deinit.json": "274c7b9f7b91f5aad8610c4bd8de33cbdd82ed80f384996b69882e46d34f8fbc",
+        "tmp/server-stop-deinit/final-evidence-manifest.json": "42d27665ee3ecb52b90b94b7659d7135a93518e42a0ec944f506f7d459c62e21"
+      },
+      "sealed_asset_files_verified": 399,
+      "previous_guards_verified": {
+        "prior-evidence-guard.json": 5131
+      },
+      "worker_freezes_verified": {
+        "parse-01": {
+          "inputs": 8002,
+          "installed_files": 751,
+          "inputs_unchanged": true,
+          "installed_paths_unchanged": true,
+          "selection_captured": true,
+          "inputs_manifest_sha256": "99a24807b10e19f43321a1c254e5e2721bcdf42b655b2358fa8871c27f997b9c",
+          "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+        },
+        "complete-01": {
+          "inputs": 8008,
+          "installed_files": 751,
+          "inputs_unchanged": true,
+          "installed_paths_unchanged": true,
+          "selection_captured": true,
+          "inputs_manifest_sha256": "64935ec5b1e09a903024c9306cec4afeded4e2516d5a4989f5c83f452e8f1b3a",
+          "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+        },
+        "native-01": {
+          "inputs": 8007,
+          "installed_files": 751,
+          "inputs_unchanged": true,
+          "installed_paths_unchanged": true,
+          "selection_captured": false,
+          "inputs_manifest_sha256": "b657ae5aa427b2c96136201858742a7bd2f208570284ff1b933d5cd435d98d5e",
+          "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+        },
+        "native-02": {
+          "inputs": 8010,
+          "installed_files": 751,
+          "inputs_unchanged": true,
+          "installed_paths_unchanged": true,
+          "selection_captured": true,
+          "inputs_manifest_sha256": "756a847e74f457699676395fa7deaff9b8e662f548c98fa788d0914b620db7b4",
+          "installed_manifest_sha256": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637"
+        }
+      },
+      "captured_project_sources_compared": 2282,
+      "historical_snapshot_annotation_differences": {
+        "CycloneTCP/dhcp/dhcp_common.c": {
+          "worker_sha256": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6",
+          "coordinator_sha256": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+          "tokens_equal": true
+        },
+        "CycloneTCP/dhcp/dhcp_common.h": {
+          "worker_sha256": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a",
+          "coordinator_sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+          "tokens_equal": true
+        },
+        "CycloneTCP/dhcpv6/dhcpv6_common.c": {
+          "worker_sha256": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a",
+          "coordinator_sha256": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+          "tokens_equal": true
+        },
+        "CycloneTCP/dhcpv6/dhcpv6_common.h": {
+          "worker_sha256": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a",
+          "coordinator_sha256": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+          "tokens_equal": true
+        }
+      },
+      "source_views_verified": {
+        "Common/cpu_endian.c": {
+          "original": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+          "candidate": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f"
+        },
+        "Common/cpu_endian.h": {
+          "original": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+          "candidate": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62"
+        },
+        "Common/os_port.h": {
+          "original": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+          "candidate": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0"
+        },
+        "Common/os_port_none.c": {
+          "original": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+          "candidate": "ce3fcc5b099be6d933c97fd61b53a2e93ed095c5f2120ed32884b2c8674add4d"
+        },
+        "Common/os_port_none.h": {
+          "original": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+          "candidate": "3298268bdf2b522e74c732d0ab5ad95113613599713eed661214e7403c16f7de"
+        },
+        "CycloneTCP/core/net.c": {
+          "original": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+          "candidate": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8"
+        },
+        "CycloneTCP/core/net.h": {
+          "original": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+          "candidate": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e"
+        },
+        "CycloneTCP/core/udp.c": {
+          "original": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+          "candidate": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150"
+        },
+        "CycloneTCP/core/udp.h": {
+          "original": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+          "candidate": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9"
+        },
+        "CycloneTCP/dhcp/dhcp_server.c": {
+          "original": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+          "candidate": "38ab5fd1c5d8bc13d379044ec1760f77ae95cc62c260467a3af1f554e99ce450"
+        },
+        "CycloneTCP/dhcp/dhcp_server.h": {
+          "original": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+          "candidate": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865"
+        },
+        "CycloneTCP/dhcp/dhcp_server_misc.c": {
+          "original": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+          "candidate": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a"
+        },
+        "CycloneTCP/dhcp/dhcp_server_misc.h": {
+          "original": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+          "candidate": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd"
+        }
+      },
+      "consumed_baseline_inputs_match": {
+        "why3.conf": true,
+        "dhcp__dhcp_server.c/config/net_config.h": true,
+        "dhcp__dhcp_server.c/native-command.txt": true,
+        "dhcp__dhcp_server.c/dhcpServerStop/command.txt": true,
+        "dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/command.txt": true,
+        "dhcp__dhcp_server.c/dhcpServerDeinit/command.txt": true,
+        "dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/command.txt": true
+      },
+      "qualification": "Fresh actual Stop/Deinit proof/native replay; original native selection-metadata omission and audit list/tuple failure retained as historical diagnostics. Historical common C/H annotation differences require fresh selected-property comparison.",
+      "files": {
+        "private_contracts.h": "6799aa1bd39ec2b4b0b2edf9402bcc957e05d522b771aed6819c24f83f4b4609",
+        "callers.c": "28a454262ee14ffc0f49e662ac0b9b1d6af298fd9ee10dd54e2924771eee01b9",
+        "native-02-console.log": "7c334bfb53c3b332788cb7244c5fcb20a1bc9ec910d8f91680a6d26c45971142",
+        "native_backends.c": "8b379da80db8eff2c5b17e0d13fc12203244173393da8e995d5652b26af494a0",
+        "final-evidence-manifest.json": "42d27665ee3ecb52b90b94b7659d7135a93518e42a0ec944f506f7d459c62e21",
+        "dhcpServerStop.acsl": "98325ab855782a40a1fc244979f40f87d2d036ea4abf177bd96881cc888885b4",
+        "audit.py": "dbf87b3d7acf7fd92b671afa2bdac07cd9083567e4303cf8e6565a2e0a33f1fb",
+        "run_native_complete.py": "14c763dc88ec95592e6b3a2955c6059414474ca61948f5c3850ceac7f90fbbbd",
+        "make_views.py": "87fb88fa79579118c36e5740ffc8c5d3151036b3d941ccd89d44995a8f7dd73f",
+        "dhcpServerDeinit.acsl": "6a6e3f0426edbadf8bd1e59a45399b489fc70ac231304363289c43f23ac130b2",
+        "checks-console.log": "02ddb3e5eb5f3002d69c3ef5c93e1a8fdce8ae7c56bb2898987434c802b9b2f9",
+        "parse-console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-console.log": "7c334bfb53c3b332788cb7244c5fcb20a1bc9ec910d8f91680a6d26c45971142",
+        "udpUnregisterRxCallback.acsl": "bf0d955d9e3e703afdeb743706c844a0307e6ea9308bdbb0be06107d4c559f82",
+        "audit-v1.py": "a8ab2f8421b5e5c98e2e41d1d05297fdde71f5ebe9d2f6a88678c1d0967d7b32",
+        "queue-check.json": "abb7959f33c1f86235e458b62538b3b27857885c8b72667bacbd67b4b802409e",
+        "native.c": "ed22f496096be4ace50c0f643af518866bfcfd028272779bc9e550917dcff9bb",
+        "run_native.py": "4382195c72394e99910bc87ba061f737a56e2b0fdd7322731f79dce1d177de18",
+        "HANDOFF_SERVER_STOP_DEINIT.md": "c8c5f202030e6da7f11408fb31044c8543df1d09995bf7d210833fdbd256501c",
+        "audit-console.log": "c54dd9636c8387cb83c49c42059a57f3bf16cd6d2c09bbc6519b45544c4f119c",
+        "finish_checks.py": "77b6281bc696385f723111d2c5440eacf07bc4ae1d21fa2f30255dce5d58ed3f",
+        "baseline-console.log": "9e2be3ab69d88e1c838d87d31bc4230693c9606a471471de9fa79b867151a309",
+        "complete-console.log": "6be2160c370024baf7446884b9503dd50636e33b7a185a90d74376cd3003814b",
+        "audit-v1-failure.json": "2e7e54ad39a7fff1be6631dd703a7923c402485c6e19819490c4d5c110ee9293",
+        "result-server-stop-deinit.json": "274c7b9f7b91f5aad8610c4bd8de33cbdd82ed80f384996b69882e46d34f8fbc",
+        "prior-evidence-guard.json": "d5567fa8bba11a1753ad830085770d50d1054bc49aa70da2e231e681809623eb",
+        "negative.c": "b00f89c2652f55b8cb067e193470856451b7b6bc3dd0474674afeb4e9fdc84bf",
+        "run_baseline.py": "89d5078775fbeebd0846768e51852290c546a093b72086105cd928088a4656c9",
+        "run_server.py": "bd47843895ccc135ca8505734d8c0de8404cf6bff8355840d2405e0a44659da3",
+        "selection.json": "67ee030de23812b8a5f44853409d86f572b5f37fccf5887a924e04aa7ceee947",
+        "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.c": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a",
+        "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.h": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a",
+        "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.c.diff": "cbaad7c34a57e5763d0e822c4b94737ca301c86bc29d34924860a19590fc8707",
+        "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.h.diff": "63ea46dc6b1c88990bd9a5bba0dd22fd51bd792dfdd58b67ea73666f59791cd4",
+        "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.c.diff": "0dd5e31ff476fda8d819279eca673952d092c0a34b90fc3ccc3cc487cbe1d941",
+        "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.h": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a",
+        "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.h.diff": "f4fb61266b6979a3ede9b193829babc8a19ff45aab9fe4a75062b5f3e926fd70",
+        "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.c": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6",
+        "final-audit02/audit.json": "a4c1983d642a2ddf877ee638a62fa4e81e419462d5db16679d37087a3c7b807f",
+        "final-audit02/dhcpv6__dhcpv6_common.h.diff": "9144e0f8d9a3f4b4fbf24def3f29492a41e2d67ce7835c964ffb0ddbcb4b1e82",
+        "final-audit02/dhcpv6__dhcpv6_common.c.diff": "6aa6c6447c034d3ba726879119a1a83a477772bc06e26f10c9daa76e756c80c1",
+        "final-audit02/public-callers.json": "8ff9b86af981c7383fd549ea5d509693e02a211ccf79d3f63fb7646d128d6a0d",
+        "final-audit02/schedules.json": "827dd9effec2e69c0e6ba5bd80800c5ba1a4290dca03d1bfee291ccbfa5c9266",
+        "final-audit02/source-hashes.json": "e89efa908172e9c00e393f7a6bc289bfabc13b6ecbc373f221d6a9c92dfeae35",
+        "final-audit02/dhcp__dhcp_common.h.diff": "8c66767fa6b2e2c8574feb2a0f2b8cae9b9c23ea087509f6ad80196cc45af3b3",
+        "final-audit02/annotations.patch": "3db2425a32ab41da247c4bc63087b9d680b08abe4eb6c28b4f306382f407b504",
+        "final-audit02/native-01-symbols.json": "dbbfe430855feda76452889038427552b9b2d1e7e17292bc7ab5c79c6b6f2370",
+        "final-audit02/warning-matrix.json": "12f2ab324620fd6b37e42497739ffc27ac418e929697582400ad2be1dacd44ce",
+        "final-audit02/actual-argv.json": "f4fcb7a55aa4c1656563caba32614cba10f7e2712387952f30ae432aa2496226",
+        "final-audit02/common-annotations.json": "6c4cea423d21d3fba32bb6d48840855041e49bcf1ec06f3e41ed45f30268f196",
+        "final-audit02/native-02-symbols.json": "34a0f63088643b5b690ee4181c8e409786282bac8c17703228936ed8b77cfeb2",
+        "final-audit02/eva-from.json": "d0c4bcd2670b64f62d46f000663fa13696a6f0e4c7315124bb45af82616dcbbc",
+        "final-audit02/dhcp__dhcp_common.c.diff": "e2e5861ed378d5718f00fb073306bc1d11445fcdce477183f091c570b2813a62",
+        "original/core/udp.c": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+        "original/core/udp.h": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+        "original/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+        "original/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+        "original/Common/cpu_endian.h": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+        "original/Common/cpu_endian.c": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+        "original/Common/os_port_none.h": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+        "original/Common/os_port.h": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+        "original/Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+        "original/dhcp/dhcp_server_misc.h": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+        "original/dhcp/dhcp_server.h": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+        "original/dhcp/dhcp_server.c": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+        "original/dhcp/dhcp_server_misc.c": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+        "complete-01/no-rtos-helpers.json": "385c673aa3f4320ed819413f8f543fdb06713d7539a31cd92b57c78a95e17d9c",
+        "complete-01/proofDetach-eva.csv": "9800b961ecb74e7bf4b7ac1b758371a1c28a97d1a16813eb4875f5dba4374d36",
+        "complete-01/proofDeinitNull.csv": "9a0ea7cc9519736f9a804c90e06eff08dbbbbf221cc986bd68765f8d31cc305c",
+        "complete-01/dhcpServerDeinit-false-post.json": "4e6ea934ae2e6be29e210ff0f5b690127690fc9e15aad7b962a4bea886b207e3",
+        "complete-01/status.json": "c49ac9fcb732e56c64d46613faeb55ad2987bffd23e5268528169c02fc7f63cf",
+        "complete-01/proofStopped-eva.csv": "024c0ae4b7f9210b1a957686d6146719563965fcedf055bd684c732f677bedae",
+        "complete-01/dhcpServerStop-false-post.json": "09aaff2cc7e6945d5ab3aa4c25f1a0a00c6cee6b0a6fed140f3ebf2cf311f5bc",
+        "complete-01/proofEmptyRegistry-selected.json": "5e24c8b136c42e77904a4c57f4417a432b404f62460fbe6f5d6126f3533be77b",
+        "complete-01/proofStopNull-eva.csv": "dae5a63cfa7963896eaa3d96c5365788a3a9316834a97507d9ee4c2ac37c6dbe",
+        "complete-01/proofEmptyRegistry.csv": "37e7278e963388b5f2fd592480912a7f9cdccfac0f5696a6e0f44a572dc53c19",
+        "complete-01/proofRegistry.csv": "9767a9c3997d8c5ce2dfd047d162ff6a48811619c5704bb656cbd4a7c90a00bf",
+        "complete-01/proofNullInterface.csv": "97cf5d6f89b9867fdeb2f69eeb29d810497b2a379b8bbf31861bb18180eb8e9d",
+        "complete-01/proofStopped.sav": "3108efa5a7ed0ae16bd0a17e86989afa74c45ed10bd77594a4061c7011ddd17a",
+        "complete-01/udp-helper.csv": "126bdfb6d7bb69b440f69ece4e981f21bcf23fccbf1cdb94d856f7fd338a339f",
+        "complete-01/proofDeinitNull-eva.csv": "000a429d573c8f89147dd77f058ef5a14f9e94e5d4fded8029e59e8be571cf1e",
+        "complete-01/false-separation.csv": "009b59c180b9bdaeb43054b02af4151082bec05238197ee5ec6190e6db86a708",
+        "complete-01/independent-dhcpServerDeinit.csv": "2b797c58664da6d4ce2f1fb66468adf1c20bfda56d52ceb644ea9ca99b8dc79e",
+        "complete-01/missing.json": "55f31b4ccc4fa5241263922b617aac9ddbb1f503093808935aaf3c7610e8807b",
+        "complete-01/proofStopped.json": "e5cd08be44ac9535608e3fc1728c6dc4e12da1cac04415808f988538dfa0c3ff",
+        "complete-01/proofStopNull-selected.json": "cbc8b92e37b0f9fa1783b99752efbdebbf42aad6768c1bda6725eb0829446f25",
+        "complete-01/proofNullInterface-eva.csv": "874f44126d8ee56534bb67e379dc723ccc594966337a9e0130192adafb2337d0",
+        "complete-01/proofNullInterface.json": "6f103709b1ca102bb25f73f3cb5ba23e91dd782feac6207cc89f78a2dff631d6",
+        "complete-01/proofDetach-selected.json": "06b7851bcf216d24118bc83e6a228fc5fe0ed649ebda2c59b43e2e6111fd6ec6",
+        "complete-01/proofDetach.sav": "de405493e2c05c11933c9d75fbdd6b30ffea35341815df5b69f1e95f6dd2eba0",
+        "complete-01/proofNullInterface-selected.json": "1a9f59e4d22caae1b462cf0a8353fdbab98d8ce6c4fb9d9981b353372d9c1940",
+        "complete-01/udp-helper.json": "18c6a751c164b43abda1bcc8c32c2c48471726ce955a6258d2c484ae9d858cd1",
+        "complete-01/proofStopThenDeinit-eva.csv": "7ed9fe67692d844bdca3042d0357435e7498965db6096e8282f67e775f451188",
+        "complete-01/proofRegistry.json": "44a0254f8ed99e84eabbda466f77840c844afd697bad094f744ba541cb93a6f6",
+        "complete-01/proofRegistry.sav": "afc1364bc747126e3286df1a3662b988d921dba5496e47fc2560214640bcac00",
+        "complete-01/proofStopThenDeinit.sav": "734b9274b668ea1cee28f4ac18b4324e2ed67a3eb9cef30b5441720fec4182ce",
+        "complete-01/proofDeinitNull-selected.json": "a3919232a084d1e7f9d7f46bd79b690a2ebd2f5919ef130743cb02e9db88eae7",
+        "complete-01/dhcpServerStop-false-post.csv": "06c98d5f2a958363512e689c807ff76d8aecf292c50c4fd515f9fb990e0fcd14",
+        "complete-01/proofDeinitNull.json": "37ede2dbf9ff5969e09947d613e3bc1f2aa01073f97e4103d63678610e400d8b",
+        "complete-01/proofRegistry-selected.json": "d78651a07f35821f5eb53213b851238f068c954944dd36e499f6d7719615c142",
+        "complete-01/dhcpServerDeinit-false.c": "ffed013d0288b161a700cb532684dd4ce8da0efc1d3028b6ff835369730dd27d",
+        "complete-01/proofStopped.csv": "9861846806db063781e82dc8f4afb5aedad3df509ab5cec7f484a5d7b24df385",
+        "complete-01/independent-dhcpServerDeinit.json": "a48565144b6164fbf2193040ddc0277304d99951fb1806339f71d261f238e7b7",
+        "complete-01/proofStopNull.json": "7248549aaa7168df471fa3954507ec28e007c374915550e399bcdc87c4e41111",
+        "complete-01/proofEmptyRegistry-eva.csv": "949db7385f5721e717ba601c2ecf510ca24197db4a1cfbbb7d6adf008cb28ad8",
+        "complete-01/proofStopThenDeinit.json": "e2c36c32a6004c93d4294b40209afc897aef39af44252401c7f5a0157db605e4",
+        "complete-01/proofRegistry-eva.csv": "f5cc6695925f88655c90aa2749d29e9b04037a59d38fab47942ae73c30a2c3dc",
+        "complete-01/no-rtos-helpers.csv": "e9ed1fdb1b18e87664369e07e26561d347e5af06d93d7d8772dcfc723759ebb6",
+        "complete-01/proofNullInterface.sav": "0ebf6bf68c32cd0decedd6f4d06cb34a527073bdc3b5f990bef2a36b5c8a835e",
+        "complete-01/proofStopThenDeinit.csv": "6f7e8a85344bd4703b82445cd0f2cc44336d08d296b939f97339e82c690a9992",
+        "complete-01/proofEmptyRegistry.sav": "67a156bad5249e9eaae183076c64ee5ad5fc3a2e02d5a0b6b8406cbede4be6be",
+        "complete-01/proofStopThenDeinit-selected.json": "6e3877cba7ab24a5bba380637b878876e659bf601191e72a236f034d31d7f1ab",
+        "complete-01/proofStopped-selected.json": "6303b0875cf526ef6dc6b9598d07973e94a3cb6118bc15a17529dc344cfaa304",
+        "complete-01/independent-dhcpServerStop.json": "97f7acdb4cb710aac3fb2a79a79e48c0293af4f35b50f079cb05e366a851d9dd",
+        "complete-01/missing.csv": "d185cd94ecb9b88c03c3d6e3c32cbcc3bf170f11116e2b71638976eacc7b05a4",
+        "complete-01/dhcpServerDeinit-false-post.csv": "4f18e2cfb2c35d1362e36d363853d6c8fda44e1e7397e360fdc0d9e0f4ee3c0a",
+        "complete-01/dhcpServerStop-false.c": "f658488d89610982bb757da8f660a296f7e4dc76186cd468a3a122beaa3e6a9d",
+        "complete-01/dhcpServerStop-contract.txt": "721233e2486133eed35a1a6210bccca6c26ed17915aef3db7447be11d6988fc5",
+        "complete-01/identity.json": "f1a583fb1f2e88e0bdf2032fcf51b4bfe643d88181e099fd2841215bfe53d43f",
+        "complete-01/inputs-after.json": "64935ec5b1e09a903024c9306cec4afeded4e2516d5a4989f5c83f452e8f1b3a",
+        "complete-01/independent-dhcpServerStop.csv": "41b790e3283c0b8273b702bba3ac22bda4cf89e0a7e7be8b8f8838a8bbe08304",
+        "complete-01/proofStopNull.sav": "b22efad57a6521cec2636972a6ef5c38209a04170512c45a0e096216f1c38c04",
+        "complete-01/proofDetach.csv": "cb72fb417d38b544bf2608e735bd38f2fa2f9e44a4b850bd98e06524c3e48652",
+        "complete-01/proofStopNull.csv": "416b9bf4db137e5482e17814424aaf575c32fb50129546c8e88827d9f2e1eba6",
+        "complete-01/inputs-before.json": "64935ec5b1e09a903024c9306cec4afeded4e2516d5a4989f5c83f452e8f1b3a",
+        "complete-01/parsed.c": "4dfc91490e9b1f30b34abd627377b52cedb9208a1c7397decac39ade75dcecd8",
+        "complete-01/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "complete-01/proofEmptyRegistry.json": "2485e1f980f83807f0f692ef0f9e7c10039f4ae4667921b599eceb71c5554bbd",
+        "complete-01/proofDeinitNull.sav": "eda7a4b0231a56fffb009d7207d61dc941e45769403abc5b3a652a184f2349de",
+        "complete-01/proofDetach.json": "2c1302a8b149c75454d9c7823105748486bde48e7ae2bae9472730d46528e0f2",
+        "complete-01/false-separation.json": "98379492566c06d0e4f7f16ea1a84da5b095c1f2a40456dfb0ee78a2e2151805",
+        "complete-01/dhcpServerDeinit-contract.txt": "257f259bd275832ad49a7d394e94a9248ec7233ab368fec83b1c28e864fbc080",
+        "complete-01/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "complete-01/false-separation/argv.json": "8b6d8feb804eeebe6fa576587dd496394ee641198fcd6bc04c581b236809ffe6",
+        "complete-01/false-separation/command.log": "82cb6d806ad094778b19564d5df4876e5435b140f8d438b3957e508056a907e9",
+        "complete-01/missing/argv.json": "befae7fccea83e3df1f7e18b78432cab47d76f6054b56ad30cabfdd9e0d9765f",
+        "complete-01/missing/command.log": "4be6ee7276df4f4385af5cce94f9433093b7708df08917ecea6a1c2d89249199",
+        "complete-01/proofStopNull/argv.json": "e374860f6b26ee7e9f1496a668421d6240a013fb60d9bcc728e7ad448d1d8894",
+        "complete-01/proofStopNull/command.log": "c2c75899b7e13dc70076bfe29b1497d0a0153869828d863730aad1458356089f",
+        "complete-01/proofRegistry-session/script/proofRegistry_call_dhcpServerStop_running_registry_requires_ports_read.json": "d096bfd5568788278701f83d71ee1cf27ff5c483b0a6f8be38b39782b462d74b",
+        "complete-01/proofRegistry-session/script/proofRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "ea16f13001ae9cf01016f62c4cd974133d5a9a41832b98cc88e2e6136edac31f",
+        "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+        "complete-01/missing-session/script/badDeinitInterface_call_dhcpServerDeinit_detach_requires_interface_object.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badDeinitInterface_call_dhcpServerDeinit_detach_requires_attachment_writable.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badStopCallbacks_call_dhcpServerStop_running_registry_requires_callbacks_read.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badStopCallbacks_call_dhcpServerStop_running_registry_requires_ports_read.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_registry_pointer.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badDeinitLock_call_dhcpServerDeinit_detach_requires_lock_domain.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_callbacks_read.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_ports_read.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+        "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_matches_writable.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+        "complete-01/missing-session/script/badStopLock_call_dhcpServerStop_requires_lock_domain.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/missing-session/script/badStopCallbacks_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+        "complete-01/original-preprocess/argv.json": "199cbdf2ef964feeaacb53bed719402978e08dade56368c4e2314709e11c9e91",
+        "complete-01/original-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+        "complete-01/proofDeinitNull-eva/argv.json": "b6152c7b30af234bdcba3c41f7c3e8e619d016e389c56f8e23b0458b65cfc57e",
+        "complete-01/proofDeinitNull-eva/command.log": "e4f9afce24495e80c1ea63fc0c6cc265c043491226d1df414721c23fec479acb",
+        "complete-01/candidate-preprocess/argv.json": "427709f62d1f8a231cf3457b7f0c1e8f143de6ddd9f2503109bf41bf9432e59d",
+        "complete-01/candidate-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+        "complete-01/proofStopThenDeinit/argv.json": "9262ae3cfd448c26beae1485a4244679a57d3049d9ad0e21651697dbe3164d5f",
+        "complete-01/proofStopThenDeinit/command.log": "a9349ab573920643897431e65df211d86bd80cb99b623de505a65a83ca5a5c33",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_interface_initialized.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_net_initialized.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_lock_domain.json": "f857060836ac709e51ddc198b5a8482cbdba236452951f32b98b959f3f28df80",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerStop_running_registry_requires_ports_read.json": "13929c13ba742f550220118721d8d0f69abbf4072adb3e66e3bc92c7325a9187",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_attachment_writable.json": "1623e683874e599ebde1535bcc4cde4d236a7cb5302f2e60e9ff7d7046d5e97f",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "53f0a40b0718a7062a13e019fc1bf1f61d0a8b635a085dfd014e8b82fe13105a",
+        "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_interface_object.json": "67620f0aa5f0c635544f69470726ef78a31d42554dad35fc3c6c58f7e914c1e5",
+        "complete-01/proofEmptyRegistry/argv.json": "ae2bb79b9b32e796c5ce36b231756f49bf548c7976ecae7d8bf6fc6e03deda4a",
+        "complete-01/proofEmptyRegistry/command.log": "842e2d437af3aa353666f45bb397fa01ba3dc6a1050e1966e63f36d034d25207",
+        "complete-01/dhcpServerDeinit-false-post-session/script/dhcpServerDeinit_ensures_deliberate_false.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/proofStopNull-eva/argv.json": "790fe0671a154d4d51f9b7107f6d5f8ddcf1d72539dc6498f3fbf966507688f3",
+        "complete-01/proofStopNull-eva/command.log": "a50a430d18ae252636f7b413eeafe7c62c7cd9d6c1004c0e9930224113cbcb09",
+        "complete-01/baseline-macros/argv.json": "ffb43c180eacf0ae54728488e9824b2897c19843b6b9eacdeef6ad4c2e1c7c09",
+        "complete-01/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+        "complete-01/proofDetach-eva/argv.json": "b0b59c79f345af55c8c16d5d47b2a4ce87d5709d2742b3cce840af4f9de3ae05",
+        "complete-01/proofDetach-eva/command.log": "f0384c0808f44b48c7733eae564a2d872bddf95b27765ad8ebc7f9b4f1ad35b1",
+        "complete-01/independent-dhcpServerDeinit/argv.json": "ea4a6be4128cb982205d61cf6cb8736a1e4756d115cba393fe868744b169b51b",
+        "complete-01/independent-dhcpServerDeinit/command.log": "aba9e89a91a7bc421333cfb12c991271a31e60af74109424e877e5cc85f67400",
+        "complete-01/udp-helper/argv.json": "56882803a79c2c4b7a72649115f84eecd33f111ec61c5a23814ca5bcc665afea",
+        "complete-01/udp-helper/command.log": "cc6589a7b3e918ea7bb6b863b55e11d8d5a6a60eeffbb6f1f524af04bdf86459",
+        "complete-01/proofStopped/argv.json": "6b373a51623d5db8924413d0c2f09caa500274bd9656bb08306753d3ca73250c",
+        "complete-01/proofStopped/command.log": "2ccbd275b33be7f14459deee24449b5820cb168787aea5cdfcd3d720778d47b4",
+        "complete-01/independent-dhcpServerStop/argv.json": "1f295fbb0b9be393ebfea7af5b09694b05a95e6276200a704bfd5bc80421bf48",
+        "complete-01/independent-dhcpServerStop/command.log": "444cb8912bd4c55171f8fa5596d1c7e8365fd7e38060fed6eb7aeb53af3ff555",
+        "complete-01/independent-dhcpServerStop-session/script/dhcpServerStop_call_netUnlock_requires.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/proofRegistry/argv.json": "bded95bee0099dbbb15c688f0aa9eda79fbd7545511170022881da60e09c73db",
+        "complete-01/proofRegistry/command.log": "9bd4ebacf695000bed8ed74ffb8902975ed99a900ea1e8e34f1700cc2b83d66f",
+        "complete-01/candidate-syntax/argv.json": "72c53e94057884dfd13eeb6f88805fcae670b2571a90d1ea1526338e9a817011",
+        "complete-01/candidate-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete-01/dhcpServerStop-false-post-session/script/dhcpServerStop_ensures_deliberate_false.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+        "complete-01/proofDetach/argv.json": "b44e1ca97d4797a316a217f1b72376a2fc7d0fb68fc3c0b0fb4b2c0aaea53bbf",
+        "complete-01/proofDetach/command.log": "24499c39642534af928d18331880112cb2c4d7147a1cc4bef2a4b82ff0f3985f",
+        "complete-01/udp-helper-session/script/udpUnregisterRxCallback_loop_invariant_5_preserved.json": "90de4ffd72349dc53b523060ed3d774fc3f8cc50af75368201a34129c20c6aea",
+        "complete-01/udp-helper-session/script/udpUnregisterRxCallback_loop_invariant_6_preserved.json": "862b9daf69abceb71eb49ceead75c3cd6c280fcad8e944d1075ee8713a301961",
+        "complete-01/udp-helper-session/script/udpUnregisterRxCallback_assert_rte_pointer_value_5.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/udp-helper-session/script/udpUnregisterRxCallback_loop_invariant_7_preserved.json": "8c71b1fd869727faae39d373f33c30f6a15bd585e7b9f46ace1248ae01eccd5b",
+        "complete-01/udp-helper-session/script/udpUnregisterRxCallback_assert_rte_pointer_value_4.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/proofNullInterface/argv.json": "ea49d177342f68dcb3f7c1e6fe45586c1a457b37db888e4270157bb25d0feb5f",
+        "complete-01/proofNullInterface/command.log": "49d16fc817a8d538465a8e1471c7c075b7c8d7892ac70c839f93ac2039bb9b63",
+        "complete-01/proofStopped-eva/argv.json": "b6a3119619120a3e7f23c252b8fe9b37a6a6c2141fc1da481768c0e09e395217",
+        "complete-01/proofStopped-eva/command.log": "e2c4c864912b79afb65b90797638d19ac2fb0675f38a05ebfeed6107f15d9d2a",
+        "complete-01/proofStopThenDeinit-eva/argv.json": "c644d8450269db6fe1020f106b3a33035141098d58d380ac894c11964f9de2a1",
+        "complete-01/proofStopThenDeinit-eva/command.log": "79d98cfe7420bf2c1c9033b466911775103dcff6917e2fd7f1f8eeb0ef9bccaf",
+        "complete-01/dhcpServerDeinit-false-post/argv.json": "7d022265b71961ab58b87c636f8e1fb128428f79038cb75bd9f7da2bf9f7d915",
+        "complete-01/dhcpServerDeinit-false-post/command.log": "594c0c3b2a286ada236929410619ee13eae1a285355b8a4286682f2f324e147a",
+        "complete-01/proofNullInterface-eva/argv.json": "b9271edb158448390166a9870f13d72c6fa466cdf7930e35481a5f712d2feb8f",
+        "complete-01/proofNullInterface-eva/command.log": "98b9c02e1da91ebab70f82ce98ed6fb210cbca4c616acdd9782c7285ad40820f",
+        "complete-01/proofDeinitNull/argv.json": "bae04deff2919e3b1a2d547a5a64286dc8f516888ce644fbdbd9b4e8da154876",
+        "complete-01/proofDeinitNull/command.log": "19a3de8b3daefe6290792c922aa262c8fe0e37e29ccff9943073d387f2259569",
+        "complete-01/proofRegistry-eva/argv.json": "8de9f2447984f8e48a83c072aa3a6afb6f9e9334ac990d0e0a052b06bc3621b2",
+        "complete-01/proofRegistry-eva/command.log": "7a528fc056dd5cd2fb4fc77f412bd6fad80784355a32c91c0db3450ad66de6ce",
+        "complete-01/no-rtos-helpers/argv.json": "b706590873e197386fb5b5d900eb0bdbbde6bfbd4ff6b5b97ad21c1546c68cf3",
+        "complete-01/no-rtos-helpers/command.log": "69b873f75d5a9f89b22852263e90c8ab918bd8c8a5f41b075d8dd4d552f8cba0",
+        "complete-01/original-syntax/argv.json": "88d297eff004ab0dbe228510e5180d5d30cf990abf8807a167f6969ca0511b56",
+        "complete-01/original-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete-01/proofEmptyRegistry-eva/argv.json": "3b7fe55987e11964fe2a9682cdb5b42434dc64d49dcf7bf5e74dfec60ba9ae9c",
+        "complete-01/proofEmptyRegistry-eva/command.log": "39c27398e5c78609432da7b81e705da669447122aa740cb125215d4a4b6273e0",
+        "complete-01/parse/argv.json": "7e4e370697b7d7dcd2a1910bf5148bb9c5d50eb3926cb2d982332bd89e39be2b",
+        "complete-01/parse/command.log": "22aca747664b03984fedac5e2e897f7c2ac8a12b922cd3015b492589790b808c",
+        "complete-01/dhcpServerStop-false-post/argv.json": "405e8f663f410949bf31873f3b9f17ce4ff420b54bfd3b1feab4e99e90bb8e9f",
+        "complete-01/dhcpServerStop-false-post/command.log": "947063651bdc62121c2408a561dd5ea5ef638dbafd0a4e4c82ef53199987b724",
+        "complete-01/false-separation-session/script/falseSameField_assert_false_separation.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+        "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_detach_assigns_normal_part4.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_call_memset_requires_valid_s.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+        "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_detach_ensures_cleared_pointers.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_detach_ensures_cleared_bytes.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+        "out-baseline-audit/runner.log": "d94b0c335a512751f97484f296929a16f6f09a9cc9ebb61dcfd1cfcece44ce05",
+        "out-baseline-audit/status.json": "a24529b4143ce2ced4633542e6e9b1c6cffa520fe8555a79be20a8c849a982ca",
+        "out-baseline-audit/argv.json": "a21800e2dc6874db5673ce01307858b309dddd8ac9dd9b74c5fa528b6799141c",
+        "out-baseline-audit/inputs-after.json": "4753cb59010ba9df611cef05760fd250c520f5ce047fcb990d196219bce2d1f0",
+        "out-baseline-audit/inputs-before.json": "4753cb59010ba9df611cef05760fd250c520f5ce047fcb990d196219bce2d1f0",
+        "native-01/original-native": "e218bd26b90d303c6724d0efeded339c52f92846416faf6dc08a3fabee3fef34",
+        "native-01/status.json": "f47a4217efbd667aeb1814be01895f7b6770532289ef9c5fa695e82aae444aa1",
+        "native-01/identity.json": "9edf1ec13509ed4bfd6ceb43f0cab8a45e47fe7f89b8411c1a36f07cd78badf5",
+        "native-01/inputs-after.json": "b657ae5aa427b2c96136201858742a7bd2f208570284ff1b933d5cd435d98d5e",
+        "native-01/candidate-native": "684c0364d0fcef82822dd9464308657f7675a4de0b5f178ef55d9aba6416bdc1",
+        "native-01/inputs-before.json": "b657ae5aa427b2c96136201858742a7bd2f208570284ff1b933d5cd435d98d5e",
+        "native-01/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "native-01/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "native-01/stop-alias-unlock/argv.json": "c7e91c3e8985e4598cbf804900b762130911c6503ae752a677fe9b0d6d2111c0",
+        "native-01/stop-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+        "native-01/deinit-alias-unlock/argv.json": "817c8d11f30b0216e4b15c1e8e909824736b7e7706dcaaf9fdc14dc5c5fa1cde",
+        "native-01/deinit-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+        "native-01/original-preprocess/argv.json": "199cbdf2ef964feeaacb53bed719402978e08dade56368c4e2314709e11c9e91",
+        "native-01/original-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+        "native-01/candidate-preprocess/argv.json": "427709f62d1f8a231cf3457b7f0c1e8f143de6ddd9f2503109bf41bf9432e59d",
+        "native-01/candidate-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+        "native-01/original-native-run/argv.json": "44b42fdd894b2d774aaad4c4dd40512e6714e3cba2dc2511dd802e4ccac68d77",
+        "native-01/original-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+        "native-01/baseline-macros/argv.json": "f5ef6e9774e5bb1fb7837c8de4f2960061c2bbf48d26aa238d89eec787c58d24",
+        "native-01/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+        "native-01/candidate-native-run/argv.json": "ab940d369af371c7de38070463eca2037a9f56d9b6cdabac934120061a381d31",
+        "native-01/candidate-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+        "native-01/ipv6-send-abort/argv.json": "9199d22f70c98378b6d27c956fdde1b24216c836adb4986f33915557a86d5268",
+        "native-01/ipv6-send-abort/command.log": "d8b3029ac0abdb7611c5c1aa745918b2a3cd1bf4883efc1a12e7d76a61cd50aa",
+        "native-01/deinit-null-interface/argv.json": "48788fb41b3e4ffb3a03dcb15fea54d32f0931ba2bc6eb10b5a0e4d58e12dca7",
+        "native-01/deinit-null-interface/command.log": "c573ae3e06bf1367181ba581e24fe31d3bc601e19919059248a1f9ea2b1d59c3",
+        "native-01/candidate-syntax/argv.json": "72c53e94057884dfd13eeb6f88805fcae670b2571a90d1ea1526338e9a817011",
+        "native-01/candidate-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-01/deinit-null-lock/argv.json": "9802140a9532e8b1073a6b228ba3d18e51a53c9b5d3423f171d8161a34c92632",
+        "native-01/deinit-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+        "native-01/original-native-compile/argv.json": "034f3a0dcb459bbe976d54ceebe228ac835567f7ed58b17dc365261b14c9ab77",
+        "native-01/original-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-01/candidate-native-compile/argv.json": "072e34b9998aca208e06188d291e62910c159fbaf957f2ed0d5313d290cda2ea",
+        "native-01/candidate-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-01/ipv6-select-abort/argv.json": "f7722a3b21f4808e7edfc191ddd46d727f4030c8b27bb6b0e66db0032f900c02",
+        "native-01/ipv6-select-abort/command.log": "c8b85bbf1e7d4145b4deecccc34b4669539a401cda46ebdf0cc182da70234d2c",
+        "native-01/stop-null-registry/argv.json": "31c07daeeeaaaedd337a8a8fd0fdf714df91e6f13e421cb3278177146ddfd500",
+        "native-01/stop-null-registry/command.log": "cab818fc2de1ee229355dbab42e20dab6671f9962ef62daabcaab93243c26922",
+        "native-01/stop-null-lock/argv.json": "7d968634b6058424755b4a3ec44c6e254457c6dcee8ee409defac16301810465",
+        "native-01/stop-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+        "native-01/original-syntax/argv.json": "88d297eff004ab0dbe228510e5180d5d30cf990abf8807a167f6969ca0511b56",
+        "native-01/original-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parse-01/status.json": "80cf0f3832cb10db6be31302944b61d737d806a684f9053f52c9689f5b125692",
+        "parse-01/dhcpServerDeinit-false.c": "ffed013d0288b161a700cb532684dd4ce8da0efc1d3028b6ff835369730dd27d",
+        "parse-01/dhcpServerStop-false.c": "f658488d89610982bb757da8f660a296f7e4dc76186cd468a3a122beaa3e6a9d",
+        "parse-01/dhcpServerStop-contract.txt": "721233e2486133eed35a1a6210bccca6c26ed17915aef3db7447be11d6988fc5",
+        "parse-01/inputs-after.json": "99a24807b10e19f43321a1c254e5e2721bcdf42b655b2358fa8871c27f997b9c",
+        "parse-01/inputs-before.json": "99a24807b10e19f43321a1c254e5e2721bcdf42b655b2358fa8871c27f997b9c",
+        "parse-01/parsed.c": "4dfc91490e9b1f30b34abd627377b52cedb9208a1c7397decac39ade75dcecd8",
+        "parse-01/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "parse-01/dhcpServerDeinit-contract.txt": "257f259bd275832ad49a7d394e94a9248ec7233ab368fec83b1c28e864fbc080",
+        "parse-01/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "parse-01/baseline-macros/argv.json": "ffb43c180eacf0ae54728488e9824b2897c19843b6b9eacdeef6ad4c2e1c7c09",
+        "parse-01/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+        "parse-01/parse/argv.json": "a0a942619c50d03d0ab8744491f95907fadea351f246eae0aaa2ae5d716e5912",
+        "parse-01/parse/command.log": "22aca747664b03984fedac5e2e897f7c2ac8a12b922cd3015b492589790b808c",
+        "final-checks/features-argv.json": "5f132d01517dde66e9ab5ce1cd96dfe6b98389c822e20a2259d61045bfce568e",
+        "final-checks/status.json": "e6909b9a6cf86055bc0179443d2682144399344ea92a720df912fdf03ab495b2",
+        "final-checks/patch-argv.json": "cb1e2be602aa47d04216aa08ebc073998f25d6d3238921f0da1f523660eb7559",
+        "final-checks/profile.json": "dc09d1f49d4a7ca5635cf76675473d843218b447a72b03faea155ca03f393e37",
+        "final-checks/inputs-before-tests.json": "0ae5bb5ca2650d88decd0422df84060a01cf37dadbef42307592e8266d791e79",
+        "final-checks/patch.log": "ce6f6452b6d2f5528847140e08234a0d611a769450b59ff26f785370fc34da2b",
+        "final-checks/policy-argv.json": "631cc8480675d7ed50b9dc040434969967fa1475aa230c24c446d093dcf383a3",
+        "final-checks/inputs-after-tests.json": "0ae5bb5ca2650d88decd0422df84060a01cf37dadbef42307592e8266d791e79",
+        "final-checks/policy.log": "9222abaf2450c688645bb79ae6c6df60b38d4aca1b694536f0b4f4d0732b3e9e",
+        "final-checks/features.log": "d306be559b1bbbc8e19848c9dd1cf0e326c0674c43550bdc39ee2a1e78bf1f14",
+        "final-checks/patch-check/Common/cpu_endian.h": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+        "final-checks/patch-check/Common/cpu_endian.c": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+        "final-checks/patch-check/Common/os_port_none.h": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+        "final-checks/patch-check/Common/os_port.h": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+        "final-checks/patch-check/Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+        "final-checks/patch-check/CycloneTCP/core/udp.c": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+        "final-checks/patch-check/CycloneTCP/core/udp.h": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+        "final-checks/patch-check/CycloneTCP/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+        "final-checks/patch-check/CycloneTCP/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+        "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server_misc.h": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+        "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server.h": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+        "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server.c": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+        "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server_misc.c": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+        "out-baseline/why3.conf": "fc2c50b40d8eb80559252b60b8b5c703abb690ec4aef06f54286990f1bf08f2b",
+        "out-baseline/prover-detection.log": "83330370eecf31af6bb816526cf850b6c71166d056c478f8ded6997111ef373f",
+        "out-baseline/run-inputs.json": "0f8d56b38fae6098edb1e80142e3b4962dcc7dca0e427884ff472d172b3210f5",
+        "out-baseline/why3.conf.bak": "25ddc07c274efd06de243a94fd0bc259f55d7bcb687f184c6ef89b94ed13bf48",
+        "out-baseline/.runner.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "out-baseline/summary.json": "6c1f1df6d2c1939f1c6ec178f14b027715593c5c8f346e130bc8eb2d3735c15b",
+        "out-baseline/dhcp__dhcp_server.c/parse-command.txt": "557416d936fe83a58fa6e6732fed6b275d3aaf1eccb3367e35e610543a537c5c",
+        "out-baseline/dhcp__dhcp_server.c/equivalence.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "out-baseline/dhcp__dhcp_server.c/native-command.txt": "69e661ed945677647dd244d7d609549c34e2c806e7e08f3cf1a8a952a7c465e3",
+        "out-baseline/dhcp__dhcp_server.c/native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "out-baseline/dhcp__dhcp_server.c/profile.json": "b622d2224106b7e687de1b745c2a35bdbb6b19884ce5ad272cee3110f329d90f",
+        "out-baseline/dhcp__dhcp_server.c/baseline-dhcp_server.c": "432aa5a2c7fb699394298747f804e49cdaca0a5731c5e6bc5bf0bedcb6969d0d",
+        "out-baseline/dhcp__dhcp_server.c/parsed.c": "c96925715e11f12fe94e97cccc0dba868b366c6a303ab95a166c41809289f428",
+        "out-baseline/dhcp__dhcp_server.c/parse.log": "c52c14840c89729fcbc49636e6295f50bbc792631a886b775b6a4c3fd73f5740",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/command.txt": "1a66ed0eb378cdf7dfcdfa1751131fcc26eef0d57b3fae5e45199727a05f1d6f",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/proof.log": "72e418bfc9d06911c24d2c52d4e470b971b042a57cb9c49cfac7e0c3016bf50f",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/result.json": "dc715694fc674b8b1a499a5fa3d0ccc9167a42d90fd574dc60e04b53523fc65f",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/report.csv": "ef85847d628004c2c4388b9a6f2708271b141d72081fe3fb3bfe35dc6a960c6c",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/command.txt": "5af225f8a59ca4308d4291520f00e5c174ca60797eac883cfdffbea9559ce149",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/proof.log": "1cd149c125bf07a434a4e5f6f5daada1d04d7f544f0d50687a4df039e7bacac0",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/result.json": "111b79b656e33baa708e8d3559c9df352f717ed23c99232c52e83d7382657fd5",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/entry.c": "f7dc6676dc7165c699e569c8eaf2cfc1aca0be199d811f5c740ab7546e597750",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/eva.sav": "698b8effe7e4f83489df54955d1a4b6a732b5adca835c800e896a1bc481cd6c9",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/report.json": "513c0e4dc095649a4bad532c00ef5166f937742e5ad3590c80443031a41ae130",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/command.txt": "54e937efdea59ecce4ace4498375b4a9e0f77cfafe9f277be87e8538dc6d73dc",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/properties.csv": "3b36c309d04c356c2563c1f952cf0a67052dff032ee7955981a14c53c716b228",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/proof.log": "ebba7721c73285e17bbab0cc9f49628477331174779dabeb4b2bf0207c6880da",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/result.json": "87cdee787ef8c2ef384aea5464ec5d53d763079d9712cba1295f19f1bab5cad7",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/command.txt": "d2c4a0226c14380e6664d828f38c28948d4aee2966b59894578a21dd8c6baa68",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/proof.log": "b038272afc05ef923c8e712a25be71db212c43257709f8b94ae6743a7131a2aa",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/result.json": "7c81516067024ea8c5708c5e25a4ca90392fcec91cd2242eed2d5033a2c99531",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/report.csv": "ddbca7c9a09321f6f7ac39af7af2f38911d4a73247ca7b4c63d17bf67bd89932",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/command.txt": "8cdbfb88cdf522970dfbd9b4f062823825191f272a68b60a9963b8f6f1ed4b5f",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/proof.log": "88f37301826e118a7c5c572fcb93b9a06bed912f3633c39e2bcec92127cccd78",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/result.json": "635eb6bef6638c92604be4eabd7d7e5db5465dc3be67fffc5285e46eab334934",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/entry.c": "733ee12c6c23561855b4f911ad650db094724d0ed767bbf4e638bae957ff7120",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/eva.sav": "2353afc6e3886fff21673d1443559ac398ef4afdc9cf7f18b559e8d692311b24",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/report.json": "2392590daa4719ca0f8d82b7865a77176dc7f44b971074c3582d7b0132808403",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/command.txt": "7c1a54ded869475212239a1c11be7fc11aca13f3f77e58f3d34ed04deacb8d92",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/properties.csv": "64d85f8d6c441ed933fee86c628e5be0f2c0dad4a6fb40f9e7df02feff8642cf",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/proof.log": "5ac20bfb8be667d3cbfb48fc76c207679a7a7a1a8e555a542921658b4d69d812",
+        "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/result.json": "58bcb443d10f0e8d14ac1122a744eba161976a9bf39de3e0576dcb864f111a57",
+        "out-baseline/dhcp__dhcp_server.c/config/net_config.h": "4a7ca568e2b7da447923a87112d797706eeeeef1a813141cfedebc964e31c056",
+        "out-baseline/checkpoints/dhcp__dhcp_server.c.json": "5fb5e808cdb1835a50c9265f61e3ed2c567be001de4806b956b2665ece2951a1",
+        "native-02/original-native": "e218bd26b90d303c6724d0efeded339c52f92846416faf6dc08a3fabee3fef34",
+        "native-02/status.json": "f47a4217efbd667aeb1814be01895f7b6770532289ef9c5fa695e82aae444aa1",
+        "native-02/identity.json": "9edf1ec13509ed4bfd6ceb43f0cab8a45e47fe7f89b8411c1a36f07cd78badf5",
+        "native-02/inputs-after.json": "756a847e74f457699676395fa7deaff9b8e662f548c98fa788d0914b620db7b4",
+        "native-02/candidate-native": "684c0364d0fcef82822dd9464308657f7675a4de0b5f178ef55d9aba6416bdc1",
+        "native-02/inputs-before.json": "756a847e74f457699676395fa7deaff9b8e662f548c98fa788d0914b620db7b4",
+        "native-02/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "native-02/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+        "native-02/stop-alias-unlock/argv.json": "86370283ff1800fefbf67d62f0b0e43ab14d978f2e6d84b59f3d865d2d78fd89",
+        "native-02/stop-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+        "native-02/deinit-alias-unlock/argv.json": "3e5e00e502824e9fe1989b99caa7b53dc014834515787f5454666eefb3220ec6",
+        "native-02/deinit-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+        "native-02/original-preprocess/argv.json": "199cbdf2ef964feeaacb53bed719402978e08dade56368c4e2314709e11c9e91",
+        "native-02/original-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+        "native-02/candidate-preprocess/argv.json": "427709f62d1f8a231cf3457b7f0c1e8f143de6ddd9f2503109bf41bf9432e59d",
+        "native-02/candidate-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+        "native-02/original-native-run/argv.json": "4649d3524865b8af5913d86a46a0dc829177b2876a854b9750ed019cca1f8a26",
+        "native-02/original-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+        "native-02/baseline-macros/argv.json": "f5ef6e9774e5bb1fb7837c8de4f2960061c2bbf48d26aa238d89eec787c58d24",
+        "native-02/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+        "native-02/candidate-native-run/argv.json": "c05ba3ac97afa9a66549b2eed0bdc3a8a1af86298a4d5b168570aa3a5aa65dd9",
+        "native-02/candidate-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+        "native-02/ipv6-send-abort/argv.json": "5bcb0f1a9d92c1344b9242af810f7ad441cf05a84999998e2944aef5f5b225c5",
+        "native-02/ipv6-send-abort/command.log": "d8b3029ac0abdb7611c5c1aa745918b2a3cd1bf4883efc1a12e7d76a61cd50aa",
+        "native-02/deinit-null-interface/argv.json": "a279a9839241595e58dd990ba90c3a7ccea4e0cb9c8c9e816207b68386b857ac",
+        "native-02/deinit-null-interface/command.log": "c573ae3e06bf1367181ba581e24fe31d3bc601e19919059248a1f9ea2b1d59c3",
+        "native-02/candidate-syntax/argv.json": "72c53e94057884dfd13eeb6f88805fcae670b2571a90d1ea1526338e9a817011",
+        "native-02/candidate-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-02/deinit-null-lock/argv.json": "9f3f3ecfb08824803a039ffdcb54ba4e806152fe8f97e8c797fc2ec5ba584303",
+        "native-02/deinit-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+        "native-02/original-native-compile/argv.json": "b9942a11cecc59223a7151521584bcb7b406fa94e373cd8d3b32ead279a3bdeb",
+        "native-02/original-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-02/candidate-native-compile/argv.json": "f77904686b6b070e17cd30478d3c0465639c81e05a27e3f32220be8b5ebcffe1",
+        "native-02/candidate-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native-02/ipv6-select-abort/argv.json": "da9d72eef1f236d4b2f3d4406fc4c89b08e3664583755570b3cd52cf5d2b63cd",
+        "native-02/ipv6-select-abort/command.log": "c8b85bbf1e7d4145b4deecccc34b4669539a401cda46ebdf0cc182da70234d2c",
+        "native-02/stop-null-registry/argv.json": "8e3240c9f95c97d76a7120bb78a1b3d22c068b91c9141178ef0fae22321c4380",
+        "native-02/stop-null-registry/command.log": "cab818fc2de1ee229355dbab42e20dab6671f9962ef62daabcaab93243c26922",
+        "native-02/stop-null-lock/argv.json": "7d21a661469ebb4fd8b4fa9970eeca46ab03b72fcd4b6958c3da19cd90200f95",
+        "native-02/stop-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+        "native-02/original-syntax/argv.json": "88d297eff004ab0dbe228510e5180d5d30cf990abf8807a167f6969ca0511b56",
+        "native-02/original-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "view/core/udp.c": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+        "view/core/udp.h": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+        "view/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+        "view/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+        "view/Common/cpu_endian.h": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+        "view/Common/cpu_endian.c": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+        "view/Common/os_port_none.h": "3298268bdf2b522e74c732d0ab5ad95113613599713eed661214e7403c16f7de",
+        "view/Common/os_port.h": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+        "view/Common/os_port_none.c": "ce3fcc5b099be6d933c97fd61b53a2e93ed095c5f2120ed32884b2c8674add4d",
+        "view/dhcp/dhcp_server_misc.h": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+        "view/dhcp/dhcp_server.h": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+        "view/dhcp/dhcp_server.c": "38ab5fd1c5d8bc13d379044ec1760f77ae95cc62c260467a3af1f554e99ce450",
+        "view/dhcp/dhcp_server_misc.c": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a"
+      }
+    },
+    "schedules": {
+      "complete/false-separation": {
+        "total": 1,
+        "valid": 0,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_falseSameField_assert_false_separation",
+            "behavior": null,
+            "property": "falseSameField_assert_false_separation"
+          }
+        ]
+      },
+      "complete/missing": {
+        "total": 63,
+        "valid": 51,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_badDeinitInterface_call_dhcpServerDeinit_detach_requires_interface_object",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_interface_object"
+          },
+          {
+            "goal": "typed_badDeinitInterface_call_dhcpServerDeinit_detach_requires_attachment_writable",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_attachment_writable"
+          },
+          {
+            "goal": "typed_badDeinitLock_call_dhcpServerDeinit_detach_requires_lock_domain",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_lock_domain_2"
+          },
+          {
+            "goal": "typed_badStopCallbacks_call_dhcpServerStop_running_registry_requires_callbacks_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_callbacks_read"
+          },
+          {
+            "goal": "typed_badStopCallbacks_call_dhcpServerStop_running_registry_requires_ports_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_ports_read"
+          },
+          {
+            "goal": "typed_badStopCallbacks_call_dhcpServerStop_running_registry_requires_interfaces_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_interfaces_read"
+          },
+          {
+            "goal": "typed_badStopLock_call_dhcpServerStop_requires_lock_domain",
+            "behavior": null,
+            "property": "dhcpServerStop_requires_lock_domain_2"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_registry_pointer",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_registry_pointer_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_callbacks_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_callbacks_read_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_ports_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_ports_read_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_interfaces_read_3"
+          },
+          {
+            "goal": "typed_badStopRegistry_call_dhcpServerStop_running_registry_requires_matches_writable",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_matches_writable_3"
+          }
+        ]
+      },
+      "complete/proofStopNull": {
+        "total": 16,
+        "valid": 16,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "complete/proofStopThenDeinit": {
+        "total": 25,
+        "valid": 23,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_net_initialized",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_net_initialized"
+          },
+          {
+            "goal": "typed_proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_interface_initialized",
+            "behavior": null,
+            "property": "dhcpServerDeinit_detach_requires_interface_initialized"
+          }
+        ]
+      },
+      "complete/proofEmptyRegistry": {
+        "total": 17,
+        "valid": 17,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "complete/independent-dhcpServerDeinit": {
+        "total": 37,
+        "valid": 33,
+        "rte_total": 11,
+        "rte_valid": 11,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerDeinit_call_memset_requires_valid_s",
+            "behavior": null,
+            "property": "memset_requires_valid_s"
+          },
+          {
+            "goal": "typed_dhcpServerDeinit_detach_ensures_cleared_bytes",
+            "behavior": "detach",
+            "property": "dhcpServerDeinit_detach_ensures_cleared_bytes"
+          },
+          {
+            "goal": "typed_dhcpServerDeinit_detach_ensures_cleared_pointers",
+            "behavior": "detach",
+            "property": "dhcpServerDeinit_detach_ensures_cleared_pointers"
+          },
+          {
+            "goal": "typed_dhcpServerDeinit_detach_assigns_normal_part4",
+            "behavior": "detach",
+            "property": "dhcpServerDeinit_detach_assigns"
+          }
+        ]
+      },
+      "complete/udp-helper": {
+        "total": 64,
+        "valid": 61,
+        "rte_total": 23,
+        "rte_valid": 21,
+        "unproved": [
+          {
+            "goal": "typed_udpUnregisterRxCallback_loop_invariant_7_preserved",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_loop_invariant_7"
+          },
+          {
+            "goal": "typed_udpUnregisterRxCallback_assert_rte_pointer_value_4",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_assert_rte_pointer_value_4"
+          },
+          {
+            "goal": "typed_udpUnregisterRxCallback_assert_rte_pointer_value_5",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_assert_rte_pointer_value_5"
+          }
+        ]
+      },
+      "complete/proofStopped": {
+        "total": 17,
+        "valid": 17,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "complete/independent-dhcpServerStop": {
+        "total": 66,
+        "valid": 65,
+        "rte_total": 12,
+        "rte_valid": 12,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerStop_call_netUnlock_requires",
+            "behavior": null,
+            "property": "netUnlock_requires"
+          }
+        ]
+      },
+      "complete/proofRegistry": {
+        "total": 18,
+        "valid": 16,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_proofRegistry_call_dhcpServerStop_running_registry_requires_ports_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_ports_read"
+          },
+          {
+            "goal": "typed_proofRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read",
+            "behavior": null,
+            "property": "dhcpServerStop_running_registry_requires_interfaces_read"
+          }
+        ]
+      },
+      "complete/proofDetach": {
+        "total": 11,
+        "valid": 11,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "complete/proofNullInterface": {
+        "total": 17,
+        "valid": 17,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "complete/dhcpServerDeinit-false-post": {
+        "total": 1,
+        "valid": 0,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerDeinit_ensures_deliberate_false",
+            "behavior": null,
+            "property": "dhcpServerDeinit_ensures_deliberate_false"
+          }
+        ]
+      },
+      "complete/proofDeinitNull": {
+        "total": 10,
+        "valid": 10,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "complete/no-rtos-helpers": {
+        "total": 12,
+        "valid": 12,
+        "rte_total": 2,
+        "rte_valid": 2,
+        "unproved": []
+      },
+      "complete/dhcpServerStop-false-post": {
+        "total": 1,
+        "valid": 0,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          {
+            "goal": "typed_dhcpServerStop_ensures_deliberate_false",
+            "behavior": null,
+            "property": "dhcpServerStop_ensures_deliberate_false"
+          }
+        ]
+      }
+    },
+    "goal_outcome_differences": {
+      "complete/udp-helper": [
+        {
+          "goal": "typed_udpUnregisterRxCallback_loop_invariant_7_preserved",
+          "behavior": null,
+          "coordinator_passed": false,
+          "worker_passed": true
+        }
+      ],
+      "complete/proofRegistry": [
+        {
+          "goal": "typed_proofRegistry_call_dhcpServerStop_running_registry_requires_ports_read",
+          "behavior": null,
+          "coordinator_passed": false,
+          "worker_passed": true
+        },
+        {
+          "goal": "typed_proofRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read",
+          "behavior": null,
+          "coordinator_passed": false,
+          "worker_passed": true
+        }
+      ]
+    },
+    "stage_status_differences": {},
+    "warnings": {
+      "complete/false-separation": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/missing": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 1,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofStopNull": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/original-preprocess": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofDeinitNull-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/candidate-preprocess": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofStopThenDeinit": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 1,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofEmptyRegistry": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofStopNull-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/baseline-macros": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofDetach-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/independent-dhcpServerDeinit": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 2,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/udp-helper": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 1,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 1
+      },
+      "complete/proofStopped": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/independent-dhcpServerStop": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofRegistry": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/candidate-syntax": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofDetach": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 1,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofNullInterface": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofStopped-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofStopThenDeinit-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/dhcpServerDeinit-false-post": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 1,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofNullInterface-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofDeinitNull": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/proofRegistry-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/no-rtos-helpers": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "complete/original-syntax": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/proofEmptyRegistry-eva": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/parse": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "complete/dhcpServerStop-false-post": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 1,
+        "\\valid_function not supported": 1,
+        "Degenerated": 0
+      },
+      "native/stop-alias-unlock": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/deinit-alias-unlock": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/original-preprocess": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/candidate-preprocess": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/original-native-run": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/baseline-macros": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/candidate-native-run": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/ipv6-send-abort": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/deinit-null-interface": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/candidate-syntax": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/deinit-null-lock": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/original-native-compile": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/candidate-native-compile": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/ipv6-select-abort": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/stop-null-registry": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/stop-null-lock": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      },
+      "native/original-syntax": {
+        "might be unsound": 0,
+        "Cast with incompatible pointers types": 0,
+        "\\valid_function not yet implemented": 0,
+        "\\aligned not supported": 0,
+        "\\valid_function not supported": 0,
+        "Degenerated": 0
+      }
+    },
+    "warning_differences": {},
+    "actual_argv_match": {
+      "complete/false-separation": true,
+      "complete/missing": true,
+      "complete/proofStopNull": true,
+      "complete/original-preprocess": true,
+      "complete/proofDeinitNull-eva": true,
+      "complete/candidate-preprocess": true,
+      "complete/proofStopThenDeinit": true,
+      "complete/proofEmptyRegistry": true,
+      "complete/proofStopNull-eva": true,
+      "complete/baseline-macros": true,
+      "complete/proofDetach-eva": true,
+      "complete/independent-dhcpServerDeinit": true,
+      "complete/udp-helper": true,
+      "complete/proofStopped": true,
+      "complete/independent-dhcpServerStop": true,
+      "complete/proofRegistry": true,
+      "complete/candidate-syntax": true,
+      "complete/proofDetach": true,
+      "complete/proofNullInterface": true,
+      "complete/proofStopped-eva": true,
+      "complete/proofStopThenDeinit-eva": true,
+      "complete/dhcpServerDeinit-false-post": true,
+      "complete/proofNullInterface-eva": true,
+      "complete/proofDeinitNull": true,
+      "complete/proofRegistry-eva": true,
+      "complete/no-rtos-helpers": true,
+      "complete/original-syntax": true,
+      "complete/proofEmptyRegistry-eva": true,
+      "complete/parse": true,
+      "complete/dhcpServerStop-false-post": true,
+      "native/stop-alias-unlock": true,
+      "native/deinit-alias-unlock": true,
+      "native/original-preprocess": true,
+      "native/candidate-preprocess": true,
+      "native/original-native-run": true,
+      "native/baseline-macros": true,
+      "native/candidate-native-run": true,
+      "native/ipv6-send-abort": true,
+      "native/deinit-null-interface": true,
+      "native/candidate-syntax": true,
+      "native/deinit-null-lock": true,
+      "native/original-native-compile": true,
+      "native/candidate-native-compile": true,
+      "native/ipv6-select-abort": true,
+      "native/stop-null-registry": true,
+      "native/stop-null-lock": true,
+      "native/original-syntax": true
+    },
+    "properties": {
+      "complete/proofEmptyRegistry-selected": {
+        "coordinator_rows": 144,
+        "worker_rows": 144,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "20",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns {(interface->netContext)->udpCallbackTable[k].callback | \u2124 k; interface \u2262 \\null \u2227 0 \u2264 k < 20 \u2227 (interface->netContext)->udpCallbackTable[k].callback \u2262 \\null \u2227 (interface->netContext)->udpCallbackTable[k].port \u2261 port \u2227 (interface->netContext)->udpCallbackTable[k].interface \u2261 interface} \\from (indirect: interface), (indirect: interface->netContext), (indirect: port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].callback), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].interface);"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "21",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: interface), (indirect: interface->netContext), (indirect: port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].callback), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].interface);"
+          }
+        ]
+      },
+      "complete/proofStopNull-selected": {
+        "coordinator_rows": 132,
+        "worker_rows": 132,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": []
+      },
+      "complete/proofDetach-selected": {
+        "coordinator_rows": 125,
+        "worker_rows": 125,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": []
+      },
+      "complete/proofNullInterface-selected": {
+        "coordinator_rows": 144,
+        "worker_rows": 144,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "16",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: interface);"
+          }
+        ]
+      },
+      "complete/proofDeinitNull-selected": {
+        "coordinator_rows": 120,
+        "worker_rows": 120,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": []
+      },
+      "complete/proofRegistry-selected": {
+        "coordinator_rows": 145,
+        "worker_rows": 145,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "20",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns {(interface->netContext)->udpCallbackTable[k].callback | \u2124 k; interface \u2262 \\null \u2227 0 \u2264 k < 20 \u2227 (interface->netContext)->udpCallbackTable[k].callback \u2262 \\null \u2227 (interface->netContext)->udpCallbackTable[k].port \u2261 port \u2227 (interface->netContext)->udpCallbackTable[k].interface \u2261 interface} \\from (indirect: interface), (indirect: interface->netContext), (indirect: port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].callback), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].interface);"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "21",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: interface), (indirect: interface->netContext), (indirect: port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].callback), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].interface);"
+          }
+        ]
+      },
+      "complete/proofStopThenDeinit-selected": {
+        "coordinator_rows": 156,
+        "worker_rows": 156,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": [
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "20",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns {(interface->netContext)->udpCallbackTable[k].callback | \u2124 k; interface \u2262 \\null \u2227 0 \u2264 k < 20 \u2227 (interface->netContext)->udpCallbackTable[k].callback \u2262 \\null \u2227 (interface->netContext)->udpCallbackTable[k].port \u2261 port \u2227 (interface->netContext)->udpCallbackTable[k].interface \u2261 interface} \\from (indirect: interface), (indirect: interface->netContext), (indirect: port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].callback), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].interface);"
+          },
+          {
+            "directory": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/staged-dhcp-server-stop",
+            "file": "private_contracts.h",
+            "line": "21",
+            "function": "udpUnregisterRxCallback",
+            "property kind": "from clause",
+            "status": "Valid",
+            "property": "assigns \\result \\from (indirect: interface), (indirect: interface->netContext), (indirect: port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].callback), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].port), (indirect: (interface->netContext)->udpCallbackTable[0 .. 20 - 1].interface);"
+          }
+        ]
+      },
+      "complete/proofStopped-selected": {
+        "coordinator_rows": 137,
+        "worker_rows": 137,
+        "coordinator_only": [],
+        "worker_only": [],
+        "from_rows": []
+      }
+    },
+    "freezes": {
+      "complete": {
+        "count": 8109,
+        "installed_shares": 751,
+        "input_manifest_sha256": "0caf3f42723de106157fd754d4e60c0a8bd719bdb8191c7d5ad7af8c98b9f032",
+        "outer": {
+          "command_returncode": 0,
+          "installed_inputs_unchanged": true,
+          "input_count": 758,
+          "installed_share_files": 751,
+          "started_unix": 1798364129.930842,
+          "finished_unix": 1798364419.0300677,
+          "certificate": false,
+          "scope": "all installed share files and selected executable files"
+        }
+      },
+      "native": {
+        "count": 8107,
+        "installed_shares": 751,
+        "input_manifest_sha256": "6e4ae0c647492f097a02f032dc4a95ed775cb55498188715aa3b10c77bf5d765",
+        "outer": {
+          "command_returncode": 0,
+          "installed_inputs_unchanged": true,
+          "input_count": 758,
+          "installed_share_files": 751,
+          "started_unix": 1798364419.5188744,
+          "finished_unix": 1798364434.4852588,
+          "certificate": false,
+          "scope": "all installed share files and selected executable files"
+        }
+      }
+    },
+    "native": {
+      "status": {
+        "reviewed": false,
+        "accepted": false,
+        "baseline-macros": {
+          "exit": 0
+        },
+        "original-syntax": {
+          "exit": 0
+        },
+        "original-preprocess": {
+          "exit": 0
+        },
+        "original-native-compile": {
+          "exit": 0
+        },
+        "original-native-run": {
+          "exit": 0
+        },
+        "candidate-syntax": {
+          "exit": 0
+        },
+        "candidate-preprocess": {
+          "exit": 0
+        },
+        "candidate-native-compile": {
+          "exit": 0
+        },
+        "candidate-native-run": {
+          "exit": 0
+        },
+        "stop-null-lock": {
+          "exit": 1
+        },
+        "stop-null-registry": {
+          "exit": 1
+        },
+        "stop-alias-unlock": {
+          "exit": 1
+        },
+        "deinit-null-lock": {
+          "exit": 1
+        },
+        "deinit-null-interface": {
+          "exit": 1
+        },
+        "deinit-alias-unlock": {
+          "exit": 1
+        },
+        "ipv6-select-abort": {
+          "exit": -6
+        },
+        "ipv6-send-abort": {
+          "exit": -6
+        },
+        "inputs_unchanged": true,
+        "installed_paths_unchanged": true,
+        "installed_files": 751
+      },
+      "identity": {
+        "native_preprocessing_equal": true,
+        "core/udp.c": {
+          "tokens_equal": true,
+          "original_sha256": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+          "candidate_sha256": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150"
+        },
+        "core/udp.h": {
+          "tokens_equal": true,
+          "original_sha256": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+          "candidate_sha256": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9"
+        },
+        "core/net.h": {
+          "tokens_equal": true,
+          "original_sha256": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+          "candidate_sha256": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e"
+        },
+        "core/net.c": {
+          "tokens_equal": true,
+          "original_sha256": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+          "candidate_sha256": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8"
+        },
+        "Common/cpu_endian.h": {
+          "tokens_equal": true,
+          "original_sha256": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+          "candidate_sha256": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62"
+        },
+        "Common/cpu_endian.c": {
+          "tokens_equal": true,
+          "original_sha256": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+          "candidate_sha256": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f"
+        },
+        "Common/os_port_none.h": {
+          "tokens_equal": true,
+          "original_sha256": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+          "candidate_sha256": "3298268bdf2b522e74c732d0ab5ad95113613599713eed661214e7403c16f7de"
+        },
+        "Common/os_port.h": {
+          "tokens_equal": true,
+          "original_sha256": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+          "candidate_sha256": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0"
+        },
+        "Common/os_port_none.c": {
+          "tokens_equal": true,
+          "original_sha256": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+          "candidate_sha256": "ce3fcc5b099be6d933c97fd61b53a2e93ed095c5f2120ed32884b2c8674add4d"
+        },
+        "dhcp/dhcp_server_misc.h": {
+          "tokens_equal": true,
+          "original_sha256": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+          "candidate_sha256": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd"
+        },
+        "dhcp/dhcp_server.h": {
+          "tokens_equal": true,
+          "original_sha256": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+          "candidate_sha256": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865"
+        },
+        "dhcp/dhcp_server.c": {
+          "tokens_equal": true,
+          "original_sha256": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+          "candidate_sha256": "38ab5fd1c5d8bc13d379044ec1760f77ae95cc62c260467a3af1f554e99ce450"
+        },
+        "dhcp/dhcp_server_misc.c": {
+          "tokens_equal": true,
+          "original_sha256": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+          "candidate_sha256": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a"
+        }
+      },
+      "lifecycle_observation_not_external_reachability": true
+    },
+    "contracts": {
+      "dhcpServerStop": "98325ab855782a40a1fc244979f40f87d2d036ea4abf177bd96881cc888885b4",
+      "dhcpServerDeinit": "6a6e3f0426edbadf8bd1e59a45399b489fc70ac231304363289c43f23ac130b2",
+      "udpUnregisterRxCallback": "bf0d955d9e3e703afdeb743706c844a0307e6ea9308bdbb0be06107d4c559f82"
+    },
+    "udp_console_extras_not_counted": {
+      "exported": {
+        "total": 64,
+        "valid": 61,
+        "rte_total": 23,
+        "rte_valid": 21,
+        "unproved": [
+          {
+            "goal": "typed_udpUnregisterRxCallback_loop_invariant_7_preserved",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_loop_invariant_7"
+          },
+          {
+            "goal": "typed_udpUnregisterRxCallback_assert_rte_pointer_value_4",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_assert_rte_pointer_value_4"
+          },
+          {
+            "goal": "typed_udpUnregisterRxCallback_assert_rte_pointer_value_5",
+            "behavior": null,
+            "property": "udpUnregisterRxCallback_assert_rte_pointer_value_5"
+          }
+        ]
+      },
+      "console_proved": [
+        [
+          "63",
+          "66"
+        ]
+      ],
+      "console_terminating": [
+        "1"
+      ],
+      "console_unreachable": [
+        "1"
+      ]
+    },
+    "captured_project_sources_compared": {
+      "count": 2282,
+      "historical_common_annotation_differences": {
+        "CycloneTCP/dhcp/dhcp_common.c": {
+          "coordinator": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+          "worker": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6"
+        },
+        "CycloneTCP/dhcp/dhcp_common.h": {
+          "coordinator": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+          "worker": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a"
+        },
+        "CycloneTCP/dhcpv6/dhcpv6_common.c": {
+          "coordinator": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+          "worker": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a"
+        },
+        "CycloneTCP/dhcpv6/dhcpv6_common.h": {
+          "coordinator": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+          "worker": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a"
+        }
+      }
+    },
+    "worker_result_sha256": "274c7b9f7b91f5aad8610c4bd8de33cbdd82ed80f384996b69882e46d34f8fbc",
+    "worker_handoff_sha256": "c8c5f202030e6da7f11408fb31044c8543df1d09995bf7d210833fdbd256501c",
+    "complete_installed_share_provenance": true,
+    "original_native_metadata_omission_not_retroactively_repaired": true
+  },
+  "report": "# Parallel DHCP server stop and deinitialization\n\nThe coordinator replayed the actual Stop/Deinit candidates, helpers, callers, controls and native fixtures. Both targets remain reviewed=false, accepted=false and certified=false. Exact fresh outcomes follow below; remaining helper, memset, unlock and caller obligations prevent complete certificates.\n\nStop accepts NULL without storage requirements. A non-NULL stopped context still locks/unlocks but needs no initialized interface and may be read-only. Running requires a writable running flag and initialized interface pointer, including NULL. The actual unregister error is ignored before clearing running. Non-NULL registry paths inherit helper storage requirements and protect the context net-pointer field from matching callback writes, because unlock rereads it. No blanket context/table separation or unused parameter/binding initialization is assumed. The final running write may overlap registry bytes; preservation postconditions are conditional on separation from that write.\n\nDeinit has no stopped/running precondition. It locks, caches interface, clears the attachment, rereads net for unlock, then clears the whole context. Only reached pointers and required storage/attachment separation are assumed. It performs no unregister call. The candidate retains the approved memset-specification boundary and Typed byte/structure initialization gaps; native clears do not discharge those obligations.\n\nThe worker reported Stop 65/66 with 12/12 emitted runtime checks, Deinit 33/37 with 11/11 runtime checks, no-RTOS helpers 12/12 and UDP unregister 62/64 with 21/23 runtime checks. The UDP console's 64/66 includes separate Terminating/Unreachable entries and is not the exported proof count. The coordinator audits the real JSON schedule, exact IDs and Valid verdicts, and records fresh solver variance. Unsupported alignment/function-pointer checks and emitted byte-pointer/degenerated warnings remain explicit. Other model limitations remain even without a union warning.\n\nModular callers remain conditional on unfinished target/helper contracts. Stop\u2192Deinit retains initialization requirements that the Stop contract does not re-establish. Actual-body Eva preserves Unknown and Dead rows; unexecuted successors are not coverage. Finite UDP From checks include vacuous empty-registry writes and do not provide a target dependency theorem. Both false-post controls, same-field false separation and missing-requirement controls remain in the evidence. Repository caller search found declarations/definitions only; external applications are outside this investigation.\n\nEach original/candidate native build performs 42,547 assertions across 8,976 actual Stop/Deinit calls with callbacks=0. They exercise partial initialization, read-only stopped state, distinct lock/registry objects, registry frames, attachment canaries and permitted overlap diagnostics. Six invalid-domain controls fail under UBSan and two excluded IPv6 backends abort. Actual Init\u2192Start\u2192Deinit retains a callback/parameter entry in a disjoint UDP registry while clearing the context; Stop\u2192Deinit clears the callback. This is a finite lifecycle observation, not a later-dispatch, lifetime or external-reachability claim. Actual protocol callback code is linked but never invoked.\n\nThirteen original/view C/H pairs preserve executable tokens and original/candidate preprocessing. Four historical common C/H annotation differences are preserved with both versions and diffs; fresh selected-property differences are audited. Source/header/configuration/task and all 751 installed share inputs remain stable. The earlier native wrapper's omitted selection metadata and the corrected audit list/tuple bug remain historical diagnostics; fresh native replay uses the corrected metadata capture. This does not capture the entire operating system or transitive libraries. All 31 policy and 15 feature tests pass after import; production source is unchanged.\n\nSee the [worker handoff](parallel-dhcp-server-stop/WORKER_HANDOFF.md), [coordinator audit](parallel-dhcp-server-stop/coordinator-review.json) and [machine record](parallel-dhcp-server-stop-results.json). Replay prepared `run_server.py` and `run_native_complete.py` with a fresh Stop/Deinit baseline and fresh outputs, wrapping both in `model_freeze_all.py`. Do not regenerate prepared views during frozen runs. The coordinator audit retains its local historical paths and assumptions.\n\n| Schedule | Coordinator result | Runtime checks Valid/total |\n|---|---:|---:|\n| complete/false-separation | 0/1 | 0/0 |\n| complete/missing | 51/63 | 0/0 |\n| complete/proofStopNull | 16/16 | 0/0 |\n| complete/proofStopThenDeinit | 23/25 | 0/0 |\n| complete/proofEmptyRegistry | 17/17 | 0/0 |\n| complete/independent-dhcpServerDeinit | 33/37 | 11/11 |\n| complete/udp-helper | 61/64 | 21/23 |\n| complete/proofStopped | 17/17 | 0/0 |\n| complete/independent-dhcpServerStop | 65/66 | 12/12 |\n| complete/proofRegistry | 16/18 | 0/0 |\n| complete/proofDetach | 11/11 | 0/0 |\n| complete/proofNullInterface | 17/17 | 0/0 |\n| complete/dhcpServerDeinit-false-post | 0/1 | 0/0 |\n| complete/proofDeinitNull | 10/10 | 0/0 |\n| complete/no-rtos-helpers | 12/12 | 2/2 |\n| complete/dhcpServerStop-false-post | 0/1 | 0/0 |\n\nOnly exported JSON schedules count as proof evidence; UDP console terminating/unreachable extras are recorded separately.\n\nGoal outcome differences: {\"complete/proofRegistry\": [{\"behavior\": null, \"coordinator_passed\": false, \"goal\": \"typed_proofRegistry_call_dhcpServerStop_running_registry_requires_ports_read\", \"worker_passed\": true}, {\"behavior\": null, \"coordinator_passed\": false, \"goal\": \"typed_proofRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read\", \"worker_passed\": true}], \"complete/udp-helper\": [{\"behavior\": null, \"coordinator_passed\": false, \"goal\": \"typed_udpUnregisterRxCallback_loop_invariant_7_preserved\", \"worker_passed\": true}]}\n\nStage status differences: {}\n\nWarning differences: {}\n",
+  "artifacts": {
+    "WORKER_HANDOFF.md": "c8c5f202030e6da7f11408fb31044c8543df1d09995bf7d210833fdbd256501c",
+    "audit-console.log": "c54dd9636c8387cb83c49c42059a57f3bf16cd6d2c09bbc6519b45544c4f119c",
+    "audit-v1-failure.json": "2e7e54ad39a7fff1be6631dd703a7923c402485c6e19819490c4d5c110ee9293",
+    "audit-v1.py": "a8ab2f8421b5e5c98e2e41d1d05297fdde71f5ebe9d2f6a88678c1d0967d7b32",
+    "audit.py": "dbf87b3d7acf7fd92b671afa2bdac07cd9083567e4303cf8e6565a2e0a33f1fb",
+    "audit_coordinator.py": "eccb7c8740060b65fd49ed7746a34e87605dca00ecc6b5d88c7c7c0810c95e95",
+    "baseline-console.log": "9e2be3ab69d88e1c838d87d31bc4230693c9606a471471de9fa79b867151a309",
+    "callers.c": "28a454262ee14ffc0f49e662ac0b9b1d6af298fd9ee10dd54e2924771eee01b9",
+    "checks-console.log": "02ddb3e5eb5f3002d69c3ef5c93e1a8fdce8ae7c56bb2898987434c802b9b2f9",
+    "complete-01/baseline-macros/argv.json": "ffb43c180eacf0ae54728488e9824b2897c19843b6b9eacdeef6ad4c2e1c7c09",
+    "complete-01/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+    "complete-01/candidate-preprocess/argv.json": "427709f62d1f8a231cf3457b7f0c1e8f143de6ddd9f2503109bf41bf9432e59d",
+    "complete-01/candidate-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+    "complete-01/candidate-syntax/argv.json": "72c53e94057884dfd13eeb6f88805fcae670b2571a90d1ea1526338e9a817011",
+    "complete-01/candidate-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "complete-01/dhcpServerDeinit-contract.txt": "257f259bd275832ad49a7d394e94a9248ec7233ab368fec83b1c28e864fbc080",
+    "complete-01/dhcpServerDeinit-false-post/argv.json": "7d022265b71961ab58b87c636f8e1fb128428f79038cb75bd9f7da2bf9f7d915",
+    "complete-01/dhcpServerDeinit-false-post/command.log": "594c0c3b2a286ada236929410619ee13eae1a285355b8a4286682f2f324e147a",
+    "complete-01/dhcpServerDeinit-false-post-session/script/dhcpServerDeinit_ensures_deliberate_false.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/dhcpServerDeinit-false-post.csv": "4f18e2cfb2c35d1362e36d363853d6c8fda44e1e7397e360fdc0d9e0f4ee3c0a",
+    "complete-01/dhcpServerDeinit-false-post.json": "4e6ea934ae2e6be29e210ff0f5b690127690fc9e15aad7b962a4bea886b207e3",
+    "complete-01/dhcpServerDeinit-false.c": "ffed013d0288b161a700cb532684dd4ce8da0efc1d3028b6ff835369730dd27d",
+    "complete-01/dhcpServerStop-contract.txt": "721233e2486133eed35a1a6210bccca6c26ed17915aef3db7447be11d6988fc5",
+    "complete-01/dhcpServerStop-false-post/argv.json": "405e8f663f410949bf31873f3b9f17ce4ff420b54bfd3b1feab4e99e90bb8e9f",
+    "complete-01/dhcpServerStop-false-post/command.log": "947063651bdc62121c2408a561dd5ea5ef638dbafd0a4e4c82ef53199987b724",
+    "complete-01/dhcpServerStop-false-post-session/script/dhcpServerStop_ensures_deliberate_false.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+    "complete-01/dhcpServerStop-false-post.csv": "06c98d5f2a958363512e689c807ff76d8aecf292c50c4fd515f9fb990e0fcd14",
+    "complete-01/dhcpServerStop-false-post.json": "09aaff2cc7e6945d5ab3aa4c25f1a0a00c6cee6b0a6fed140f3ebf2cf311f5bc",
+    "complete-01/dhcpServerStop-false.c": "f658488d89610982bb757da8f660a296f7e4dc76186cd468a3a122beaa3e6a9d",
+    "complete-01/false-separation/argv.json": "8b6d8feb804eeebe6fa576587dd496394ee641198fcd6bc04c581b236809ffe6",
+    "complete-01/false-separation/command.log": "82cb6d806ad094778b19564d5df4876e5435b140f8d438b3957e508056a907e9",
+    "complete-01/false-separation-session/script/falseSameField_assert_false_separation.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+    "complete-01/false-separation.csv": "009b59c180b9bdaeb43054b02af4151082bec05238197ee5ec6190e6db86a708",
+    "complete-01/false-separation.json": "98379492566c06d0e4f7f16ea1a84da5b095c1f2a40456dfb0ee78a2e2151805",
+    "complete-01/identity.json": "f1a583fb1f2e88e0bdf2032fcf51b4bfe643d88181e099fd2841215bfe53d43f",
+    "complete-01/independent-dhcpServerDeinit/argv.json": "ea4a6be4128cb982205d61cf6cb8736a1e4756d115cba393fe868744b169b51b",
+    "complete-01/independent-dhcpServerDeinit/command.log": "aba9e89a91a7bc421333cfb12c991271a31e60af74109424e877e5cc85f67400",
+    "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_call_memset_requires_valid_s.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_detach_assigns_normal_part4.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_detach_ensures_cleared_bytes.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/independent-dhcpServerDeinit-session/script/dhcpServerDeinit_detach_ensures_cleared_pointers.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/independent-dhcpServerDeinit.csv": "2b797c58664da6d4ce2f1fb66468adf1c20bfda56d52ceb644ea9ca99b8dc79e",
+    "complete-01/independent-dhcpServerDeinit.json": "a48565144b6164fbf2193040ddc0277304d99951fb1806339f71d261f238e7b7",
+    "complete-01/independent-dhcpServerStop/argv.json": "1f295fbb0b9be393ebfea7af5b09694b05a95e6276200a704bfd5bc80421bf48",
+    "complete-01/independent-dhcpServerStop/command.log": "444cb8912bd4c55171f8fa5596d1c7e8365fd7e38060fed6eb7aeb53af3ff555",
+    "complete-01/independent-dhcpServerStop-session/script/dhcpServerStop_call_netUnlock_requires.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/independent-dhcpServerStop.csv": "41b790e3283c0b8273b702bba3ac22bda4cf89e0a7e7be8b8f8838a8bbe08304",
+    "complete-01/independent-dhcpServerStop.json": "97f7acdb4cb710aac3fb2a79a79e48c0293af4f35b50f079cb05e366a851d9dd",
+    "complete-01/inputs-after.json": "64935ec5b1e09a903024c9306cec4afeded4e2516d5a4989f5c83f452e8f1b3a",
+    "complete-01/inputs-before.json": "64935ec5b1e09a903024c9306cec4afeded4e2516d5a4989f5c83f452e8f1b3a",
+    "complete-01/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "complete-01/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "complete-01/missing/argv.json": "befae7fccea83e3df1f7e18b78432cab47d76f6054b56ad30cabfdd9e0d9765f",
+    "complete-01/missing/command.log": "4be6ee7276df4f4385af5cce94f9433093b7708df08917ecea6a1c2d89249199",
+    "complete-01/missing-session/script/badDeinitInterface_call_dhcpServerDeinit_detach_requires_attachment_writable.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badDeinitInterface_call_dhcpServerDeinit_detach_requires_interface_object.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badDeinitLock_call_dhcpServerDeinit_detach_requires_lock_domain.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badStopCallbacks_call_dhcpServerStop_running_registry_requires_callbacks_read.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badStopCallbacks_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+    "complete-01/missing-session/script/badStopCallbacks_call_dhcpServerStop_running_registry_requires_ports_read.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badStopLock_call_dhcpServerStop_requires_lock_domain.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_callbacks_read.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+    "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_matches_writable.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+    "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_ports_read.json": "e2f6f42cf60c059a7e3c064e327053ba95e6eaf7d5c79fc5850d257b8157f10d",
+    "complete-01/missing-session/script/badStopRegistry_call_dhcpServerStop_running_registry_requires_registry_pointer.json": "f13488dfd07d45ba6252b342f381a50908998d7e1590876346fa93106e922a63",
+    "complete-01/missing.csv": "d185cd94ecb9b88c03c3d6e3c32cbcc3bf170f11116e2b71638976eacc7b05a4",
+    "complete-01/missing.json": "55f31b4ccc4fa5241263922b617aac9ddbb1f503093808935aaf3c7610e8807b",
+    "complete-01/no-rtos-helpers/argv.json": "b706590873e197386fb5b5d900eb0bdbbde6bfbd4ff6b5b97ad21c1546c68cf3",
+    "complete-01/no-rtos-helpers/command.log": "69b873f75d5a9f89b22852263e90c8ab918bd8c8a5f41b075d8dd4d552f8cba0",
+    "complete-01/no-rtos-helpers.csv": "e9ed1fdb1b18e87664369e07e26561d347e5af06d93d7d8772dcfc723759ebb6",
+    "complete-01/no-rtos-helpers.json": "385c673aa3f4320ed819413f8f543fdb06713d7539a31cd92b57c78a95e17d9c",
+    "complete-01/original-preprocess/argv.json": "199cbdf2ef964feeaacb53bed719402978e08dade56368c4e2314709e11c9e91",
+    "complete-01/original-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+    "complete-01/original-syntax/argv.json": "88d297eff004ab0dbe228510e5180d5d30cf990abf8807a167f6969ca0511b56",
+    "complete-01/original-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "complete-01/parse/argv.json": "7e4e370697b7d7dcd2a1910bf5148bb9c5d50eb3926cb2d982332bd89e39be2b",
+    "complete-01/parse/command.log": "22aca747664b03984fedac5e2e897f7c2ac8a12b922cd3015b492589790b808c",
+    "complete-01/parsed.c": "4dfc91490e9b1f30b34abd627377b52cedb9208a1c7397decac39ade75dcecd8",
+    "complete-01/proofDeinitNull/argv.json": "bae04deff2919e3b1a2d547a5a64286dc8f516888ce644fbdbd9b4e8da154876",
+    "complete-01/proofDeinitNull/command.log": "19a3de8b3daefe6290792c922aa262c8fe0e37e29ccff9943073d387f2259569",
+    "complete-01/proofDeinitNull-eva/argv.json": "b6152c7b30af234bdcba3c41f7c3e8e619d016e389c56f8e23b0458b65cfc57e",
+    "complete-01/proofDeinitNull-eva/command.log": "e4f9afce24495e80c1ea63fc0c6cc265c043491226d1df414721c23fec479acb",
+    "complete-01/proofDeinitNull-eva.csv": "000a429d573c8f89147dd77f058ef5a14f9e94e5d4fded8029e59e8be571cf1e",
+    "complete-01/proofDeinitNull-selected.json": "a3919232a084d1e7f9d7f46bd79b690a2ebd2f5919ef130743cb02e9db88eae7",
+    "complete-01/proofDeinitNull.csv": "9a0ea7cc9519736f9a804c90e06eff08dbbbbf221cc986bd68765f8d31cc305c",
+    "complete-01/proofDeinitNull.json": "37ede2dbf9ff5969e09947d613e3bc1f2aa01073f97e4103d63678610e400d8b",
+    "complete-01/proofDeinitNull.sav": "eda7a4b0231a56fffb009d7207d61dc941e45769403abc5b3a652a184f2349de",
+    "complete-01/proofDetach/argv.json": "b44e1ca97d4797a316a217f1b72376a2fc7d0fb68fc3c0b0fb4b2c0aaea53bbf",
+    "complete-01/proofDetach/command.log": "24499c39642534af928d18331880112cb2c4d7147a1cc4bef2a4b82ff0f3985f",
+    "complete-01/proofDetach-eva/argv.json": "b0b59c79f345af55c8c16d5d47b2a4ce87d5709d2742b3cce840af4f9de3ae05",
+    "complete-01/proofDetach-eva/command.log": "f0384c0808f44b48c7733eae564a2d872bddf95b27765ad8ebc7f9b4f1ad35b1",
+    "complete-01/proofDetach-eva.csv": "9800b961ecb74e7bf4b7ac1b758371a1c28a97d1a16813eb4875f5dba4374d36",
+    "complete-01/proofDetach-selected.json": "06b7851bcf216d24118bc83e6a228fc5fe0ed649ebda2c59b43e2e6111fd6ec6",
+    "complete-01/proofDetach.csv": "cb72fb417d38b544bf2608e735bd38f2fa2f9e44a4b850bd98e06524c3e48652",
+    "complete-01/proofDetach.json": "2c1302a8b149c75454d9c7823105748486bde48e7ae2bae9472730d46528e0f2",
+    "complete-01/proofDetach.sav": "de405493e2c05c11933c9d75fbdd6b30ffea35341815df5b69f1e95f6dd2eba0",
+    "complete-01/proofEmptyRegistry/argv.json": "ae2bb79b9b32e796c5ce36b231756f49bf548c7976ecae7d8bf6fc6e03deda4a",
+    "complete-01/proofEmptyRegistry/command.log": "842e2d437af3aa353666f45bb397fa01ba3dc6a1050e1966e63f36d034d25207",
+    "complete-01/proofEmptyRegistry-eva/argv.json": "3b7fe55987e11964fe2a9682cdb5b42434dc64d49dcf7bf5e74dfec60ba9ae9c",
+    "complete-01/proofEmptyRegistry-eva/command.log": "39c27398e5c78609432da7b81e705da669447122aa740cb125215d4a4b6273e0",
+    "complete-01/proofEmptyRegistry-eva.csv": "949db7385f5721e717ba601c2ecf510ca24197db4a1cfbbb7d6adf008cb28ad8",
+    "complete-01/proofEmptyRegistry-selected.json": "5e24c8b136c42e77904a4c57f4417a432b404f62460fbe6f5d6126f3533be77b",
+    "complete-01/proofEmptyRegistry.csv": "37e7278e963388b5f2fd592480912a7f9cdccfac0f5696a6e0f44a572dc53c19",
+    "complete-01/proofEmptyRegistry.json": "2485e1f980f83807f0f692ef0f9e7c10039f4ae4667921b599eceb71c5554bbd",
+    "complete-01/proofEmptyRegistry.sav": "67a156bad5249e9eaae183076c64ee5ad5fc3a2e02d5a0b6b8406cbede4be6be",
+    "complete-01/proofNullInterface/argv.json": "ea49d177342f68dcb3f7c1e6fe45586c1a457b37db888e4270157bb25d0feb5f",
+    "complete-01/proofNullInterface/command.log": "49d16fc817a8d538465a8e1471c7c075b7c8d7892ac70c839f93ac2039bb9b63",
+    "complete-01/proofNullInterface-eva/argv.json": "b9271edb158448390166a9870f13d72c6fa466cdf7930e35481a5f712d2feb8f",
+    "complete-01/proofNullInterface-eva/command.log": "98b9c02e1da91ebab70f82ce98ed6fb210cbca4c616acdd9782c7285ad40820f",
+    "complete-01/proofNullInterface-eva.csv": "874f44126d8ee56534bb67e379dc723ccc594966337a9e0130192adafb2337d0",
+    "complete-01/proofNullInterface-selected.json": "1a9f59e4d22caae1b462cf0a8353fdbab98d8ce6c4fb9d9981b353372d9c1940",
+    "complete-01/proofNullInterface.csv": "97cf5d6f89b9867fdeb2f69eeb29d810497b2a379b8bbf31861bb18180eb8e9d",
+    "complete-01/proofNullInterface.json": "6f103709b1ca102bb25f73f3cb5ba23e91dd782feac6207cc89f78a2dff631d6",
+    "complete-01/proofNullInterface.sav": "0ebf6bf68c32cd0decedd6f4d06cb34a527073bdc3b5f990bef2a36b5c8a835e",
+    "complete-01/proofRegistry/argv.json": "bded95bee0099dbbb15c688f0aa9eda79fbd7545511170022881da60e09c73db",
+    "complete-01/proofRegistry/command.log": "9bd4ebacf695000bed8ed74ffb8902975ed99a900ea1e8e34f1700cc2b83d66f",
+    "complete-01/proofRegistry-eva/argv.json": "8de9f2447984f8e48a83c072aa3a6afb6f9e9334ac990d0e0a052b06bc3621b2",
+    "complete-01/proofRegistry-eva/command.log": "7a528fc056dd5cd2fb4fc77f412bd6fad80784355a32c91c0db3450ad66de6ce",
+    "complete-01/proofRegistry-eva.csv": "f5cc6695925f88655c90aa2749d29e9b04037a59d38fab47942ae73c30a2c3dc",
+    "complete-01/proofRegistry-selected.json": "d78651a07f35821f5eb53213b851238f068c954944dd36e499f6d7719615c142",
+    "complete-01/proofRegistry-session/script/proofRegistry_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "ea16f13001ae9cf01016f62c4cd974133d5a9a41832b98cc88e2e6136edac31f",
+    "complete-01/proofRegistry-session/script/proofRegistry_call_dhcpServerStop_running_registry_requires_ports_read.json": "d096bfd5568788278701f83d71ee1cf27ff5c483b0a6f8be38b39782b462d74b",
+    "complete-01/proofRegistry.csv": "9767a9c3997d8c5ce2dfd047d162ff6a48811619c5704bb656cbd4a7c90a00bf",
+    "complete-01/proofRegistry.json": "44a0254f8ed99e84eabbda466f77840c844afd697bad094f744ba541cb93a6f6",
+    "complete-01/proofRegistry.sav": "afc1364bc747126e3286df1a3662b988d921dba5496e47fc2560214640bcac00",
+    "complete-01/proofStopNull/argv.json": "e374860f6b26ee7e9f1496a668421d6240a013fb60d9bcc728e7ad448d1d8894",
+    "complete-01/proofStopNull/command.log": "c2c75899b7e13dc70076bfe29b1497d0a0153869828d863730aad1458356089f",
+    "complete-01/proofStopNull-eva/argv.json": "790fe0671a154d4d51f9b7107f6d5f8ddcf1d72539dc6498f3fbf966507688f3",
+    "complete-01/proofStopNull-eva/command.log": "a50a430d18ae252636f7b413eeafe7c62c7cd9d6c1004c0e9930224113cbcb09",
+    "complete-01/proofStopNull-eva.csv": "dae5a63cfa7963896eaa3d96c5365788a3a9316834a97507d9ee4c2ac37c6dbe",
+    "complete-01/proofStopNull-selected.json": "cbc8b92e37b0f9fa1783b99752efbdebbf42aad6768c1bda6725eb0829446f25",
+    "complete-01/proofStopNull.csv": "416b9bf4db137e5482e17814424aaf575c32fb50129546c8e88827d9f2e1eba6",
+    "complete-01/proofStopNull.json": "7248549aaa7168df471fa3954507ec28e007c374915550e399bcdc87c4e41111",
+    "complete-01/proofStopNull.sav": "b22efad57a6521cec2636972a6ef5c38209a04170512c45a0e096216f1c38c04",
+    "complete-01/proofStopThenDeinit/argv.json": "9262ae3cfd448c26beae1485a4244679a57d3049d9ad0e21651697dbe3164d5f",
+    "complete-01/proofStopThenDeinit/command.log": "a9349ab573920643897431e65df211d86bd80cb99b623de505a65a83ca5a5c33",
+    "complete-01/proofStopThenDeinit-eva/argv.json": "c644d8450269db6fe1020f106b3a33035141098d58d380ac894c11964f9de2a1",
+    "complete-01/proofStopThenDeinit-eva/command.log": "79d98cfe7420bf2c1c9033b466911775103dcff6917e2fd7f1f8eeb0ef9bccaf",
+    "complete-01/proofStopThenDeinit-eva.csv": "7ed9fe67692d844bdca3042d0357435e7498965db6096e8282f67e775f451188",
+    "complete-01/proofStopThenDeinit-selected.json": "6e3877cba7ab24a5bba380637b878876e659bf601191e72a236f034d31d7f1ab",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_attachment_writable.json": "1623e683874e599ebde1535bcc4cde4d236a7cb5302f2e60e9ff7d7046d5e97f",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_interface_initialized.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_interface_object.json": "67620f0aa5f0c635544f69470726ef78a31d42554dad35fc3c6c58f7e914c1e5",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_lock_domain.json": "f857060836ac709e51ddc198b5a8482cbdba236452951f32b98b959f3f28df80",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerDeinit_detach_requires_net_initialized.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerStop_running_registry_requires_interfaces_read.json": "53f0a40b0718a7062a13e019fc1bf1f61d0a8b635a085dfd014e8b82fe13105a",
+    "complete-01/proofStopThenDeinit-session/script/proofStopThenDeinit_call_dhcpServerStop_running_registry_requires_ports_read.json": "13929c13ba742f550220118721d8d0f69abbf4072adb3e66e3bc92c7325a9187",
+    "complete-01/proofStopThenDeinit.csv": "6f7e8a85344bd4703b82445cd0f2cc44336d08d296b939f97339e82c690a9992",
+    "complete-01/proofStopThenDeinit.json": "e2c36c32a6004c93d4294b40209afc897aef39af44252401c7f5a0157db605e4",
+    "complete-01/proofStopThenDeinit.sav": "734b9274b668ea1cee28f4ac18b4324e2ed67a3eb9cef30b5441720fec4182ce",
+    "complete-01/proofStopped/argv.json": "6b373a51623d5db8924413d0c2f09caa500274bd9656bb08306753d3ca73250c",
+    "complete-01/proofStopped/command.log": "2ccbd275b33be7f14459deee24449b5820cb168787aea5cdfcd3d720778d47b4",
+    "complete-01/proofStopped-eva/argv.json": "b6a3119619120a3e7f23c252b8fe9b37a6a6c2141fc1da481768c0e09e395217",
+    "complete-01/proofStopped-eva/command.log": "e2c4c864912b79afb65b90797638d19ac2fb0675f38a05ebfeed6107f15d9d2a",
+    "complete-01/proofStopped-eva.csv": "024c0ae4b7f9210b1a957686d6146719563965fcedf055bd684c732f677bedae",
+    "complete-01/proofStopped-selected.json": "6303b0875cf526ef6dc6b9598d07973e94a3cb6118bc15a17529dc344cfaa304",
+    "complete-01/proofStopped.csv": "9861846806db063781e82dc8f4afb5aedad3df509ab5cec7f484a5d7b24df385",
+    "complete-01/proofStopped.json": "e5cd08be44ac9535608e3fc1728c6dc4e12da1cac04415808f988538dfa0c3ff",
+    "complete-01/proofStopped.sav": "3108efa5a7ed0ae16bd0a17e86989afa74c45ed10bd77594a4061c7011ddd17a",
+    "complete-01/status.json": "c49ac9fcb732e56c64d46613faeb55ad2987bffd23e5268528169c02fc7f63cf",
+    "complete-01/udp-helper/argv.json": "56882803a79c2c4b7a72649115f84eecd33f111ec61c5a23814ca5bcc665afea",
+    "complete-01/udp-helper/command.log": "cc6589a7b3e918ea7bb6b863b55e11d8d5a6a60eeffbb6f1f524af04bdf86459",
+    "complete-01/udp-helper-session/script/udpUnregisterRxCallback_assert_rte_pointer_value_4.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/udp-helper-session/script/udpUnregisterRxCallback_assert_rte_pointer_value_5.json": "458cce84337d1dc379ab593878f90183d9876e86e319cff12625baa60c08c048",
+    "complete-01/udp-helper-session/script/udpUnregisterRxCallback_loop_invariant_5_preserved.json": "90de4ffd72349dc53b523060ed3d774fc3f8cc50af75368201a34129c20c6aea",
+    "complete-01/udp-helper-session/script/udpUnregisterRxCallback_loop_invariant_6_preserved.json": "862b9daf69abceb71eb49ceead75c3cd6c280fcad8e944d1075ee8713a301961",
+    "complete-01/udp-helper-session/script/udpUnregisterRxCallback_loop_invariant_7_preserved.json": "8c71b1fd869727faae39d373f33c30f6a15bd585e7b9f46ace1248ae01eccd5b",
+    "complete-01/udp-helper.csv": "126bdfb6d7bb69b440f69ece4e981f21bcf23fccbf1cdb94d856f7fd338a339f",
+    "complete-01/udp-helper.json": "18c6a751c164b43abda1bcc8c32c2c48471726ce955a6258d2c484ae9d858cd1",
+    "complete-console.log": "6be2160c370024baf7446884b9503dd50636e33b7a185a90d74376cd3003814b",
+    "coordinator-review.json": "6efae0fbcdb54550f83088668ffc0b3c55ebc107a690e9ee5008db9f6750574c",
+    "dhcpServerDeinit.acsl": "6a6e3f0426edbadf8bd1e59a45399b489fc70ac231304363289c43f23ac130b2",
+    "dhcpServerStop.acsl": "98325ab855782a40a1fc244979f40f87d2d036ea4abf177bd96881cc888885b4",
+    "final-audit02/actual-argv.json": "f4fcb7a55aa4c1656563caba32614cba10f7e2712387952f30ae432aa2496226",
+    "final-audit02/annotations.patch": "3db2425a32ab41da247c4bc63087b9d680b08abe4eb6c28b4f306382f407b504",
+    "final-audit02/audit.json": "a4c1983d642a2ddf877ee638a62fa4e81e419462d5db16679d37087a3c7b807f",
+    "final-audit02/common-annotations.json": "6c4cea423d21d3fba32bb6d48840855041e49bcf1ec06f3e41ed45f30268f196",
+    "final-audit02/dhcp__dhcp_common.c.diff": "e2e5861ed378d5718f00fb073306bc1d11445fcdce477183f091c570b2813a62",
+    "final-audit02/dhcp__dhcp_common.h.diff": "8c66767fa6b2e2c8574feb2a0f2b8cae9b9c23ea087509f6ad80196cc45af3b3",
+    "final-audit02/dhcpv6__dhcpv6_common.c.diff": "6aa6c6447c034d3ba726879119a1a83a477772bc06e26f10c9daa76e756c80c1",
+    "final-audit02/dhcpv6__dhcpv6_common.h.diff": "9144e0f8d9a3f4b4fbf24def3f29492a41e2d67ce7835c964ffb0ddbcb4b1e82",
+    "final-audit02/eva-from.json": "d0c4bcd2670b64f62d46f000663fa13696a6f0e4c7315124bb45af82616dcbbc",
+    "final-audit02/native-01-symbols.json": "dbbfe430855feda76452889038427552b9b2d1e7e17292bc7ab5c79c6b6f2370",
+    "final-audit02/native-02-symbols.json": "34a0f63088643b5b690ee4181c8e409786282bac8c17703228936ed8b77cfeb2",
+    "final-audit02/public-callers.json": "8ff9b86af981c7383fd549ea5d509693e02a211ccf79d3f63fb7646d128d6a0d",
+    "final-audit02/schedules.json": "827dd9effec2e69c0e6ba5bd80800c5ba1a4290dca03d1bfee291ccbfa5c9266",
+    "final-audit02/source-hashes.json": "e89efa908172e9c00e393f7a6bc289bfabc13b6ecbc373f221d6a9c92dfeae35",
+    "final-audit02/warning-matrix.json": "12f2ab324620fd6b37e42497739ffc27ac418e929697582400ad2be1dacd44ce",
+    "final-checks/features-argv.json": "5f132d01517dde66e9ab5ce1cd96dfe6b98389c822e20a2259d61045bfce568e",
+    "final-checks/features.log": "d306be559b1bbbc8e19848c9dd1cf0e326c0674c43550bdc39ee2a1e78bf1f14",
+    "final-checks/inputs-after-tests.json": "0ae5bb5ca2650d88decd0422df84060a01cf37dadbef42307592e8266d791e79",
+    "final-checks/inputs-before-tests.json": "0ae5bb5ca2650d88decd0422df84060a01cf37dadbef42307592e8266d791e79",
+    "final-checks/patch-argv.json": "cb1e2be602aa47d04216aa08ebc073998f25d6d3238921f0da1f523660eb7559",
+    "final-checks/patch-check/Common/cpu_endian.c": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+    "final-checks/patch-check/Common/cpu_endian.h": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+    "final-checks/patch-check/Common/os_port.h": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+    "final-checks/patch-check/Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+    "final-checks/patch-check/Common/os_port_none.h": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+    "final-checks/patch-check/CycloneTCP/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+    "final-checks/patch-check/CycloneTCP/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+    "final-checks/patch-check/CycloneTCP/core/udp.c": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+    "final-checks/patch-check/CycloneTCP/core/udp.h": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+    "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server.c": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+    "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server.h": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+    "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server_misc.c": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+    "final-checks/patch-check/CycloneTCP/dhcp/dhcp_server_misc.h": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+    "final-checks/patch.log": "ce6f6452b6d2f5528847140e08234a0d611a769450b59ff26f785370fc34da2b",
+    "final-checks/policy-argv.json": "631cc8480675d7ed50b9dc040434969967fa1475aa230c24c446d093dcf383a3",
+    "final-checks/policy.log": "9222abaf2450c688645bb79ae6c6df60b38d4aca1b694536f0b4f4d0732b3e9e",
+    "final-checks/profile.json": "dc09d1f49d4a7ca5635cf76675473d843218b447a72b03faea155ca03f393e37",
+    "final-checks/status.json": "e6909b9a6cf86055bc0179443d2682144399344ea92a720df912fdf03ab495b2",
+    "final-evidence-manifest.json": "42d27665ee3ecb52b90b94b7659d7135a93518e42a0ec944f506f7d459c62e21",
+    "finish_checks.py": "77b6281bc696385f723111d2c5440eacf07bc4ae1d21fa2f30255dce5d58ed3f",
+    "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.c": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6",
+    "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.c.diff": "0dd5e31ff476fda8d819279eca673952d092c0a34b90fc3ccc3cc487cbe1d941",
+    "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.h": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a",
+    "historical-worker-snapshot/CycloneTCP/dhcp/dhcp_common.h.diff": "f4fb61266b6979a3ede9b193829babc8a19ff45aab9fe4a75062b5f3e926fd70",
+    "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.c": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a",
+    "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.c.diff": "cbaad7c34a57e5763d0e822c4b94737ca301c86bc29d34924860a19590fc8707",
+    "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.h": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a",
+    "historical-worker-snapshot/CycloneTCP/dhcpv6/dhcpv6_common.h.diff": "63ea46dc6b1c88990bd9a5bba0dd22fd51bd792dfdd58b67ea73666f59791cd4",
+    "make_views.py": "87fb88fa79579118c36e5740ffc8c5d3151036b3d941ccd89d44995a8f7dd73f",
+    "model_freeze_all.py": "283f1ea3dc2b7911b6ec57e7a866225f7b06c790b7d19c8f29353ab2dc953125",
+    "native-01/baseline-macros/argv.json": "f5ef6e9774e5bb1fb7837c8de4f2960061c2bbf48d26aa238d89eec787c58d24",
+    "native-01/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+    "native-01/candidate-native": "684c0364d0fcef82822dd9464308657f7675a4de0b5f178ef55d9aba6416bdc1",
+    "native-01/candidate-native-compile/argv.json": "072e34b9998aca208e06188d291e62910c159fbaf957f2ed0d5313d290cda2ea",
+    "native-01/candidate-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-01/candidate-native-run/argv.json": "ab940d369af371c7de38070463eca2037a9f56d9b6cdabac934120061a381d31",
+    "native-01/candidate-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+    "native-01/candidate-preprocess/argv.json": "427709f62d1f8a231cf3457b7f0c1e8f143de6ddd9f2503109bf41bf9432e59d",
+    "native-01/candidate-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+    "native-01/candidate-syntax/argv.json": "72c53e94057884dfd13eeb6f88805fcae670b2571a90d1ea1526338e9a817011",
+    "native-01/candidate-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-01/deinit-alias-unlock/argv.json": "817c8d11f30b0216e4b15c1e8e909824736b7e7706dcaaf9fdc14dc5c5fa1cde",
+    "native-01/deinit-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+    "native-01/deinit-null-interface/argv.json": "48788fb41b3e4ffb3a03dcb15fea54d32f0931ba2bc6eb10b5a0e4d58e12dca7",
+    "native-01/deinit-null-interface/command.log": "c573ae3e06bf1367181ba581e24fe31d3bc601e19919059248a1f9ea2b1d59c3",
+    "native-01/deinit-null-lock/argv.json": "9802140a9532e8b1073a6b228ba3d18e51a53c9b5d3423f171d8161a34c92632",
+    "native-01/deinit-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+    "native-01/identity.json": "9edf1ec13509ed4bfd6ceb43f0cab8a45e47fe7f89b8411c1a36f07cd78badf5",
+    "native-01/inputs-after.json": "b657ae5aa427b2c96136201858742a7bd2f208570284ff1b933d5cd435d98d5e",
+    "native-01/inputs-before.json": "b657ae5aa427b2c96136201858742a7bd2f208570284ff1b933d5cd435d98d5e",
+    "native-01/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "native-01/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "native-01/ipv6-select-abort/argv.json": "f7722a3b21f4808e7edfc191ddd46d727f4030c8b27bb6b0e66db0032f900c02",
+    "native-01/ipv6-select-abort/command.log": "c8b85bbf1e7d4145b4deecccc34b4669539a401cda46ebdf0cc182da70234d2c",
+    "native-01/ipv6-send-abort/argv.json": "9199d22f70c98378b6d27c956fdde1b24216c836adb4986f33915557a86d5268",
+    "native-01/ipv6-send-abort/command.log": "d8b3029ac0abdb7611c5c1aa745918b2a3cd1bf4883efc1a12e7d76a61cd50aa",
+    "native-01/original-native": "e218bd26b90d303c6724d0efeded339c52f92846416faf6dc08a3fabee3fef34",
+    "native-01/original-native-compile/argv.json": "034f3a0dcb459bbe976d54ceebe228ac835567f7ed58b17dc365261b14c9ab77",
+    "native-01/original-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-01/original-native-run/argv.json": "44b42fdd894b2d774aaad4c4dd40512e6714e3cba2dc2511dd802e4ccac68d77",
+    "native-01/original-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+    "native-01/original-preprocess/argv.json": "199cbdf2ef964feeaacb53bed719402978e08dade56368c4e2314709e11c9e91",
+    "native-01/original-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+    "native-01/original-syntax/argv.json": "88d297eff004ab0dbe228510e5180d5d30cf990abf8807a167f6969ca0511b56",
+    "native-01/original-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-01/status.json": "f47a4217efbd667aeb1814be01895f7b6770532289ef9c5fa695e82aae444aa1",
+    "native-01/stop-alias-unlock/argv.json": "c7e91c3e8985e4598cbf804900b762130911c6503ae752a677fe9b0d6d2111c0",
+    "native-01/stop-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+    "native-01/stop-null-lock/argv.json": "7d968634b6058424755b4a3ec44c6e254457c6dcee8ee409defac16301810465",
+    "native-01/stop-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+    "native-01/stop-null-registry/argv.json": "31c07daeeeaaaedd337a8a8fd0fdf714df91e6f13e421cb3278177146ddfd500",
+    "native-01/stop-null-registry/command.log": "cab818fc2de1ee229355dbab42e20dab6671f9962ef62daabcaab93243c26922",
+    "native-02/baseline-macros/argv.json": "f5ef6e9774e5bb1fb7837c8de4f2960061c2bbf48d26aa238d89eec787c58d24",
+    "native-02/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+    "native-02/candidate-native": "684c0364d0fcef82822dd9464308657f7675a4de0b5f178ef55d9aba6416bdc1",
+    "native-02/candidate-native-compile/argv.json": "f77904686b6b070e17cd30478d3c0465639c81e05a27e3f32220be8b5ebcffe1",
+    "native-02/candidate-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-02/candidate-native-run/argv.json": "c05ba3ac97afa9a66549b2eed0bdc3a8a1af86298a4d5b168570aa3a5aa65dd9",
+    "native-02/candidate-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+    "native-02/candidate-preprocess/argv.json": "427709f62d1f8a231cf3457b7f0c1e8f143de6ddd9f2503109bf41bf9432e59d",
+    "native-02/candidate-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+    "native-02/candidate-syntax/argv.json": "72c53e94057884dfd13eeb6f88805fcae670b2571a90d1ea1526338e9a817011",
+    "native-02/candidate-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-02/deinit-alias-unlock/argv.json": "3e5e00e502824e9fe1989b99caa7b53dc014834515787f5454666eefb3220ec6",
+    "native-02/deinit-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+    "native-02/deinit-null-interface/argv.json": "a279a9839241595e58dd990ba90c3a7ccea4e0cb9c8c9e816207b68386b857ac",
+    "native-02/deinit-null-interface/command.log": "c573ae3e06bf1367181ba581e24fe31d3bc601e19919059248a1f9ea2b1d59c3",
+    "native-02/deinit-null-lock/argv.json": "9f3f3ecfb08824803a039ffdcb54ba4e806152fe8f97e8c797fc2ec5ba584303",
+    "native-02/deinit-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+    "native-02/identity.json": "9edf1ec13509ed4bfd6ceb43f0cab8a45e47fe7f89b8411c1a36f07cd78badf5",
+    "native-02/inputs-after.json": "756a847e74f457699676395fa7deaff9b8e662f548c98fa788d0914b620db7b4",
+    "native-02/inputs-before.json": "756a847e74f457699676395fa7deaff9b8e662f548c98fa788d0914b620db7b4",
+    "native-02/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "native-02/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "native-02/ipv6-select-abort/argv.json": "da9d72eef1f236d4b2f3d4406fc4c89b08e3664583755570b3cd52cf5d2b63cd",
+    "native-02/ipv6-select-abort/command.log": "c8b85bbf1e7d4145b4deecccc34b4669539a401cda46ebdf0cc182da70234d2c",
+    "native-02/ipv6-send-abort/argv.json": "5bcb0f1a9d92c1344b9242af810f7ad441cf05a84999998e2944aef5f5b225c5",
+    "native-02/ipv6-send-abort/command.log": "d8b3029ac0abdb7611c5c1aa745918b2a3cd1bf4883efc1a12e7d76a61cd50aa",
+    "native-02/original-native": "e218bd26b90d303c6724d0efeded339c52f92846416faf6dc08a3fabee3fef34",
+    "native-02/original-native-compile/argv.json": "b9942a11cecc59223a7151521584bcb7b406fa94e373cd8d3b32ead279a3bdeb",
+    "native-02/original-native-compile/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-02/original-native-run/argv.json": "4649d3524865b8af5913d86a46a0dc829177b2876a854b9750ed019cca1f8a26",
+    "native-02/original-native-run/command.log": "0a83753479c1d9bb3fc5998f21eef082d446c7e5bd5b876f658ce88099c471fe",
+    "native-02/original-preprocess/argv.json": "199cbdf2ef964feeaacb53bed719402978e08dade56368c4e2314709e11c9e91",
+    "native-02/original-preprocess/command.log": "2dabd5ccfede7d8194b9f1fbe8173d7132b6cccb2b452cfdb13f7a6068e42a0c",
+    "native-02/original-syntax/argv.json": "88d297eff004ab0dbe228510e5180d5d30cf990abf8807a167f6969ca0511b56",
+    "native-02/original-syntax/command.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-02/status.json": "f47a4217efbd667aeb1814be01895f7b6770532289ef9c5fa695e82aae444aa1",
+    "native-02/stop-alias-unlock/argv.json": "86370283ff1800fefbf67d62f0b0e43ab14d978f2e6d84b59f3d865d2d78fd89",
+    "native-02/stop-alias-unlock/command.log": "588bc6414630e51bb32e5ac9727e4661adcc3474144772d7b92f55eac22cd03d",
+    "native-02/stop-null-lock/argv.json": "7d21a661469ebb4fd8b4fa9970eeca46ab03b72fcd4b6958c3da19cd90200f95",
+    "native-02/stop-null-lock/command.log": "f8a9878781bed0eeb97e7aa582a669b9b548e2ad2f6074fa43954405fc88119f",
+    "native-02/stop-null-registry/argv.json": "8e3240c9f95c97d76a7120bb78a1b3d22c068b91c9141178ef0fae22321c4380",
+    "native-02/stop-null-registry/command.log": "cab818fc2de1ee229355dbab42e20dab6671f9962ef62daabcaab93243c26922",
+    "native-02-console.log": "7c334bfb53c3b332788cb7244c5fcb20a1bc9ec910d8f91680a6d26c45971142",
+    "native-console.log": "7c334bfb53c3b332788cb7244c5fcb20a1bc9ec910d8f91680a6d26c45971142",
+    "native.c": "ed22f496096be4ace50c0f643af518866bfcfd028272779bc9e550917dcff9bb",
+    "native_backends.c": "8b379da80db8eff2c5b17e0d13fc12203244173393da8e995d5652b26af494a0",
+    "negative.c": "b00f89c2652f55b8cb067e193470856451b7b6bc3dd0474674afeb4e9fdc84bf",
+    "original/Common/cpu_endian.c": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+    "original/Common/cpu_endian.h": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+    "original/Common/os_port.h": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+    "original/Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+    "original/Common/os_port_none.h": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+    "original/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+    "original/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+    "original/core/udp.c": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+    "original/core/udp.h": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+    "original/dhcp/dhcp_server.c": "36db2e2e4a78a3d60463506b58f66a7e9c7eba3dda07ce03bae3212aec2e906c",
+    "original/dhcp/dhcp_server.h": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+    "original/dhcp/dhcp_server_misc.c": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+    "original/dhcp/dhcp_server_misc.h": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+    "out-baseline/.runner.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out-baseline/checkpoints/dhcp__dhcp_server.c.json": "5fb5e808cdb1835a50c9265f61e3ed2c567be001de4806b956b2665ece2951a1",
+    "out-baseline/dhcp__dhcp_server.c/baseline-dhcp_server.c": "432aa5a2c7fb699394298747f804e49cdaca0a5731c5e6bc5bf0bedcb6969d0d",
+    "out-baseline/dhcp__dhcp_server.c/config/net_config.h": "4a7ca568e2b7da447923a87112d797706eeeeef1a813141cfedebc964e31c056",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/command.txt": "1a66ed0eb378cdf7dfcdfa1751131fcc26eef0d57b3fae5e45199727a05f1d6f",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/command.txt": "54e937efdea59ecce4ace4498375b4a9e0f77cfafe9f277be87e8538dc6d73dc",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/proof.log": "ebba7721c73285e17bbab0cc9f49628477331174779dabeb4b2bf0207c6880da",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/properties.csv": "3b36c309d04c356c2563c1f952cf0a67052dff032ee7955981a14c53c716b228",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/report.json": "513c0e4dc095649a4bad532c00ef5166f937742e5ad3590c80443031a41ae130",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/combined/result.json": "87cdee787ef8c2ef384aea5464ec5d53d763079d9712cba1295f19f1bab5cad7",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/command.txt": "5af225f8a59ca4308d4291520f00e5c174ca60797eac883cfdffbea9559ce149",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/entry.c": "f7dc6676dc7165c699e569c8eaf2cfc1aca0be199d811f5c740ab7546e597750",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/eva.sav": "698b8effe7e4f83489df54955d1a4b6a732b5adca835c800e896a1bc481cd6c9",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/proof.log": "1cd149c125bf07a434a4e5f6f5daada1d04d7f544f0d50687a4df039e7bacac0",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/report.csv": "ef85847d628004c2c4388b9a6f2708271b141d72081fe3fb3bfe35dc6a960c6c",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/eva/dhcpServerDeinit/result.json": "111b79b656e33baa708e8d3559c9df352f717ed23c99232c52e83d7382657fd5",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/proof.log": "72e418bfc9d06911c24d2c52d4e470b971b042a57cb9c49cfac7e0c3016bf50f",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerDeinit/result.json": "dc715694fc674b8b1a499a5fa3d0ccc9167a42d90fd574dc60e04b53523fc65f",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/command.txt": "d2c4a0226c14380e6664d828f38c28948d4aee2966b59894578a21dd8c6baa68",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/command.txt": "7c1a54ded869475212239a1c11be7fc11aca13f3f77e58f3d34ed04deacb8d92",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/proof.log": "5ac20bfb8be667d3cbfb48fc76c207679a7a7a1a8e555a542921658b4d69d812",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/properties.csv": "64d85f8d6c441ed933fee86c628e5be0f2c0dad4a6fb40f9e7df02feff8642cf",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/report.json": "2392590daa4719ca0f8d82b7865a77176dc7f44b971074c3582d7b0132808403",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/combined/result.json": "58bcb443d10f0e8d14ac1122a744eba161976a9bf39de3e0576dcb864f111a57",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/command.txt": "8cdbfb88cdf522970dfbd9b4f062823825191f272a68b60a9963b8f6f1ed4b5f",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/entry.c": "733ee12c6c23561855b4f911ad650db094724d0ed767bbf4e638bae957ff7120",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/eva.sav": "2353afc6e3886fff21673d1443559ac398ef4afdc9cf7f18b559e8d692311b24",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/proof.log": "88f37301826e118a7c5c572fcb93b9a06bed912f3633c39e2bcec92127cccd78",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/report.csv": "ddbca7c9a09321f6f7ac39af7af2f38911d4a73247ca7b4c63d17bf67bd89932",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/eva/dhcpServerStop/result.json": "635eb6bef6638c92604be4eabd7d7e5db5465dc3be67fffc5285e46eab334934",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/proof.log": "b038272afc05ef923c8e712a25be71db212c43257709f8b94ae6743a7131a2aa",
+    "out-baseline/dhcp__dhcp_server.c/dhcpServerStop/result.json": "7c81516067024ea8c5708c5e25a4ca90392fcec91cd2242eed2d5033a2c99531",
+    "out-baseline/dhcp__dhcp_server.c/equivalence.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out-baseline/dhcp__dhcp_server.c/native-command.txt": "69e661ed945677647dd244d7d609549c34e2c806e7e08f3cf1a8a952a7c465e3",
+    "out-baseline/dhcp__dhcp_server.c/native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out-baseline/dhcp__dhcp_server.c/parse-command.txt": "557416d936fe83a58fa6e6732fed6b275d3aaf1eccb3367e35e610543a537c5c",
+    "out-baseline/dhcp__dhcp_server.c/parse.log": "c52c14840c89729fcbc49636e6295f50bbc792631a886b775b6a4c3fd73f5740",
+    "out-baseline/dhcp__dhcp_server.c/parsed.c": "c96925715e11f12fe94e97cccc0dba868b366c6a303ab95a166c41809289f428",
+    "out-baseline/dhcp__dhcp_server.c/profile.json": "b622d2224106b7e687de1b745c2a35bdbb6b19884ce5ad272cee3110f329d90f",
+    "out-baseline/prover-detection.log": "83330370eecf31af6bb816526cf850b6c71166d056c478f8ded6997111ef373f",
+    "out-baseline/run-inputs.json": "0f8d56b38fae6098edb1e80142e3b4962dcc7dca0e427884ff472d172b3210f5",
+    "out-baseline/summary.json": "6c1f1df6d2c1939f1c6ec178f14b027715593c5c8f346e130bc8eb2d3735c15b",
+    "out-baseline/why3.conf": "fc2c50b40d8eb80559252b60b8b5c703abb690ec4aef06f54286990f1bf08f2b",
+    "out-baseline/why3.conf.bak": "25ddc07c274efd06de243a94fd0bc259f55d7bcb687f184c6ef89b94ed13bf48",
+    "out-baseline-audit/argv.json": "a21800e2dc6874db5673ce01307858b309dddd8ac9dd9b74c5fa528b6799141c",
+    "out-baseline-audit/inputs-after.json": "4753cb59010ba9df611cef05760fd250c520f5ce047fcb990d196219bce2d1f0",
+    "out-baseline-audit/inputs-before.json": "4753cb59010ba9df611cef05760fd250c520f5ce047fcb990d196219bce2d1f0",
+    "out-baseline-audit/runner.log": "d94b0c335a512751f97484f296929a16f6f09a9cc9ebb61dcfd1cfcece44ce05",
+    "out-baseline-audit/status.json": "a24529b4143ce2ced4633542e6e9b1c6cffa520fe8555a79be20a8c849a982ca",
+    "parse-01/baseline-macros/argv.json": "ffb43c180eacf0ae54728488e9824b2897c19843b6b9eacdeef6ad4c2e1c7c09",
+    "parse-01/baseline-macros/command.log": "dfe35a0e9e8f96cbed8e8ba129663556fce79b34265cf8539adaa43b26c408c3",
+    "parse-01/dhcpServerDeinit-contract.txt": "257f259bd275832ad49a7d394e94a9248ec7233ab368fec83b1c28e864fbc080",
+    "parse-01/dhcpServerDeinit-false.c": "ffed013d0288b161a700cb532684dd4ce8da0efc1d3028b6ff835369730dd27d",
+    "parse-01/dhcpServerStop-contract.txt": "721233e2486133eed35a1a6210bccca6c26ed17915aef3db7447be11d6988fc5",
+    "parse-01/dhcpServerStop-false.c": "f658488d89610982bb757da8f660a296f7e4dc76186cd468a3a122beaa3e6a9d",
+    "parse-01/inputs-after.json": "99a24807b10e19f43321a1c254e5e2721bcdf42b655b2358fa8871c27f997b9c",
+    "parse-01/inputs-before.json": "99a24807b10e19f43321a1c254e5e2721bcdf42b655b2358fa8871c27f997b9c",
+    "parse-01/installed-after.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "parse-01/installed-before.json": "f90573c20fdbd337b7dc20018c957ec293430e1b4ee2ab0d907567df01db1637",
+    "parse-01/parse/argv.json": "a0a942619c50d03d0ab8744491f95907fadea351f246eae0aaa2ae5d716e5912",
+    "parse-01/parse/command.log": "22aca747664b03984fedac5e2e897f7c2ac8a12b922cd3015b492589790b808c",
+    "parse-01/parsed.c": "4dfc91490e9b1f30b34abd627377b52cedb9208a1c7397decac39ade75dcecd8",
+    "parse-01/status.json": "80cf0f3832cb10db6be31302944b61d737d806a684f9053f52c9689f5b125692",
+    "parse-console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prior-evidence-guard.json": "d5567fa8bba11a1753ad830085770d50d1054bc49aa70da2e231e681809623eb",
+    "private_contracts.h": "6799aa1bd39ec2b4b0b2edf9402bcc957e05d522b771aed6819c24f83f4b4609",
+    "queue-check.json": "abb7959f33c1f86235e458b62538b3b27857885c8b72667bacbd67b4b802409e",
+    "report-template.md": "539f93cc73d5f608bb5a3bdabac9cac741087c44e8b76660e4a8d86475786345",
+    "run_baseline.py": "89d5078775fbeebd0846768e51852290c546a093b72086105cd928088a4656c9",
+    "run_native.py": "4382195c72394e99910bc87ba061f737a56e2b0fdd7322731f79dce1d177de18",
+    "run_native_complete.py": "14c763dc88ec95592e6b3a2955c6059414474ca61948f5c3850ceac7f90fbbbd",
+    "run_server.py": "bd47843895ccc135ca8505734d8c0de8404cf6bff8355840d2405e0a44659da3",
+    "selection.json": "67ee030de23812b8a5f44853409d86f572b5f37fccf5887a924e04aa7ceee947",
+    "staging.json": "409353f06d98463c14dd5bdcee4ba4f2101a6228cfdf5ea250db92f3402a6ea1",
+    "udpUnregisterRxCallback.acsl": "bf0d955d9e3e703afdeb743706c844a0307e6ea9308bdbb0be06107d4c559f82",
+    "view/Common/cpu_endian.c": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+    "view/Common/cpu_endian.h": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+    "view/Common/os_port.h": "973117610ca1fcd8684d81955a4af1daa47d7aed3c2f149a296eefaee2f204f0",
+    "view/Common/os_port_none.c": "ce3fcc5b099be6d933c97fd61b53a2e93ed095c5f2120ed32884b2c8674add4d",
+    "view/Common/os_port_none.h": "3298268bdf2b522e74c732d0ab5ad95113613599713eed661214e7403c16f7de",
+    "view/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+    "view/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+    "view/core/udp.c": "1897554dd9847eec4cbaca09bc624f86fca371fbe11b2d2bfb4a97add85bc150",
+    "view/core/udp.h": "29ab8b2ea78cb05b9d3fe0b117ee65ef514d9ae6aca04b61dfe30131b17eb4f9",
+    "view/dhcp/dhcp_server.c": "38ab5fd1c5d8bc13d379044ec1760f77ae95cc62c260467a3af1f554e99ce450",
+    "view/dhcp/dhcp_server.h": "e8080969762d01e2a3d8043b5019649678caa40c55aef9e985aaa76396e05865",
+    "view/dhcp/dhcp_server_misc.c": "c7dbe8dbf270789e482c54e9ce54c016836fea67b728b4070e4979b3c2d9da6a",
+    "view/dhcp/dhcp_server_misc.h": "48f7b042fa264bf8233c0dc1600dff4301494df6dae519ae3b4a9ee36fa6a4bd",
+    "worker-result.json": "274c7b9f7b91f5aad8610c4bd8de33cbdd82ed80f384996b69882e46d34f8fbc"
+  },
+  "validation": {
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcp-server-stop-integration/validation/policy.log": "d9c2f64129d1e6cd6d2859d3fc322ec330f11a24d64b01f4611d4837b0f4f1ca",
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcp-server-stop-integration/validation/features.log": "edfcffcd8e516fbad36ab52d397b50c4937b152cc0d9c54e7fad283b29957391"
+  }
+}

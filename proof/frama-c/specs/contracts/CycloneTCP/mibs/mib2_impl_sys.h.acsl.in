@@ -1,0 +1,22 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function mib2GetSysUpTime:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+   requires writable_ticks: \valid(&value->timeTicks);
+   requires clock_initialized: \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns value->timeTicks \from systemTicks,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(&value->timeTicks);
+   ensures value->timeTicks <= 429496729;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 0

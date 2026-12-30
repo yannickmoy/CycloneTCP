@@ -1,0 +1,1173 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "certified": false,
+  "classification": "two_parallel_unresolved_candidates_reproduced",
+  "worker": {
+    "schema_version": 1,
+    "reviewed": false,
+    "status": "investigated_unresolved",
+    "accepted_independent": false,
+    "accepted_context": false,
+    "worker_root": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp",
+    "cwd": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/CycloneTCP",
+    "baseline": "Captured dirty tree; annotation patch is not against upstream HEAD",
+    "source_revision": "d5b9c7020d67fe28ae0bebed2b656a355e33b248",
+    "source_hashes": {
+      "dhcp/dhcp_common.c": {
+        "captured_baseline": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+        "candidate": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6",
+        "executable_tokens_equal": true
+      },
+      "dhcp/dhcp_common.h": {
+        "captured_baseline": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+        "candidate": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a",
+        "executable_tokens_equal": true
+      },
+      "dhcpv6/dhcpv6_common.c": {
+        "captured_baseline": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+        "candidate": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a",
+        "executable_tokens_equal": true
+      },
+      "dhcpv6/dhcpv6_common.h": {
+        "captured_baseline": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+        "candidate": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a",
+        "executable_tokens_equal": true
+      }
+    },
+    "patch": {
+      "path": "annotations.patch",
+      "sha256": "332192c9e08d90696c0fd0e4741dafefb477e7fce64536f4167eac209b163418"
+    },
+    "tool_versions": {
+      "frama-c": "33.0 (Arsenic)",
+      "gcc": "14.2.0",
+      "why3": "Why3 platform, version 1.8.2",
+      "alt-ergo": "2.4.3",
+      "z3": "Z3 version 4.13.3 - 64 bit",
+      "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]"
+    },
+    "string_model": {
+      "kind": "local-no-non-escaping",
+      "path": "proof/frama-c/models/string-no-non-escaping/string.h",
+      "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706",
+      "standard_sha256": "172a0edb54fac8b88599ca0966c97dba88f88a5822841923f1c8bd9140efa0d0",
+      "axiomatic": {
+        "path": "proof/frama-c/models/string-no-non-escaping/__fc_string_axiomatic.h",
+        "sha256": "2e19c2adb2ed7658c455706f2494ba64a6f1f5634775d31a178bb12e249e37c7",
+        "standard_sha256": "a6fb0dc9236f583fa6eaed1515ea1ab18cea95980432c9a10628a89938d4ae36",
+        "change": "Explicit strlen(s1) >= n guard in strncmp_zero"
+      },
+      "assumption": "String library model with non_escaping predicate and all four uses removed; strncmp_zero has an explicit length case split; memset guarantees initialization of its written byte range"
+    },
+    "resource_policy": {
+      "frama_processes_at_once": 1,
+      "prover_jobs": 1,
+      "prover_timeout_seconds": 1,
+      "wall_timeout_seconds": 120
+    },
+    "replay": {
+      "entrypoint": {
+        "path": "tmp/replay_dhcp_batch.py",
+        "sha256": "40c41d2c1f1252133bf72ad4a59902c4c159b454fbc5be61a38753967b799abf"
+      },
+      "assets": "tmp",
+      "fresh_baseline_required": true,
+      "portable_controls_executed": {
+        "path": "tmp/portable-full-final/result.json",
+        "sha256": "9ea8617b612b2b3f5f47bba59a6b61083d29adc4c8a54481613524ac75f7699f"
+      },
+      "independent_plan_matches_executed_commands": true
+    },
+    "functions": [
+      {
+        "id": "dhcp/dhcp_common.c:dhcpAddOption:1",
+        "reviewed": false,
+        "accepted": false,
+        "scope": "Runtime safety, normal termination, null-parameter error, unchanged count on error, exact successful count increment, bounded output count and END marker; no universal payload-copy or exact non-null error-code postcondition.",
+        "domain": "If message and count are nonnull: initialized writable count, count <=548, full548-byte writable message and count separation. Nonnull payloads of lengths1..255 are initialized/readable and separated from full message. Count/payload aliasing is retained. The exercised null cases are retained, but NOT all legitimate null/error inputs: payload validity is imposed even on null-message/null-count and early length-error paths, and separation can constrain null-count paths. Full output storage and writable count also overrestrict error-only paths. Longer initial counts and error-only readonly/undersized storage are outside this candidate domain. Follow-up should guard requirements by the reached copy/write path.",
+        "baseline": {
+          "wp": "wall_timeout; no independent certificate",
+          "eva": {
+            "Valid": 9,
+            "Unknown": 2,
+            "Invalid or unreachable": 1,
+            "Dead": 15
+          }
+        },
+        "independent": {
+          "report": {
+            "path": "tmp/portable-full-final/independent-dhcpAddOption/report.json",
+            "sha256": "2466448cceecea83b0502274cce9751171e3015627ad00f16d0a6e4a3fd9df81"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/independent-dhcpAddOption/command.log",
+            "sha256": "b589e07003019e3e47d8abc182f87d4b9181285ae7a786de2e87862a2afb2498"
+          },
+          "scheduled": 77,
+          "valid": 66,
+          "rte_scheduled": 23,
+          "rte_valid": 20,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "77"
+          ],
+          "unproved": [
+            "typed_dhcpAddOption_assert_rte_mem_access_4",
+            "typed_dhcpAddOption_assert_rte_mem_access_5",
+            "typed_dhcpAddOption_assert_rte_initialization_10",
+            "typed_dhcpAddOption_call_memcpy_requires_valid_dest",
+            "typed_dhcpAddOption_call_memcpy_requires_valid_src",
+            "typed_dhcpAddOption_call_memcpy_requires_separation",
+            "typed_dhcpAddOption_storage_assigns_normal_part08",
+            "typed_dhcpAddOption_storage_assigns_normal_part09",
+            "typed_dhcpAddOption_storage_assigns_normal_part10",
+            "typed_dhcpAddOption_storage_assigns_exit_part3",
+            "typed_dhcpAddOption_storage_assigns_exit_part4"
+          ]
+        },
+        "eva_target": {
+          "counts": {
+            "Valid": 37
+          },
+          "precondition_rows": {
+            "Valid": 6
+          },
+          "call_precondition_rows": {
+            "Valid": 3
+          },
+          "from_rows": [],
+          "unproved": []
+        },
+        "eva_caller": {
+          "counts": {
+            "Valid": 42
+          },
+          "precondition_rows": {},
+          "call_precondition_rows": {
+            "Valid": 36
+          },
+          "from_rows": [],
+          "unproved": []
+        },
+        "combined_wp": "not run; complete finite constructed Eva context is separately reported",
+        "from": "No explicit From clauses proposed or certified (0 checked).",
+        "native": {
+          "actual_calls": 1269842,
+          "status": {
+            "path": "tmp/portable-full-final/dhcp-controls/status.json",
+            "sha256": "5072cf8d670d5dc9569f7ba581919becec0e7fe6c1961b2890acca1696fd10b5"
+          },
+          "identity": {
+            "path": "tmp/portable-full-final/dhcp-controls/identity.json",
+            "sha256": "5962921cd8cb67e96c39d245cfa936cdafd9a17d1959cf9f5b9ee0cc01060cd0"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcp-controls/native-run/command.log",
+            "sha256": "ccbd9234d4448c2d904a2ab8d4ac8115ecebf74d030cfd22e87731787a0b060c"
+          },
+          "scope": "All initial lengths0..548, payload lengths0..256, codes0/53/255, offsets0/1/7, whole-buffer frames, null cases, payload/count alias; actual unchanged selected body with ASan/UBSan."
+        },
+        "negative_false_post": {
+          "report": {
+            "path": "tmp/portable-full-final/dhcp-controls/false-post.json",
+            "sha256": "9464031ce8740aeece45483df020ed41ec9786e0b6b37d267df76d26a697f550"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcp-controls/false-post/command.log",
+            "sha256": "6bb0ed2b75cf824606c3babf24b60f3a29f9b8d3247df29d50de3c848683f07c"
+          },
+          "scheduled": 1,
+          "valid": 0,
+          "rte_scheduled": 0,
+          "rte_valid": 0,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "1"
+          ],
+          "unproved": [
+            "typed_dhcpAddOption_ensures_deliberate_false"
+          ]
+        },
+        "negative_requirement": {
+          "report": {
+            "path": "tmp/portable-full-final/dhcp-controls/bad-requirement.json",
+            "sha256": "0b244270f665f027bbb86d446fcc39032b32b0d78a67ebe9f2de49e9afc371f2"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcp-controls/bad-requirement/command.log",
+            "sha256": "f4817e9af71d4b9bb4b46b1c1d194206e78285a0224422c7734c55cc419517e8"
+          },
+          "scheduled": 8,
+          "valid": 5,
+          "rte_scheduled": 0,
+          "rte_valid": 0,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "8"
+          ],
+          "unproved": [
+            "typed_proofEvaGeneratedEntry_call_dhcpAddOption_requires_bounded_length",
+            "typed_proofEvaGeneratedEntry_call_dhcpAddOption_requires_output_storage",
+            "typed_proofEvaGeneratedEntry_call_dhcpAddOption_requires_separate_length"
+          ]
+        },
+        "model_diagnostics": [
+          {
+            "path": "tmp/dhcp-candidate-bytes",
+            "goals": 77,
+            "valid": 76,
+            "accepted": false
+          },
+          {
+            "path": "tmp/dhcp-candidate-bytes-options",
+            "goals": 77,
+            "valid": 76,
+            "accepted": false
+          }
+        ],
+        "limitations": [
+          "11 Typed goals unresolved: three RTE validity/initialization, three memcpy requirements, five frames.",
+          "Packed option casts and signed/unsigned byte-view model warnings remain.",
+          "memcpy remains the existing local string-library specification, with generated default exits/termination; no libc implementation proof.",
+          "Bytes diagnostic successes are rejected as closure because of known installed-model defects."
+        ]
+      },
+      {
+        "id": "dhcpv6/dhcpv6_common.c:dhcpv6GetOption:1",
+        "reviewed": false,
+        "accepted": false,
+        "scope": "Runtime safety, termination, empty/short result, returned readable initialized complete four-byte header and input-range membership; no universal earliest-match/code/payload-length postcondition. Native oracle separately checks matching behavior.",
+        "domain": "0 <= optionsLength <= UINT_MAX (4294967295); nonempty options range readable and initialized; empty null/one-past inputs retained. x86_64 size_t64/uint_t32.",
+        "baseline": {
+          "wp": "wall_timeout; no independent certificate",
+          "eva": {
+            "Valid": 6,
+            "Unknown": 1,
+            "Invalid or unreachable": 1,
+            "Dead": 9
+          }
+        },
+        "independent": {
+          "report": {
+            "path": "tmp/portable-full-final/independent-dhcpv6GetOption/report.json",
+            "sha256": "7c6b0043ac7f2f092fdea1267f0767a69dc6f5c161d6f146a05d2dc30eeb015b"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/independent-dhcpv6GetOption/command.log",
+            "sha256": "d9b1580bb9727ecd2a5794f547e0994ec080d983c6c049404040bef3a3ba3f71"
+          },
+          "scheduled": 61,
+          "valid": 54,
+          "rte_scheduled": 16,
+          "rte_valid": 12,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "61"
+          ],
+          "unproved": [
+            "typed_dhcpv6GetOption_assert_rte_initialization_5",
+            "typed_dhcpv6GetOption_assert_rte_mem_access",
+            "typed_dhcpv6GetOption_assert_rte_initialization_8",
+            "typed_dhcpv6GetOption_assert_rte_mem_access_2",
+            "typed_dhcpv6GetOption_parse_ensures_2",
+            "typed_dhcpv6GetOption_parse_ensures_3",
+            "typed_dhcpv6GetOption_parse_ensures_4"
+          ]
+        },
+        "actual_callee": {
+          "file": "../Common/cpu_endian.c",
+          "name": "swapInt16",
+          "source_sha256": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f",
+          "header_sha256": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62",
+          "independent": {
+            "report": {
+              "path": "tmp/portable-full-final/dhcpv6-controls/helper.json",
+              "sha256": "4d59aade0743b83dbad0af28c3139c1462cdd2d8aaeb1e15756a8d5a4987944b"
+            },
+            "log": {
+              "path": "tmp/portable-full-final/dhcpv6-controls/helper/command.log",
+              "sha256": "ae2f4b6a0cea7363bd8c710fadb62e1972b05321cbf8c8d61b39bead701b84c9"
+            },
+            "scheduled": 2,
+            "valid": 2,
+            "rte_scheduled": 0,
+            "rte_valid": 0,
+            "unique_goal_behavior": true,
+            "schedule_log": [
+              "2"
+            ],
+            "unproved": []
+          },
+          "qualification": "2 nonempty frame/postcondition goals; zero nontrivial RTE goals generated for the masked constant-shift expression, not a skipped target runtime-safety proof."
+        },
+        "eva_target": {
+          "counts": {
+            "Valid": 25,
+            "Unknown": 4
+          },
+          "precondition_rows": {
+            "Valid": 3
+          },
+          "call_precondition_rows": {},
+          "from_rows": [
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "281",
+              "function": "dhcpv6GetOption",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: optionsLength);"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "285",
+              "function": "dhcpv6GetOption",
+              "property kind": "from clause",
+              "status": "Unknown",
+              "property": "assigns \\result \\from options, *(options + (0 .. optionsLength - 1)), (indirect: options), (indirect: *(options + (0 .. optionsLength - 1))), (indirect: optionsLength), (indirect: optionCode);"
+            }
+          ],
+          "unproved": [
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "285",
+              "function": "dhcpv6GetOption",
+              "property kind": "from clause",
+              "status": "Unknown",
+              "property": "assigns \\result \\from options, *(options + (0 .. optionsLength - 1)), (indirect: options), (indirect: *(options + (0 .. optionsLength - 1))), (indirect: optionsLength), (indirect: optionCode);"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "289",
+              "function": "dhcpv6GetOption",
+              "property kind": "postcondition",
+              "status": "Unknown",
+              "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 j; 0 \u2264 j \u2227 j + sizeof(Dhcpv6Option) \u2264 \\old(optionsLength) \u2227 (uint8_t *)\\result \u2261 \\old(options) + j)"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "301",
+              "function": "dhcpv6GetOption",
+              "property kind": "loop invariant",
+              "status": "Unknown",
+              "property": "0 \u2264 i \u2227 (unsigned long)i \u2264 optionsLength"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "317",
+              "function": "dhcpv6GetOption",
+              "property kind": "mem_access",
+              "status": "Unknown",
+              "property": "\\valid_read(&option->length)"
+            }
+          ]
+        },
+        "eva_helper": {
+          "counts": {
+            "Valid": 2,
+            "Unknown": 1
+          },
+          "precondition_rows": {},
+          "call_precondition_rows": {},
+          "from_rows": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/Common",
+              "file": "cpu_endian.h",
+              "line": "468",
+              "function": "swapInt16",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from value;"
+            }
+          ],
+          "unproved": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/Common",
+              "file": "cpu_endian.h",
+              "line": "469",
+              "function": "swapInt16",
+              "property kind": "postcondition",
+              "status": "Unknown",
+              "property": "\\result \u2261 (uint16_t)(((uint16_t)\\old(value) & 0x00FFU) << 8 | ((uint16_t)\\old(value) & 0xFF00U) >> 8)"
+            }
+          ]
+        },
+        "eva_caller": {
+          "counts": {
+            "Valid": 86
+          },
+          "precondition_rows": {},
+          "call_precondition_rows": {
+            "Valid": 80
+          },
+          "from_rows": [],
+          "unproved": []
+        },
+        "combined": {
+          "report": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/combined.json",
+            "sha256": "57dd843f490e00096ee5da2cbc31e69aff395ca9523b755f7f3e367602ab6ce1"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/combined/command.log",
+            "sha256": "dfd34ce120e3f3b140c9f7e7e96527227da2835950f0b2923abdf46ef958e489"
+          },
+          "scheduled": 17,
+          "valid": 15,
+          "rte_scheduled": 1,
+          "rte_valid": 0,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "17"
+          ],
+          "unproved": [
+            "typed_dhcpv6GetOption_assert_rte_mem_access",
+            "typed_dhcpv6GetOption_parse_ensures"
+          ]
+        },
+        "combined_target": {
+          "counts": {
+            "Valid": 27,
+            "Partially proven": 4,
+            "Unknown": 3
+          },
+          "precondition_rows": {
+            "Valid": 3
+          },
+          "call_precondition_rows": {},
+          "from_rows": [
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "281",
+              "function": "dhcpv6GetOption",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from (indirect: optionsLength);"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "285",
+              "function": "dhcpv6GetOption",
+              "property kind": "from clause",
+              "status": "Unknown",
+              "property": "assigns \\result \\from options, *(options + (0 .. optionsLength - 1)), (indirect: options), (indirect: *(options + (0 .. optionsLength - 1))), (indirect: optionsLength), (indirect: optionCode);"
+            }
+          ],
+          "unproved": [
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "277",
+              "function": "dhcpv6GetOption",
+              "property kind": "termination clause",
+              "status": "Partially proven",
+              "property": "\\true"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "278",
+              "function": "dhcpv6GetOption",
+              "property kind": "postcondition",
+              "status": "Partially proven",
+              "property": "\\false"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "285",
+              "function": "dhcpv6GetOption",
+              "property kind": "from clause",
+              "status": "Unknown",
+              "property": "assigns \\result \\from options, *(options + (0 .. optionsLength - 1)), (indirect: options), (indirect: *(options + (0 .. optionsLength - 1))), (indirect: optionsLength), (indirect: optionCode);"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "289",
+              "function": "dhcpv6GetOption",
+              "property kind": "postcondition",
+              "status": "Unknown",
+              "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 j; 0 \u2264 j \u2227 j + sizeof(Dhcpv6Option) \u2264 \\old(optionsLength) \u2227 (uint8_t *)\\result \u2261 \\old(options) + j)"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "301",
+              "function": "dhcpv6GetOption",
+              "property kind": "loop invariant",
+              "status": "Partially proven",
+              "property": "0 \u2264 i \u2227 (unsigned long)i \u2264 optionsLength"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "302",
+              "function": "dhcpv6GetOption",
+              "property kind": "assigns clause",
+              "status": "Partially proven",
+              "property": "assigns i, option;"
+            },
+            {
+              "directory": "dhcpv6",
+              "file": "dhcpv6_common.c",
+              "line": "317",
+              "function": "dhcpv6GetOption",
+              "property kind": "mem_access",
+              "status": "Unknown",
+              "property": "\\valid_read(&option->length)"
+            }
+          ]
+        },
+        "combined_helper": {
+          "counts": {
+            "Valid": 5
+          },
+          "precondition_rows": {},
+          "call_precondition_rows": {},
+          "from_rows": [
+            {
+              "directory": "/home/moy/framac_parallel_llm_20261227_054649/worker-dhcp/Common",
+              "file": "cpu_endian.h",
+              "line": "468",
+              "function": "swapInt16",
+              "property kind": "from clause",
+              "status": "Valid",
+              "property": "assigns \\result \\from value;"
+            }
+          ],
+          "unproved": []
+        },
+        "combined_caller": {
+          "counts": {
+            "Valid": 88
+          },
+          "precondition_rows": {},
+          "call_precondition_rows": {
+            "Valid": 80
+          },
+          "from_rows": [],
+          "unproved": []
+        },
+        "from_fixed16": {
+          "scope": "One arbitrary initialized16-byte allocation and arbitrary16-bit selector; does not replace original0..16 context suite",
+          "evidence": {
+            "counts": {
+              "Valid": 25,
+              "Unknown": 3
+            },
+            "precondition_rows": {
+              "Valid": 3
+            },
+            "call_precondition_rows": {},
+            "from_rows": [
+              {
+                "directory": "dhcpv6",
+                "file": "dhcpv6_common.c",
+                "line": "285",
+                "function": "dhcpv6GetOption",
+                "property kind": "from clause",
+                "status": "Valid",
+                "property": "assigns \\result \\from options, *(options + (0 .. optionsLength - 1)), (indirect: options), (indirect: *(options + (0 .. optionsLength - 1))), (indirect: optionsLength), (indirect: optionCode);"
+              }
+            ],
+            "unproved": [
+              {
+                "directory": "dhcpv6",
+                "file": "dhcpv6_common.c",
+                "line": "289",
+                "function": "dhcpv6GetOption",
+                "property kind": "postcondition",
+                "status": "Unknown",
+                "property": "\\result \u2262 \\null \u21d2 (\u2203 \u2124 j; 0 \u2264 j \u2227 j + sizeof(Dhcpv6Option) \u2264 \\old(optionsLength) \u2227 (uint8_t *)\\result \u2261 \\old(options) + j)"
+              },
+              {
+                "directory": "dhcpv6",
+                "file": "dhcpv6_common.c",
+                "line": "301",
+                "function": "dhcpv6GetOption",
+                "property kind": "loop invariant",
+                "status": "Unknown",
+                "property": "0 \u2264 i \u2227 (unsigned long)i \u2264 optionsLength"
+              },
+              {
+                "directory": "dhcpv6",
+                "file": "dhcpv6_common.c",
+                "line": "317",
+                "function": "dhcpv6GetOption",
+                "property kind": "mem_access",
+                "status": "Unknown",
+                "property": "\\valid_read(&option->length)"
+              }
+            ]
+          },
+          "status": {
+            "path": "tmp/dhcpv6-fixed16-final/status.json",
+            "sha256": "5663965c4abb7a937ad044c45a805f54d463605b7a08219d550d44769469a87f"
+          },
+          "qualification": "Supplementary earlier diagnostic with narrower installed-model capture; no full API acceptance."
+        },
+        "native": {
+          "actual_calls": 5554179,
+          "status": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/status.json",
+            "sha256": "0e78ee9648d18b3dcbcdcf0170702829926041d3e51e92c55526f71924ece86a"
+          },
+          "identity": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/identity.json",
+            "sha256": "e0b86a941e34d2c4285fb576d1b51b62e3719f7c90b5f0c5960a822aca02110a"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/native-run/command.log",
+            "sha256": "66789ddbf7ffab3a8d98ec1f1bb938113dc422dcb34b854207d55863c2aff6cb"
+          },
+          "scope": "All16-bit code/length values over short/truncated/full extents and three offsets, two-option layouts, independent subtraction-bounded first-match oracle, complete frames, null/one-past empty and read-only input; actual parser and actual byte-swap helper under ASan/UBSan."
+        },
+        "negative_false_post": {
+          "report": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/false-post.json",
+            "sha256": "4abe1245a8a58b055f44826a61df84f37f06d398b561b83cce109ad8a707e964"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/false-post/command.log",
+            "sha256": "0bc43c64554b901616a7e8674a18c38295aaa8ad018808d44eb4b7a86f359201"
+          },
+          "scheduled": 1,
+          "valid": 0,
+          "rte_scheduled": 0,
+          "rte_valid": 0,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "1"
+          ],
+          "unproved": [
+            "typed_dhcpv6GetOption_ensures_deliberate_false"
+          ]
+        },
+        "negative_requirement": {
+          "report": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/bad-requirement.json",
+            "sha256": "7e1095d0ff23987bd4dfab3267629255d86abccdb6287011996162bead267d8c"
+          },
+          "log": {
+            "path": "tmp/portable-full-final/dhcpv6-controls/bad-requirement/command.log",
+            "sha256": "8bdd110f86178099a9ad0c6970dfdd042fdb5afd5a692dc2fb0a909791f52222"
+          },
+          "scheduled": 5,
+          "valid": 3,
+          "rte_scheduled": 0,
+          "rte_valid": 0,
+          "unique_goal_behavior": true,
+          "schedule_log": [
+            "5"
+          ],
+          "unproved": [
+            "typed_proofEvaGeneratedEntry_call_dhcpv6GetOption_requires_readable_options",
+            "typed_proofEvaGeneratedEntry_call_dhcpv6GetOption_requires_initialized_options"
+          ]
+        },
+        "limitations": [
+          "7 independent Typed goals unresolved (4 RTE reads/initialization,3 returned-header/pointer postconditions).",
+          "Combined15/17 still has invalid-length-word access and returned-pointer postcondition obligations.",
+          "Multi-length parse From clause remains Unknown; fixed16 From validates only that context.",
+          "No claim about optionsLength>UINT_MAX or all configurations."
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "kind": "out_of_candidate_domain_api_boundary_defect",
+        "function": "dhcpAddOption",
+        "input": "548-byte writable allocation, initialized count SIZE_MAX, code1, NULL payload, payload length0",
+        "observation": "size_t addition in capacity guard wraps; actual unchanged body produces ASan stack-buffer-overflow before allocation.",
+        "evidence": {
+          "path": "tmp/portable-full-final/dhcp-controls/outside-domain-wrap/command.log",
+          "sha256": "365b65f52fdd5a5e6f6da46390f717dd9a080b6963e3092aeeda07ed54639613"
+        },
+        "production_fix_applied": false,
+        "reachability": "Ordinary client/server paths reviewed initialize counts to241. No network-reachability or exploitability claim; callbacks/other callers not proven."
+      },
+      {
+        "kind": "outside_domain_counter_width_boundary",
+        "function": "dhcpv6GetOption",
+        "observation": "uint_t cursor UINT_MAX-3 plus four-byte zero-length option step wraps to0 while size_t extent UINT_MAX+1 passes the mathematical header bound. Native arithmetic control verifies this conversion only.",
+        "full_parser_large_allocation_reproduction": false,
+        "reachability": "Normal relay receive/allocated packet extents are DHCPV6_MAX_MSG_SIZE. No remotely reachable stall claim.",
+        "production_fix_applied": false
+      }
+    ],
+    "known_model_boundary": {
+      "accepted_bytes_results": false,
+      "references": [
+        "CycloneTCP/proof/frama-c/codebase/COPY_MODEL_REVIEW.md",
+        "CycloneTCP/proof/frama-c/codebase/BYTES_CODEC_REVIEW.md"
+      ],
+      "installed_model_sha256": "c051bb399e0fec6435d3cf7a57369e4f679fe3026055725d1c7001b6fca4a073",
+      "model_changed": false,
+      "path": "/opt/frama-c/share/frama-c/share/wp/why3/frama_c_wp/membytes_le.mlw"
+    },
+    "stability_manifests": [
+      {
+        "directory": "tmp/portable-full-final/dhcp-controls",
+        "before": {
+          "path": "tmp/portable-full-final/dhcp-controls/inputs-before.json",
+          "sha256": "70afa576f36c0bc34fbdd5fc58d22bd20bc6518846b641f9c18efd9eb7478328"
+        },
+        "after": {
+          "path": "tmp/portable-full-final/dhcp-controls/inputs-after.json",
+          "sha256": "70afa576f36c0bc34fbdd5fc58d22bd20bc6518846b641f9c18efd9eb7478328"
+        },
+        "equal": true
+      },
+      {
+        "directory": "tmp/portable-full-final/dhcpv6-controls",
+        "before": {
+          "path": "tmp/portable-full-final/dhcpv6-controls/inputs-before.json",
+          "sha256": "f60d386d191968a0f4121a605e738d6f7b3074e39ad75f70010a9a099fbc8281"
+        },
+        "after": {
+          "path": "tmp/portable-full-final/dhcpv6-controls/inputs-after.json",
+          "sha256": "f60d386d191968a0f4121a605e738d6f7b3074e39ad75f70010a9a099fbc8281"
+        },
+        "equal": true
+      },
+      {
+        "directory": "tmp/portable-full-final/independent-dhcpAddOption",
+        "before": {
+          "path": "tmp/portable-full-final/independent-dhcpAddOption/inputs-before.json",
+          "sha256": "a76f32868e4195579fef325bc66e58c21b5232782ba883107e6acd1e4f15531a"
+        },
+        "after": {
+          "path": "tmp/portable-full-final/independent-dhcpAddOption/inputs-after.json",
+          "sha256": "a76f32868e4195579fef325bc66e58c21b5232782ba883107e6acd1e4f15531a"
+        },
+        "equal": true
+      },
+      {
+        "directory": "tmp/portable-full-final/independent-dhcpv6GetOption",
+        "before": {
+          "path": "tmp/portable-full-final/independent-dhcpv6GetOption/inputs-before.json",
+          "sha256": "1e5d43808170b9510bf060cb0d6a94d9a682b3f618de156c98a2cb81f6027daa"
+        },
+        "after": {
+          "path": "tmp/portable-full-final/independent-dhcpv6GetOption/inputs-after.json",
+          "sha256": "1e5d43808170b9510bf060cb0d6a94d9a682b3f618de156c98a2cb81f6027daa"
+        },
+        "equal": true
+      },
+      {
+        "directory": "tmp/dhcpv6-fixed16-final",
+        "before": {
+          "path": "tmp/dhcpv6-fixed16-final/inputs-before.json",
+          "sha256": "ef1c56d8a4eb8be2964b6864fa5805cdb529fa444abfe61d6cce4e39ab02f277"
+        },
+        "after": {
+          "path": "tmp/dhcpv6-fixed16-final/inputs-after.json",
+          "sha256": "ef1c56d8a4eb8be2964b6864fa5805cdb529fa444abfe61d6cce4e39ab02f277"
+        },
+        "equal": true
+      },
+      {
+        "directory": "tmp/baseline-dhcp",
+        "before": {
+          "path": "tmp/baseline-dhcp/inputs-before.json",
+          "sha256": "1810c9f789bf4776c0fcd16af4771b056f1c1ba71c8ea630112ab6ad41d2ff4e"
+        },
+        "after": {
+          "path": "tmp/baseline-dhcp/inputs-after.json",
+          "sha256": "1810c9f789bf4776c0fcd16af4771b056f1c1ba71c8ea630112ab6ad41d2ff4e"
+        },
+        "equal": true
+      },
+      {
+        "directory": "tmp/baseline-dhcpv6",
+        "before": {
+          "path": "tmp/baseline-dhcpv6/inputs-before.json",
+          "sha256": "9f3d5456f01ece0850ddb3777345ca7a0e5b7c99b852472f2141bc4b263669ba"
+        },
+        "after": {
+          "path": "tmp/baseline-dhcpv6/inputs-after.json",
+          "sha256": "9f3d5456f01ece0850ddb3777345ca7a0e5b7c99b852472f2141bc4b263669ba"
+        },
+        "equal": true
+      }
+    ],
+    "regression_tests": {
+      "policy": {
+        "count": 31,
+        "result": "passed",
+        "log": {
+          "path": "tmp/policy-tests-final.log",
+          "sha256": "1f63a142714850d0beb09ddd088a7b766c7da9f124eea48021a005bbca8b29ab"
+        }
+      },
+      "features": {
+        "count": 15,
+        "result": "passed",
+        "log": {
+          "path": "tmp/feature-tests-final.log",
+          "sha256": "673b1c2c609f52f22fc58a6c8ae1b8964aceda4842b0463982f29e09a6cd65d9"
+        }
+      }
+    },
+    "diagnostic_failure": {
+      "directory": "tmp/dhcpv6-controls",
+      "reason": "Temporary native driver omitted limits.h; no native binary, no proof acceptance. Before/after-abort hashes matched. Fixed only temporary driver in fresh outputs.",
+      "preserved_initial_sources": "tmp/archive"
+    },
+    "annotation_counts": {
+      "dhcp_each_of_header_definition": {
+        "requires": 6,
+        "terminates": 1,
+        "exits": 1,
+        "behaviors": 2,
+        "assigns": 2,
+        "ensures": 5,
+        "complete": 1,
+        "disjoint": 1
+      },
+      "dhcpv6_each_of_header_definition": {
+        "requires": 3,
+        "terminates": 1,
+        "exits": 1,
+        "behaviors": 2,
+        "assigns_from": 2,
+        "ensures": 5,
+        "complete": 1,
+        "disjoint": 1
+      },
+      "dhcpv6_body_only": {
+        "loop_invariant": 1,
+        "loop_assigns": 1,
+        "loop_variant": 1
+      }
+    },
+    "outer_audit": {
+      "scope": "Entire final portable replay, including independent and all control subprocesses",
+      "inputs_before": {
+        "path": "tmp/portable-full-final/outer-inputs-before.json",
+        "sha256": "98e068276fca1d98d1cde70a94589e65ee729b28c8f60694ca40d434c7f201d7"
+      },
+      "inputs_after": {
+        "path": "tmp/portable-full-final/outer-inputs-after.json",
+        "sha256": "98e068276fca1d98d1cde70a94589e65ee729b28c8f60694ca40d434c7f201d7"
+      },
+      "models_before": {
+        "path": "tmp/portable-full-final/installed-models-before.json",
+        "sha256": "895e749bc1cc1ec2429b42baccfb37af8f3bee9aa534367afb1c9f082788059b"
+      },
+      "models_after": {
+        "path": "tmp/portable-full-final/installed-models-after.json",
+        "sha256": "895e749bc1cc1ec2429b42baccfb37af8f3bee9aa534367afb1c9f082788059b"
+      },
+      "inputs_unchanged": true,
+      "installed_model_files": 333,
+      "installed_model_roots": {
+        "/opt/frama-c/share/frama-c": 219,
+        "/opt/frama-c/share/why3": 57,
+        "/home/moy/.opam/default/share/why3": 57
+      },
+      "result": {
+        "path": "tmp/portable-full-final/result.json",
+        "sha256": "9ea8617b612b2b3f5f47bba59a6b61083d29adc4c8a54481613524ac75f7699f"
+      }
+    }
+  },
+  "coordinator": {
+    "reviewed": false,
+    "certified": false,
+    "classification": "coordinator_reproduced_two_unresolved_candidates",
+    "evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-dhcp-01",
+    "source_and_model_inputs_rechecked": true,
+    "outer_input_count": 6016,
+    "installed_model_files": 333,
+    "independent": {
+      "dhcpAddOption": {
+        "exit": 0,
+        "inputs_unchanged": true,
+        "goals": 77,
+        "passed": 66,
+        "unique": true,
+        "scheduled": [
+          "77"
+        ],
+        "unproved": [
+          "typed_dhcpAddOption_assert_rte_mem_access_4",
+          "typed_dhcpAddOption_assert_rte_mem_access_5",
+          "typed_dhcpAddOption_assert_rte_initialization_10",
+          "typed_dhcpAddOption_call_memcpy_requires_valid_dest",
+          "typed_dhcpAddOption_call_memcpy_requires_valid_src",
+          "typed_dhcpAddOption_call_memcpy_requires_separation",
+          "typed_dhcpAddOption_storage_assigns_normal_part08",
+          "typed_dhcpAddOption_storage_assigns_normal_part09",
+          "typed_dhcpAddOption_storage_assigns_normal_part10",
+          "typed_dhcpAddOption_storage_assigns_exit_part3",
+          "typed_dhcpAddOption_storage_assigns_exit_part4"
+        ]
+      },
+      "dhcpv6GetOption": {
+        "exit": 0,
+        "inputs_unchanged": true,
+        "goals": 61,
+        "passed": 54,
+        "unique": true,
+        "scheduled": [
+          "61"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetOption_assert_rte_initialization_5",
+          "typed_dhcpv6GetOption_assert_rte_mem_access",
+          "typed_dhcpv6GetOption_assert_rte_initialization_8",
+          "typed_dhcpv6GetOption_assert_rte_mem_access_2",
+          "typed_dhcpv6GetOption_parse_ensures_2",
+          "typed_dhcpv6GetOption_parse_ensures_3",
+          "typed_dhcpv6GetOption_parse_ensures_4"
+        ]
+      }
+    },
+    "controls": {
+      "dhcp": {
+        "status": {
+          "original-syntax": {
+            "exit": 0
+          },
+          "original-preprocess": {
+            "exit": 0
+          },
+          "original-dhcp_client_misc": {
+            "exit": 0
+          },
+          "original-dhcp_server_misc": {
+            "exit": 0
+          },
+          "candidate-syntax": {
+            "exit": 0
+          },
+          "candidate-preprocess": {
+            "exit": 0
+          },
+          "candidate-dhcp_client_misc": {
+            "exit": 0
+          },
+          "candidate-dhcp_server_misc": {
+            "exit": 0
+          },
+          "native-compile": {
+            "exit": 0
+          },
+          "native-run": {
+            "exit": 0
+          },
+          "outside-domain-wrap": {
+            "exit": 1
+          },
+          "eva": {
+            "exit": 0
+          },
+          "false-post": {
+            "exit": 0
+          },
+          "bad-requirement": {
+            "exit": 0
+          },
+          "inputs_unchanged": true,
+          "eva_target": {
+            "Valid": 37
+          },
+          "eva_caller": {
+            "Valid": 42
+          }
+        },
+        "identity": {
+          "dhcp/dhcp_common.c": {
+            "tokens_equal": true,
+            "original_sha256": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+            "candidate_sha256": "991bd34ae41775078aefc7ca17ac611a7a4a94f3388b990089258a3ff08dbea6"
+          },
+          "dhcp/dhcp_common.h": {
+            "tokens_equal": true,
+            "original_sha256": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+            "candidate_sha256": "cae35177fbb3b72847719dd07c8e87514d571306a6d24af726bee949fb156c5a"
+          },
+          "preprocessing_equal": true
+        },
+        "native_log": "actual_calls=1269842; all bounded lengths, payload lengths 0..256, three codes, three alignments, full frames, null and length-source alias passed\n"
+      },
+      "dhcpv6": {
+        "status": {
+          "original-syntax": {
+            "exit": 0
+          },
+          "original-preprocess": {
+            "exit": 0
+          },
+          "original-dhcpv6_client_misc": {
+            "exit": 0
+          },
+          "original-dhcpv6_relay_misc": {
+            "exit": 0
+          },
+          "candidate-syntax": {
+            "exit": 0
+          },
+          "candidate-preprocess": {
+            "exit": 0
+          },
+          "candidate-dhcpv6_client_misc": {
+            "exit": 0
+          },
+          "candidate-dhcpv6_relay_misc": {
+            "exit": 0
+          },
+          "native-compile": {
+            "exit": 0
+          },
+          "native-run": {
+            "exit": 0
+          },
+          "eva-from": {
+            "exit": 0
+          },
+          "helper": {
+            "exit": 0,
+            "goals": 2,
+            "passed": 2,
+            "rte": 0,
+            "unique": true,
+            "scheduled": [
+              "2"
+            ],
+            "unproved": []
+          },
+          "false-post": {
+            "exit": 0,
+            "goals": 1,
+            "passed": 0,
+            "rte": 0,
+            "unique": true,
+            "scheduled": [
+              "1"
+            ],
+            "unproved": [
+              "typed_dhcpv6GetOption_ensures_deliberate_false"
+            ]
+          },
+          "bad-requirement": {
+            "exit": 0,
+            "goals": 5,
+            "passed": 3,
+            "rte": 0,
+            "unique": true,
+            "scheduled": [
+              "5"
+            ],
+            "unproved": [
+              "typed_proofEvaGeneratedEntry_call_dhcpv6GetOption_requires_readable_options",
+              "typed_proofEvaGeneratedEntry_call_dhcpv6GetOption_requires_initialized_options"
+            ]
+          },
+          "combined": {
+            "exit": 0,
+            "goals": 17,
+            "passed": 15,
+            "rte": 1,
+            "unique": true,
+            "scheduled": [
+              "17"
+            ],
+            "unproved": [
+              "typed_dhcpv6GetOption_assert_rte_mem_access",
+              "typed_dhcpv6GetOption_parse_ensures"
+            ]
+          },
+          "inputs_unchanged": true,
+          "eva-dhcpv6GetOption": {
+            "Valid": 25,
+            "Unknown": 4
+          },
+          "eva-swapInt16": {
+            "Valid": 2,
+            "Unknown": 1
+          },
+          "eva-proofEvaGeneratedEntry": {
+            "Valid": 86
+          },
+          "combined-dhcpv6GetOption": {
+            "Valid": 27,
+            "Partially proven": 4,
+            "Unknown": 3
+          },
+          "combined-swapInt16": {
+            "Valid": 5
+          },
+          "combined-proofEvaGeneratedEntry": {
+            "Valid": 88
+          }
+        },
+        "identity": {
+          "dhcpv6/dhcpv6_common.c": {
+            "tokens_equal": true,
+            "original_sha256": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+            "candidate_sha256": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a"
+          },
+          "dhcpv6/dhcpv6_common.h": {
+            "tokens_equal": true,
+            "original_sha256": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+            "candidate_sha256": "ebcbe95ab6abc6167f55f22811bfed2276c20f2276b582e351f7f9f413ab625a"
+          },
+          "preprocessing_equal": true
+        },
+        "native_log": "actual_calls=5554179; every 16-bit code and length value, short/truncated/full extents, offsets, two-option first-match oracle, frames, null and read-only input passed; cursor-wrap arithmetic control passed\n"
+      }
+    },
+    "profiles": {
+      "dhcp": {
+        "profile_equal_after_only_checkout_root_normalization": true,
+        "coordinator_sha256": "14408db43178e8aedc545b0bf70a1ec28040ac4494e92db264d33f8f694ab377",
+        "worker_sha256": "f68d4f174cf4fbf785611e7804bcac049af0296b116f40e962d203669f92252c",
+        "included_base_config_sha256": "07bf099e3cd36b5d817fc9e786e80ebb9686bea452e5ec1cbfa9593b31e5a149"
+      },
+      "dhcpv6": {
+        "profile_equal_after_only_checkout_root_normalization": true,
+        "coordinator_sha256": "0d09aa03831e257343a78424a07422ea271dc20f5d0efbf20ba68d6e342cd6e6",
+        "worker_sha256": "98eaf1b6566673da19a169630ba4c519d90577fa6b27c66996af9e153308ebb0",
+        "included_base_config_sha256": "07bf099e3cd36b5d817fc9e786e80ebb9686bea452e5ec1cbfa9593b31e5a149"
+      }
+    },
+    "worker_result_sha256": "f1c7171d36cf4f86781dc1289fa39043b2fc59faca8a49662358f96d204a2ab3",
+    "worker_handoff_sha256": "20969f900cd4d359822515e8900a32035a7625298a7d06a769fabc37dfbb7bb5",
+    "production_contract_adopted": false
+  },
+  "report": "# Parallel DHCP and DHCPv6 investigation\n\nThe coordinator reproduced both investigator results in a separate snapshot of the current production tree. Both functions remain unresolved, reviewed=false and uncertified. Main production C/H, target registry and installed models are unchanged; the annotation patch is retained as a candidate only.\n\n| Target | Independent Typed WP | RTE subset | Native actual-body calls |\n| --- | ---: | ---: | ---: |\n| dhcpAddOption | 66/77 | 20/23 | 1,269,842 |\n| dhcpv6GetOption | 54/61 | 12/16 | 5,554,179 |\n\nDHCP's candidate requires an initialized bounded count, full548-byte writable message storage and count/message separation for nonnull message/count. Bounded nonnull payloads must be initialized/readable and separate from message storage; count/payload aliasing is retained. It states unchanged count on error, exact successful increment, capacity and final END marker, without universal payload equality or all exact error codes. Eleven packed-memory, memcpy-requirement and frame goals remain open. The six-call actual-body Eva context has37 target and42 caller properties Valid, with no target Dead. No explicit From clauses were proposed or checked, and no combined WP result is claimed.\n\nThis initial contract overrestricts legitimate error paths: payload validity/separation can be required even for NULL message/count or early errors, and full output storage is required on some paths that do not write. The exercised NULL cases survive, but the complete NULL/error domain is not covered. The next investigator batch refines these guards in separate views. No broad interface is adopted from the initial candidate.\n\nDHCPv6's candidate bounds optionsLength by UINT_MAX because the cursor is32-bit while size_t is64-bit. Nonempty bytes must be readable/initialized; empty NULL/one-past cases survive. Loop bounds/frame/variant address progress in this domain. Returned-header readability, initialization and range membership are specified; earliest matching code and payload extent are finite native-oracle evidence only. Seven independent packed-word/header-pointer obligations remain unresolved. The real swapInt16 body has2/2 independently checked frame/postcondition goals; its masked constant shifts generate no nontrivial RTE obligations.\n\nDHCPv6 actual-body Eva reports25 target Valid/4 Unknown and86 caller Valid. Combined WP proves15/17 selected target/helper/caller goals and retains its two failures. Empty From is Valid; parse From remains Unknown across0..16-byte callers. A separate worker-only fixed16-byte context validates that dependency clause while retaining three target Unknowns. It is supplementary bounded evidence, not universal dependency closure or part of the coordinator's complete replay.\n\nBoth false-post controls are nonempty0/1 schedules. Excessive DHCP count leaves its bounded-length obligation open (5/8 overall, including two additional Typed storage/separation gaps). NULL nonempty DHCPv6 input rejects both byte requirements (3/5). Client/server and client/relay translation units pass matching pointer/prototype warning-as-error syntax checks; these are not production-caller formal proofs. Source tokens and native preprocessing are identical. Native ASan/UBSan checks cover length/code boundaries, alignment offsets, complete frames, null cases, DHCP count/payload aliasing, DHCPv6 read-only input and first-match oracle behavior.\n\nAn out-of-domain DHCP API control with count SIZE_MAX reproduces an actual byte write before a548-byte buffer after unsigned capacity-sum wrap. Ordinary reviewed client/server paths initialize count to241; no remote reachability or exploitability claim is made. A DHCPv6 arithmetic control demonstrates32-bit cursor wrap for a64-bit extent of UINT_MAX+1; it is not a full large-allocation parser reproduction or a network stall claim. No executable fix was applied.\n\nBoth automatic baselines timed out. Earlier DHCP Bytes76/77 attempts remain rejected diagnostics because the installed model has documented defects. The original libc memcpy specification remains an external model; no libc implementation proof is claimed. [Worker handoff](parallel-initial/dhcp/WORKER_HANDOFF.md) preserves the full scope, model limitations, rejected attempts and boundary evidence.\n\nThe coordinator matches the worker feature configurations after only checkout-root path normalization; included base configuration files are byte-identical. Exact nonempty schedules and goal identities, native/control statuses and the outer source/dependency/model manifests were checked. All333 installed theory/driver/header inputs stayed unchanged across the full portable replay. The actual source/token checks and negative controls reproduced. Thirty-one policy and fifteen feature tests pass after importing the maintained proof assets.\n\nReplay from an isolated CycloneTCP copy: generate a fresh local baseline for [selection.json](parallel-initial/dhcp/selection.json), apply [annotations.patch](parallel-initial/dhcp/annotations.patch) there, then run [replay_dhcp_batch.py](parallel-initial/dhcp/replay_dhcp_batch.py) with --run BASELINE --out FRESH_OUTPUT --assets pointing to that bundle. Original captured files, contexts and native/control runners are included. Keep one Frama-C process and one prover job. The runner reports diagnostics, not certification. [Integration index](parallel-dhcp-results.json) binds the worker and coordinator evidence.\n",
+  "artifacts": {
+    "WORKER_HANDOFF.md": "20969f900cd4d359822515e8900a32035a7625298a7d06a769fabc37dfbb7bb5",
+    "annotations.patch": "332192c9e08d90696c0fd0e4741dafefb477e7fce64536f4167eac209b163418",
+    "baseline/dhcp/dhcp_common.c": "855191c23460b9fff8e3d25eeb7171e6945d0f2097c36d0519f06190bbf5ebf4",
+    "baseline/dhcp/dhcp_common.h": "5413db3f70e0fa25adf73e40db32b8cac544467f676e55a467e072ac4871cf40",
+    "baseline/dhcpv6/dhcpv6_common.c": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+    "baseline/dhcpv6/dhcpv6_common.h": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+    "coordinator-review.json": "a5e5c0192b68d20fd9f6b4c0b7c3e50b3f07b55d1f8f0cabb27a438c6a3bd749",
+    "dhcp_context.c": "ace15d67ad34db4d65c0fec2ca2c9c6d1eeb5400f5720daead185da7229838ab",
+    "dhcp_native.c": "eea05bc1f42776a09b5e03e5384d9f46467cbe8f3c0aecc54641d7b1d6da17c5",
+    "dhcpv6_context.c": "0c2234d06dbe0c17639bf06792d5d3a56179984191c5525f0f6457f56c38b3cc",
+    "dhcpv6_native.c": "061b54d186a96d2425575675f13f48c3ff43d92c4687a386acbf51a448846bdd",
+    "replay_dhcp_batch.py": "40c41d2c1f1252133bf72ad4a59902c4c159b454fbc5be61a38753967b799abf",
+    "run_dhcp_controls.py": "090c9ad3234c96c665cae6e91fd08d58feef27f4fea1345c3e9b59edd267a945",
+    "run_dhcpv6_controls.py": "1c1e5f5fee8e92b03a1c18eb0b0b954cc58349881499bfa5e0e6a59c6663829f",
+    "selection.json": "cab6221c8bae94e7b9b4a39f6e9411f45b01799719351776af72a97fe6ef1bda",
+    "worker-result.json": "f1c7171d36cf4f86781dc1289fa39043b2fc59faca8a49662358f96d204a2ab3"
+  },
+  "validation": {
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcp-integration/validation/policy.log": "947c69862ca5b70d46b480432ad1b845aecbaa123111035836b6cffc130f7dc5",
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcp-integration/validation/features.log": "ff202e8892f9280623a26f334b4564f44785017b0b3808527709bbfd599fc2a4"
+  }
+}

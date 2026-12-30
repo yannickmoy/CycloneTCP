@@ -327,6 +327,8 @@ size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
 int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
    const char_t *name, uint_t level);
 
+//Compare all encoded label bytes with ASCII-only case folding. Compression is
+//resolved before comparing end tags; malformed/depth-limited names return -2.
 /*@
    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
    terminates \false;

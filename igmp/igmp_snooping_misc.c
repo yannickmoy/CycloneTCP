@@ -884,7 +884,8 @@ void igmpSnoopingUpdateStaticFdbEntry(IgmpSnoopingContext *context,
          group->addr == groupAddr)
       {
          //Valid port number?
-         if(group->port > 0 && group->port <= context->numPorts)
+         if(group->port > 0 && group->port <= 32 &&
+            group->port <= context->numPorts)
          {
             forwardPorts |= (1U << (group->port - 1));
          }
@@ -1055,8 +1056,8 @@ uint32_t igmpSnoopingGetRouterPorts(IgmpSnoopingContext *context)
    //Clear port map
    routerPorts = 0;
 
-   //Loop through the list of multicast routers
-   for(i = 0; i < context->numPorts; i++)
+   //Only ports representable in the 32-bit map can be included
+   for(i = 0; i < context->numPorts && i < 32; i++)
    {
       //Check whether any IGMP router is attached to this port
       if(context->ports[i].routerPresent)

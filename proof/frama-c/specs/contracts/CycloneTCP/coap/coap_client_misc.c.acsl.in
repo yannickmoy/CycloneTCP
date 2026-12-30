@@ -1,0 +1,134 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function coapClientProcessEvents:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function coapClientProcessRequestEvents:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function coapClientChangeRequestState:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function coapClientMatchResponse:
+  contract:
+
+   requires \valid_read(request) && \valid_read(response);
+   requires \initialized(&request->state);
+   requires \initialized(request->message.buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
+   requires \initialized(response->buffer + (0 .. sizeof(CoapMessageHeader)+15-1));
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function coapClientProcessResponse:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function coapClientRejectResponse:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function coapClientSendAck:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function coapClientSendReset:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function coapClientGenerateMessageId:
+  contract:
+
+   requires \valid(context);
+   requires \valid(&header->mid);
+   requires \initialized(&context->mid);
+   terminates \true;
+   exits \false;
+   assigns context->mid, header->mid \from context->mid, indirect:context, indirect:header;
+   ensures \initialized(&context->mid);
+   ensures \initialized(&header->mid);
+   ensures \separated(&context->mid, &header->mid) ==>
+      context->mid == (uint16_t)(\old(context->mid) + 1);
+   ensures \separated(&context->mid, &header->mid) ==>
+      header->mid == (uint16_t) HTONS(\old(context->mid));
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function coapClientGenerateToken:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+   requires \valid_read(&context->netContext);
+   requires \initialized(&context->netContext);
+   requires \valid_read((const uint8_t *)header+(0..sizeof(CoapMessageHeader)-1));
+   requires \initialized(&header->tokenLen);
+   requires \valid_read(context->netContext);
+   requires \initialized(&context->netContext->running);
+   requires header->tokenLen>0 ==> \valid(context->netContext);
+   requires header->tokenLen>0 ==> \valid(header->token+(0..header->tokenLen-1));
+   requires header->tokenLen>0 ==> \initialized(context->netContext->randState.s+(0..35));
+   requires header->tokenLen>0 ==> \initialized(&context->netContext->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->netContext->randState.s[0..(header->tokenLen>0 ? 35 : -1)],
+      header->token[0..header->tokenLen-1]
+      \from context->netContext->randState.s[0..(header->tokenLen>0 ? 35 : -1)],
+         (&context->netContext->entropy)[0..(header->tokenLen>0 ? 0 : -1)],
+         indirect:context,indirect:context->netContext,indirect:header,indirect:header->tokenLen;
+   ensures \old(header->tokenLen)>0 ==>
+      \initialized(\old(context->netContext)->randState.s+(0..35));
+   ensures \initialized(header->token+(0..\old(header->tokenLen)-1));
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 9

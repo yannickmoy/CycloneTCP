@@ -551,7 +551,7 @@ error_t httpCopyParamValue(const HttpParam *param, char_t *value,
  **/
 
 /*@
-   requires inputLen <= INT32_MAX/2+1;
+   requires inputLen <= (SIZE_MAX-1)/2;
    requires \valid_read(input+(0 .. inputLen-1));
    requires \initialized(input+(0 .. inputLen-1));
    requires \valid(output+(0 .. 2*inputLen));
@@ -565,7 +565,7 @@ error_t httpCopyParamValue(const HttpParam *param, char_t *value,
 */
 void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
 {
-   int_t i;
+   size_t i;
 
    //Hex conversion table
    static const char_t hexDigit[16] =
@@ -577,17 +577,18 @@ void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output)
    //Process byte array
    /*@ assert table_mapping: \forall integer n;0<=n<16 ==> hexDigit[n]==httpHexDigit(n); */
    /*@
-      loop invariant -1<=i<inputLen;
+      loop invariant 0<=i<=inputLen;
       loop invariant \initialized(input+(0 .. inputLen-1));
-      loop invariant \initialized(output+(2*(i+1) .. 2*inputLen-1));
-      loop invariant \forall integer k;2*(i+1)<=k<2*inputLen ==> httpIsHexDigit(output[k]);
-      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
-      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<=i ==> input[k]==\at(input[k],Pre));
+      loop invariant \initialized(output+(2*i .. 2*inputLen-1));
+      loop invariant \forall integer k;2*i<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<=k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
+      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<i ==> input[k]==\at(input[k],Pre));
       loop assigns i,output[0 .. 2*inputLen-1];
-      loop variant i+1;
+      loop variant i;
    */
-   for(i = inputLen - 1; i >= 0; i--)
+   for(i = inputLen; i > 0; )
    {
+      i--;
       /*@ assert lower_nibble: 0 <= (input[i] & 0x0F) <= 15; */
       //Convert lower nibble
       output[i * 2 + 1] = hexDigit[input[i] & 0x0F];

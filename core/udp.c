@@ -1133,6 +1133,12 @@ NetBuffer *udpAllocBuffer(size_t length, size_t *offset)
 {
    NetBuffer *buffer;
 
+   //Reject an unrepresentable payload size before calling the lower layer
+   if(length > (SIZE_MAX - sizeof(UdpHeader)))
+   {
+      return NULL;
+   }
+
    //Allocate a buffer to hold the UDP header and the payload
    buffer = ipAllocBuffer(length + sizeof(UdpHeader), offset);
    //Failed to allocate buffer?

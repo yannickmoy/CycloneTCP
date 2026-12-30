@@ -1,0 +1,26 @@
+--- a/modbus/modbus_client.c
++++ b/modbus/modbus_client.c
+@@ -48,12 +48,7 @@
+  * @return Error code
+  **/
+ 
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
++/*@ requires context==\null; terminates \true; exits \false; assigns \result \from indirect:context; ensures \result==ERROR_INVALID_PARAMETER; */
+ error_t modbusClientInit(ModbusClientContext *context)
+ {
+ #if (MODBUS_CLIENT_TLS_SUPPORT == ENABLED)
+--- a/modbus/modbus_client.h
++++ b/modbus/modbus_client.h
+@@ -152,6 +152,7 @@
+ 
+ 
+ //Modbus/TCP client related functions
++/*@ requires context==\null; terminates \true; exits \false; assigns \result \from indirect:context; ensures \result==ERROR_INVALID_PARAMETER; */
+ error_t modbusClientInit(ModbusClientContext *context);
+ 
+ #if (MODBUS_CLIENT_TLS_SUPPORT == ENABLED)

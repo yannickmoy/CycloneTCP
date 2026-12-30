@@ -516,8 +516,11 @@ error_t modbusServerProcessReadHoldingRegsReq(ModbusClientConnection *connection
    {
       //Retrieve the value of the current register
       error = modbusServerReadHoldingReg(connection, address + i, &value);
-      //Convert the value to network byte order
-      response->regValue[i] = htons(value);
+      //The read callback only supplies a value on success
+      if(!error)
+      {
+         response->regValue[i] = htons(value);
+      }
    }
 
    //Unlock access to Modbus table
@@ -606,8 +609,11 @@ error_t modbusServerProcessReadInputRegsReq(ModbusClientConnection *connection,
    {
       //Retrieve the value of the current register
       error = modbusServerReadInputReg(connection, address + i, &value);
-      //Convert the value to network byte order
-      response->regValue[i] = htons(value);
+      //The read callback only supplies a value on success
+      if(!error)
+      {
+         response->regValue[i] = htons(value);
+      }
    }
 
    //Unlock access to Modbus table
@@ -1214,8 +1220,11 @@ error_t modbusServerProcessReadWriteMultipleRegsReq(ModbusClientConnection *conn
       //Retrieve the value of the current register
       error = modbusServerReadHoldingReg(connection, readAddress + i, &value);
 
-      //Convert the value to network byte order
-      response->readRegValue[i] = htons(value);
+      //The read callback only supplies a value on success
+      if(!error)
+      {
+         response->readRegValue[i] = htons(value);
+      }
    }
 
    //Unlock access to Modbus table

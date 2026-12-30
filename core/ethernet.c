@@ -1012,8 +1012,18 @@ NetBuffer *ethAllocBuffer(size_t length, size_t *offset)
 
 #if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
    //Switch port tagging overhead
+   if(ETH_PORT_TAG_SIZE > (SIZE_MAX - n))
+   {
+      return NULL;
+   }
    n += ETH_PORT_TAG_SIZE;
 #endif
+
+   //Reject an unrepresentable frame size before allocating any storage
+   if(length > (SIZE_MAX - n))
+   {
+      return NULL;
+   }
 
    //Allocate a buffer to hold the Ethernet header and the payload
    buffer = netBufferAlloc(length + n);

@@ -1,0 +1,14 @@
+"""Validate the IPv6 dependency clause with every prefix length at a constant call site."""
+import argparse,pathlib,json,sys,shlex,csv,subprocess,collections
+r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();d=run/'core__ip.c/ipCompPrefix';src=d/'eva/ipCompPrefix/command.txt';original=d/'eva/ipCompPrefix/entry.c';caller=out/'entry.c';s=original.read_text();i=s.index(' if(length==0)result=');s=s[:i]+' if(length>128) { result=ipCompPrefix(&a,&b,length); /*@ assert huge: result==FALSE; */ return; }\n switch(length) {\n'+''.join(f' case {k}: result=ipCompPrefix(&a,&b,{k});break;\n' for k in range(129))+' default: return;\n }\n /*@ assert bounds: result==FALSE || result==TRUE; */\n /*@ assert zero: length==0 ==> result==TRUE; */\n /*@ assert oversized: length>128 ==> result==FALSE; */\n}\n';# Retain only IPv6 controls, so no unrelated family is marked proved.
+i=s.index(' a.length=0;');j=s.index(' a.length=sizeof(Ipv6Addr)');s=s[:i]+' bool_t result;\n'+s[j:];caller.write_text(s)
+a=shlex.split(src.read_text());a[a.index(str(original.resolve()))]=str(caller.resolve());a[a.index('-report-csv')+1]=str(out/'properties.csv');a[a.index('-save')+1]=str(out/'eva.sav');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];extra={src,original,caller,run/'run-inputs.json',run/'core__ip.c/config/net_config.h',pathlib.Path(__file__)}|set((d/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before);status={}
+try:v.command_run(a,out)
+except (RuntimeError,subprocess.TimeoutExpired) as exc:status['error']=str(exc)
+finally:
+ after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);status['inputs_unchanged']=before==after;v.write_json(out/'status.json',status)
+assert before==after
+if (out/'properties.csv').exists():
+ rows=list(csv.DictReader((out/'properties.csv').open(),delimiter='\t'));deps=[x for x in rows if x['function']=='ipCompPrefix' and x['property kind']=='from clause'];controls=[x for x in rows if x['function']=='proofEvaGeneratedEntry' and x['property kind']=='user assertion'];v.write_json(out/'result.json',{'dependencies':deps,'controls':controls,'scope':'Same actual bodies and full size_t length domain; all 129 valid IPv6 lengths split into constant call sites, oversized default retains full size_t interval. Arbitrary initialized bytes, plus unwritten zero/oversized and one-bit prefix controls. No IPv4/other-family claim.'});print('dependencies',[(x['status'],x['line']) for x in deps],'controls',dict(collections.Counter(x['status'] for x in controls)))
+if status.get('error'):raise SystemExit(1)

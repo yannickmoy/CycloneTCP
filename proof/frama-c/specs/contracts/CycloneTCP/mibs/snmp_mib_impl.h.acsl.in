@@ -1,0 +1,140 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function snmpMibInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function snmpMibLoad:
+  contract:
+
+   requires context == \null || \object_pointer((char *)context);
+   terminates \true;
+   exits \false;
+   assigns snmpMibBase.context \from context;
+   assigns \result \from \nothing;
+   ensures snmpMibBase.context == (SnmpAgentContext *)context;
+   ensures \initialized(&snmpMibBase.context);
+   ensures \result == NO_ERROR;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function snmpMibUnload:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns snmpMibBase.context \from \nothing;
+   ensures snmpMibBase.context == \null;
+   ensures \initialized(&snmpMibBase.context);
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function snmpMibLock:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function snmpMibUnlock:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function snmpMibGetSysUpTime:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+   requires writable_ticks: \valid(&value->timeTicks);
+   requires clock_initialized: \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns value->timeTicks \from systemTicks,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(&value->timeTicks);
+   ensures value->timeTicks <= 429496729;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function snmpMibGetSysOREntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function snmpMibGetNextSysOREntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function snmpv2MibGetSnmpTrapEnterprise:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function snmpMibSetSnmpSetSerialNo:
+  contract:
+
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+   terminates \true;
+   exits \false;
+   assigns snmpMibBase.setGroup.snmpSetSerialNo \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(snmpMibBase.setGroup.snmpSetSerialNo) ==> snmpMibBase.setGroup.snmpSetSerialNo == \old(snmpMibBase.setGroup.snmpSetSerialNo);
+   ensures commit && \old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ==>
+      snmpMibBase.setGroup.snmpSetSerialNo == (\old(snmpMibBase.setGroup.snmpSetSerialNo) < 0 || \old(snmpMibBase.setGroup.snmpSetSerialNo) == INT32_MAX ? 0 : \old(snmpMibBase.setGroup.snmpSetSerialNo)+1);
+   ensures \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function snmpMibGetSnmpSetSerialNo:
+  contract:
+
+   requires \valid(&value->integer);
+   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
+   terminates \true;
+   exits \false;
+   assigns value->integer \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
+   ensures \initialized(&value->integer);
+
+// END CONTRACT 10

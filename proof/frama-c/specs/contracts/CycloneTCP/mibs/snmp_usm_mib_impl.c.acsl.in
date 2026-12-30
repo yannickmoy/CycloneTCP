@@ -1,0 +1,122 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function snmpUsmMibInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function snmpUsmMibLoad:
+  contract:
+
+   requires context == \null || \object_pointer((char *)context);
+   terminates \true;
+   exits \false;
+   assigns snmpUsmMibBase.context \from context;
+   assigns \result \from \nothing;
+   ensures snmpUsmMibBase.context == (SnmpAgentContext *)context;
+   ensures \initialized(&snmpUsmMibBase.context);
+   ensures \result == NO_ERROR;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function snmpUsmMibUnload:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns snmpUsmMibBase.context \from \nothing;
+   ensures snmpUsmMibBase.context == \null;
+   ensures \initialized(&snmpUsmMibBase.context);
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function snmpUsmMibLock:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns ((char *)&snmpUsmMibBase.tempUser)[0..sizeof(snmpUsmMibBase.tempUser)-1] \from \nothing;
+   ensures \initialized((char *)&snmpUsmMibBase.tempUser+(0..sizeof(snmpUsmMibBase.tempUser)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpUsmMibBase.tempUser) ==> ((char *)&snmpUsmMibBase.tempUser)[k]==0;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function snmpUsmMibUnlock:
+  contract:
+
+   terminates \true;
+   exits \false;
+   assigns ((char *)&snmpUsmMibBase.tempUser)[0..sizeof(snmpUsmMibBase.tempUser)-1] \from \nothing;
+   ensures \initialized((char *)&snmpUsmMibBase.tempUser+(0..sizeof(snmpUsmMibBase.tempUser)-1));
+   ensures \forall integer k; 0<=k<sizeof(snmpUsmMibBase.tempUser) ==> ((char *)&snmpUsmMibBase.tempUser)[k]==0;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function snmpUsmMibSetUserSpinLock:
+  contract:
+
+   requires \valid_read(value);
+   requires \initialized(&value->integer);
+   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
+   terminates \true;
+   exits \false;
+   assigns snmpUsmMibBase.usmUserSpinLock \from snmpUsmMibBase.usmUserSpinLock,indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer,indirect:commit;
+   assigns \result \from indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer;
+   ensures \result == (\old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
+   ensures !commit || \old(value->integer) != \old(snmpUsmMibBase.usmUserSpinLock) ==> snmpUsmMibBase.usmUserSpinLock == \old(snmpUsmMibBase.usmUserSpinLock);
+   ensures commit && \old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ==>
+      snmpUsmMibBase.usmUserSpinLock == (\old(snmpUsmMibBase.usmUserSpinLock) < 0 || \old(snmpUsmMibBase.usmUserSpinLock) == INT32_MAX ? 0 : \old(snmpUsmMibBase.usmUserSpinLock)+1);
+   ensures \initialized(&snmpUsmMibBase.usmUserSpinLock);
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function snmpUsmMibGetUserSpinLock:
+  contract:
+
+   requires \valid(&value->integer);
+   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
+   terminates \true;
+   exits \false;
+   assigns value->integer \from snmpUsmMibBase.usmUserSpinLock,indirect:value;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
+   ensures \initialized(&value->integer);
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function snmpUsmMibSetUserEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function snmpUsmMibGetUserEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function snmpUsmMibGetNextUserEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9

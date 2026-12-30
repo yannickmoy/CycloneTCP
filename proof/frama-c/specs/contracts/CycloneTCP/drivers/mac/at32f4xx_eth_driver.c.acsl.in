@@ -1,0 +1,212 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function at32f4xxEthInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function at32f4xxEthInitGpio:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function at32f4xxEthInitDmaDesc:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function at32f4xxEthTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function at32f4xxEthEnableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function at32f4xxEthDisableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function EMAC_IRQHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function at32f4xxEthEventHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function at32f4xxEthSendPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function at32f4xxEthReceivePacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function at32f4xxEthUpdateMacAddrFilter:
+  contract:
+
+#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
+   requires \valid_read(interface);
+   requires \initialized(interface->macAddr.b + (0 .. 5));
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[n].refCount);
+   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[n].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+   // Physical registers are mapped by the platform as ordinary volatile memory.
+   // This is an explicit environment assumption, not a proof of device effects.
+   requires \object_pointer(EMAC);
+   requires \valid(&(EMAC->a0h));
+   requires \valid(&(EMAC->a0l));
+   requires \valid(&(EMAC->a1h));
+   requires \valid(&(EMAC->a1l));
+   requires \valid(&(EMAC->a2h));
+   requires \valid(&(EMAC->a2l));
+   requires \valid(&(EMAC->a3h));
+   requires \valid(&(EMAC->a3l));
+   requires \valid(&(EMAC->hth));
+   requires \valid(&(EMAC->htl));
+   requires \separated(interface, EMAC);
+   requires \separated(&MAC_UNSPECIFIED_ADDR, EMAC);
+   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
+   terminates \true;
+   exits \false;
+   assigns EMAC->a0h,
+      EMAC->a0l,
+      EMAC->a1h,
+      EMAC->a1l,
+      EMAC->a2h,
+      EMAC->a2l,
+      EMAC->a3h,
+      EMAC->a3l,
+      EMAC->hth,
+      EMAC->htl
+      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
+      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+      indirect:interface, indirect:interface->macAddr,
+      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+#else
+   // Enabled debug tracing needs its own I/O effects contract.
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function at32f4xxEthUpdateMacConfig:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function at32f4xxEthWritePhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function at32f4xxEthReadPhyReg:
+  contract:
+
+#if defined(FRAMAC_AT32F4_PHY_MODEL)
+   // Explicit mapped-register/per-access model; no hardware progress or
+   // concurrent effects are proved. The busy wait may be nonterminating.
+   requires opcode == SMI_OPCODE_READ ==> \object_pointer(EMAC);
+   requires opcode == SMI_OPCODE_READ ==>
+      \valid(&EMAC->miiaddr) && \initialized(&EMAC->miiaddr) &&
+      \valid_read(&EMAC->miidt) && \initialized(&EMAC->miidt);
+   terminates \false;
+   exits \false;
+   assigns EMAC->miiaddr, \result;
+#else
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+#endif
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function at32f4xxEthCalcCrc:
+  contract:
+
+   // The byte-loop counter must represent the complete input length.
+   requires length <= (uint_t) -1;
+   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
+   requires \initialized((const uint8_t *)data + (0 .. length - 1));
+   terminates \true;
+   exits \false;
+   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
+      indirect:length, indirect:data,
+      indirect:((const uint8_t *)data)[0 .. length - 1];
+
+// END CONTRACT 14

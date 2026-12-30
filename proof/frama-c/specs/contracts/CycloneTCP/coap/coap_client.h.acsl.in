@@ -1,0 +1,24 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function coapClientRegisterDtlsInitCallback:
+  contract:
+
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && callback != \null;
+      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures context->dtlsInitCallback == callback;
+      ensures \initialized(&context->dtlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 0

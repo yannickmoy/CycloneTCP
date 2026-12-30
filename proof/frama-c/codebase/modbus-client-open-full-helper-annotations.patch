@@ -1,0 +1,79 @@
+--- a/core/socket_misc.c
++++ b/core/socket_misc.c
+@@ -106,7 +106,8 @@
+    if(!error)
+    {
+       //Loop through socket descriptors
+-      for(i = 0; i < SOCKET_MAX_COUNT; i++)
++      /*@ loop invariant 0<=i<=SOCKET_MAX_COUNT; loop invariant socket==\null; loop invariant \forall integer k; 0<=k<SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[k].type) && context->socketTable[k].type!=SOCKET_TYPE_UNUSED && context->socketTable[k].type!=SOCKET_TYPE_STREAM; loop assigns i,socket; loop variant SOCKET_MAX_COUNT-i; */
++for(i = 0; i < SOCKET_MAX_COUNT; i++)
+       {
+          //Unused socket found?
+          if(context->socketTable[i].type == SOCKET_TYPE_UNUSED)
+@@ -131,7 +132,8 @@
+       //Check whether the current entry is free
+       if(socket != NULL)
+       {
+-         //Save socket descriptor
++         /*@ assert excluded_allocation: \false; */
++//Save socket descriptor
+          i = socket->descriptor;
+ 
+          //Clear the structure keeping the event field untouched
+--- a/core/tcp.c
++++ b/core/tcp.c
+@@ -144,9 +144,11 @@
+       SOCKET_EPHEMERAL_PORT_MAX);
+ 
+    //Search the ephemeral port range for a port number that is not in use
+-   for(i = 0; i < n && tcpIsPortInUse(context, port); i++)
+-   {
+-      //Try the next port number
++   /*@ loop invariant i==0; loop invariant \forall integer k; 0<=k<SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[k].type) && context->socketTable[k].type!=SOCKET_TYPE_UNUSED && context->socketTable[k].type!=SOCKET_TYPE_STREAM; loop assigns i,port; loop variant 0; */
++for(i = 0; i < n && tcpIsPortInUse(context, port); i++)
++   {
++      /*@ assert excluded_port_conflict: \false; */
++//Try the next port number
+       if(port < SOCKET_EPHEMERAL_PORT_MAX)
+       {
+          port++;
+@@ -1248,7 +1250,8 @@
+    oldestSocket = NULL;
+ 
+    //Loop through socket descriptors
+-   for(i = 0; i < SOCKET_MAX_COUNT; i++)
++   /*@ loop invariant 0<=i<=SOCKET_MAX_COUNT; loop invariant oldestSocket==\null; loop invariant \forall integer k; 0<=k<SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[k].type) && context->socketTable[k].type!=SOCKET_TYPE_UNUSED && context->socketTable[k].type!=SOCKET_TYPE_STREAM; loop assigns i,socket,oldestSocket; loop variant SOCKET_MAX_COUNT-i; */
++for(i = 0; i < SOCKET_MAX_COUNT; i++)
+    {
+       //Point to the current socket descriptor
+       socket = &context->socketTable[i];
+@@ -1256,7 +1259,8 @@
+       //TCP connection found?
+       if(socket->type == SOCKET_TYPE_STREAM)
+       {
+-         //Check current state
++         /*@ assert excluded_tcp_socket: \false; */
++//Check current state
+          if(socket->state == TCP_STATE_TIME_WAIT)
+          {
+             //Check whether the application no longer owns the socket
+@@ -1283,7 +1287,8 @@
+    //Any connection in the TIME-WAIT state?
+    if(oldestSocket != NULL)
+    {
+-      //Enter CLOSED state
++      /*@ assert excluded_reclaim: \false; */
++//Enter CLOSED state
+       tcpChangeState(oldestSocket, TCP_STATE_CLOSED);
+       //Delete TCB
+       tcpDeleteControlBlock(oldestSocket);
+--- a/core/net_misc.c
++++ b/core/net_misc.c
+@@ -1177,6 +1177,7 @@
+    /*@
+       loop invariant 0 <= i <= 32;
+       loop invariant \initialized(context->randState.s + (0 .. 35));
++      loop invariant \forall integer k; 0<=k<SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[k].type) && context->socketTable[k].type!=SOCKET_TYPE_UNUSED && context->socketTable[k].type!=SOCKET_TYPE_STREAM;
+       loop assigns i, value, context->randState.s[0 .. 35];
+       loop variant 32 - i;
+    */

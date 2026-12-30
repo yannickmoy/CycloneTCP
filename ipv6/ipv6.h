@@ -586,21 +586,24 @@ error_t ipv6SetLinkLocalAddr(NetInterface *interface, const Ipv6Addr *addr);
 error_t ipv6GetLinkLocalAddr(NetInterface *interface, Ipv6Addr *addr);
 Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+/* Global indices satisfy index < IPV6_ADDR_LIST_SIZE - 1. NULL parameters
+ * return ERROR_INVALID_PARAMETER; every other invalid index returns
+ * ERROR_OUT_OF_RANGE without reading the interface or address.
+ * Detailed contract: ipv6/ipv6.c. Imported after the public structure
+ * definitions are complete (--contract-interfaces). */
 error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr);
 
-/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+/* Out-of-range global indices (index >= IPV6_ADDR_LIST_SIZE - 1) return
+ * ERROR_OUT_OF_RANGE and the unspecified address without reading interface.
+ * Detailed contract: ipv6/ipv6.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */
 error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
    Ipv6Addr *addr);
 
-/* Detailed contract: ipv6/ipv6.c. The proof runner imports it after
+/* Out-of-range global indices (index >= IPV6_ADDR_LIST_SIZE - 1) return
+ * IPV6_ADDR_STATE_INVALID without reading interface.
+ * Detailed contract: ipv6/ipv6.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */
 Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index);
 

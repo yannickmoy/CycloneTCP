@@ -1567,7 +1567,13 @@ NetBuffer *pppAllocBuffer(size_t length, size_t *offset)
 {
    NetBuffer *buffer;
 
-   //Allocate a buffer to hold the Ethernet header and the payload
+   //Reject an unrepresentable frame size before allocating any storage
+   if(length > (SIZE_MAX - PPP_FRAME_HEADER_SIZE))
+   {
+      return NULL;
+   }
+
+   //Allocate a buffer to hold the PPP header and the payload
    buffer = netBufferAlloc(length + PPP_FRAME_HEADER_SIZE);
    //Failed to allocate buffer?
    if(buffer == NULL)

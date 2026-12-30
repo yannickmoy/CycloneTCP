@@ -1,0 +1,72 @@
+--- a/core/udp.c
++++ b/core/udp.c
+@@ -1132,6 +1132,12 @@
+ NetBuffer *udpAllocBuffer(size_t length, size_t *offset)
+ {
+    NetBuffer *buffer;
++
++   //Reject an unrepresentable payload size before calling the lower layer
++   if(length > (SIZE_MAX - sizeof(UdpHeader)))
++   {
++      return NULL;
++   }
+ 
+    //Allocate a buffer to hold the UDP header and the payload
+    buffer = ipAllocBuffer(length + sizeof(UdpHeader), offset);
+--- a/core/ip.c
++++ b/core/ip.c
+@@ -978,6 +978,16 @@
+    headerLen += AH_MAX_OVERHEAD;
+ #endif
+ 
++   //Reject an unrepresentable IP packet size before allocating any storage
++   if(length > (SIZE_MAX - headerLen))
++   {
++#if (ETH_SUPPORT == DISABLED && PPP_SUPPORT == DISABLED)
++      //The no-link profile clears offset on allocation failure as well
++      *offset = 0;
++#endif
++      return NULL;
++   }
++
+ #if (ETH_SUPPORT == ENABLED)
+    //Allocate a buffer to hold the Ethernet header and the IP packet
+    buffer = ethAllocBuffer(length + headerLen, offset);
+--- a/core/ethernet.c
++++ b/core/ethernet.c
+@@ -1012,8 +1012,18 @@
+ 
+ #if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
+    //Switch port tagging overhead
++   if(ETH_PORT_TAG_SIZE > (SIZE_MAX - n))
++   {
++      return NULL;
++   }
+    n += ETH_PORT_TAG_SIZE;
+ #endif
++
++   //Reject an unrepresentable frame size before allocating any storage
++   if(length > (SIZE_MAX - n))
++   {
++      return NULL;
++   }
+ 
+    //Allocate a buffer to hold the Ethernet header and the payload
+    buffer = netBufferAlloc(length + n);
+--- a/ppp/ppp.c
++++ b/ppp/ppp.c
+@@ -1567,7 +1567,13 @@
+ {
+    NetBuffer *buffer;
+ 
+-   //Allocate a buffer to hold the Ethernet header and the payload
++   //Reject an unrepresentable frame size before allocating any storage
++   if(length > (SIZE_MAX - PPP_FRAME_HEADER_SIZE))
++   {
++      return NULL;
++   }
++
++   //Allocate a buffer to hold the PPP header and the payload
+    buffer = netBufferAlloc(length + PPP_FRAME_HEADER_SIZE);
+    //Failed to allocate buffer?
+    if(buffer == NULL)

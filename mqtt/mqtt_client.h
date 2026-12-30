@@ -615,7 +615,7 @@ error_t mqttClientConnect(MqttClientContext *context,
          indirect:packetId, indirect:context->packetId;
       assigns \result \from indirect:context, indirect:packetId;
       ensures \result == NO_ERROR;
-      ensures context->packetId == (\old(context->packetId) > 1 ? packetId - 1 : UINT16_MAX);
+      ensures context->packetId == (packetId > 1 ? packetId - 1 : UINT16_MAX);
       ensures \initialized(&context->packetId);
    complete behaviors;
    disjoint behaviors;

@@ -1,0 +1,564 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function memcmp:
+  contract:
+ requires valid_s1: valid_read_or_empty(s1, n);
+  @ requires valid_s2: valid_read_or_empty(s2, n);
+  @ requires initialization:s1: \initialized(((char*)s1)+(0..n - 1));
+  @ requires initialization:s2: \initialized(((char*)s2)+(0..n - 1));
+  @ assigns \result \from
+  @   indirect:((char*)s1)[0.. n-1], indirect:((char*)s2)[0.. n-1];
+  @ ensures logic_spec: \result == memcmp{Pre,Pre}((char*)s1,(char*)s2,n);
+  @
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function memchr:
+  contract:
+ requires valid:
+         valid_read_or_empty(s, n)
+         || \valid_read(((unsigned char*)s)+(0..memchr_off((char*)s,c,n)));
+  @ requires initialization:
+        \initialized(((unsigned char*)s)+(0..n - 1))
+     || \initialized(((unsigned char*)s)+(0..memchr_off((char*)s,c,n)));
+  @ assigns \result \from s, c, ((unsigned char*)s)[0..n-1];
+  @ behavior found:
+  @   assumes char_found: memchr((char*)s,c,n);
+  @   ensures result_valid_read: \valid_read((char*)\result);
+  @   ensures result_same_base: \base_addr(\result) == \base_addr(s);
+  @   ensures result_char: *(char*)\result == c;
+  @   ensures result_in_str: \forall integer i;
+  @     0 <= i < n ==> *((unsigned char*)s+i) == c
+  @     ==> (unsigned char*)\result <= (unsigned char*)s+i;
+  @ behavior not_found:
+  @   assumes char_not_found: !memchr((char*)s,c,n);
+  @   ensures result_null: \result == \null;
+  @
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function memrchr:
+  contract:
+
+  requires valid: valid_read_or_empty(s, n);
+  requires initialization: \initialized(((unsigned char*)s)+(0 .. n - 1));
+  assigns \result \from s, indirect:c, indirect:((unsigned char*)s)[0..n-1];
+  behavior found:
+    assumes char_found: memchr((char*)s,c,n);
+    ensures result_valid_read: \valid_read((char*)\result);
+    ensures result_same_base: \base_addr(\result) == \base_addr(s);
+  behavior not_found:
+    assumes char_not_found: !memchr((char*)s,c,n);
+    ensures result_null: \result == \null;
+  complete behaviors;
+  disjoint behaviors;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function rawmemchr:
+  contract:
+
+  requires c_in_s: memchr((char*)s, c, \block_length(s) - 1);
+  requires valid:s:
+    \let off = \let n = \block_length(s) - 1; memchr_off((char*)s, c, n);
+    \valid_read(((char*)s) + (0 .. off));
+  requires initialization:s:
+    \let off = \let n = \block_length(s) - 1; memchr_off((char*)s, c, n);
+    \initialized(((char*)s) + (0 .. off));
+  assigns \result \from s, indirect:c, indirect:((unsigned char*)s)[0..];
+  ensures result_valid_read: \valid_read((char*)\result);
+  ensures result_same_base: \base_addr(\result) == \base_addr(s);
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function memcpy:
+  contract:
+ requires valid_dest: valid_or_empty(dest, n);
+  @ requires valid_src: valid_read_or_empty(src, n);
+  @ requires separation:
+  @   \separated(((char *)dest)+(0..n-1),((char *)src)+(0..n-1));
+  @ assigns ((char*)dest)[0..n - 1] \from ((char*)src)[0..n-1];
+  @ assigns \result \from dest;
+  @ ensures copied_contents: memcmp{Post,Pre}((char*)dest,(char*)src,n) == 0;
+  @ ensures result_ptr: \result == dest;
+  @
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function mempcpy:
+  contract:
+ requires valid_dest: valid_or_empty(dest, n);
+  @ requires valid_src: valid_read_or_empty(src, n);
+  @ requires separation:
+  @   \separated(((char *)dest)+(0..n-1),((char *)src)+(0..n-1));
+  @ assigns ((char*)dest)[0..n - 1] \from ((char*)src)[0..n-1];
+  @ assigns \result \from dest, n;
+  @ ensures copied_contents: memcmp{Post,Pre}((char*)dest,(char*)src,n) == 0;
+  @ ensures result_next_byte: \result == dest + n;
+  @
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function memmove:
+  contract:
+ requires valid_dest: valid_or_empty(dest, n);
+  @ requires valid_src: valid_read_or_empty(src, n);
+  @ assigns ((char*)dest)[0..n - 1] \from ((char*)src)[0..n-1];
+  @ assigns \result \from dest;
+  @ ensures copied_contents: memcmp{Post,Pre}((char*)dest,(char*)src,n) == 0;
+  @ ensures result_ptr: \result == dest;
+  @
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function memset:
+  contract:
+ requires valid_s: valid_or_empty(s, n);
+  @ assigns ((char*)s)[0..n - 1] \from c;
+  @ assigns \result \from s;
+  @ ensures acsl_c_equiv: memset((char*)s,c,n);
+  @ ensures initialized_s: \initialized((char*)s + (0..n-1));
+  @ ensures result_ptr: \result == s;
+  @
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function strlen:
+  contract:
+ requires valid_string_s: valid_read_string(s);
+  @ assigns \result \from indirect:s[0..];
+  @ ensures acsl_c_equiv: \result == strlen(s);
+  @
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function strnlen:
+  contract:
+ requires valid_string_s: valid_read_nstring(s, n);
+  @ assigns \result \from indirect:s[0..n-1], indirect:n;
+  @ ensures result_bounded: \result == strlen(s) || \result == n;
+  @
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function strcmp:
+  contract:
+ requires valid_string_s1: valid_read_string(s1);
+  @ requires valid_string_s2: valid_read_string(s2);
+  @ assigns \result \from indirect:s1[0..strlen(s1)],
+  @                       indirect:s2[0..strlen(s1)];
+  @ ensures acsl_c_equiv: \result == strcmp(s1,s2);
+  @
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function strncmp:
+  contract:
+ requires valid_string_s1: valid_read_nstring(s1, n); // over-strong
+  @ requires valid_string_s2: valid_read_nstring(s2, n); // over-strong
+  @ assigns \result \from indirect:s1[0 .. n-1], indirect:s2[0 ..n-1], indirect:n;
+  @ ensures acsl_c_equiv: \result == strncmp(s1,s2,n);
+  @
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function strcoll:
+  contract:
+ requires valid_string_s1: valid_read_string(s1); // over-strong
+  @ requires valid_string_s2: valid_read_string(s2); // over-strong
+  @ assigns \result \from indirect:s1[0..strlen(s1)],
+  @                       indirect:s2[0..strlen(s2)]; //missing: \from 'locale'
+  @
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function strchr:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  assigns \result \from s, indirect:s[0..strlen(s)], indirect:c;
+  behavior found:
+    assumes char_found: strchr(s,c);
+    ensures result_valid_string: valid_read_string(\result);
+    ensures result_char: *\result == (char)c;
+    ensures result_same_base: \base_addr(\result) == \base_addr(s);
+    ensures result_in_length: s <= \result <= s + strlen(s);
+    ensures result_first_occurrence:
+      \forall char* p; s <= p < \result ==> *p != (char)c;
+  behavior not_found:
+    assumes char_not_found: !strchr(s,c);
+    ensures result_null: \result == \null;
+  complete behaviors;
+  disjoint behaviors;
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function strchrnul:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  assigns \result \from s, indirect:s[0..strlen(s)], indirect:c;
+  ensures result_valid_string: valid_read_string(\result);
+  ensures result_same_base: \base_addr(\result) == \base_addr(s);
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function strrchr:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  assigns \result \from s, indirect:s[0 .. strlen(s)], indirect:c;
+  ensures result_null_or_same_base:
+    \result == \null ||
+    (valid_read_string(\result) && \base_addr(\result) == \base_addr(s));
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function strcspn:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  requires valid_string_reject: valid_read_string(reject);
+  assigns \result \from indirect:s[0..strlen(s)],
+                        indirect:reject[0..strlen(reject)];
+  ensures result_bounded: 0 <= \result <= strlen(s);
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function strspn:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  requires valid_string_accept: valid_read_string(accept);
+  assigns \result \from indirect:s[0..strlen(s)],
+                        indirect:accept[0..strlen(accept)];
+  ensures result_bounded: 0 <= \result <= strlen(s);
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function strpbrk:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  requires valid_string_accept: valid_read_string(accept);
+  assigns \result \from s, indirect:s[0..strlen(s)],
+                        indirect:accept[0..strlen(accept)];
+  ensures result_null_or_same_base:
+    \result == \null ||
+    (valid_read_string(\result) && \base_addr(\result) == \base_addr(s));
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function strstr:
+  contract:
+
+  requires valid_string_haystack: valid_read_string(haystack);
+  requires valid_string_needle: valid_read_string(needle);
+  assigns \result \from haystack, indirect:haystack[0..strlen(haystack)],
+                        indirect:needle[0..strlen(needle)];
+  ensures result_null_or_in_haystack:
+    \result == \null ||
+    (valid_read_string(\result) &&
+     \base_addr(\result) == \base_addr(haystack) &&
+     memcmp{Pre,Pre}(\result,needle,strlen(needle)) == 0);
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function strcasestr:
+  contract:
+
+  requires valid_string_haystack: valid_read_string(haystack);
+  requires valid_string_needle: valid_read_string(needle);
+  assigns \result \from haystack, indirect:haystack[0..strlen(haystack)],
+                        indirect:needle[0..strlen(needle)];
+  ensures result_null_or_in_haystack:
+    \result == \null ||
+    (valid_read_string(\result) &&
+     \base_addr(\result) == \base_addr(haystack));
+  // Note: there is currently no way to concisely write 'memcmp_ignore_case'
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function strtok:
+  contract:
+
+  requires valid_string_delim: valid_read_string(delim);
+  requires separation: \separated(delim+(0..strlen(delim)), s+(0..strlen(s)));
+  assigns s[0..] \from s[0..],
+      indirect:s, indirect:__fc_strtok_ptr, indirect:delim[0..strlen(delim)];
+  assigns __fc_strtok_ptr[0..] \from __fc_strtok_ptr[0..],
+      indirect:s, indirect:__fc_strtok_ptr, indirect:delim[0..strlen(delim)];
+  assigns \result \from s, __fc_strtok_ptr, indirect:s[0..],
+      indirect:__fc_strtok_ptr[0..], indirect:delim[0..strlen(delim)];
+  assigns __fc_strtok_ptr \from \old(__fc_strtok_ptr), s,
+                                indirect:__fc_strtok_ptr[0..],
+                                indirect:delim[0..strlen(delim)];
+  behavior new_str:
+    assumes s_not_null: s != \null;
+    requires valid_string_s_or_delim_not_found:
+      valid_string(s) ||
+      (valid_read_string(s) &&
+        \forall ℤ i; 0 <= i < strlen(delim) ==> !strchr(s,delim[i]));
+    assigns __fc_strtok_ptr
+      \from s, indirect:s[0..], indirect:delim[0..strlen(delim)];
+    assigns s[0..] \from s[0..], indirect:s, indirect:delim[0..strlen(delim)];
+    assigns \result \from s, indirect:s[0..], indirect:delim[0..strlen(delim)];
+    ensures result_same_base:
+      \result == \null ||
+      (valid_read_string(\result) && \base_addr(\result) == \base_addr(s));
+    ensures ptr_valid_string: valid_read_string(__fc_strtok_ptr);
+    ensures ptr_same_base: \base_addr(__fc_strtok_ptr) == \base_addr(s);
+  behavior resume_str:
+    assumes s_null: s == \null;
+    requires not_first_call: __fc_strtok_ptr != \null;
+    assigns __fc_strtok_ptr[0..] \from __fc_strtok_ptr[0..],
+                                       indirect:__fc_strtok_ptr,
+                                       indirect:delim[0..strlen(delim)];
+    assigns __fc_strtok_ptr \from \old(__fc_strtok_ptr),
+                                  indirect:__fc_strtok_ptr[0..],
+                                  indirect:delim[0..strlen(delim)];
+    assigns \result \from __fc_strtok_ptr, indirect:__fc_strtok_ptr[0..],
+                          indirect:delim[0..strlen(delim)];
+    ensures result_same_base:
+      \result == \null ||
+      (valid_read_string(\result) &&
+        \base_addr(\result) == \base_addr(\old(__fc_strtok_ptr)));
+    ensures ptr_valid_string: valid_read_string(__fc_strtok_ptr);
+    ensures ptr_same_base:
+      \base_addr(__fc_strtok_ptr) == \base_addr(\old(__fc_strtok_ptr));
+  complete behaviors;
+  disjoint behaviors;
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function strtok_r:
+  contract:
+
+  requires valid_string_delim: valid_read_string(delim);
+  requires separation: \separated(delim+(0..strlen(delim)), s+(0..strlen(s)),
+                                  *saveptr+(0..));
+  requires valid_saveptr: \valid(saveptr);
+  assigns s[0..] \from s[0..],
+      indirect:s, indirect:*saveptr, indirect:delim[0..strlen(delim)];
+  assigns (*saveptr)[0..] \from (*saveptr)[0..],
+      indirect:s, indirect:*saveptr, indirect:delim[0..strlen(delim)];
+  assigns \result \from s, *saveptr, indirect:s[0..],
+      indirect:(*saveptr)[0..], indirect:delim[0..strlen(delim)];
+  assigns *saveptr \from \old(*saveptr), s,
+                         indirect:(*saveptr)[0..],
+                         indirect:delim[0..strlen(delim)];
+  behavior new_str:
+    assumes s_not_null: s != \null;
+    requires valid_string_s_or_delim_not_found:
+      valid_string(s) ||
+      (valid_read_string(s) &&
+        \forall ℤ i; 0 <= i < strlen(delim) ==> !strchr(s,delim[i]));
+    assigns *saveptr
+      \from s, indirect:s[0..], indirect:delim[0..strlen(delim)];
+    assigns s[0..] \from s[0..], indirect:s, indirect:delim[0..strlen(delim)];
+    assigns \result \from s, indirect:s[0..], indirect:delim[0..strlen(delim)];
+    ensures result_same_base:
+      \result == \null ||
+      (valid_read_string(\result) && \base_addr(\result) == \base_addr(s));
+    ensures saveptr_valid_string: valid_read_string(*saveptr);
+    ensures saveptr_same_base: \base_addr(*saveptr) == \base_addr(s);
+  behavior resume_str:
+    assumes s_null: s == \null;
+    requires not_first_call: *saveptr != \null;
+    requires initialization:saveptr: \initialized(saveptr);
+    assigns (*saveptr)[0..] \from (*saveptr)[0..],
+                                       indirect:*saveptr,
+                                       indirect:delim[0..strlen(delim)];
+    assigns *saveptr \from \old(*saveptr),
+                           indirect:(*saveptr)[0..],
+                           indirect:delim[0..strlen(delim)];
+    assigns \result \from *saveptr, indirect:(*saveptr)[0..],
+                          indirect:delim[0..strlen(delim)];
+    ensures result_same_base:
+      \result == \null ||
+      (valid_read_string(\result) &&
+        \base_addr(\result) == \base_addr(\old(*saveptr)));
+    ensures saveptr_valid_string: valid_read_string(*saveptr);
+    ensures saveptr_same_base:
+      \base_addr(*saveptr) == \base_addr(\old(*saveptr));
+  complete behaviors;
+  disjoint behaviors;
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function strsep:
+  contract:
+
+  requires valid_stringp: \valid(stringp);
+  assigns *stringp[0..] \from indirect:delim[0..strlen(delim)], *stringp[0..];
+  assigns \result \from *stringp;
+  behavior no_stringp:
+    assumes stringp_null: *stringp == \null;
+    ensures result_null: \result == \null;
+  behavior valid_stringp:
+    assumes stringp_not_null: *stringp != \null;
+    requires valid_string_stringp: valid_string(*stringp);
+    ensures valid_result: valid_string(\result) &&
+                          \base_addr(\result) == \base_addr(*stringp);
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function strerror:
+  contract:
+ assigns \result \from &__fc_strerror, indirect:errnum;
+  @ ensures result_internal_str: \result == &__fc_strerror[0];
+  @ ensures result_nul_terminated: \result[63] == 0;
+  @ ensures result_valid_string: valid_read_string(\result);
+  @
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function strcpy:
+  contract:
+ requires valid_string_src: valid_read_string(src);
+  @ requires room_string: \valid(dest+(0..strlen(src)));
+  @ requires separation:
+  @   \separated(dest+(0..strlen(src)), src+(0..strlen(src)));
+  @ assigns dest[0..strlen(src)] \from src[0..strlen(src)];
+  @ assigns \result \from dest;
+  @ ensures equal_contents: strcmp(dest,src) == 0;
+  @ ensures result_ptr: \result == dest;
+  @
+// END CONTRACT 25
+// BEGIN CONTRACT 26
+function stpcpy:
+  contract:
+ requires valid_string_src: valid_read_string(src);
+  @ requires room_string: \valid(dest+(0..strlen(src)));
+  @ requires separation:
+  @   \separated(dest+(0..strlen(src)), src+(0..strlen(src)));
+  @ assigns dest[0..strlen(src)] \from src[0..strlen(src)];
+  @ assigns \result \from dest;
+  @ ensures equal_contents: strcmp(dest,src) == 0;
+  @ ensures points_to_end: \result == dest + strlen(dest);
+  @
+// END CONTRACT 26
+// BEGIN CONTRACT 27
+function strncat:
+  contract:
+
+  requires valid_nstring_src: valid_read_nstring(src, n);
+  requires valid_string_dest: valid_string(dest);
+  requires separation:
+    \separated(dest+(0..strlen(dest)+strnlen(src, n)),
+               src+(0..strnlen(src, n)));
+  assigns dest[strlen(dest) .. strlen(dest) + n] \from src[0 .. n-1];
+  assigns \result \from dest;
+  ensures result_ptr: \result == dest;
+  behavior complete:
+    assumes src_fits: strnlen(src, n) < n; // strnlen(src, n) == strlen(src)
+    requires room_string: \valid(dest + strlen(dest) + (0 .. strlen(src)));
+    assigns dest[strlen(dest) .. strlen(dest) + strlen(src)]
+      \from src[0 .. strlen(src)-1];
+    assigns \result \from dest;
+    ensures sum_of_lengths: strlen(dest) == \old(strlen(dest) + strlen(src));
+  behavior partial:
+    assumes src_too_large: strnlen(src, n) == n;
+    requires room_string: \valid(dest + strlen(dest) + (0 .. n));
+    assigns dest[strlen(dest) .. strlen(dest) + n]
+      \from src[0 .. n - 1];
+    assigns \result \from dest;
+    ensures sum_of_bounded_lengths: strlen(dest) == \old(strlen(dest)) + n;
+  complete behaviors;
+  disjoint behaviors;
+
+// END CONTRACT 27
+// BEGIN CONTRACT 28
+function strxfrm:
+  contract:
+ // missing: assigns ... \from 'locale';
+  requires valid_dest: \valid(dest+(0..n - 1));
+  requires valid_string_src: valid_read_string(src);
+  requires separation: \separated(dest+(0..n - 1), src+(0..strlen(src)));
+  assigns dest[0..n - 1] \from src[0..strlen(src)], indirect:n;
+  assigns \result \from indirect:src[0..strlen(src)]; // can be greater than n
+
+// END CONTRACT 28
+// BEGIN CONTRACT 29
+function memmem:
+  contract:
+
+  requires valid_haystack: \valid_read((char*)haystack + (0 .. haystacklen-1));
+  requires valid_needle: \valid_read((char*)needle + (0 .. needlelen-1));
+  assigns \result \from haystack,
+                        indirect:((char*)haystack)[0 .. haystacklen-1],
+                        indirect:((char*)needle)[0 .. needlelen-1];
+  ensures result_null_or_valid:
+    \result == \null || \valid_read((char*)\result);
+  ensures result_null_or_same_base:
+    \result == \null || \base_addr(\result) == \base_addr(haystack);
+
+// END CONTRACT 29
+// BEGIN CONTRACT 30
+function strdup:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  allocates \result;
+  assigns \result \from indirect:s[0..strlen(s)], indirect:__fc_heap_status;
+  behavior allocation:
+    assumes can_allocate: is_allocable(strlen(s)+1);
+    assigns __fc_heap_status \from __fc_heap_status,
+                                   indirect:s[0 .. strlen(s)];
+    assigns \result \from indirect:s[0..strlen(s)], indirect:__fc_heap_status;
+    ensures allocation: \fresh(\result,strlen(s)+1);
+    ensures result_valid_string_and_same_contents:
+      valid_string(\result) && strcmp(\result,s) == 0;
+  behavior no_allocation:
+    assumes cannot_allocate: !is_allocable(strlen(s)+1);
+    allocates \nothing;
+    assigns \result \from \nothing;
+    ensures result_null: \result == \null;
+
+// END CONTRACT 30
+// BEGIN CONTRACT 31
+function strndup:
+  contract:
+
+  requires valid_string_s: valid_read_string(s);
+  allocates \result;
+  assigns \result \from indirect:s[0..strlen(s)], indirect:n,
+                        indirect:__fc_heap_status;
+  behavior allocation:
+    assumes can_allocate: is_allocable(strnlen(s, n) + 1);
+    assigns __fc_heap_status \from indirect:s, indirect:n, __fc_heap_status;
+    assigns \result \from indirect:s[0 .. strlen(s)], indirect:n,
+                          indirect:__fc_heap_status;
+    ensures allocation: \fresh(\result, strnlen(s, n) + 1);
+    ensures result_valid_string_bounded_and_same_prefix:
+      \valid(\result+(0 .. strnlen(s,n))) &&
+      valid_string(\result) && strlen(\result) <= n &&
+      strncmp(\result,s,n) == 0;
+  behavior no_allocation:
+    assumes cannot_allocate: !is_allocable(strnlen(s, n) + 1);
+    allocates \nothing;
+    assigns \result \from \nothing;
+    ensures result_null: \result == \null;
+
+// END CONTRACT 31
+// BEGIN CONTRACT 32
+function stpncpy:
+  contract:
+
+  requires valid_string_src: valid_read_nstring(src, n);
+  requires valid_dest: \valid(dest+(0 .. n-1));
+  requires separation: \separated(src+(0 .. n-1), dest+(0 .. n-1));
+  assigns dest[0 .. n-1] \from src[0 .. n-1], indirect:n;
+  assigns \result \from dest, indirect:src[0 .. n-1], indirect:n;
+  ensures initialization: \initialized(dest+(0 .. n-1));
+  behavior src_is_a_string:
+    assumes src_has_nul: strlen(src) < n;
+    ensures valid_string_dest: valid_read_string(dest);
+    ensures same_contents: strcmp(dest, src) == 0;
+    ensures dest_nul_padded:
+      \forall integer i; strlen(src) <= i < n ==> dest[i] == 0;
+    ensures result_points_to_nul: \result == dest + strlen(src);
+  behavior src_too_long:
+    assumes src_no_nul: \forall integer i; 0 <= i < n ==> src[i] != 0;
+    ensures same_partial_contents: strncmp(src, dest, n) == 0;
+    ensures result_points_to_end: \result == dest + n;
+
+// END CONTRACT 32
+// BEGIN CONTRACT 33
+function strerror_r:
+  contract:
+
+  assigns \result \from indirect:errnum, indirect:buflen;
+  assigns strerrbuf[0 .. buflen-1] \from indirect:errnum, indirect:buflen;
+  //missing: assigns errno (EINVAL, ERANGE)
+
+// END CONTRACT 33

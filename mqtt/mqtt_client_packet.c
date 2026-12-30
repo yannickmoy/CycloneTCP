@@ -1265,6 +1265,12 @@ error_t mqttClientFormatPublish(MqttClientContext *context,
       //Calculate the length of the variable header
       context->packetLen = n - MQTT_MAX_HEADER_SIZE;
 
+      //Reject an unrepresentable remaining length before adding the payload
+      if(publishInfo->payloadLen > (SIZE_MAX - context->packetLen))
+      {
+         return ERROR_INVALID_LENGTH;
+      }
+
       //The fixed header will be encoded in reverse order
       n = MQTT_MAX_HEADER_SIZE;
 

@@ -140,8 +140,9 @@ error_t igmpSnoopingInit(IgmpSnoopingContext *context,
       return ERROR_INVALID_PARAMETER;
    }
 
-   //Sanity check
-   if(settings->numPorts < 1 || settings->ports == NULL)
+   //Port maps are 32-bit wide
+   if(settings->numPorts < 1 || settings->numPorts > 32 ||
+      settings->ports == NULL)
    {
       return ERROR_INVALID_PARAMETER;
    }

@@ -1,5 +1,4 @@
-import json,pathlib,shlex,sys,collections,argparse
-r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
-p=argparse.ArgumentParser(description='Verify actual netLock/netUnlock and pinned no-RTOS mutex bodies.');p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();base=run/'mdns__mdns_responder.c/mdnsResponderStart';out=args.out.resolve();out.mkdir();src=base/'command.txt';a=shlex.split(src.read_text());names=['netLock','netUnlock','osAcquireMutex','osReleaseMutex'];extra={src,run/'why3.conf',base.parent/'config/net_config.h'}|set((base/'interfaces').glob('*.c'));i=a.index('-then');units=[u for u in ['core/net.c',str(r.parent/'Common/os_port_none.c')] if not any(pathlib.Path(x).resolve()==(r/u).resolve() for x in a if x.endswith('.c'))];a[i:i]=units;before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
-for flag in ['-wp-fct','-rte-initialized']:a[a.index(flag)+1]=','.join(names)
-a[a.index('-wp-report-json')+1]=str(out/'report.json');a[a.index('-wp-session')+1]=str(out/'session');a+=['-then','-print','-ocode',str(out/'parsed.c')];v.command_run(a,out);g=json.load((out/'report.json').open());after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);v.write_json(out/'status.json',{'inputs_unchanged':before==after});print(collections.Counter((x['function'],x['passed']) for x in g));assert before==after and g and all(x['passed'] for x in g)
+#!/usr/bin/env python3
+# Compatibility entry point; maintained source is in specs/runners/payloads.
+# Keep this path for historical CLI/import consumers; use source_path for inspection.
+__import__("runpy").run_path(str(__import__("pathlib").Path(__file__).absolute().parents[1] / "specs/runners/loader.py"))["exec_legacy"](globals(), 'codebase/verify_mdns_controls_helpers.py')

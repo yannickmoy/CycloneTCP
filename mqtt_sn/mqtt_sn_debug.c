@@ -32,6 +32,7 @@
 #define TRACE_LEVEL MQTT_SN_TRACE_LEVEL
 
 //Dependencies
+#include <limits.h>
 #include "core/net.h"
 #include "mqtt_sn/mqtt_sn_client.h"
 #include "mqtt_sn/mqtt_sn_debug.h"
@@ -1049,7 +1050,8 @@ error_t mqttSnDumpUnsubAck(const MqttSnUnsubAck *message, size_t length)
 error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length)
 {
    //Dump PINGREQ message
-   TRACE_DEBUG("  ClientId = %s\r\n", (char_t *) message);
+   TRACE_DEBUG("  ClientId = %.*s\r\n",
+      (int) MIN(length, INT_MAX), length > 0 ? (const char_t *) message : "");
 
    //Successful processing
    return NO_ERROR;

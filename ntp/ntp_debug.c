@@ -114,6 +114,7 @@ const NtpParamName ntpExtensionTypeList[] =
 void ntpDumpPacket(const NtpHeader *packet, size_t length)
 {
    uint32_t value;
+   uint8_t poll;
    const char_t *name;
    const NtpHeader *header;
 
@@ -163,7 +164,18 @@ void ntpDumpPacket(const NtpHeader *packet, size_t length)
    }
 
    //Dump other fields
-   TRACE_DEBUG("  Poll = %" PRIu8 " (%us)\r\n", header->poll, 1U << header->poll);
+   //Cache the exponent so logging cannot change it between the guard and shift
+   poll = header->poll;
+   if(poll < 32)
+   {
+      TRACE_DEBUG("  Poll = %" PRIu8 " (%" PRIu32 "s)\r\n",
+         poll, UINT32_C(1) << poll);
+   }
+   else
+   {
+      //Keep large exponents printable without an out-of-range shift
+      TRACE_DEBUG("  Poll = %" PRIu8 " (2^%" PRIu8 "s)\r\n", poll, poll);
+   }
    TRACE_DEBUG("  Precision = %" PRId8 "\r\n", header->precision);
    TRACE_DEBUG("  Root Delay = %" PRIu32 "\r\n", ntohl(header->rootDelay));
    TRACE_DEBUG("  Root Dispersion = %" PRIu32 "\r\n", ntohl(header->rootDispersion));
@@ -233,7 +245,7 @@ void ntpDumpExtensions(const uint8_t *extensions, size_t length)
    for(i = 0; i < length; i += n)
    {
       //Malformed extension?
-      if(length < sizeof(NtpExtension))
+      if((length - i) < sizeof(NtpExtension))
       {
          break;
       }
@@ -244,7 +256,7 @@ void ntpDumpExtensions(const uint8_t *extensions, size_t length)
       n = ntohs(extension->length);
 
       //Malformed extension?
-      if(n < sizeof(NtpExtension) || (i + n) > length)
+      if(n < sizeof(NtpExtension) || n > (length - i))
       {
          break;
       }
@@ -288,11 +300,11 @@ void ntpDumpExtension(const NtpExtension *extension, size_t length)
    //Display the name of the current extension
    if(osStrcmp(name, "Unknown") != 0)
    {
-      TRACE_DEBUG("  %s Extension (%" PRIu8 " bytes)\r\n", name, length);
+      TRACE_DEBUG("  %s Extension (%zu bytes)\r\n", name, length);
    }
    else
    {
-      TRACE_DEBUG("  Extension %" PRIu16 " (%" PRIu8 " bytes)\r\n", type,
+      TRACE_DEBUG("  Extension %" PRIu16 " (%zu bytes)\r\n", type,
          length);
    }
 

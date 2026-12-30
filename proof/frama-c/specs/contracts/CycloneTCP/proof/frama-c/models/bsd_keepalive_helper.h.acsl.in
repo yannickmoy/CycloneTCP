@@ -1,0 +1,38 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function socketEnableKeepAlive:
+  contract:
+
+ requires \separated(socket,&systemTicks);
+ requires socket==\null || \valid(socket);
+ requires socket!=\null ==> \initialized(&socket->netContext);
+ requires socket!=\null ==> \valid(socket->netContext);
+ requires socket!=\null && enable!=0 ==> \initialized(&systemTicks);
+ terminates \true; exits \false;
+ behavior null_socket:
+  assumes socket==\null;
+  assigns \result \from indirect:socket;
+  ensures \result==ERROR_INVALID_PARAMETER;
+ behavior disabled:
+  assumes socket!=\null && enable==0;
+  assigns socket->keepAliveEnabled \from indirect:socket,indirect:enable;
+  assigns \result \from indirect:socket;
+  ensures \result==NO_ERROR;
+  ensures socket->keepAliveEnabled==FALSE;
+  ensures \initialized(&socket->keepAliveEnabled);
+  ensures \initialized{Pre}(&socket->keepAliveProbeCount) ==> socket->keepAliveProbeCount==\old(socket->keepAliveProbeCount);
+  ensures \initialized{Pre}(&socket->keepAliveTimestamp) ==> socket->keepAliveTimestamp==\old(socket->keepAliveTimestamp);
+ behavior enabled:
+  assumes socket!=\null && enable!=0;
+  assigns socket->keepAliveEnabled \from indirect:socket,indirect:enable;
+  assigns socket->keepAliveProbeCount \from indirect:socket,indirect:enable;
+  assigns socket->keepAliveTimestamp \from systemTicks,indirect:socket,indirect:enable;
+  assigns \result \from indirect:socket;
+  ensures \result==NO_ERROR;
+  ensures socket->keepAliveEnabled==TRUE;
+  ensures socket->keepAliveProbeCount==0;
+  ensures \initialized(&socket->keepAliveEnabled) && \initialized(&socket->keepAliveProbeCount) && \initialized(&socket->keepAliveTimestamp);
+ complete behaviors; disjoint behaviors;
+
+// END CONTRACT 0

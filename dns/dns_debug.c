@@ -361,6 +361,13 @@ size_t dnsDumpResourceRecord(const DnsHeader *message, size_t length,
    }
    else if(ntohs(record->rtype) == DNS_RR_TYPE_SRV)
    {
+      //The fixed fields need six bytes, followed by at least a root label
+      if(ntohs(record->rdlength) <
+         (sizeof(DnsSrvResourceRecord) - sizeof(DnsResourceRecord) + 1))
+      {
+         return 0;
+      }
+
       //Cast resource record
       srvRecord = (DnsSrvResourceRecord *) record;
 
@@ -371,7 +378,8 @@ size_t dnsDumpResourceRecord(const DnsHeader *message, size_t length,
       TRACE_DEBUG("      Target = ");
 
       //Dump target name
-      pos = dnsDumpName(message, length, n + sizeof(DnsSrvResourceRecord), 0);
+      pos = dnsDumpName(message, n + sizeof(DnsResourceRecord) +
+         ntohs(record->rdlength), n + sizeof(DnsSrvResourceRecord), 0);
       //Invalid domain name?
       if(pos == 0)
       {

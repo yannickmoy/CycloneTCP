@@ -1,0 +1,191 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function httpClientRegisterTlsInitCallback:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->tlsInitCallback \from callback, indirect:context;
+      assigns context->tlsInitParam \from param, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
+      ensures context->tlsInitParam == param;
+      ensures \initialized(&context->tlsInitParam);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function httpClientRegisterRandCallback:
+  contract:
+
+#if (HTTP_CLIENT_DIGEST_AUTH_SUPPORT == ENABLED)
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior store:
+      assumes context != \null;
+      assigns context->randCallback \from callback,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->randCallback == callback;
+      ensures \initialized(&context->randCallback);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function httpClientSetVersion:
+  contract:
+
+   requires context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1) ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior unsupported:
+      assumes context != \null && version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == ERROR_INVALID_VERSION;
+   behavior supported:
+      assumes context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1);
+      assigns context->version \from version, indirect:context, indirect:version;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == NO_ERROR;
+      ensures context->version == version;
+      ensures \initialized(&context->version);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function httpClientSetTimeout:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function httpClientSetAllowedAuthModes:
+  contract:
+
+#if (HTTP_CLIENT_AUTH_SUPPORT == ENABLED)
+   requires context != \null ==> \valid(context);
+   requires context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC ==>
+      \initialized(&context->authParams.username[0]);
+   terminates \true;
+   exits \false;
+   assigns \result,
+      (&context->authParams.allowedModes)[0 .. (context == \null ? -1 : 0)],
+      (&context->authParams.selectedMode)[0 ..
+         (context == \null || allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0 ? -1 : 0)];
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior select_basic:
+      assumes context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC && context->authParams.username[0] != 0;
+      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
+      assigns context->authParams.selectedMode \from indirect:context,indirect:allowedAuthModes,indirect:context->authParams.username[0];
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->authParams.allowedModes == allowedAuthModes;
+      ensures \initialized(&context->authParams.allowedModes);
+      ensures context->authParams.selectedMode == HTTP_AUTH_MODE_BASIC;
+      ensures \initialized(&context->authParams.selectedMode);
+   behavior preserve_selection:
+      assumes context != \null && (allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0);
+      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->authParams.allowedModes == allowedAuthModes;
+      ensures \initialized(&context->authParams.allowedModes);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function httpClientBindToInterface:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function httpClientGetStatus:
+  contract:
+
+   requires context == \null || \valid_read(context);
+   requires context != \null ==> \initialized(&context->statusCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior present:
+      assumes context != \null;
+      assigns \result \from context->statusCode, indirect:context;
+      ensures \result == context->statusCode;
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 6

@@ -1,0 +1,173 @@
+--- a/CycloneTCP/dhcp/dhcp_common.c
++++ b/CycloneTCP/dhcp/dhcp_common.c
+@@ -90,7 +90,9 @@
+ 
+    //Ensure that the length of the resulting message will not exceed the
+    //maximum DHCP message size
+-   if((*messageLen + sizeof(DhcpOption) + optionLen) > DHCP_MAX_MSG_SIZE)
++   if(*messageLen > DHCP_MAX_MSG_SIZE ||
++      sizeof(DhcpOption) > (DHCP_MAX_MSG_SIZE - *messageLen) ||
++      optionLen > (DHCP_MAX_MSG_SIZE - *messageLen - sizeof(DhcpOption)))
+    {
+       return ERROR_BUFFER_OVERFLOW;
+    }
+@@ -209,7 +211,7 @@
+ 
+             /*@ assert option_length_address: &option->length==message->options+i+1; */
+             //Check the length of the option
+-            if((i + sizeof(DhcpOption) + option->length) > length)
++            if(option->length > (length - i - sizeof(DhcpOption)))
+             {
+                break;
+             }
+--- a/CycloneTCP/dhcp/dhcp_client_misc.c
++++ b/CycloneTCP/dhcp/dhcp_client_misc.c
+@@ -1125,7 +1125,9 @@
+    else if(context->leaseTime != DHCP_INFINITE_TIME)
+    {
+       //By default, T2 is set to 87.5% of the lease time
+-      context->t2 = context->leaseTime * 7 / 8;
++      //Split the quotient and remainder to avoid 32-bit multiplication wrap
++      context->t2 = (context->leaseTime / 8) * 7 +
++         ((context->leaseTime % 8) * 7) / 8;
+    }
+    else
+    {
+--- a/CycloneTCP/dhcp/dhcp_debug.c
++++ b/CycloneTCP/dhcp/dhcp_debug.c
+@@ -164,7 +164,7 @@
+ error_t dhcpDumpMessage(const DhcpMessage *message, size_t length)
+ {
+    error_t error;
+-   uint_t i;
++   size_t i;
+    const char_t *label;
+    DhcpOption *option;
+ 
+@@ -219,7 +219,8 @@
+       }
+ 
+       //Check option length
+-      if((i + 1) >= length || (i + 1 + option->length) >= length)
++      if((length - i) < sizeof(DhcpOption) ||
++         option->length > (length - i - sizeof(DhcpOption)))
+       {
+          //Report a warning
+          TRACE_WARNING("DHCP option length is invalid!\r\n");
+--- a/CycloneTCP/dhcpv6/dhcpv6_common.c
++++ b/CycloneTCP/dhcpv6/dhcpv6_common.c
+@@ -153,7 +153,9 @@
+ 
+    //Ensure that the length of the resulting message will not exceed the
+    //maximum DHCPv6 message size
+-   if((*messageLen + sizeof(Dhcpv6Option) + optionLen) > DHCPV6_MAX_MSG_SIZE)
++   if(*messageLen > DHCPV6_MAX_MSG_SIZE ||
++      sizeof(Dhcpv6Option) > (DHCPV6_MAX_MSG_SIZE - *messageLen) ||
++      optionLen > (DHCPV6_MAX_MSG_SIZE - *messageLen - sizeof(Dhcpv6Option)))
+    {
+       return NULL;
+    }
+@@ -199,11 +201,11 @@
+ Dhcpv6Option *dhcpv6AddSubOption(Dhcpv6Option *baseOption, size_t *messageLen,
+    uint16_t optionCode, const void *optionValue, size_t optionLen)
+ {
+-   uint_t n;
++   size_t n;
+    Dhcpv6Option *option;
+ 
+-   //The pointer to the base option must be valid
+-   if(baseOption == NULL)
++   //Check parameters before accessing the message length
++   if(baseOption == NULL || messageLen == NULL)
+    {
+       return NULL;
+    }
+@@ -227,13 +229,22 @@
+ 
+    //Ensure that the length of the resulting message will not exceed the
+    //maximum DHCPv6 message size
+-   if((*messageLen + sizeof(Dhcpv6Option) + optionLen) > DHCPV6_MAX_MSG_SIZE)
++   if(*messageLen > DHCPV6_MAX_MSG_SIZE ||
++      sizeof(Dhcpv6Option) > (DHCPV6_MAX_MSG_SIZE - *messageLen) ||
++      optionLen > (DHCPV6_MAX_MSG_SIZE - *messageLen - sizeof(Dhcpv6Option)))
+    {
+       return NULL;
+    }
+ 
+    //Get the actual length of the base option
+    n = ntohs(baseOption->length);
++
++   //The updated base-option length must fit its 16-bit wire field
++   if(sizeof(Dhcpv6Option) > (UINT16_MAX - n) ||
++      optionLen > (UINT16_MAX - n - sizeof(Dhcpv6Option)))
++   {
++      return NULL;
++   }
+ 
+    //Point to the location that follows the base option
+    option = (Dhcpv6Option *) (baseOption->value + n);
+@@ -279,7 +290,7 @@
+ Dhcpv6Option *dhcpv6GetOption(const uint8_t *options,
+    size_t optionsLength, uint16_t optionCode)
+ {
+-   uint_t i;
++   size_t i;
+    Dhcpv6Option *option;
+ 
+    //Parse DHCPv6 options
+@@ -289,13 +300,13 @@
+       option = (Dhcpv6Option *) (options + i);
+ 
+       //Make sure the option is valid
+-      if((i + sizeof(Dhcpv6Option)) > optionsLength)
++      if((optionsLength - i) < sizeof(Dhcpv6Option))
+       {
+          break;
+       }
+ 
+       //Check the length of the option data
+-      if((i + sizeof(Dhcpv6Option) + ntohs(option->length)) > optionsLength)
++      if(ntohs(option->length) > (optionsLength - i - sizeof(Dhcpv6Option)))
+       {
+          break;
+       }
+--- a/CycloneTCP/dhcpv6/dhcpv6_debug.c
++++ b/CycloneTCP/dhcpv6/dhcpv6_debug.c
+@@ -571,7 +571,7 @@
+    uint_t n;
+    uint16_t code;
+    const char_t *label;
+-   Dhcpv6OroOption *oroOption;
++   const uint8_t *requestedOptions;
+ 
+    //Check the length of the option
+    if(ntohs(option->length) % 2)
+@@ -580,7 +580,7 @@
+    }
+ 
+    //Point to the option contents
+-   oroOption = (Dhcpv6OroOption *) option->value;
++   requestedOptions = option->value;
+    //Get the number of requested options
+    n = ntohs(option->length) / 2;
+ 
+@@ -591,7 +591,7 @@
+    for(i = 0; i < n; i++)
+    {
+       //Get current option code
+-      code = ntohs(oroOption->requestedOption[i]);
++      code = LOAD16BE(requestedOptions + i * sizeof(uint16_t));
+       //Find the name associated with this option code
+       label = (code < arraysize(optionLabel)) ? optionLabel[code] : "Unknown";
+       //Display option code and option name
+--- a/Common/debug.c
++++ b/Common/debug.c
+@@ -41,7 +41,7 @@
+ void debugDisplayArray(FILE *stream,
+    const char_t *prepend, const void *data, size_t length)
+ {
+-   uint_t i;
++   size_t i;
+ 
+    //Dump the contents of the array
+    for(i = 0; i < length; i++)

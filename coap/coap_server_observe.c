@@ -831,6 +831,12 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
       //Check whether the entry is available
       if(context->observers[i].state == COAP_OBSERVER_STATE_UNREGISTERED)
       {
+         //Reject invalid tokens before modifying the available entry
+         if(tokenLen > COAP_MAX_TOKEN_LEN || (tokenLen > 0 && token == NULL))
+         {
+            return NULL;
+         }
+
          //Point to the current entry
          observer = &context->observers[i];
 
@@ -848,7 +854,10 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
 
          //All notifications carry the token specified by the client, so the
          //client can easily correlate them to the request
-         osMemcpy(observer->token, token, tokenLen);
+         if(tokenLen > 0)
+         {
+            osMemcpy(observer->token, token, tokenLen);
+         }
          observer->tokenLen = tokenLen;
 
          //A notification can be confirmable or non-confirmable. The message

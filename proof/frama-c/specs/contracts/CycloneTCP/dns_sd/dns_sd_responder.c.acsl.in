@@ -1,0 +1,152 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function dnsSdResponderGetDefaultSettings:
+  contract:
+
+   requires \valid(settings);
+   terminates \true;
+   exits \false;
+   assigns settings->interface, settings->numServices, settings->services, settings->numAnnouncements, settings->ttl, settings->stateChangeEvent \from indirect:settings;
+   ensures settings->interface==\null;
+   ensures \initialized(&settings->interface);
+   ensures settings->numServices==0;
+   ensures \initialized(&settings->numServices);
+   ensures settings->services==\null;
+   ensures \initialized(&settings->services);
+   ensures settings->numAnnouncements==MDNS_ANNOUNCE_NUM;
+   ensures \initialized(&settings->numAnnouncements);
+   ensures settings->ttl==DNS_SD_DEFAULT_RR_TTL;
+   ensures \initialized(&settings->ttl);
+   ensures settings->stateChangeEvent==\null;
+   ensures \initialized(&settings->stateChangeEvent);
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function dnsSdResponderInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function dnsSdResponderStart:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function dnsSdResponderStop:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function dnsSdResponderRegisterService:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function dnsSdResponderUnregisterService:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function dnsSdResponderStartProbing:
+  contract:
+
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->numServices);
+   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
+   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
+   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior empty:
+      assumes context != \null && context->numServices == 0;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+   behavior update:
+      assumes context != \null && context->numServices > 0;
+      assigns context->services[0 .. context->numServices-1].state
+         \from indirect:context,indirect:context->services,indirect:context->numServices;
+      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
+      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function dnsSdResponderTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function dnsSdResponderLinkChangeEvent:
+  contract:
+
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->numServices);
+   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
+   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
+   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \nothing;
+   behavior empty:
+      assumes context != \null && context->numServices == 0;
+      assigns \nothing;
+   behavior update:
+      assumes context != \null && context->numServices > 0;
+      assigns context->services[0 .. context->numServices-1].state
+         \from indirect:context,indirect:context->services,indirect:context->numServices;
+      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
+      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function dnsSdResponderDeinit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9

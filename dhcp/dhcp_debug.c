@@ -164,7 +164,7 @@ static const char_t *const optionLabel[] =
 error_t dhcpDumpMessage(const DhcpMessage *message, size_t length)
 {
    error_t error;
-   uint_t i;
+   size_t i;
    const char_t *label;
    DhcpOption *option;
 
@@ -219,7 +219,8 @@ error_t dhcpDumpMessage(const DhcpMessage *message, size_t length)
       }
 
       //Check option length
-      if((i + 1) >= length || (i + 1 + option->length) >= length)
+      if((length - i) < sizeof(DhcpOption) ||
+         option->length > (length - i - sizeof(DhcpOption)))
       {
          //Report a warning
          TRACE_WARNING("DHCP option length is invalid!\r\n");

@@ -1,0 +1,188 @@
+--- a/coap/coap_client.c
++++ b/coap/coap_client.c
+@@ -486,12 +486,60 @@
+  **/
+ 
+ /*@
++ requires (context!=\null) ==> \valid_read(context);
++ requires (context!=\null) ==> \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS;
++ requires (context!=\null) ==> \initialized(&context->socket) && context->socket==\null;
++ requires (context!=\null) ==> \valid(&context->event) && \initialized(&context->event);
++ requires (context!=\null) ==> \valid(&context->response.length);
++ requires (context!=\null) ==> \initialized(&systemTicks);
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior active:
++ assumes context!=\null;
++ assigns \result,context->event,context->response.length \from indirect:context,indirect:context->transportProtocol,indirect:context->socket,indirect:context->event,indirect:timeout,indirect:systemTicks;
++ ensures context->event==0 && \initialized(&context->event);
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures context->response.length==0 && \initialized(&context->response.length);
++ complete behaviors; disjoint behaviors;
++*/
++error_t coapClientTask(CoapClientContext *context, systime_t timeout)
++{
++   error_t error;
++
++   //Make sure the CoAP client context is valid
++   if(context == NULL)
++   {
++      return ERROR_INVALID_PARAMETER;
++   }
++
++   //Acquire exclusive access to the CoAP client context
++   osAcquireMutex(&context->mutex);
++   //Process CoAP client events
++   error = coapClientProcessEvents(context, timeout);
++   //Release exclusive access to the CoAP client context
++   osReleaseMutex(&context->mutex);
++
++   //Return status code
++   return error;
++}
++
++
++/**
++ * @brief Disconnect from the CoAP server
++ * @param[in] context Pointer to the CoAP client context
++ * @return Error code
++ **/
++
++/*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t coapClientTask(CoapClientContext *context, systime_t timeout)
++error_t coapClientDisconnect(CoapClientContext *context)
+ {
+    error_t error;
+ 
+@@ -501,10 +549,24 @@
+       return ERROR_INVALID_PARAMETER;
+    }
+ 
+-   //Acquire exclusive access to the CoAP client context
+-   osAcquireMutex(&context->mutex);
+-   //Process CoAP client events
+-   error = coapClientProcessEvents(context, timeout);
++   //Initialize status code
++   error = NO_ERROR;
++
++   //Acquire exclusive access to the CoAP client context
++   osAcquireMutex(&context->mutex);
++
++   //Check current state
++   if(context->state == COAP_CLIENT_STATE_CONNECTED)
++   {
++      //Terminate DTLS connection
++      error = coapClientShutdownConnection(context);
++   }
++
++   //Close connection
++   coapClientCloseConnection(context);
++   //Update CoAP client state
++   context->state = COAP_CLIENT_STATE_DISCONNECTED;
++
+    //Release exclusive access to the CoAP client context
+    osReleaseMutex(&context->mutex);
+ 
+@@ -514,9 +576,8 @@
+ 
+ 
+ /**
+- * @brief Disconnect from the CoAP server
+- * @param[in] context Pointer to the CoAP client context
+- * @return Error code
++ * @brief Release CoAP client context
++ * @param[in] context Pointer to the CoAP client context
+  **/
+ 
+ /*@
+@@ -525,53 +586,6 @@
+    exits \true;
+    //Write effects remain unresolved; no bounded assigns guarantee.
+ */
+-error_t coapClientDisconnect(CoapClientContext *context)
+-{
+-   error_t error;
+-
+-   //Make sure the CoAP client context is valid
+-   if(context == NULL)
+-   {
+-      return ERROR_INVALID_PARAMETER;
+-   }
+-
+-   //Initialize status code
+-   error = NO_ERROR;
+-
+-   //Acquire exclusive access to the CoAP client context
+-   osAcquireMutex(&context->mutex);
+-
+-   //Check current state
+-   if(context->state == COAP_CLIENT_STATE_CONNECTED)
+-   {
+-      //Terminate DTLS connection
+-      error = coapClientShutdownConnection(context);
+-   }
+-
+-   //Close connection
+-   coapClientCloseConnection(context);
+-   //Update CoAP client state
+-   context->state = COAP_CLIENT_STATE_DISCONNECTED;
+-
+-   //Release exclusive access to the CoAP client context
+-   osReleaseMutex(&context->mutex);
+-
+-   //Return status code
+-   return error;
+-}
+-
+-
+-/**
+- * @brief Release CoAP client context
+- * @param[in] context Pointer to the CoAP client context
+- **/
+-
+-/*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
+-*/
+ void coapClientDeinit(CoapClientContext *context)
+ {
+    //Make sure the CoAP client context is valid
+--- a/coap/coap_client.h
++++ b/coap/coap_client.h
+@@ -252,6 +252,26 @@
+ error_t coapClientConnect(CoapClientContext *context,
+    const IpAddr *serverIpAddr, uint16_t serverPort);
+ 
++/*@
++ requires (context!=\null) ==> \valid_read(context);
++ requires (context!=\null) ==> \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS;
++ requires (context!=\null) ==> \initialized(&context->socket) && context->socket==\null;
++ requires (context!=\null) ==> \valid(&context->event) && \initialized(&context->event);
++ requires (context!=\null) ==> \valid(&context->response.length);
++ requires (context!=\null) ==> \initialized(&systemTicks);
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes context==\null;
++ assigns \result \from indirect:context;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior active:
++ assumes context!=\null;
++ assigns \result,context->event,context->response.length \from indirect:context,indirect:context->transportProtocol,indirect:context->socket,indirect:context->event,indirect:timeout,indirect:systemTicks;
++ ensures context->event==0 && \initialized(&context->event);
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures context->response.length==0 && \initialized(&context->response.length);
++ complete behaviors; disjoint behaviors;
++*/
+ error_t coapClientTask(CoapClientContext *context, systime_t timeout);
+ 
+ error_t coapClientDisconnect(CoapClientContext *context);

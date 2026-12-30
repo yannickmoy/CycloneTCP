@@ -452,9 +452,13 @@ error_t modbusServerParseMbapHeader(ModbusClientConnection *connection)
  **/
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Finite formatter; any enabled logging backend is required to terminate.
+   terminates \true;
+#if !defined(MODBUS_TRACE_LEVEL) || (MODBUS_TRACE_LEVEL < 5)
+   exits \false;
+#else
    exits \true;
+#endif
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
 error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,

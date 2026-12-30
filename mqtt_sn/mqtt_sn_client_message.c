@@ -1799,10 +1799,11 @@ error_t mqttSnClientSendSubscribe(MqttSnClientContext *context,
          flags.topicIdType = MQTT_SN_NORMAL_TOPIC_NAME;
       }
 
-      //Format SUBSCRIBE message
-      error = mqttSnFormatSubscribe(&context->message, flags,
-         context->msgId, topicId, topicName);
    }
+
+   //Format every topic representation, including predefined identifiers
+   error = mqttSnFormatSubscribe(&context->message, flags,
+      context->msgId, topicId, topicName);
 
    //Check status code
    if(!error)
@@ -1886,10 +1887,11 @@ error_t mqttSnClientSendUnsubscribe(MqttSnClientContext *context,
          flags.topicIdType = MQTT_SN_NORMAL_TOPIC_NAME;
       }
 
-      //Format UNSUBSCRIBE message
-      error = mqttSnFormatUnsubscribe(&context->message, flags,
-         context->msgId, topicId, topicName);
    }
+
+   //Format every topic representation, including predefined identifiers
+   error = mqttSnFormatUnsubscribe(&context->message, flags,
+      context->msgId, topicId, topicName);
 
    //Check status code
    if(!error)

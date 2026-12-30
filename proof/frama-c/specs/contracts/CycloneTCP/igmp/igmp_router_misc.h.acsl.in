@@ -1,0 +1,122 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function igmpRouterSendGeneralQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function igmpRouterSendGroupSpecificQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function igmpRouterSendMembershipQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function igmpRouterProcessMessage:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function igmpRouterProcessMembershipQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function igmpRouterProcessMembershipReport:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function igmpRouterProcessLeaveGroup:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function igmpRouterCreateGroup:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function igmpRouterFindGroup:
+  contract:
+
+   requires \valid_read(context);
+   requires \initialized(&context->numGroups);
+   requires context->numGroups > 0 ==> \initialized(&context->groups);
+   requires context->numGroups > 0 ==> \valid_read(context->groups + (0 .. context->numGroups-1));
+   requires \forall integer k; 0 <= k < context->numGroups ==> \initialized(&context->groups[k].state);
+   requires \forall integer k; 0 <= k < context->numGroups && context->groups[k].state != IGMP_ROUTER_GROUP_STATE_NO_MEMBERS_PRESENT ==> \initialized(&context->groups[k].addr);
+   terminates \true;
+   exits \false;
+   behavior empty:
+      assumes context->numGroups == 0;
+      assigns \result \from indirect: context, indirect: context->numGroups;
+      ensures \result == \null;
+   behavior scan:
+      assumes context->numGroups > 0;
+      assigns \result \from context, groupAddr, context->groups, context->numGroups, context->groups[0 .. context->numGroups-1].state, context->groups[0 .. context->numGroups-1].addr,
+         indirect: context, indirect: groupAddr, indirect: context->groups, indirect: context->numGroups, indirect: context->groups[0 .. context->numGroups-1].state, indirect: context->groups[0 .. context->numGroups-1].addr;
+      ensures \result == \null <==> (\forall integer k; 0 <= k < context->numGroups ==> !(context->groups[k].state != IGMP_ROUTER_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[k].addr == groupAddr));
+      ensures \result != \null ==> \valid_read(\result);
+      ensures \result != \null ==> \initialized(&\result->state);
+      ensures \result != \null ==> \initialized(&\result->addr);
+      ensures \result != \null ==> (\exists integer k; 0 <= k < context->numGroups && \result == &context->groups[k] &&
+         (context->groups[k].state != IGMP_ROUTER_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[k].addr == groupAddr) && (\forall integer j; 0 <= j < k ==> !(context->groups[j].state != IGMP_ROUTER_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[j].addr == groupAddr)));
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function igmpRouterDeleteGroup:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9

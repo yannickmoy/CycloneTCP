@@ -1,0 +1,28 @@
+# Parallel DHCP and DHCPv6 investigation
+
+Installed-input provenance qualification: [full note](PARALLEL_MODEL_COVERAGE.md). Earlier extension-filtered manifests omitted some Why3 driver/configuration files; complete historical installed-share coverage is unestablished. Original results and limits remain recorded.
+
+The coordinator reproduced both investigator results in a separate snapshot of the current production tree. Both functions remain unresolved, reviewed=false and uncertified. Main production C/H, target registry and installed models are unchanged; the annotation patch is retained as a candidate only.
+
+| Target | Independent Typed WP | RTE subset | Native actual-body calls |
+| --- | ---: | ---: | ---: |
+| dhcpAddOption | 66/77 | 20/23 | 1,269,842 |
+| dhcpv6GetOption | 54/61 | 12/16 | 5,554,179 |
+
+DHCP's candidate requires an initialized bounded count, full548-byte writable message storage and count/message separation for nonnull message/count. Bounded nonnull payloads must be initialized/readable and separate from message storage; count/payload aliasing is retained. It states unchanged count on error, exact successful increment, capacity and final END marker, without universal payload equality or all exact error codes. Eleven packed-memory, memcpy-requirement and frame goals remain open. The six-call actual-body Eva context has37 target and42 caller properties Valid, with no target Dead. No explicit From clauses were proposed or checked, and no combined WP result is claimed.
+
+This initial contract overrestricts legitimate error paths: payload validity/separation can be required even for NULL message/count or early errors, and full output storage is required on some paths that do not write. The exercised NULL cases survive, but the complete NULL/error domain is not covered. The next investigator batch refines these guards in separate views. No broad interface is adopted from the initial candidate.
+
+DHCPv6's candidate bounds optionsLength by UINT_MAX because the cursor is32-bit while size_t is64-bit. Nonempty bytes must be readable/initialized; empty NULL/one-past cases survive. Loop bounds/frame/variant address progress in this domain. Returned-header readability, initialization and range membership are specified; earliest matching code and payload extent are finite native-oracle evidence only. Seven independent packed-word/header-pointer obligations remain unresolved. The real swapInt16 body has2/2 independently checked frame/postcondition goals; its masked constant shifts generate no nontrivial RTE obligations.
+
+DHCPv6 actual-body Eva reports25 target Valid/4 Unknown and86 caller Valid. Combined WP proves15/17 selected target/helper/caller goals and retains its two failures. Empty From is Valid; parse From remains Unknown across0..16-byte callers. A separate worker-only fixed16-byte context validates that dependency clause while retaining three target Unknowns. It is supplementary bounded evidence, not universal dependency closure or part of the coordinator's complete replay.
+
+Both false-post controls are nonempty0/1 schedules. Excessive DHCP count leaves its bounded-length obligation open (5/8 overall, including two additional Typed storage/separation gaps). NULL nonempty DHCPv6 input rejects both byte requirements (3/5). Client/server and client/relay translation units pass matching pointer/prototype warning-as-error syntax checks; these are not production-caller formal proofs. Source tokens and native preprocessing are identical. Native ASan/UBSan checks cover length/code boundaries, alignment offsets, complete frames, null cases, DHCP count/payload aliasing, DHCPv6 read-only input and first-match oracle behavior.
+
+An out-of-domain DHCP API control with count SIZE_MAX reproduces an actual byte write before a548-byte buffer after unsigned capacity-sum wrap. Ordinary reviewed client/server paths initialize count to241; no remote reachability or exploitability claim is made. A DHCPv6 arithmetic control demonstrates32-bit cursor wrap for a64-bit extent of UINT_MAX+1; it is not a full large-allocation parser reproduction or a network stall claim. No executable fix was applied.
+
+Both automatic baselines timed out. Earlier DHCP Bytes76/77 attempts remain rejected diagnostics because the installed model has documented defects. The original libc memcpy specification remains an external model; no libc implementation proof is claimed. [Worker handoff](parallel-initial/dhcp/WORKER_HANDOFF.md) preserves the full scope, model limitations, rejected attempts and boundary evidence.
+
+The coordinator matches the worker feature configurations after only checkout-root path normalization; included base configuration files are byte-identical. Exact nonempty schedules and goal identities, native/control statuses and the outer source/dependency/model manifests were checked. All333 installed theory/driver/header inputs stayed unchanged across the full portable replay. The actual source/token checks and negative controls reproduced. Thirty-one policy and fifteen feature tests pass after importing the maintained proof assets.
+
+Replay from an isolated CycloneTCP copy: generate a fresh local baseline for [selection.json](parallel-initial/dhcp/selection.json), apply [annotations.patch](parallel-initial/dhcp/annotations.patch) there, then run [replay_dhcp_batch.py](parallel-initial/dhcp/replay_dhcp_batch.py) with --run BASELINE --out FRESH_OUTPUT --assets pointing to that bundle. Original captured files, contexts and native/control runners are included. Keep one Frama-C process and one prover job. The runner reports diagnostics, not certification. [Integration index](parallel-dhcp-results.json) binds the worker and coordinator evidence.

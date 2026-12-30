@@ -1,0 +1,1227 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "certified": false,
+  "classification": "status_reader_reproduced_with_unfinished_getter_and_model_gaps",
+  "worker": {
+    "schema_version": 1,
+    "target": "dhcpv6/dhcpv6_common.c:dhcpv6GetStatusCode:1",
+    "reviewed": false,
+    "accepted": false,
+    "classification": "investigated unresolved; supporting getter contract not closed",
+    "source_revision": "d5b9c7020d67fe28ae0bebed2b656a355e33b248",
+    "baseline_is_dirty_capture": true,
+    "production_executable_changes": false,
+    "installed_model_changes": false,
+    "theorem_scope": {
+      "length": "0<=length<=UINT_MAX on size_t64/uint_t32. This excludes safe early returns aboveUINT_MAX and does not prove general size_t coverage.",
+      "pointer": "Length0 arbitrary unused pointer inclNULL. Length1..3 object pointer suitable for options+0, including checked one-past cases; no readable/init bytes required. Length>=4 full advertised range readable and initialized. Whole-range validity/init conservatively excludes some safe early-return heaps.",
+      "claims": "No writes; termination within domain; result0..65535; short input returnsSuccess; first truncated/short-status/complete-status option guarantees proposed but unproved. No complete generic earliest-match semantics.",
+      "supporting_getter": "New isolated C/H contract and loop bound/frame/variant over unchanged body. Returned header/payload readable/init, matching code and in-range offset guarantees are independently attempted but all4remain unproved. Never a successful assumed provider.",
+      "endian": "Real swapInt16 body2/2, existing matching C/H contracts. Defined proofStatusNet16 bit expression under actualguard, no new axiom/lemma. Zero nontrivial helper RTE goals from fixed masked shifts."
+    },
+    "configuration": {
+      "machdep": "x86_64",
+      "endian": "little",
+      "size_t_bits": 64,
+      "uint_t_bits": 32,
+      "option_header_size": 4,
+      "status_header_size": 2,
+      "enabled_features": [
+        "IPV6_SUPPORT",
+        "DHCPV6_CLIENT_SUPPORT",
+        "DHCPV6_RELAY_SUPPORT"
+      ],
+      "wp_model": "Typed",
+      "string_model": "local-no-non-escaping",
+      "prover_timeout_seconds": 1,
+      "command_wall_timeout_seconds": 120,
+      "frama_concurrency": 1,
+      "wp_parallelism": 1,
+      "other_profiles_analyzed": false
+    },
+    "source_and_dependencies": [
+      {
+        "path": "tmp/status-code/view/dhcpv6/dhcpv6_common.c",
+        "sha256": "37059007133e96b601469de81c1285388972624f04f571cc6328944d2cf8d631"
+      },
+      {
+        "path": "tmp/status-code/view/dhcpv6/dhcpv6_common.h",
+        "sha256": "80dc53e1e44caafe8fca63738c2d0b25d7137bb08e3be3b1bd640a32403f03f2"
+      },
+      {
+        "path": "tmp/status-code/original/dhcpv6/dhcpv6_common.c",
+        "sha256": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a"
+      },
+      {
+        "path": "tmp/status-code/original/dhcpv6/dhcpv6_common.h",
+        "sha256": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749"
+      },
+      {
+        "path": "tmp/status-code/dhcpv6GetStatusCode.acsl",
+        "sha256": "11bd6d76c0ff0c9c2d7427d9cbb376063a266f04b8147c13b99c855cf899dad7"
+      },
+      {
+        "path": "tmp/status-code/dhcpv6GetOption.acsl",
+        "sha256": "022cbb6473e285229c48cd62b5ad9a5b5ee3c617f503aca85d1de85b740ba808"
+      },
+      {
+        "path": "Common/cpu_endian.c",
+        "sha256": "ce0a96c89093f558bef05908a646460b55e0d0e892ffd3da9fbec8395c0f536f"
+      },
+      {
+        "path": "Common/cpu_endian.h",
+        "sha256": "53177b81b5130b52c2f9fad62b6eafbe9898d819094ec6ded40faf75bb20fc62"
+      },
+      {
+        "path": "CycloneTCP/proof/frama-c/models/string-no-non-escaping/string.h",
+        "sha256": "23500e06da05287728ba5ccd116186fa8c7004a3b8e016108ebaa84791df2706"
+      },
+      {
+        "path": "tmp/status-code/run_status.py",
+        "sha256": "0e5665818eda53093b590c413952fe52fd997626362d95480e371184dcbeffba"
+      },
+      {
+        "path": "tmp/status-code/run_status-complete01.py",
+        "sha256": "ccc05ff401b6f720038868c8da4c9a203c7cb32cb7742fde23c78c05b986307e"
+      },
+      {
+        "path": "tmp/status-code/run_baseline.py",
+        "sha256": "e0e591f2dfe72fabf70cfeb1426ef1b90b2e510a62209670611d909dfc71c0f4"
+      },
+      {
+        "path": "tmp/status-code/make_views.py",
+        "sha256": "2af8d8e3d16df8362d2272702b65fec0dec940ff28d18d86f805fc62df0d7bb8"
+      },
+      {
+        "path": "tmp/status-code/native.c",
+        "sha256": "37ef067c4f146ca6e987719aff154c953d87305196a5951797ebaa4b83b5562b"
+      },
+      {
+        "path": "tmp/status-code/callers.c",
+        "sha256": "a70d104148d3d61f728f724d3f17aa9056f2986007591d98d5de61db6f45e4df"
+      },
+      {
+        "path": "tmp/status-code/annotations-from-capture.patch",
+        "sha256": "765735b118ec01b52bf33fa5965f54217d983f0fd0b476dd703af9a149ac1b26"
+      }
+    ],
+    "baseline": {
+      "run": "tmp/status-code/out-baseline",
+      "status": "wall_timeout",
+      "audit": {
+        "path": "tmp/status-code/out-baseline-audit/status.json",
+        "sha256": "a24529b4143ce2ced4633542e6e9b1c6cffa520fe8555a79be20a8c849a982ca"
+      },
+      "eva": {
+        "dhcpv6GetStatusCode": {
+          "Unknown": 3,
+          "Valid": 2,
+          "Dead": 9
+        },
+        "dhcpv6GetOption": {
+          "Unknown": 3,
+          "Valid": 6,
+          "Invalid or unreachable": 1
+        },
+        "swapInt16": {
+          "Considered valid": 5
+        }
+      },
+      "qualification": "Fresh baseline preserves worker root initial getter annotation candidate. New overlay derives captured earlier dirtyC/H; dependency contract differences explicit, not clean-upstream comparison.",
+      "fresh_baseline_source": {
+        "path": "CycloneTCP/dhcpv6/dhcpv6_common.c",
+        "sha256": "00441cc86d11842807033a5b11b24ee501dd07ed3f65012e96276982b102335a"
+      }
+    },
+    "independent": {
+      "dhcpv6GetStatusCode": {
+        "exit": 0,
+        "goals": 34,
+        "valid": 25,
+        "rte": 10,
+        "rte_valid": 4,
+        "unique": true,
+        "scheduled": [
+          "34"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_3",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_6",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access_2",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_7",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_truncated",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_short_status",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_status"
+        ]
+      },
+      "dhcpv6GetOption": {
+        "exit": 0,
+        "goals": 45,
+        "valid": 36,
+        "rte": 16,
+        "rte_valid": 11,
+        "unique": true,
+        "scheduled": [
+          "45"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetOption_ensures_readable_result",
+          "typed_dhcpv6GetOption_ensures_initialized_result",
+          "typed_dhcpv6GetOption_ensures_found_code",
+          "typed_dhcpv6GetOption_ensures_result_inside",
+          "typed_dhcpv6GetOption_assert_rte_pointer_value",
+          "typed_dhcpv6GetOption_assert_rte_initialization_5",
+          "typed_dhcpv6GetOption_assert_rte_mem_access",
+          "typed_dhcpv6GetOption_assert_rte_initialization_8",
+          "typed_dhcpv6GetOption_assert_rte_mem_access_2"
+        ]
+      },
+      "swapInt16": {
+        "exit": 0,
+        "goals": 2,
+        "valid": 2,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "2"
+        ],
+        "unproved": []
+      }
+    },
+    "caller": {
+      "wp_short": {
+        "exit": 0,
+        "goals": 24,
+        "valid": 24,
+        "rte": 2,
+        "rte_valid": 2,
+        "unique": true,
+        "scheduled": [
+          "24"
+        ],
+        "unproved": []
+      },
+      "wp_status": {
+        "exit": 0,
+        "goals": 31,
+        "valid": 29,
+        "rte": 4,
+        "rte_valid": 4,
+        "unique": true,
+        "scheduled": [
+          "31"
+        ],
+        "unproved": [
+          "typed_proofStatuses_assert_prefixed_max_status",
+          "typed_proofStatuses_assert_absent_status"
+        ]
+      },
+      "modular_uses_unproved_callee_contracts": true,
+      "eva_short": {
+        "dhcpv6GetStatusCode": {
+          "Valid": 15,
+          "Dead": 9
+        },
+        "dhcpv6GetOption": {
+          "Valid": 15,
+          "Dead": 12
+        },
+        "swapInt16": {},
+        "proofShort": {
+          "Valid": 24
+        }
+      },
+      "eva_status": {
+        "dhcpv6GetStatusCode": {
+          "Valid": 24
+        },
+        "dhcpv6GetOption": {
+          "Valid": 26,
+          "Unknown": 1
+        },
+        "swapInt16": {
+          "Valid": 1
+        },
+        "proofStatuses": {
+          "Valid": 33
+        }
+      },
+      "helper_unknown": "result_inside existential returned-offset postcondition remainsUnknown; no context closure claim.",
+      "public": "Strict original/candidate enabled client/relay translation units pass. Client message/nested status callers inspected, not fullyproved."
+    },
+    "from": {
+      "new_clauses": 0,
+      "result": "not proposed or validated; no From claim"
+    },
+    "native": {
+      "calls_each": 362182,
+      "sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "identity": {
+        "dhcpv6_common.c": {
+          "tokens_equal": true,
+          "original_sha256": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+          "candidate_sha256": "37059007133e96b601469de81c1285388972624f04f571cc6328944d2cf8d631"
+        },
+        "dhcpv6_common.h": {
+          "tokens_equal": true,
+          "original_sha256": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+          "candidate_sha256": "80dc53e1e44caafe8fca63738c2d0b25d7137bb08e3be3b1bd640a32403f03f2"
+        },
+        "native_preprocessing_equal": true
+      },
+      "coverage": "All16-bit status/code/declared-length values, prefixed/absent/short/truncated options,100000 deterministic malformed streams,full read-only byte frames,zero/one-past-short inputs. Finite native checks only.",
+      "boundary_controls": {
+        "null_read": {
+          "exit": 1,
+          "result": "Actual UBSan member access throughNULL in scanner at length4; outsidepointer/storage domain"
+        },
+        "large_early_return": {
+          "exit": 0,
+          "result": "Actual successful first status at lengthUINT_MAX+1 with6byte allocation; illustrates bounded/full-storage theorem restriction, not defect"
+        }
+      },
+      "historical_wrap": "InitialHANDOFF/result arithmetic conversion evidence remains immutable. No full large-allocation parser stall reproduction or remote claim here."
+    },
+    "negative_controls": {
+      "final_false_status": {
+        "phase": "false",
+        "reviewed": false,
+        "accepted": false,
+        "parse": {
+          "exit": 0
+        },
+        "contracts": {
+          "dhcpv6GetStatusCode": true,
+          "dhcpv6GetOption": true
+        },
+        "dhcpv6GetStatusCode-false-post": {
+          "exit": 0,
+          "goals": 1,
+          "valid": 0,
+          "rte": 0,
+          "rte_valid": 0,
+          "unique": true,
+          "scheduled": [
+            "1"
+          ],
+          "unproved": [
+            "typed_dhcpv6GetStatusCode_ensures_deliberate_false"
+          ]
+        },
+        "dhcpv6GetOption-false-post": {
+          "exit": 0,
+          "goals": 1,
+          "valid": 0,
+          "rte": 0,
+          "rte_valid": 0,
+          "unique": true,
+          "scheduled": [
+            "1"
+          ],
+          "unproved": [
+            "typed_dhcpv6GetOption_ensures_deliberate_false"
+          ]
+        },
+        "inputs_unchanged": true,
+        "installed_model_files": 333
+      },
+      "requirements": {
+        "missing-badBound": {
+          "exit": 0,
+          "goals": 6,
+          "valid": 3,
+          "rte": 0,
+          "rte_valid": 0,
+          "unique": true,
+          "scheduled": [
+            "6"
+          ],
+          "unproved": [
+            "typed_badBound_call_dhcpv6GetStatusCode_requires_bounded_scan",
+            "typed_badBound_call_dhcpv6GetStatusCode_requires_readable_options",
+            "typed_badBound_call_dhcpv6GetStatusCode_requires_initialized_options"
+          ]
+        },
+        "missing-badRead": {
+          "exit": 0,
+          "goals": 7,
+          "valid": 3,
+          "rte": 1,
+          "rte_valid": 0,
+          "unique": true,
+          "scheduled": [
+            "7"
+          ],
+          "unproved": [
+            "typed_badRead_assert_rte_pointer_value",
+            "typed_badRead_call_dhcpv6GetStatusCode_requires_pointer_arithmetic",
+            "typed_badRead_call_dhcpv6GetStatusCode_requires_readable_options",
+            "typed_badRead_call_dhcpv6GetStatusCode_requires_initialized_options"
+          ]
+        },
+        "missing-badInit": {
+          "exit": 0,
+          "goals": 6,
+          "valid": 5,
+          "rte": 0,
+          "rte_valid": 0,
+          "unique": true,
+          "scheduled": [
+            "6"
+          ],
+          "unproved": [
+            "typed_badInit_call_dhcpv6GetStatusCode_requires_initialized_options"
+          ]
+        }
+      },
+      "initial_false_controls": "Two clause-order parsefailures in complete-01, noJSON and no negative-success count; exact olddriver archived."
+    },
+    "complete_status": {
+      "phase": "all",
+      "reviewed": false,
+      "accepted": false,
+      "parse": {
+        "exit": 0
+      },
+      "contracts": {
+        "dhcpv6GetStatusCode": true,
+        "dhcpv6GetOption": true
+      },
+      "independent-dhcpv6GetStatusCode": {
+        "exit": 0,
+        "goals": 34,
+        "valid": 25,
+        "rte": 10,
+        "rte_valid": 4,
+        "unique": true,
+        "scheduled": [
+          "34"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_3",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_6",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access_2",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_7",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_truncated",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_short_status",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_status"
+        ]
+      },
+      "independent-dhcpv6GetOption": {
+        "exit": 0,
+        "goals": 45,
+        "valid": 36,
+        "rte": 16,
+        "rte_valid": 11,
+        "unique": true,
+        "scheduled": [
+          "45"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetOption_ensures_readable_result",
+          "typed_dhcpv6GetOption_ensures_initialized_result",
+          "typed_dhcpv6GetOption_ensures_found_code",
+          "typed_dhcpv6GetOption_ensures_result_inside",
+          "typed_dhcpv6GetOption_assert_rte_pointer_value",
+          "typed_dhcpv6GetOption_assert_rte_initialization_5",
+          "typed_dhcpv6GetOption_assert_rte_mem_access",
+          "typed_dhcpv6GetOption_assert_rte_initialization_8",
+          "typed_dhcpv6GetOption_assert_rte_mem_access_2"
+        ]
+      },
+      "independent-swapInt16": {
+        "exit": 0,
+        "goals": 2,
+        "valid": 2,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "2"
+        ],
+        "unproved": []
+      },
+      "original-syntax": {
+        "exit": 0
+      },
+      "original-preprocess": {
+        "exit": 0
+      },
+      "original-dhcpv6_client_misc": {
+        "exit": 0
+      },
+      "original-dhcpv6_relay_misc": {
+        "exit": 0
+      },
+      "original-native-compile": {
+        "exit": 0
+      },
+      "original-native-run": {
+        "exit": 0
+      },
+      "candidate-syntax": {
+        "exit": 0
+      },
+      "candidate-preprocess": {
+        "exit": 0
+      },
+      "candidate-dhcpv6_client_misc": {
+        "exit": 0
+      },
+      "candidate-dhcpv6_relay_misc": {
+        "exit": 0
+      },
+      "candidate-native-compile": {
+        "exit": 0
+      },
+      "candidate-native-run": {
+        "exit": 0
+      },
+      "null-read": {
+        "exit": 1
+      },
+      "large-early-return": {
+        "exit": 0
+      },
+      "caller-proofShort": {
+        "exit": 0,
+        "goals": 24,
+        "valid": 24,
+        "rte": 2,
+        "rte_valid": 2,
+        "unique": true,
+        "scheduled": [
+          "24"
+        ],
+        "unproved": []
+      },
+      "caller-proofStatuses": {
+        "exit": 0,
+        "goals": 31,
+        "valid": 29,
+        "rte": 4,
+        "rte_valid": 4,
+        "unique": true,
+        "scheduled": [
+          "31"
+        ],
+        "unproved": [
+          "typed_proofStatuses_assert_prefixed_max_status",
+          "typed_proofStatuses_assert_absent_status"
+        ]
+      },
+      "dhcpv6GetStatusCode-false-post": {
+        "exit": 1
+      },
+      "dhcpv6GetOption-false-post": {
+        "exit": 1
+      },
+      "missing-badBound": {
+        "exit": 0,
+        "goals": 6,
+        "valid": 3,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "6"
+        ],
+        "unproved": [
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_bounded_scan",
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_readable_options",
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "missing-badRead": {
+        "exit": 0,
+        "goals": 7,
+        "valid": 3,
+        "rte": 1,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "7"
+        ],
+        "unproved": [
+          "typed_badRead_assert_rte_pointer_value",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_pointer_arithmetic",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_readable_options",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "missing-badInit": {
+        "exit": 0,
+        "goals": 6,
+        "valid": 5,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "6"
+        ],
+        "unproved": [
+          "typed_badInit_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "proofShort-eva": {
+        "exit": 0
+      },
+      "proofShort-properties": {
+        "dhcpv6GetStatusCode": {
+          "Valid": 15,
+          "Dead": 9
+        },
+        "dhcpv6GetOption": {
+          "Valid": 15,
+          "Dead": 12
+        },
+        "swapInt16": {},
+        "proofShort": {
+          "Valid": 24
+        }
+      },
+      "proofStatuses-eva": {
+        "exit": 0
+      },
+      "proofStatuses-properties": {
+        "dhcpv6GetStatusCode": {
+          "Valid": 24
+        },
+        "dhcpv6GetOption": {
+          "Valid": 26,
+          "Unknown": 1
+        },
+        "swapInt16": {
+          "Valid": 1
+        },
+        "proofStatuses": {
+          "Valid": 33
+        }
+      },
+      "inputs_unchanged": true,
+      "installed_model_files": 333
+    },
+    "replay": {
+      "entrypoint": {
+        "path": "tmp/status-code/run_status.py",
+        "sha256": "0e5665818eda53093b590c413952fe52fd997626362d95480e371184dcbeffba"
+      },
+      "baseline_entrypoint": {
+        "path": "tmp/status-code/run_baseline.py",
+        "sha256": "e0e591f2dfe72fabf70cfeb1426ef1b90b2e510a62209670611d909dfc71c0f4"
+      },
+      "assets": "tmp/status-code",
+      "commands": [
+        "python3 ASSETS/run_baseline.py --out FRESH_BASELINE --assets ASSETS",
+        "python3 ASSETS/run_status.py --run FRESH_BASELINE --out FRESH_OUTPUT --assets ASSETS"
+      ],
+      "recorded_runs": [
+        "tmp/status-code/complete-01",
+        "tmp/status-code/false-final"
+      ],
+      "corrected_control_command": "python3 ASSETS/run_status.py --run FRESH_BASELINE --out FRESH_FALSE_OUTPUT --assets ASSETS --phase false",
+      "old_driver": {
+        "path": "tmp/status-code/run_status-complete01.py",
+        "sha256": "ccc05ff401b6f720038868c8da4c9a203c7cb32cb7742fde23c78c05b986307e"
+      },
+      "old_driver_matches_complete_input_hash": true
+    },
+    "integrity": {
+      "freezes": {
+        "complete": {
+          "unchanged": true,
+          "input_count": 5949,
+          "before": {
+            "path": "tmp/status-code/complete-01/inputs-before.json",
+            "sha256": "ec360e4445eb425bfeec2bb340bb8e9f01ac8cc281ed133f63a66596867c2966"
+          },
+          "after": {
+            "path": "tmp/status-code/complete-01/inputs-after.json",
+            "sha256": "ec360e4445eb425bfeec2bb340bb8e9f01ac8cc281ed133f63a66596867c2966"
+          }
+        },
+        "false": {
+          "unchanged": true,
+          "input_count": 5949,
+          "before": {
+            "path": "tmp/status-code/false-final/inputs-before.json",
+            "sha256": "344d2be81b444290e16cea946bfc554c7e8c03d02bda90bad2bfd8817793dd50"
+          },
+          "after": {
+            "path": "tmp/status-code/false-final/inputs-after.json",
+            "sha256": "344d2be81b444290e16cea946bfc554c7e8c03d02bda90bad2bfd8817793dd50"
+          }
+        }
+      },
+      "installed_model_files": 333,
+      "installed_roots": [
+        "/opt/frama-c/share/frama-c",
+        "/opt/frama-c/share/why3",
+        "/home/moy/.opam/default/share/why3"
+      ],
+      "tools_and_versions": {
+        "path": "tmp/status-code/out-baseline/run-inputs.json",
+        "sha256": "90e4914d9d6d525eb42e1d69a08bd88b83198004a3dbbd97ab8e605ef7edfabb"
+      },
+      "prior_evidence": {
+        "files": 850,
+        "unchanged": true,
+        "changed": []
+      },
+      "report_checks": {
+        "complete-01/independent-dhcpv6GetStatusCode": {
+          "goals": 34,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/independent-dhcpv6GetOption": {
+          "goals": 45,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/independent-swapInt16": {
+          "goals": 2,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/caller-proofShort": {
+          "goals": 24,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/caller-proofStatuses": {
+          "goals": 31,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/missing-badBound": {
+          "goals": 6,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/missing-badRead": {
+          "goals": 7,
+          "nonempty_unique_exact_schedule": true
+        },
+        "complete-01/missing-badInit": {
+          "goals": 6,
+          "nonempty_unique_exact_schedule": true
+        },
+        "false-final/dhcpv6GetStatusCode-false-post": {
+          "goals": 1,
+          "nonempty_unique_exact_schedule": true
+        },
+        "false-final/dhcpv6GetOption-false-post": {
+          "goals": 1,
+          "nonempty_unique_exact_schedule": true
+        }
+      },
+      "exact_c_h_contracts": true,
+      "patch_dry_run": true,
+      "policy_tests": 31,
+      "feature_tests": 15
+    },
+    "annotation_counts_per_contract": {
+      "dhcpv6GetStatusCode": {
+        "requires": 4,
+        "assumes": 2,
+        "assigns": 1,
+        "ensures": 5,
+        "behavior": 2,
+        "terminates": 1,
+        "exits": 1,
+        "complete": 1,
+        "disjoint": 1
+      },
+      "dhcpv6GetOption": {
+        "requires": 4,
+        "assumes": 0,
+        "assigns": 1,
+        "ensures": 5,
+        "behavior": 0,
+        "terminates": 1,
+        "exits": 1,
+        "complete": 0,
+        "disjoint": 0
+      }
+    },
+    "annotation_counts_note": "Each contract duplicated exactly in C/H; getter loop1invariant/1assigns/1variant;1header logicdefinition with two endianbranches onlylittle-endiananalyzed.",
+    "limitations": [
+      "Target9andgetter9obligationsremain; helper not closed",
+      "Typed packed byte/struct initialization/access gaps",
+      "Modular caller cuts include unproved target postconditions",
+      "Eva getter returned-offset postUnknown;short parse successorsDead",
+      "Full advertised storage/init andUINT_MAX domain exclude some safe early returns",
+      "Finite native/Eva contexts not universal; no general size_t or remote claim",
+      "No From, no Bytes, no installedmodel or executablefix",
+      "Unsupported alignment/functionpointer RTEguards not generated"
+    ],
+    "handoff": {
+      "path": "HANDOFF_STATUS_CODE.md",
+      "sha256": "28ce703c9874e1caf0c459811324c5fecb7aeb35a28b5a2d0882a77c39a6ce7b"
+    }
+  },
+  "coordinator": {
+    "reviewed": false,
+    "certified": false,
+    "evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-dhcpv6-status-01",
+    "worker_result_sha256": "79b932f5fb645db3f7f042156b4bdda825e1c5ab8ac8a2dffe197aa2dc5378d8",
+    "worker_handoff_sha256": "28ce703c9874e1caf0c459811324c5fecb7aeb35a28b5a2d0882a77c39a6ce7b",
+    "freezes": {
+      "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-dhcpv6-status-01": {
+        "count": 5957,
+        "unchanged": true,
+        "current_hashes_match": true
+      },
+      "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-dhcpv6-status-model-freeze-01": {
+        "count": 402,
+        "unchanged": true,
+        "current_hashes_match": true
+      }
+    },
+    "outer_model_freeze": {
+      "command_returncode": 0,
+      "installed_inputs_unchanged": true,
+      "input_count": 402,
+      "started_unix": 1798350851.6924338,
+      "finished_unix": 1798350984.1438591,
+      "certificate": false
+    },
+    "status": {
+      "phase": "all",
+      "reviewed": false,
+      "accepted": false,
+      "parse": {
+        "exit": 0
+      },
+      "contracts": {
+        "dhcpv6GetStatusCode": true,
+        "dhcpv6GetOption": true
+      },
+      "independent-dhcpv6GetStatusCode": {
+        "exit": 0,
+        "goals": 34,
+        "valid": 25,
+        "rte": 10,
+        "rte_valid": 4,
+        "unique": true,
+        "scheduled": [
+          "34"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_3",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_6",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access_2",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_7",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_truncated",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_short_status",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_status"
+        ]
+      },
+      "independent-dhcpv6GetOption": {
+        "exit": 0,
+        "goals": 45,
+        "valid": 36,
+        "rte": 16,
+        "rte_valid": 11,
+        "unique": true,
+        "scheduled": [
+          "45"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetOption_ensures_readable_result",
+          "typed_dhcpv6GetOption_ensures_initialized_result",
+          "typed_dhcpv6GetOption_ensures_found_code",
+          "typed_dhcpv6GetOption_ensures_result_inside",
+          "typed_dhcpv6GetOption_assert_rte_pointer_value",
+          "typed_dhcpv6GetOption_assert_rte_initialization_5",
+          "typed_dhcpv6GetOption_assert_rte_mem_access",
+          "typed_dhcpv6GetOption_assert_rte_initialization_8",
+          "typed_dhcpv6GetOption_assert_rte_mem_access_2"
+        ]
+      },
+      "independent-swapInt16": {
+        "exit": 0,
+        "goals": 2,
+        "valid": 2,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "2"
+        ],
+        "unproved": []
+      },
+      "original-syntax": {
+        "exit": 0
+      },
+      "original-preprocess": {
+        "exit": 0
+      },
+      "original-dhcpv6_client_misc": {
+        "exit": 0
+      },
+      "original-dhcpv6_relay_misc": {
+        "exit": 0
+      },
+      "original-native-compile": {
+        "exit": 0
+      },
+      "original-native-run": {
+        "exit": 0
+      },
+      "candidate-syntax": {
+        "exit": 0
+      },
+      "candidate-preprocess": {
+        "exit": 0
+      },
+      "candidate-dhcpv6_client_misc": {
+        "exit": 0
+      },
+      "candidate-dhcpv6_relay_misc": {
+        "exit": 0
+      },
+      "candidate-native-compile": {
+        "exit": 0
+      },
+      "candidate-native-run": {
+        "exit": 0
+      },
+      "null-read": {
+        "exit": 1
+      },
+      "large-early-return": {
+        "exit": 0
+      },
+      "caller-proofShort": {
+        "exit": 0,
+        "goals": 24,
+        "valid": 24,
+        "rte": 2,
+        "rte_valid": 2,
+        "unique": true,
+        "scheduled": [
+          "24"
+        ],
+        "unproved": []
+      },
+      "caller-proofStatuses": {
+        "exit": 0,
+        "goals": 31,
+        "valid": 29,
+        "rte": 4,
+        "rte_valid": 4,
+        "unique": true,
+        "scheduled": [
+          "31"
+        ],
+        "unproved": [
+          "typed_proofStatuses_assert_prefixed_max_status",
+          "typed_proofStatuses_assert_absent_status"
+        ]
+      },
+      "dhcpv6GetStatusCode-false-post": {
+        "exit": 0,
+        "goals": 1,
+        "valid": 0,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "1"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetStatusCode_ensures_deliberate_false"
+        ]
+      },
+      "dhcpv6GetOption-false-post": {
+        "exit": 0,
+        "goals": 1,
+        "valid": 0,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "1"
+        ],
+        "unproved": [
+          "typed_dhcpv6GetOption_ensures_deliberate_false"
+        ]
+      },
+      "missing-badBound": {
+        "exit": 0,
+        "goals": 6,
+        "valid": 3,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "6"
+        ],
+        "unproved": [
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_bounded_scan",
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_readable_options",
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "missing-badRead": {
+        "exit": 0,
+        "goals": 7,
+        "valid": 3,
+        "rte": 1,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "7"
+        ],
+        "unproved": [
+          "typed_badRead_assert_rte_pointer_value",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_pointer_arithmetic",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_readable_options",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "missing-badInit": {
+        "exit": 0,
+        "goals": 6,
+        "valid": 5,
+        "rte": 0,
+        "rte_valid": 0,
+        "unique": true,
+        "scheduled": [
+          "6"
+        ],
+        "unproved": [
+          "typed_badInit_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "proofShort-eva": {
+        "exit": 0
+      },
+      "proofShort-properties": {
+        "dhcpv6GetStatusCode": {
+          "Valid": 15,
+          "Dead": 9
+        },
+        "dhcpv6GetOption": {
+          "Valid": 15,
+          "Dead": 12
+        },
+        "swapInt16": {},
+        "proofShort": {
+          "Valid": 24
+        }
+      },
+      "proofStatuses-eva": {
+        "exit": 0
+      },
+      "proofStatuses-properties": {
+        "dhcpv6GetStatusCode": {
+          "Valid": 24
+        },
+        "dhcpv6GetOption": {
+          "Valid": 26,
+          "Unknown": 1
+        },
+        "swapInt16": {
+          "Valid": 1
+        },
+        "proofStatuses": {
+          "Valid": 33
+        }
+      },
+      "inputs_unchanged": true,
+      "installed_model_files": 333
+    },
+    "schedules": {
+      "independent-dhcpv6GetStatusCode": {
+        "total": 34,
+        "valid": 25,
+        "rte_total": 10,
+        "rte_valid": 4,
+        "unproved": [
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_3",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_6",
+          "typed_dhcpv6GetStatusCode_assert_rte_mem_access_2",
+          "typed_dhcpv6GetStatusCode_assert_rte_initialization_7",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_truncated",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_short_status",
+          "typed_dhcpv6GetStatusCode_parse_ensures_first_status"
+        ]
+      },
+      "independent-dhcpv6GetOption": {
+        "total": 45,
+        "valid": 36,
+        "rte_total": 16,
+        "rte_valid": 11,
+        "unproved": [
+          "typed_dhcpv6GetOption_ensures_readable_result",
+          "typed_dhcpv6GetOption_ensures_initialized_result",
+          "typed_dhcpv6GetOption_ensures_found_code",
+          "typed_dhcpv6GetOption_ensures_result_inside",
+          "typed_dhcpv6GetOption_assert_rte_pointer_value",
+          "typed_dhcpv6GetOption_assert_rte_initialization_5",
+          "typed_dhcpv6GetOption_assert_rte_mem_access",
+          "typed_dhcpv6GetOption_assert_rte_initialization_8",
+          "typed_dhcpv6GetOption_assert_rte_mem_access_2"
+        ]
+      },
+      "independent-swapInt16": {
+        "total": 2,
+        "valid": 2,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": []
+      },
+      "caller-proofShort": {
+        "total": 24,
+        "valid": 24,
+        "rte_total": 2,
+        "rte_valid": 2,
+        "unproved": []
+      },
+      "caller-proofStatuses": {
+        "total": 31,
+        "valid": 29,
+        "rte_total": 4,
+        "rte_valid": 4,
+        "unproved": [
+          "typed_proofStatuses_assert_prefixed_max_status",
+          "typed_proofStatuses_assert_absent_status"
+        ]
+      },
+      "missing-badBound": {
+        "total": 6,
+        "valid": 3,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_bounded_scan",
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_readable_options",
+          "typed_badBound_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "missing-badRead": {
+        "total": 7,
+        "valid": 3,
+        "rte_total": 1,
+        "rte_valid": 0,
+        "unproved": [
+          "typed_badRead_assert_rte_pointer_value",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_pointer_arithmetic",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_readable_options",
+          "typed_badRead_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "missing-badInit": {
+        "total": 6,
+        "valid": 5,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          "typed_badInit_call_dhcpv6GetStatusCode_requires_initialized_options"
+        ]
+      },
+      "dhcpv6GetStatusCode-false-post": {
+        "total": 1,
+        "valid": 0,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          "typed_dhcpv6GetStatusCode_ensures_deliberate_false"
+        ]
+      },
+      "dhcpv6GetOption-false-post": {
+        "total": 1,
+        "valid": 0,
+        "rte_total": 0,
+        "rte_valid": 0,
+        "unproved": [
+          "typed_dhcpv6GetOption_ensures_deliberate_false"
+        ]
+      }
+    },
+    "differences_from_worker": {},
+    "properties_match_worker": {
+      "proofShort": true,
+      "proofStatuses": true
+    },
+    "staging": {
+      "worker_assets_verified": true,
+      "originals_match_coordinator": true,
+      "worker_baseline_had_previous_getter_candidate": true,
+      "coordinator_baseline_uses_captured_originals": true,
+      "files": {
+        "callers.c": "a70d104148d3d61f728f724d3f17aa9056f2986007591d98d5de61db6f45e4df",
+        "dhcpv6GetOption.acsl": "022cbb6473e285229c48cd62b5ad9a5b5ee3c617f503aca85d1de85b740ba808",
+        "dhcpv6GetStatusCode.acsl": "11bd6d76c0ff0c9c2d7427d9cbb376063a266f04b8147c13b99c855cf899dad7",
+        "HANDOFF_STATUS_CODE.md": "28ce703c9874e1caf0c459811324c5fecb7aeb35a28b5a2d0882a77c39a6ce7b",
+        "make_views.py": "2af8d8e3d16df8362d2272702b65fec0dec940ff28d18d86f805fc62df0d7bb8",
+        "run_status.py": "0e5665818eda53093b590c413952fe52fd997626362d95480e371184dcbeffba",
+        "native.c": "37ef067c4f146ca6e987719aff154c953d87305196a5951797ebaa4b83b5562b",
+        "run_status-complete01.py": "ccc05ff401b6f720038868c8da4c9a203c7cb32cb7742fde23c78c05b986307e",
+        "result-status-code.json": "79b932f5fb645db3f7f042156b4bdda825e1c5ab8ac8a2dffe197aa2dc5378d8",
+        "prior-evidence-guard.json": "b685c62ebf73ea28fa00654df8bf8f76bc7c7476b3b9ac16db46efe3cf4a0be1",
+        "run_baseline.py": "e0e591f2dfe72fabf70cfeb1426ef1b90b2e510a62209670611d909dfc71c0f4",
+        "annotations-from-capture.patch": "765735b118ec01b52bf33fa5965f54217d983f0fd0b476dd703af9a149ac1b26",
+        "selection.json": "1ed230b703d580b1cf2b925877a30663a2433fe7f512efe7acb395771ac36de7",
+        "original/dhcpv6/dhcpv6_common.c": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+        "original/dhcpv6/dhcpv6_common.h": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+        "view/dhcpv6/dhcpv6_common.c": "37059007133e96b601469de81c1285388972624f04f571cc6328944d2cf8d631",
+        "view/dhcpv6/dhcpv6_common.h": "80dc53e1e44caafe8fca63738c2d0b25d7137bb08e3be3b1bd640a32403f03f2"
+      }
+    },
+    "replay_difference": "Coordinator runs corrected final driver for all stages; worker historical complete01 plus corrected false-final retained separately",
+    "identity": {
+      "dhcpv6_common.c": {
+        "tokens_equal": true,
+        "original_sha256": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+        "candidate_sha256": "37059007133e96b601469de81c1285388972624f04f571cc6328944d2cf8d631"
+      },
+      "dhcpv6_common.h": {
+        "tokens_equal": true,
+        "original_sha256": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+        "candidate_sha256": "80dc53e1e44caafe8fca63738c2d0b25d7137bb08e3be3b1bd640a32403f03f2"
+      },
+      "native_preprocessing_equal": true
+    },
+    "profiles_equal_after_only_root_normalization": true,
+    "native_calls_each": 362182,
+    "boundary_controls_reproduced": true
+  },
+  "report": "# Parallel DHCPv6 status-code investigation\n\nThe coordinator reproduced dhcpv6GetStatusCode at25/34 independent goals, with4/10 RTE goals. Its supporting getter remains unresolved at36/45, including11/16 RTE goals; actual swapInt16 proves2/2. This is an unresolved annotation candidate, reviewed=false and uncertified. Production C/H are unchanged, and the supporting getter's earlier queue record is not superseded.\n\nThe scope uses the captured little-endian x86_64 layout, Typed and the unchanged local string/memcpy model. Length is bounded by UINT_MAX because the scanner cursor is32-bit while size_t is64-bit. Zero length leaves the pointer unused, including NULL. Lengths1..3 require only an object/one-past pointer suitable for options+0, without readable or initialized bytes. Lengths>=4 require the entire advertised range readable and initialized. The whole-range and bounded-length requirements conservatively exclude safe early-return cases; they are not all-input API guarantees.\n\nThe target promises no writes, termination in the stated domain, a result in0..65535 including reserved values, and Success for inputs shorter than four bytes. Three first-option postconditions cover truncated data, too-short status payload and a complete first Status Code option. All three remain unproved, alongside six initialization/access RTE goals. No complete earliest-match semantics over arbitrary option sequences is established.\n\nThe isolated supporting getter contract promises a readable/initialized returned header and payload, matching code and in-range offset, with cursor bounds/frame/variant. All four returned-region/code guarantees and five RTE obligations remain unproved. Including its real body does not turn its contract into a successful provider. The target's modular results retain that dependency. The endian logic is a defined expression under the actual endian guard, with no new axiom or assumed lemma; the real cpu_endian.c helper has no nontrivial RTE-generating operations. No From clause or From validation is claimed, and no Bytes result is accepted.\n\nModular callers prove24/24 for short input and29/31 for status examples. The two open assertions concern a prefixed status and absent status; caller success can use unproved target posts. Actual-body status Eva yields24 Valid target properties,26 Valid plus one Unknown getter property, one Valid endian-helper property and33 Valid caller properties. The remaining getter result_inside existential is retained. The short context has15 Valid/9 Dead target and15 Valid/12 Dead getter properties, plus24 Valid caller properties. Dead parse successors are excluded from coverage; neither constructed context is a universal proof.\n\nBoth original and candidate native builds pass362,182 calls under ASan/UBSan, using real target/scanner/endian bodies and an independent subtraction-bounded oracle. Cases cover all16-bit status/code/declared-length values, prefixed/absent/short/truncated cases,100,000 deterministic malformed streams, full read-only frames, empty arbitrary/NULL pointers and one-past short inputs. Tokens and complete native preprocessing match; enabled public client/relay translation units pass strict pointer/prototype checks. Their public call chains were inspected, not fully proved.\n\nTwo separate actual-body controls retain the theorem boundaries. NULL with length4 triggers UBSan member access through NULL in the scanner, outside the storage domain. A first Status Code option succeeds with length UINT_MAX+1 and only six allocated bytes: this is an actual safe early return excluded by both conservative requirements, not a production defect. Earlier arithmetic-only cursor-wrap evidence remains historical; it is not promoted to a full large-allocation parser stall or remote-reachability claim. No executable fix was applied.\n\nBoth corrected false-post controls have exact0/1 schedules. Missing-bound/full-storage, missing-pointer/storage and missing-initialization controls prove3/6,3/7 and5/6, leaving the intended requirements open. The worker's original false clauses failed parsing before JSON export; those tooling failures remain rejected diagnostics. The final driver changes only clause placement and adds an isolated false-control phase. Coordinator replay runs that corrected driver across the entire batch and matches ordinary worker complete-01 results plus corrected false-final controls. All ten counted reports are nonempty, exact and unique, with Valid passed rows.\n\nThe worker baseline had its earlier getter candidate installed. Coordinator baseline uses captured original production contracts, so those automatic baselines are not presented as an identical comparison. Final source views and normalized feature profiles match exactly. Source/model freezes pass, including333 inner installed files and402 outer model/tool inputs. The prior850-file worker evidence guard remains intact. Thirty-one policy and fifteen feature tests pass after import. [Worker handoff](parallel-dhcpv6-status/WORKER_HANDOFF.md) and [machine record](parallel-dhcpv6-status-results.json) retain exact source-bound results and hashes.\n\nReplay in an isolated CycloneTCP root with sibling dependencies: run_baseline.py --out FRESH_BASELINE --assets ASSETS, then run_status.py --run FRESH_BASELINE --out FRESH_OUTPUT --assets ASSETS, where ASSETS is the maintained parallel-dhcpv6-status directory. Use the supplied static original/view files and final driver; the historical generator and archived driver are evidence, not replay entrypoints. Wrap with model_freeze.py for the broader installed-input bracket, using one Frama-C process and one prover job with the recorded limits.\n",
+  "artifacts": {
+    "WORKER_HANDOFF.md": "28ce703c9874e1caf0c459811324c5fecb7aeb35a28b5a2d0882a77c39a6ce7b",
+    "annotations-from-capture.patch": "765735b118ec01b52bf33fa5965f54217d983f0fd0b476dd703af9a149ac1b26",
+    "callers.c": "a70d104148d3d61f728f724d3f17aa9056f2986007591d98d5de61db6f45e4df",
+    "coordinator-review.json": "916f024c37f483c7758e59b869c98368d79bf43f3bc12f9986f6bf30639eb61c",
+    "dhcpv6GetOption.acsl": "022cbb6473e285229c48cd62b5ad9a5b5ee3c617f503aca85d1de85b740ba808",
+    "dhcpv6GetStatusCode.acsl": "11bd6d76c0ff0c9c2d7427d9cbb376063a266f04b8147c13b99c855cf899dad7",
+    "make_views.py": "2af8d8e3d16df8362d2272702b65fec0dec940ff28d18d86f805fc62df0d7bb8",
+    "model_freeze.py": "4d420daaf61ee232797e3cc479ad8f3cce26b3424bc94fcb2249b939568865dd",
+    "native.c": "37ef067c4f146ca6e987719aff154c953d87305196a5951797ebaa4b83b5562b",
+    "original/dhcpv6/dhcpv6_common.c": "917ead821b001ffdef1d56f45d0a2d8b9d406fc78e8f6ecc212816a2b03a485a",
+    "original/dhcpv6/dhcpv6_common.h": "f4d9ebcfd14f42675a6c4a8bced2efbed2edb1edeeeb080c9e9331e8b9852749",
+    "prior-evidence-guard.json": "b685c62ebf73ea28fa00654df8bf8f76bc7c7476b3b9ac16db46efe3cf4a0be1",
+    "run_baseline.py": "e0e591f2dfe72fabf70cfeb1426ef1b90b2e510a62209670611d909dfc71c0f4",
+    "run_status-complete01.py": "ccc05ff401b6f720038868c8da4c9a203c7cb32cb7742fde23c78c05b986307e",
+    "run_status.py": "0e5665818eda53093b590c413952fe52fd997626362d95480e371184dcbeffba",
+    "selection.json": "1ed230b703d580b1cf2b925877a30663a2433fe7f512efe7acb395771ac36de7",
+    "staging.json": "cf06f64de44175c3c1daa978adee931dc30f2f357e459a1269638e045ec106f4",
+    "view/dhcpv6/dhcpv6_common.c": "37059007133e96b601469de81c1285388972624f04f571cc6328944d2cf8d631",
+    "view/dhcpv6/dhcpv6_common.h": "80dc53e1e44caafe8fca63738c2d0b25d7137bb08e3be3b1bd640a32403f03f2",
+    "worker-result.json": "79b932f5fb645db3f7f042156b4bdda825e1c5ab8ac8a2dffe197aa2dc5378d8"
+  },
+  "validation": {
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcpv6-status-integration/validation/policy.log": "18c6c98c5c74e1904fb9164db00e994dc1858f43a0222c354d396e0caebe7790",
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-dhcpv6-status-integration/validation/features.log": "40b57cf619d1ae7e55cd3a33daa43cac1948c25554af81589d20fc97589acc47"
+  }
+}

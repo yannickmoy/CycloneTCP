@@ -1,0 +1,121 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ndpChangeState:
+  contract:
+
+   requires \valid(entry);
+   requires \separated(entry, &systemTicks);
+   terminates \true;
+   exits \false;
+   assigns entry->timestamp \from systemTicks, indirect:entry;
+   assigns entry->state \from newState, indirect:entry;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ndpCreateNeighborCacheEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ndpFindNeighborCacheEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
+   terminates \true;
+   exits \false;
+   //The redundant indirect interface dependency works around From validation.
+   assigns \result \from interface, indirect:interface, indirect:ipAddr,
+      indirect:ipAddr->b[0 .. 15],
+      indirect:interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].state,
+      indirect:interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].ipAddr;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE && \result == &interface->ndpContext.neighborCache[k]);
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ndpUpdateNeighborCache:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ndpFlushNeighborCache:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
+   requires \separated(interface, &systemTicks);
+   terminates \true;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ndpSendQueuedPackets:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ndpFlushQueuedPackets:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ndpCreateDestCacheEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ndpFindDestCacheEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==> \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+   ensures \result == \null ||
+      (\exists integer k; 0 <= k < NDP_DEST_CACHE_SIZE && \result == &interface->ndpContext.destCache[k]);
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ndpFlushDestCache:
+  contract:
+
+   requires \valid(interface);
+   terminates \true;
+   exits \false;
+   assigns ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1]
+      \from indirect:interface;
+   ensures \initialized((char *)interface->ndpContext.destCache +
+      (0 .. sizeof(interface->ndpContext.destCache) - 1));
+
+// END CONTRACT 9

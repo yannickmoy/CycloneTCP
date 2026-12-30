@@ -1,0 +1,29 @@
+"""Future replay wrapper: complete installed share files plus snapshot/task/config inputs.
+This does not extend any historical freeze retroactively. Run from CycloneTCP.
+"""
+import argparse,pathlib,json,sys,subprocess,hashlib,os,re,shutil
+p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--config',type=pathlib.Path,action='append',default=[]);p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args();r=pathlib.Path.cwd();w=pathlib.Path(__file__).resolve().parent;out=a.out.resolve();assert not out.is_relative_to(w);out.mkdir();cmd=a.command[1:] if a.command[:1]==['--'] else a.command;assert cmd
+sys.path.insert(0,str(r/'proof/frama-c/codebase'));import verify_response_body as v
+shares=[pathlib.Path('/opt/frama-c/share/frama-c'),pathlib.Path('/opt/frama-c/share/why3'),pathlib.Path('/home/moy/.opam/default/share/why3')]
+assert all(x.is_dir() for x in shares)
+env=dict(os.environ);env['PATH']=str(r.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];configs=[x.resolve() for x in a.config]
+compiler=shutil.which('gcc',path=env['PATH']);native_headers=[pathlib.Path('/usr/include')]
+for option in ['-print-file-name=include','-print-file-name=include-fixed']:
+ header=pathlib.Path(subprocess.check_output([compiler,option],text=True).strip())
+ if header.is_absolute() and header.is_dir():native_headers.append(header)
+def capture():
+ extra={p for root in shares+native_headers for p in root.rglob('*') if p.is_file()};extra.update(p for p in w.rglob('*') if p.is_file() and '__pycache__' not in p.parts);extra.update(configs)
+ for config in configs:
+  for name in re.findall(r'^\s*driver\s*=\s*"([^"]+)"',config.read_text(),re.M):
+   path=pathlib.Path(name);candidates=[path] if path.is_absolute() else [config.parent/path]+[root/path for root in shares]+[root/'drivers'/path for root in shares]+[root/'drivers'/(name+'.drv') for root in shares]
+   found=[x for x in candidates if x.is_file()];assert found,('unresolved driver',config,name);extra.update(found)
+ for tool in ['frama-c','gcc','why3','alt-ergo','z3','cvc5']:
+  located=shutil.which(tool,path=env['PATH']);assert located;extra.add(pathlib.Path(located).resolve())
+ return v.inputs(extra)
+before=capture();v.write_json(out/'inputs-before.json',before);v.write_json(out/'argv.json',cmd);v.write_json(out/'capture-scope.json',{'share_roots':[str(x) for x in shares],'all_share_files':True,'native_system_header_roots':[str(x) for x in native_headers],'native_system_headers_all_files':True,'native_header_discovery':[[compiler,'-print-file-name=include'],[compiler,'-print-file-name=include-fixed']],'configurations':[str(x) for x in configs],'historical_runs_not_retroactively_covered':True})
+try:
+ with (out/'command.log').open('w') as stream:rc=subprocess.run(cmd,cwd=r,env=env,stdout=stream,stderr=subprocess.STDOUT).returncode
+ v.write_json(out/'status.json',{'exit':rc})
+finally:
+ after=capture();v.write_json(out/'inputs-after.json',after);v.write_json(out/'freeze.json',{'unchanged':before==after,'count':len(before)});assert before==after
+print('Full-share wrapped command exit:',rc);sys.exit(rc)

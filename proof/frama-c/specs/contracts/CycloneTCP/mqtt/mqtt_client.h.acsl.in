@@ -1,0 +1,375 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function mqttClientInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function mqttClientRegisterCallbacks:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   requires context != \null ==> \valid_read(callbacks);
+   requires context != \null ==> \initialized(callbacks);
+   requires context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks,callbacks));
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->callbacks \from *callbacks,indirect:context,indirect:callbacks;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->callbacks == \old(*callbacks);
+      ensures \initialized(&context->callbacks);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function mqttClientSetVersion:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->settings.version \from version, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->settings.version == version;
+      ensures \initialized(&context->settings.version);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function mqttClientSetTransportProtocol:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->settings.transportProtocol \from transportProtocol, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->settings.transportProtocol == transportProtocol;
+      ensures \initialized(&context->settings.transportProtocol);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function mqttClientRegisterTlsInitCallback:
+  contract:
+
+   requires context != \null && callback != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || callback == \null;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && callback != \null;
+      assigns context->callbacks.tlsInitCallback \from callback, indirect:context, indirect:callback;
+      assigns \result \from indirect:context, indirect:callback;
+      ensures \result == NO_ERROR;
+      ensures context->callbacks.tlsInitCallback == callback;
+      ensures \initialized(&context->callbacks.tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function mqttClientRegisterPublishCallback:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->callbacks.publishCallback \from callback, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->callbacks.publishCallback == callback;
+      ensures \initialized(&context->callbacks.publishCallback);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function mqttClientSetTimeout:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->settings.timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->settings.timeout == timeout;
+      ensures \initialized(&context->settings.timeout);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function mqttClientSetKeepAlive:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->settings.keepAlive \from keepAlive, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->settings.keepAlive == keepAlive;
+      ensures \initialized(&context->settings.keepAlive);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function mqttClientSetHost:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function mqttClientSetUri:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function mqttClientSetIdentifier:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function mqttClientSetAuthInfo:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function mqttClientSetWillMessage:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function mqttClientBindToInterface:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function mqttClientConnect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function mqttClientSetPacketId:
+  contract:
+
+   requires context != \null && packetId != 0 ==> \valid(context);
+   requires context != \null && packetId != 0 ==> \initialized(&context->packetId);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || packetId == 0;
+      assigns \result \from indirect:context, indirect:packetId;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && packetId != 0;
+      assigns context->packetId \from packetId, indirect:context,
+         indirect:packetId, indirect:context->packetId;
+      assigns \result \from indirect:context, indirect:packetId;
+      ensures \result == NO_ERROR;
+      ensures context->packetId == (packetId > 1 ? packetId - 1 : UINT16_MAX);
+      ensures \initialized(&context->packetId);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function mqttClientPublish:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function mqttClientPublishEx:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function mqttClientSubscribe:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function mqttClientUnsubscribe:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function mqttClientPing:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function mqttClientTask:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function mqttClientDisconnect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function mqttClientClose:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function mqttClientDeinit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function mqttClientProcessEvents:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 25

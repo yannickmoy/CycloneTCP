@@ -326,18 +326,18 @@ typedef struct
 /*@
    requires \valid_read(pos);
    requires \initialized(pos);
-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
-   requires (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(index);
+   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(pos);
+   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
+   requires (*pos + mibOidSubIdLength(index)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(index)-1));
    terminates \true;
    exits \false;
    behavior overflow:
-      assumes (size_t)(*pos + mibOidSubIdLength(index)) > maxOidLen;
+      assumes (*pos + mibOidSubIdLength(index)) > maxOidLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
       ensures \result == ERROR_BUFFER_OVERFLOW;
    behavior encoded:
-      assumes (size_t)(*pos + mibOidSubIdLength(index)) <= maxOidLen;
+      assumes (*pos + mibOidSubIdLength(index)) <= maxOidLen;
       assigns *pos \from *pos,indirect:*pos,indirect:pos,index,indirect:index,indirect:maxOidLen;
       assigns oid[*pos .. *pos+mibOidSubIdLength(index)-1] \from index,indirect:index,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:index;
@@ -401,18 +401,18 @@ error_t mibDecodeIndex(const uint8_t *oid, size_t oidLen, size_t *pos,
 /*@
    requires \valid_read(pos);
    requires \initialized(pos);
-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
-   requires (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(value);
+   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(pos);
+   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
+   requires (*pos + mibOidSubIdLength(value)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(value)-1));
    terminates \true;
    exits \false;
    behavior overflow:
-      assumes (size_t)(*pos + mibOidSubIdLength(value)) > maxOidLen;
+      assumes (*pos + mibOidSubIdLength(value)) > maxOidLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
       ensures \result == ERROR_BUFFER_OVERFLOW;
    behavior encoded:
-      assumes (size_t)(*pos + mibOidSubIdLength(value)) <= maxOidLen;
+      assumes (*pos + mibOidSubIdLength(value)) <= maxOidLen;
       assigns *pos \from *pos,indirect:*pos,indirect:pos,value,indirect:value,indirect:maxOidLen;
       assigns oid[*pos .. *pos+mibOidSubIdLength(value)-1] \from value,indirect:value,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:value;
@@ -574,18 +574,18 @@ error_t mibDecodeObjectIdentifier(const uint8_t *oid, size_t oidLen, size_t *pos
 /*@
    requires \valid_read(pos);
    requires \initialized(pos);
-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
-   requires (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> *pos <= SIZE_MAX - mibOidSubIdLength(port);
+   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(pos);
+   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \valid(oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
+   requires (*pos + mibOidSubIdLength(port)) <= maxOidLen ==> \separated(pos,oid + (*pos .. *pos+mibOidSubIdLength(port)-1));
    terminates \true;
    exits \false;
    behavior overflow:
-      assumes (size_t)(*pos + mibOidSubIdLength(port)) > maxOidLen;
+      assumes (*pos + mibOidSubIdLength(port)) > maxOidLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;
       ensures \result == ERROR_BUFFER_OVERFLOW;
    behavior encoded:
-      assumes (size_t)(*pos + mibOidSubIdLength(port)) <= maxOidLen;
+      assumes (*pos + mibOidSubIdLength(port)) <= maxOidLen;
       assigns *pos \from *pos,indirect:*pos,indirect:pos,port,indirect:port,indirect:maxOidLen;
       assigns oid[*pos .. *pos+mibOidSubIdLength(port)-1] \from port,indirect:port,indirect:oid,indirect:pos,indirect:*pos,indirect:maxOidLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:maxOidLen,indirect:port;

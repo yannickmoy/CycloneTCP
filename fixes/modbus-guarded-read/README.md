@@ -1,0 +1,7 @@
+# Modbus guarded-read verification supplement
+
+[Preserved side report](evidence/README.md), [final results](evidence/validated-final/results.json), [integration receipt](integration.json). All side-manifest entries were checked before copying the complete25MiB package unchanged. Commands retain their historical absolute paths; the copy is an evidence archive, not a silently relocated replay.
+
+Holding/Input/ReadWrite each pass1,024,000 native ASan/UBSan cases and each unguarded control fails the expected suffix-write assertion. ReadWrite covers three successful writes per phase, not write-phase errors. The new Holding context retains callbacks and ordinary/error quantities: combined29/29 with147 selected properties Valid and151/151 statements reached. Eva alone leaves two properties Unknown; swap is checked separately. Focused guarded initialization1/1 is conditional on successful reads initializing output. General modular31/45 still has14 open obligations.
+
+This supplements the direct repair and replaces the absent-callback diagnostic as the useful general-path GUI example. It does not impose callback-null/dead-code restrictions on production, prove all callbacks, or close the general function. Reviewed/accepted/certified remain false. The GUI backend was started in the side chat but its renderer emitted ERR_FAILED; the archived context is available without claiming the GUI opened successfully.

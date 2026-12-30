@@ -1,0 +1,435 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function coapClientCreateRequest:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function coapClientSetRequestTimeout:
+  contract:
+
+   requires request == \null || \valid(request);
+   requires request != \null ==> \initialized(&request->context);
+   requires request != \null ==> \valid(request->context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes request == \null;
+      assigns \result \from indirect:request;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes request != \null;
+      assigns request->timeout \from timeout, indirect:request;
+      assigns \result \from indirect:request;
+      ensures \result == NO_ERROR;
+      ensures request->timeout == timeout;
+      ensures \initialized(&request->timeout);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function coapClientSendRequest:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function coapClientCancelRequest:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function coapClientDeleteRequest:
+  contract:
+
+   requires request == \null || \valid(request);
+   requires request != \null ==> \initialized(&request->context);
+   requires request != \null ==> \valid(request->context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes request == \null;
+      assigns \nothing;
+   behavior present:
+      assumes request != \null;
+      assigns request->state \from indirect:request;
+      ensures request->state == COAP_REQ_STATE_UNUSED;
+      ensures \initialized(&request->state);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function coapClientGetRequestMessage:
+  contract:
+
+   requires \valid_read(request);
+   requires \initialized(&request->context);
+   requires \valid_read(request->context);
+   requires \initialized(&request->state);
+   requires (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED) ==> \valid(&request->state);
+   requires (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED) ==> \initialized(&request->callback);
+   terminates \true;
+   exits \false;
+   behavior accessible:
+      assumes (request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED);
+      assigns request->state \from indirect:request, indirect:request->state;
+      assigns \result \from request, indirect:request->state;
+      ensures request->state == COAP_REQ_STATE_INIT;
+      ensures \result == &request->message;
+      ensures \valid_read(\result);
+   behavior busy:
+      assumes !(request->state == COAP_REQ_STATE_INIT || request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE || request->state == COAP_REQ_STATE_RESET || request->state == COAP_REQ_STATE_TIMEOUT || request->state == COAP_REQ_STATE_CANCELED);
+      assigns \result \from indirect:request, indirect:request->state;
+      ensures \result == \null;
+      ensures request->state == \old(request->state);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function coapClientGetResponseMessage:
+  contract:
+
+   requires \valid_read(request);
+   requires \initialized(&request->context);
+   requires \valid_read(request->context);
+   requires \initialized(&request->state);
+   terminates \true;
+   exits \false;
+   assigns \result \from request->context, indirect:request, indirect:request->state;
+   ensures \result == ((request->state == COAP_REQ_STATE_INIT ||
+      request->state == COAP_REQ_STATE_OBSERVE || request->state == COAP_REQ_STATE_DONE) ?
+      &request->context->response : (CoapMessage *)\null);
+   ensures \result == \null || \valid_read(\result);
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function coapClientSetType:
+  contract:
+
+   requires message!=\null ==> \valid_read(&(*message).length);
+   requires message!=\null ==> \initialized(&(*message).length);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[0]);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[0]);
+   terminates \true;
+   exits \false;
+   assigns \result, (*message).buffer[0..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 0 : -1)];
+   behavior absent:
+      assumes message==\null;
+      assigns \result \from indirect:message;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior short:
+      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
+      assigns (*message).buffer[0] \from type,(*message).buffer[0],indirect:message,indirect:(*message).length;
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==NO_ERROR;
+      ensures (*message).buffer[0]==(\old((*message).buffer[0])/64)*64+((integer)type%4)*16+\old((*message).buffer[0])%16;
+      ensures \initialized(&(*message).buffer[0]);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function coapClientGetType:
+  contract:
+
+   requires (message != \null && type != \null) ==> (\valid_read(message));
+      requires (message != \null && type != \null) ==> (\initialized(&message->length));
+      requires (message != \null && type != \null) ==> (message->length <= sizeof(message->buffer));
+      requires (message != \null && type != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
+      requires (message != \null && type != \null) ==> (\valid(type));
+      requires (message != \null && type != \null) ==> (\separated(message,type));
+      terminates \true;
+      exits \false;
+      assigns *type;
+      ensures \result == NO_ERROR ==> \initialized(type);
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function coapClientSetMethodCode:
+  contract:
+
+   requires message!=\null ==> \valid_read(&(*message).length);
+   requires message!=\null ==> \initialized(&(*message).length);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \valid(&(*message).buffer[1]);
+   requires message!=\null && (*message).length>=sizeof(CoapMessageHeader) ==> \object_pointer(&(*message).buffer[0]);
+   terminates \true;
+   exits \false;
+   assigns \result, (*message).buffer[1..(message!=\null && (*message).length>=sizeof(CoapMessageHeader) ? 1 : 0)];
+   behavior absent:
+      assumes message==\null;
+      assigns \result \from indirect:message;
+      ensures \result==ERROR_INVALID_PARAMETER;
+   behavior short:
+      assumes message!=\null && (*message).length<sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes message!=\null && (*message).length>=sizeof(CoapMessageHeader);
+      assigns (*message).buffer[1] \from code,indirect:message,indirect:(*message).length;
+      assigns \result \from indirect:message,indirect:(*message).length;
+      ensures \result==NO_ERROR;
+      ensures (*message).buffer[1]==(uint8_t)code;
+      ensures \initialized(&(*message).buffer[1]);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function coapClientGetMethodCode:
+  contract:
+
+   requires (message != \null && code != \null) ==> \valid_read(message);
+   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+   terminates \true;
+   exits \false;
+   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
+   behavior absent:
+      assumes message == \null || code == \null;
+      assigns \result \from indirect:message, indirect:code;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior malformed:
+      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
+      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == NO_ERROR;
+      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
+      ensures \initialized(code);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function coapClientGetResponseCode:
+  contract:
+
+   requires (message != \null && code != \null) ==> \valid_read(message);
+   requires (message != \null && code != \null) ==> \initialized(&(*message).length);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \valid(code);
+   requires (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader) ==> \initialized(&(*message).buffer[1]);
+   terminates \true;
+   exits \false;
+   assigns \result, code[0 .. (((message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader)) ? 0 : -1)];
+   behavior absent:
+      assumes message == \null || code == \null;
+      assigns \result \from indirect:message, indirect:code;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior malformed:
+      assumes (message != \null && code != \null) && (*message).length < sizeof(CoapMessageHeader);
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == ERROR_INVALID_MESSAGE;
+   behavior present:
+      assumes (message != \null && code != \null) && (*message).length >= sizeof(CoapMessageHeader);
+      assigns *code \from (*message).buffer[1], indirect:message, indirect:(*message).length, indirect:code;
+      assigns \result \from indirect:message, indirect:(*message).length, indirect:code;
+      ensures \result == NO_ERROR;
+      ensures *code == (CoapCode)\at((*message).buffer[1],Pre);
+      ensures \initialized(code);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function coapClientSetUriPath:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function coapClientGetUriPath:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)path)[..];
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function coapClientSetUriQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function coapClientGetUriQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)queryString)[..];
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function coapClientGetLocationPath:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)path)[..];
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function coapClientGetLocationQuery:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)queryString)[..];
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function coapClientSetOpaqueOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function coapClientSetStringOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function coapClientSetUintOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function coapClientGetOpaqueOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function coapClientGetStringOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function coapClientGetUintOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns ((char *)optionValue)[..];
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function coapClientDeleteOption:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function coapClientSetPayload:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 25
+// BEGIN CONTRACT 26
+function coapClientGetPayload:
+  contract:
+
+   requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid_read(message));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(&message->length));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (message->length <= sizeof(message->buffer));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\initialized(message->buffer + (0 .. message->length-1)));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\valid(payload) && \valid(payloadLen));
+      requires (message != \null && payload != \null && payloadLen != \null) ==> (\separated(message, payload, payloadLen));
+      terminates \true;
+      exits \false;
+      assigns *payload, *payloadLen;
+      ensures \result == NO_ERROR ==> \initialized(payload) && \initialized(payloadLen);
+      ensures \result == NO_ERROR ==> *payloadLen <= message->length;
+
+// END CONTRACT 26
+// BEGIN CONTRACT 27
+function coapClientWritePayload:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 27
+// BEGIN CONTRACT 28
+function coapClientReadPayload:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   assigns message->pos, ((char *)data)[..], ((char *)length)[..];
+
+// END CONTRACT 28

@@ -1,0 +1,262 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ethInit:
+  contract:
+
+   requires \valid(interface);
+   terminates \true;
+   exits \false;
+   assigns ((unsigned char *)interface->macAddrFilter)[0 .. sizeof(interface->macAddrFilter)-1] \from indirect:interface;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \initialized(((unsigned char *)interface->macAddrFilter) + (0 .. sizeof(interface->macAddrFilter)-1));
+   ensures \forall integer i; 0 <= i < sizeof(interface->macAddrFilter) ==> ((unsigned char *)interface->macAddrFilter)[i] == 0;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ethProcessFrame:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ethSendFrame:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ethAcceptMacAddr:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(macAddr);
+   requires \initialized(macAddr->b + (0 .. 5));
+   requires \initialized(&interface->nicDriver);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[k].refCount);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[k].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+   // Hardware effects use an explicit abstraction only in opted-in profiles.
+   terminates interface->nicDriver == \null;
+   behavior no_driver:
+      assumes interface->nicDriver == \null;
+      exits \false;
+      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         \result
+         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
+         macAddr->b[0 .. 5], indirect:interface, indirect:macAddr;
+      ensures \result == NO_ERROR || \result == ERROR_FAILURE;
+   behavior driver:
+      assumes interface->nicDriver != \null;
+      exits \true;
+#ifdef FRAMAC_NIC_REGISTER_MODEL
+      // Ordinary writes from this body plus the assumed abstract device effects.
+      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         proofNicDeviceState, \result;
+#endif
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ethDropMacAddr:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(macAddr);
+   requires \initialized(macAddr->b + (0 .. 5));
+   requires \initialized(&interface->nicDriver);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+      \initialized(&interface->macAddrFilter[k].refCount);
+   requires \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+      interface->macAddrFilter[k].refCount > 0 ==>
+      \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+   // The general hardware path inherits termination and effects from callbacks.
+   terminates interface->nicDriver == \null;
+   behavior no_driver:
+      assumes interface->nicDriver == \null;
+      exits \false;
+      assigns interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr,
+         \result
+         \from interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr.b[0 .. 5],
+         macAddr->b[0 .. 5], MAC_UNSPECIFIED_ADDR.b[0 .. 5],
+         indirect:interface, indirect:macAddr;
+      ensures \result == NO_ERROR || \result == ERROR_ADDRESS_NOT_FOUND;
+   behavior driver:
+      assumes interface->nicDriver != \null;
+      exits \true;
+      // A concrete driver contract is needed to bound callback write effects.
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ethAttachLlcRxCallback:
+  contract:
+
+   requires interface != \null ==> \valid(interface);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->llcRxCallback \from callback, indirect:interface;
+      assigns interface->llcRxParam \from param, indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->llcRxCallback == callback;
+      ensures interface->llcRxParam == param;
+      ensures \initialized(&interface->llcRxCallback);
+      ensures \initialized(&interface->llcRxParam);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ethAttachLlcRxCallback:
+  contract:
+ terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+    ensures \result == ERROR_NOT_IMPLEMENTED;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ethDetachLlcRxCallback:
+  contract:
+
+   requires interface != \null ==> \valid(interface);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null;
+      assigns interface->llcRxCallback \from indirect:interface;
+      assigns interface->llcRxParam \from indirect:interface;
+      assigns \result \from indirect:interface;
+      ensures \result == NO_ERROR;
+      ensures interface->llcRxCallback == \null;
+      ensures interface->llcRxParam == \null;
+      ensures \initialized(&interface->llcRxCallback);
+      ensures \initialized(&interface->llcRxParam);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ethDetachLlcRxCallback:
+  contract:
+ terminates \true;
+    exits \false;
+    assigns \result \from \nothing;
+    ensures \result == ERROR_NOT_IMPLEMENTED;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ethAllocBuffer:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function macStringToAddr:
+  contract:
+
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(macAddr);
+   requires \separated(macAddr, str + (0 .. strlen(str)));
+   terminates \true;
+   exits \false;
+   assigns macAddr->b[0 .. 5];
+   ensures \result == NO_ERROR ==> \initialized(macAddr->b + (0 .. 5));
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function macAddrToString:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function macAddrToEui64:
+  contract:
+
+   requires \valid_read(macAddr);
+   requires \initialized(&macAddr->b[0]) &&
+      \initialized(&macAddr->b[1]) &&
+      \initialized(&macAddr->b[2]) &&
+      \initialized(&macAddr->b[3]) &&
+      \initialized(&macAddr->b[4]) &&
+      \initialized(&macAddr->b[5]);
+   requires \valid(interfaceId);
+   requires \separated(macAddr, interfaceId);
+   assigns interfaceId->b[0 .. 7];
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ethDumpHeader:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function eui64StringToAddr:
+  contract:
+
+   requires valid_read_string(str);
+   requires \initialized(str + (0 .. strlen(str)));
+   requires \valid(eui64);
+   requires \separated(eui64, str + (0 .. strlen(str)));
+   terminates \true;
+   exits \false;
+   assigns eui64->b[0 .. 7];
+   ensures \result == NO_ERROR ==> \initialized(eui64->b + (0 .. 7));
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function eui64AddrToString:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 15

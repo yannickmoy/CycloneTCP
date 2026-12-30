@@ -1,0 +1,42 @@
+# Parallel IGMP snooping lifecycle investigation
+
+Current independent proof supplement: [complete installed-share capture](PARALLEL_IGMP_SNOOPING_FULL_SHARE.md) reproduces510/510 and both false controls. Earlier caller/context/native capture remains separately qualified.
+
+
+Installed-input provenance qualification: [full note](PARALLEL_MODEL_COVERAGE.md). Earlier extension-filtered manifests omitted some Why3 driver/configuration files; complete historical installed-share coverage is unestablished. Original results and limits remain recorded.
+
+The coordinator reproduced510/510 independent obligations, including196/196 RTE checks, in a private scoped proof of actual bodies. Newly investigated primaries are Start69/69 and Stop169/169; actual helpers contribute272/272. Both remain reviewed=false and no general API certificate is claimed. Four modular caller assertions and some Eva properties remain unresolved. Production C/H are unchanged.
+
+| Evidence | Result | Boundary |
+| --- | ---: | --- |
+| Start | 69/69; RTE12/12 | No switch driver or absent supported hooks |
+| Stop | 169/169; RTE34/34 | Dynamic arrays, active groups, at most32 ports |
+| Five snooping helpers | 260/260 | Actual bodies under explicit callback/port scope |
+| Locks and mutex bodies | 12/12 | Actual no-RTOS profile |
+| Modular caller | 175/179 | All160 requirements pass; four output assertions remain |
+| Main actual-body Eva | 468 Valid,7 Unknown,57 Dead | Conditional active-field initialization remains open |
+| From | 10/10 Valid | Constructed context, conservative dependencies |
+| Combined WP | 64/64 new | 503 Valid,2 Unknown,57 Dead properties; not an independent reproof |
+| Native | 98,308 per build | Original/candidate actual bodies, UBSan, field/frame checks |
+
+The captured configuration enables IPv4, snooping and Ethernet, uses no RTOS and disables tracing. An explicit private profile guard rejects other relevant settings and hardware-register models. NULL context has no storage requirements and returns ERROR_INVALID_PARAMETER. Active contexts require initialized pointer inputs, writable context, readable interface/NetContext and a NULL or readable switch driver. Required optional hooks must be initialized NULL. Separation protects mutable context/arrays from interface/driver storage; NetContext separation is not added. No shipping switch descriptor is asserted to satisfy these absent-hook fixtures: all25 audited shipping descriptors populate the hooks.
+
+Start only additionally needs its initialized flood flag; it requires no table counts, pointers, timer bytes or initial running value. It sets running=TRUE and returns NO_ERROR. Stop requires initialized count/pointer pairs, allows NULL tables at zero length, and otherwise needs writable dynamic extents. Group count has no fixed small bound beyond valid extent/native uint_t. Every group state is initialized, but only active groups require initialized address/port. Inactive address/port fields, timers and original port flags can remain uninitialized. Active duplicate-address and mixed-state groups remain admitted. Stop clears all selected routerPresent/group.state fields and running, preserving other fields. Port0 or out-of-range group ports follow the implementation's CPU-port branch.
+
+The actual helper chain includes monitoring, unknown-multicast forwarding, group deletion, static-FDB update, router-port lookup and real network/no-RTOS locks. Loop preservation and all selected independent RTE goals close. Unsupported callback guards are in paths excluded by NULL-hook requirements; this supplies no physical callback certificate. KSZ8895 source auditing reaches SPI/SMI/NIC providers outside the scope. Empty no-RTOS mutex bodies provide no synchronization theorem.
+
+The main caller reaches131/147 selected statements. Its57 Dead properties concern excluded hardware hooks and the true-router-flag getter branch after Stop clears the flags; these are excluded from success coverage. Seven Eva Unknowns concern conditional active-field initialization across entry/call/invariant checks. Modular WP separately proves all160 requirement goals, but four array-clearing postcondition instantiations time out. Combined WP leaves two related property rows Unknown. Fixed mixed-group and empty-array contexts remain separately reported; pruned empty paths are not active-group proofs.
+
+Ten From clauses validate in the constructed context. Dependencies conservatively include old port flags for the analysis's SELF overapproximation and group states as data/control dependencies, without requiring old flags initialized or changing constant-clearing postconditions. This weakens the dependency guarantee and is not a minimal-dependency theorem. The model remains Typed; no Bytes result or whole-object/padding initialization bridge is accepted.
+
+The final worker monolithic510-goal attempt timed out at100 seconds. That failure remains recorded. The unchanged final command was partitioned into eleven sequential function runs, retaining1-second prover limits,100-second per-command limits and one prover job. The exact union matches every expected function/goal/behavior identity, including all helper/RTE goals. Each has a real nonempty schedule; no aggregate fake report is created. Historical candidate4 supplies expected coverage IDs only. The coordinator whole batch completed510/510 within the same100-second limit. A preserved validator adapter checks its one real complete schedule against the exact worker coverage IDs, without constructing split reports or repeating those established obligations. The different execution outcomes remain explicit in the machine review.
+
+Original and candidate native builds each pass98,308 cases: NULL,256 poison patterns, two driver modes, four port counts including32, four group counts, three state patterns, two flood values, both operations and fresh partial-initialization cases. Checks cover return values, cleared fields and all other context/table/interface/network bytes. All four C/H token streams and two full preprocessings match. Actual full translation units are linked, without callback instrumentation or successful backend stubs. Strict builds allow existing unused no-RTOS parameters; full linking also retains the unselected ipv4FindSrcAddr sign-compare warning.
+
+A separate actual-Init33-port witness extends the existing [port-map defect record](IGMP_PORT_MAPS.md). Valid settings and storage for33 ports/two groups are accepted by original igmpSnoopingInit. Two active multicast groups at port33 then reach Stop→DeleteGroup→UpdateStaticFdbEntry, evaluating1U<<(33-1). Both native builds report UBSan's shift-exponent32 failure. Stop has already cleared router flags, so this is a different shift site from the previously recorded GetRouterPorts failure. The private<=32 helper theorem does not supersede that existing defect record. No executable fix, physical-switch feasibility, packet-triggered reachability or exploitability is claimed.
+
+False posts remain0/3 for Start and0/2 for Stop. Missing flood/active-group initialization, actual physical hook addresses, port33 formal input and trace-enabled profile controls reject the intended requirements or profile; downstream Dead rows are excluded. Public headers see incomplete NetInterface, so exact complete-type providers remain proof-only and are not globally installed.
+
+The coordinator verified profiles, captured originals, exact final assets, native/negative outcomes, exact complete coverage, context status rows and source/model freezes. Outer wrappers include402 installed model/tool inputs. Thirty-one policy and fifteen feature tests pass after import. Only the two primary queue entries are advanced; existing helper findings remain untouched. [Worker handoff](parallel-igmp-snooping/WORKER_HANDOFF.md) and [machine record](parallel-igmp-snooping-results.json) retain complete scopes, failed goals and hashes.
+
+Replay in an isolated CycloneTCP checkout with a fresh baseline for selection.json. Run replay.py --run BASELINE --out FRESH_RUN. If its complete independent report exports successfully, run validate_monolithic.py --out FRESH_RUN. Otherwise preserve the failure and run independent.py --run FRESH_RUN --out FRESH_SPLIT, then validate_final.py --out FRESH_RUN --independent FRESH_SPLIT. Scripts resolve final assets beside themselves; do not rerun historical preparation scripts. Use model_freeze.py around each stage for the broader installed-input bracket, with one active Frama-C process and one prover job.

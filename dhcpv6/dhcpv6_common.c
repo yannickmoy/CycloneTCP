@@ -153,7 +153,9 @@ Dhcpv6Option *dhcpv6AddOption(void *message, size_t *messageLen,
 
    //Ensure that the length of the resulting message will not exceed the
    //maximum DHCPv6 message size
-   if((*messageLen + sizeof(Dhcpv6Option) + optionLen) > DHCPV6_MAX_MSG_SIZE)
+   if(*messageLen > DHCPV6_MAX_MSG_SIZE ||
+      sizeof(Dhcpv6Option) > (DHCPV6_MAX_MSG_SIZE - *messageLen) ||
+      optionLen > (DHCPV6_MAX_MSG_SIZE - *messageLen - sizeof(Dhcpv6Option)))
    {
       return NULL;
    }
@@ -199,11 +201,11 @@ Dhcpv6Option *dhcpv6AddOption(void *message, size_t *messageLen,
 Dhcpv6Option *dhcpv6AddSubOption(Dhcpv6Option *baseOption, size_t *messageLen,
    uint16_t optionCode, const void *optionValue, size_t optionLen)
 {
-   uint_t n;
+   size_t n;
    Dhcpv6Option *option;
 
-   //The pointer to the base option must be valid
-   if(baseOption == NULL)
+   //Check parameters before accessing the message length
+   if(baseOption == NULL || messageLen == NULL)
    {
       return NULL;
    }
@@ -227,13 +229,22 @@ Dhcpv6Option *dhcpv6AddSubOption(Dhcpv6Option *baseOption, size_t *messageLen,
 
    //Ensure that the length of the resulting message will not exceed the
    //maximum DHCPv6 message size
-   if((*messageLen + sizeof(Dhcpv6Option) + optionLen) > DHCPV6_MAX_MSG_SIZE)
+   if(*messageLen > DHCPV6_MAX_MSG_SIZE ||
+      sizeof(Dhcpv6Option) > (DHCPV6_MAX_MSG_SIZE - *messageLen) ||
+      optionLen > (DHCPV6_MAX_MSG_SIZE - *messageLen - sizeof(Dhcpv6Option)))
    {
       return NULL;
    }
 
    //Get the actual length of the base option
    n = ntohs(baseOption->length);
+
+   //The updated base-option length must fit its 16-bit wire field
+   if(sizeof(Dhcpv6Option) > (UINT16_MAX - n) ||
+      optionLen > (UINT16_MAX - n - sizeof(Dhcpv6Option)))
+   {
+      return NULL;
+   }
 
    //Point to the location that follows the base option
    option = (Dhcpv6Option *) (baseOption->value + n);
@@ -279,7 +290,7 @@ Dhcpv6Option *dhcpv6AddSubOption(Dhcpv6Option *baseOption, size_t *messageLen,
 Dhcpv6Option *dhcpv6GetOption(const uint8_t *options,
    size_t optionsLength, uint16_t optionCode)
 {
-   uint_t i;
+   size_t i;
    Dhcpv6Option *option;
 
    //Parse DHCPv6 options
@@ -289,13 +300,13 @@ Dhcpv6Option *dhcpv6GetOption(const uint8_t *options,
       option = (Dhcpv6Option *) (options + i);
 
       //Make sure the option is valid
-      if((i + sizeof(Dhcpv6Option)) > optionsLength)
+      if((optionsLength - i) < sizeof(Dhcpv6Option))
       {
          break;
       }
 
       //Check the length of the option data
-      if((i + sizeof(Dhcpv6Option) + ntohs(option->length)) > optionsLength)
+      if(ntohs(option->length) > (optionsLength - i - sizeof(Dhcpv6Option)))
       {
          break;
       }

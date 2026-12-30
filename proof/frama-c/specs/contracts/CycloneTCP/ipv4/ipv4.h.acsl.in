@@ -1,0 +1,91 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv4Init:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv4LinkChangeEvent:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv4ProcessPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv4ProcessDatagram:
+  contract:
+
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires \valid(interface);
+   requires offset <= SIZE_MAX-sizeof(Ipv4Header);
+   requires \valid(ancillary);
+   requires \separated(interface,buffer,ancillary);
+   terminates \false; exits \true;
+   //Callee effects remain open; this pass does not assume protocol handlers pure.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv4DispatchDatagram:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv4SendDatagram:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv4SendPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv4AddrToString:
+  contract:
+
+   requires str == \null || \valid(str + (0 .. 15));
+   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
+   terminates \true;
+   ensures \result != \null;
+   ensures \separated(\result, &ipAddr);
+
+// END CONTRACT 7

@@ -1,0 +1,47 @@
+--- a/mqtt_sn/mqtt_sn_debug.c
++++ b/mqtt_sn/mqtt_sn_debug.c
+@@ -32,6 +32,7 @@
+ #define TRACE_LEVEL MQTT_SN_TRACE_LEVEL
+ 
+ //Dependencies
++#include <limits.h>
+ #include "core/net.h"
+ #include "mqtt_sn/mqtt_sn_client.h"
+ #include "mqtt_sn/mqtt_sn_debug.h"
+@@ -1049,7 +1050,8 @@
+ error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length)
+ {
+    //Dump PINGREQ message
+-   TRACE_DEBUG("  ClientId = %s\r\n", (char_t *) message);
++   TRACE_DEBUG("  ClientId = %.*s\r\n",
++      (int) MIN(length, INT_MAX), length > 0 ? (const char_t *) message : "");
+ 
+    //Successful processing
+    return NO_ERROR;
+--- a/coap/coap_server_observe.c
++++ b/coap/coap_server_observe.c
+@@ -831,6 +831,12 @@
+       //Check whether the entry is available
+       if(context->observers[i].state == COAP_OBSERVER_STATE_UNREGISTERED)
+       {
++         //Reject invalid tokens before modifying the available entry
++         if(tokenLen > COAP_MAX_TOKEN_LEN || (tokenLen > 0 && token == NULL))
++         {
++            return NULL;
++         }
++
+          //Point to the current entry
+          observer = &context->observers[i];
+ 
+@@ -848,7 +854,10 @@
+ 
+          //All notifications carry the token specified by the client, so the
+          //client can easily correlate them to the request
+-         osMemcpy(observer->token, token, tokenLen);
++         if(tokenLen > 0)
++         {
++            osMemcpy(observer->token, token, tokenLen);
++         }
+          observer->tokenLen = tokenLen;
+ 
+          //A notification can be confirmable or non-confirmable. The message

@@ -1,0 +1,13 @@
+# Repaired CoAP lookup: independent WP closed, caller replay open
+
+`coapGetParamName` discharges26/26 independent WP obligations, including11 RTE goals, using its repaired size_t counter and unconditional termination contract. No UINT_MAX count restriction or `-wp-variant-with-terminates` flag is used. Table/name requirements, first-match result, Unknown fallback and memory frame remain unchanged. Production C/H are unchanged in this proof investigation and match the repair baseline.
+
+The preliminary full caller/From run passes14/14 and all77 selected properties (28 call preconditions,14 caller assertions and one From clause). It retains duplicate keys with an unwritten skipped name, NULL/live/one-past returned names, and empty NULL/one-past/unwritten tables. This is a bounded caller context. Its recorded capture is smaller than the later all-share/header capture; it is not retrospectively relabeled.
+
+The broader replay closes independent26/26, the false postcondition remains0/1 (Unknown with timeout, not a solver refutation), and fresh ASan/UBSan native checks pass513 calls. It freezes34,198 files unchanged, including installed Frama-C/Why3 shares, compiler headers, selected executables and maintained inputs. However, the full caller hits120s after14 scheduled goals and exports no final JSON. The batch validator correctly fails rather than treating missing output as proof. Its raw failure is retained.
+
+A separate fresh Eva run exits successfully before its state is loaded for smaller WP selections. Target-only4/4 closes; the caller announces10 goals, then times out at the same120s cap without a report. No complete14-goal union is claimed. Its own broader capture remains unchanged. This bounded investigation ends with independent WP success and the stronger-capture caller replay unresolved. Reviewed/accepted/certified remain false; no new general certificate is registered.
+
+The profile uses x86_64, Typed memory and the existing explicit local string model. The target has no callees. Generic unsupported WP alignment/function-pointer checks and unrelated whole-unit variadic-format warnings remain visible. Native testing does not execute an enormous table or replace the loop proof. Historical pre-repair conditional-termination results remain separate.
+
+[Results](repaired-coap-name-results.json), [final capture](repaired-coap-name-20261228/full-capture/freeze.json), [split results](repaired-coap-name-20261228/split-validation/results.json). Exact argv, sources, configs, failures and preliminary successes are retained in the archive. Commands keep their original private-workspace paths; copied evidence is not a silently relocated replay.

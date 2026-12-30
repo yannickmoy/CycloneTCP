@@ -513,6 +513,10 @@ error_t modbusClientFormatReadWriteMultipleRegsReq(ModbusClientContext *context,
    terminates \true;
    exits \false;
    assigns ((char *)value)[..];
+   //Expected response count is ceil(quantity/8), without uint_t addition wrap.
+   ensures \result == NO_ERROR ==>
+      \old(context->responseAdu[sizeof(ModbusHeader)+1]) ==
+         quantity/8 + (quantity%8 == 0 ? 0 : 1);
 */
 error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
    uint_t quantity, uint8_t *value)
@@ -540,7 +544,7 @@ error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
    }
 
    //Check byte count field
-   if(response->byteCount != n || response->byteCount != ((quantity + 7) / 8))
+   if(response->byteCount != n || response->byteCount != (quantity / 8 + (quantity % 8 != 0)))
    {
       return ERROR_INVALID_LENGTH;
    }
@@ -566,6 +570,10 @@ error_t modbusClientParseReadCoilsResp(ModbusClientContext *context,
    terminates \true;
    exits \false;
    assigns ((char *)value)[..];
+   //Expected response count is ceil(quantity/8), without uint_t addition wrap.
+   ensures \result == NO_ERROR ==>
+      \old(context->responseAdu[sizeof(ModbusHeader)+1]) ==
+         quantity/8 + (quantity%8 == 0 ? 0 : 1);
 */
 error_t modbusClientParseReadDiscreteInputsResp(ModbusClientContext *context,
    uint_t quantity, uint8_t *value)
@@ -593,7 +601,7 @@ error_t modbusClientParseReadDiscreteInputsResp(ModbusClientContext *context,
    }
 
    //Check byte count field
-   if(response->byteCount != n || response->byteCount != ((quantity + 7) / 8))
+   if(response->byteCount != n || response->byteCount != (quantity / 8 + (quantity % 8 != 0)))
    {
       return ERROR_INVALID_LENGTH;
    }

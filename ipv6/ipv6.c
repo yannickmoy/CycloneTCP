@@ -440,13 +440,24 @@ Ipv6AddrState ipv6GetLinkLocalAddrState(NetInterface *interface)
  **/
 
 /*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \valid(interface);
+   requires interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \initialized(&interface->netContext);
+   requires interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \valid(interface->netContext);
+   terminates interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1;
+   exits interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1;
+   behavior invalid_parameters:
+      assumes interface == \null || addr == \null;
+      assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_index:
+      assumes interface != \null && addr != \null && index >= IPV6_ADDR_LIST_SIZE-1;
+      assigns \nothing;
+      ensures \result == ERROR_OUT_OF_RANGE;
+   behavior active:
+      assumes interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1;
+      //Actual address/backend effects remain unresolved.
+   complete behaviors;
+   disjoint behaviors;
 */
 error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr)
@@ -457,6 +468,12 @@ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
    if(interface == NULL || addr == NULL)
    {
       return ERROR_INVALID_PARAMETER;
+   }
+
+   //Global entries start after the link-local slot; check before adding one
+   if(index >= (IPV6_ADDR_LIST_SIZE - 1))
+   {
+      return ERROR_OUT_OF_RANGE;
    }
 
    //Get exclusive access
@@ -495,12 +512,12 @@ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
  **/
 
 /*@
-   requires interface == \null || addr == \null || \valid(interface);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \valid(interface);
    requires addr == \null || \valid(addr);
-   requires interface == \null || addr == \null || \initialized(&interface->netContext);
-   requires interface == \null || addr == \null || \valid(interface->netContext);
-   requires interface == \null || addr == \null || \separated(interface, addr);
-   requires interface == \null || addr == \null ||
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \initialized(&interface->netContext);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \valid(interface->netContext);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 || \separated(interface, addr);
+   requires interface == \null || addr == \null || index >= IPV6_ADDR_LIST_SIZE-1 ||
       (\forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==>
          \initialized(&interface->ipv6Context.addrList[k].state) &&
          \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15)));
@@ -512,8 +529,14 @@ error_t ipv6SetGlobalAddr(NetInterface *interface, uint_t index,
    behavior invalid_parameters:
       assumes interface == \null || addr == \null;
       assigns \nothing;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_index:
+      assumes interface != \null && addr != \null && index >= IPV6_ADDR_LIST_SIZE-1;
+      assigns *addr;
+      ensures \result == ERROR_OUT_OF_RANGE;
+      ensures \forall integer k; 0 <= k < 16 ==> addr->b[k] == IPV6_UNSPECIFIED_ADDR.b[k];
    behavior active:
-      assumes interface != \null && addr != \null;
+      assumes interface != \null && addr != \null && index < IPV6_ADDR_LIST_SIZE-1;
       assigns *addr;
       ensures \initialized(addr->b + (0 .. 15));
    complete behaviors;
@@ -535,7 +558,7 @@ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
    }
 
    //Make sure that the index is valid
-   if((index + 1) >= IPV6_ADDR_LIST_SIZE)
+   if(index >= (IPV6_ADDR_LIST_SIZE - 1))
    {
       //Return the unspecified address when the index is out of range
       *addr = IPV6_UNSPECIFIED_ADDR;
@@ -578,18 +601,18 @@ error_t ipv6GetGlobalAddr(NetInterface *interface, uint_t index,
  **/
 
 /*@
-   requires interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE ==> \valid_read(interface);
-   requires interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[(uint_t)(index+1)].state);
+   requires interface != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \valid_read(interface);
+   requires interface != \null && index < IPV6_ADDR_LIST_SIZE-1 ==> \initialized(&interface->ipv6Context.addrList[index+1].state);
    terminates \true;
    exits \false;
    behavior invalid:
-      assumes interface == \null || (uint_t)(index+1) >= IPV6_ADDR_LIST_SIZE;
+      assumes interface == \null || index >= IPV6_ADDR_LIST_SIZE-1;
       assigns \result \from indirect:interface,indirect:index;
       ensures \result == IPV6_ADDR_STATE_INVALID;
    behavior read:
-      assumes interface != \null && (uint_t)(index+1) < IPV6_ADDR_LIST_SIZE;
-      assigns \result \from interface->ipv6Context.addrList[(uint_t)(index+1)].state,indirect:interface,indirect:index;
-      ensures \result == interface->ipv6Context.addrList[(uint_t)(index+1)].state;
+      assumes interface != \null && index < IPV6_ADDR_LIST_SIZE-1;
+      assigns \result \from interface->ipv6Context.addrList[index+1].state,indirect:interface,indirect:index;
+      ensures \result == interface->ipv6Context.addrList[index+1].state;
    complete behaviors;
    disjoint behaviors;
 */
@@ -598,7 +621,7 @@ Ipv6AddrState ipv6GetGlobalAddrState(NetInterface *interface, uint_t index)
    Ipv6AddrState state;
 
    //Valid interface and index?
-   if(interface != NULL && (index + 1) < IPV6_ADDR_LIST_SIZE)
+   if(interface != NULL && index < (IPV6_ADDR_LIST_SIZE - 1))
    {
       state = interface->ipv6Context.addrList[index + 1].state;
    }

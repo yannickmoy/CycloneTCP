@@ -1,0 +1,55 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function lldpMibInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function lldpMibLock:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+   requires \initialized(&lldpMibBase.lldpAgentContext);
+   requires \valid_read(lldpMibBase.lldpAgentContext);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Other RTOS backends require their actual mutex effects and termination.
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function lldpMibUnlock:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+   requires \initialized(&lldpMibBase.lldpAgentContext);
+   requires \valid_read(lldpMibBase.lldpAgentContext);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   //Other RTOS backends require their actual mutex effects and termination.
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function lldpMibSetLldpAgentContext:
+  contract:
+
+   assigns lldpMibBase.lldpAgentContext;
+   ensures stored: lldpMibBase.lldpAgentContext == context;
+   ensures success: \result == NO_ERROR;
+
+// END CONTRACT 3

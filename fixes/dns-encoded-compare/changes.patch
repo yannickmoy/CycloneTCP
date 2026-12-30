@@ -1,0 +1,131 @@
+--- a/dns/dns_common.c
++++ b/dns/dns_common.c
+@@ -425,13 +425,16 @@
+    uint_t level)
+ {
+    int_t res;
++   size_t i;
+    size_t n;
+    size_t n1;
+    size_t n2;
+    size_t pointer1;
+    size_t pointer2;
+-   uint8_t *p1;
+-   uint8_t *p2;
++   uint8_t c1;
++   uint8_t c2;
++   const uint8_t *p1;
++   const uint8_t *p2;
+ 
+    //Recursion limit exceeded?
+    if(level >= DNS_NAME_MAX_RECURSION)
+@@ -440,8 +443,8 @@
+    }
+    
+    //Cast DNS messages to byte array
+-   p1 = (uint8_t *) message1;
+-   p2 = (uint8_t *) message2;
++   p1 = (const uint8_t *) message1;
++   p2 = (const uint8_t *) message2;
+ 
+    //Compare encoded domain names
+    while(pos1 >= sizeof(DnsHeader) && pos1 < length1 &&
+@@ -452,24 +455,8 @@
+       n1 = p1[pos1];
+       n2 = p2[pos2];
+ 
+-      //Check label length
+-      if(n1 == DNS_END_TAG || n2 == DNS_END_TAG)
+-      {
+-         //The domain name which still has remaining data is deemed
+-         //lexicographically later
+-         if(n1 < n2)
+-         {
+-            return -1;
+-         }
+-         else if(n1 > n2)
+-         {
+-            return 1;
+-         }
+-
+-         //The domain names match each other
+-         return 0;
+-      }
+-      else if(n1 >= DNS_COMPRESSION_TAG || n2 >= DNS_COMPRESSION_TAG)
++      //Resolve compression before deciding whether either name has ended
++      if(n1 >= DNS_COMPRESSION_TAG || n2 >= DNS_COMPRESSION_TAG)
+       {
+          //First domain name compressed?
+          if(n1 >= DNS_COMPRESSION_TAG)
+@@ -518,6 +505,23 @@
+          //Return comparison result
+          return res;
+       }
++      //Check the resolved label lengths
++      else if(n1 == DNS_END_TAG || n2 == DNS_END_TAG)
++      {
++         //The domain name which still has remaining data is deemed
++         //lexicographically later
++         if(n1 < n2)
++         {
++            return -1;
++         }
++         else if(n1 > n2)
++         {
++            return 1;
++         }
++
++         //The domain names match each other
++         return 0;
++      }
+       else if(n1 <= DNS_LABEL_MAX_SIZE && n2 <= DNS_LABEL_MAX_SIZE)
+       {
+          //Advance data pointer
+@@ -525,7 +529,7 @@
+          pos2++;
+ 
+          //Malformed DNS message?
+-         if((pos1 + n1) > length1 || (pos2 + n2) > length2)
++         if(n1 > (length1 - pos1) || n2 > (length2 - pos2))
+          {
+             return -2;
+          }
+@@ -533,12 +537,21 @@
+          //Compare as much data as possible
+          n = MIN(n1, n2);
+ 
+-         //Compare labels
+-         res = osStrncasecmp((char_t *) p1 + pos1, (char_t *) p2 + pos2, n);
+-         //Any mismatch?
+-         if(res)
+-         {
+-            return res;
++         //DNS labels contain arbitrary bytes; embedded NUL is not a terminator
++         //Fold ASCII letters only, independently of the current C locale
++         for(i = 0; i < n; i++)
++         {
++            c1 = p1[pos1 + i];
++            c2 = p2[pos2 + i];
++            if(c1 >= 'A' && c1 <= 'Z')
++               c1 += 'a' - 'A';
++            if(c2 >= 'A' && c2 <= 'Z')
++               c2 += 'a' - 'A';
++
++            if(c1 < c2)
++               return -1;
++            else if(c1 > c2)
++               return 1;
+          }
+ 
+          //The domain name which still has remaining data is deemed
+--- a/dns/dns_common.h
++++ b/dns/dns_common.h
+@@ -327,6 +327,8 @@
+ int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
+    const char_t *name, uint_t level);
+ 
++//Compare all encoded label bytes with ASCII-only case folding. Compression is
++//resolved before comparing end tags; malformed/depth-limited names return -2.
+ /*@
+    //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+    terminates \false;

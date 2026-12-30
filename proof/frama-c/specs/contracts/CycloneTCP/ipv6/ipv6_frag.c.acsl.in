@@ -1,0 +1,167 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6FragmentDatagram:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6ParseFragmentHeader:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv6ProcessAtomicFragment:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv6CheckFragHeaderChain:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv6FragTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv6SearchFragQueue:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv6FlushFragQueue:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv6DropFragDatagram:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv6CheckFragOverlap:
+  contract:
+
+   requires \valid(frag);
+   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \valid(interface);
+   requires \initialized(interface);
+   terminates \true;
+   //Drop/deallocation effects and hole-list termination remain explicit obligations.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ipv6InsertHole:
+  contract:
+
+   requires \valid(frag);
+   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
+   requires prevHole == \null || \separated(frag,prevHole);
+   terminates \true;
+   exits \false;
+   assigns frag->firstHole, prevHole->next,
+      { *(Ipv6HoleDesc *)((uint8_t *)frag->buffer.chunk[k].address + j) |
+        integer k, j; 0 <= k < frag->buffer.chunkCount && 0 <= j &&
+        j + sizeof(Ipv6HoleDesc) <= frag->buffer.chunk[k].length };
+   assigns \result \from first, frag->unfragPartLen, frag->buffer.chunkCount,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
+      indirect:frag;
+   ensures \result == \null || (\valid(\result) && \initialized(\result));
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ipv6FindHole:
+  contract:
+
+   requires \valid(frag);
+   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
+   requires \initialized(&frag->buffer);
+   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
+   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
+    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from offset, frag->unfragPartLen, frag->buffer.chunkCount,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
+      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
+      indirect:frag;
+   ensures \result == \null || (\valid(\result) && \initialized(\result));
+   ensures \result == \null ||
+      netBufferContainsRange(&frag->buffer.chunk[0], frag->buffer.chunkCount,
+         \result, sizeof(Ipv6HoleDesc));
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ipv6DumpHoleList:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 11

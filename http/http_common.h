@@ -249,7 +249,7 @@ error_t httpCopyParamValue(const HttpParam *param, char_t *value,
 */
 
 /*@
-   requires inputLen <= INT32_MAX/2+1;
+   requires inputLen <= (SIZE_MAX-1)/2;
    requires \valid_read(input+(0 .. inputLen-1));
    requires \initialized(input+(0 .. inputLen-1));
    requires \valid(output+(0 .. 2*inputLen));

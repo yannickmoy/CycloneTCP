@@ -1,0 +1,27 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function autoIpStop:
+  contract:
+
+   requires context == \null || \valid(context);
+   requires context == \null || \initialized(&context->netContext);
+   requires context == \null || \valid(context->netContext);
+#if defined(_OS_PORT_NONE_H) && AUTO_IP_TRACE_LEVEL == 0
+   //The no-RTOS locks have no write effects; tracing is disabled.
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns context->running, context->state;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 0

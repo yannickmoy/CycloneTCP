@@ -1,4 +1,5 @@
-Latest investigation: [Modbus server initialization](proof/frama-c/codebase/MODBUS_SERVER_INIT.md).
+Latest investigation: [Parallel IGMP debug report and group](proof/frama-c/codebase/PARALLEL_IGMP_DEBUG_REPORT_GROUP.md).
+Installed-input provenance: [parallel capture qualification](proof/frama-c/codebase/PARALLEL_MODEL_COVERAGE.md).
 Proof-model limitations: installed Bytes [aggregate-copy](proof/frama-c/codebase/COPY_MODEL_REVIEW.md) and [128-bit codec](proof/frama-c/codebase/BYTES_CODEC_REVIEW.md) discrepancies.
 
 # CycloneTCP

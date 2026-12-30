@@ -978,6 +978,16 @@ NetBuffer *ipAllocBuffer(size_t length, size_t *offset)
    headerLen += AH_MAX_OVERHEAD;
 #endif
 
+   //Reject an unrepresentable IP packet size before allocating any storage
+   if(length > (SIZE_MAX - headerLen))
+   {
+#if (ETH_SUPPORT == DISABLED && PPP_SUPPORT == DISABLED)
+      //The no-link profile clears offset on allocation failure as well
+      *offset = 0;
+#endif
+      return NULL;
+   }
+
 #if (ETH_SUPPORT == ENABLED)
    //Allocate a buffer to hold the Ethernet header and the IP packet
    buffer = ethAllocBuffer(length + headerLen, offset);

@@ -613,7 +613,7 @@ struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg);
 
 //Macros for manipulating ancillary data object information
 #define CMSG_DATA(cmsg) ((uint8_t *) (cmsg) + sizeof(CMSGHDR))
-#define CMSG_ALIGN(len) (((len) + sizeof(int_t) - 1) & ~(sizeof(int_t) - 1))
+#define CMSG_ALIGN(len) (((len) + sizeof(size_t) - 1) & ~(sizeof(size_t) - 1))
 #define CMSG_SPACE(len) (sizeof(CMSGHDR) + CMSG_ALIGN(len))
 #define CMSG_LEN(len) (sizeof(CMSGHDR) + (len))
 #define CMSG_FIRSTHDR(msg) socketCmsgFirstHdr(msg)

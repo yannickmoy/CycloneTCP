@@ -1,0 +1,63 @@
+--- a/CycloneTCP/dhcpv6/dhcpv6_debug.c
++++ b/CycloneTCP/dhcpv6/dhcpv6_debug.c
+@@ -1077,7 +1077,7 @@
+ {
+    uint_t i;
+    uint_t n;
+-   Dhcpv6DnsServersOption *dnsServersOption;
++   Ipv6Addr address;
+ 
+    //Check the length of the option
+    if(ntohs(option->length) % sizeof(Ipv6Addr))
+@@ -1085,8 +1085,6 @@
+       return ERROR_INVALID_OPTION;
+    }
+ 
+-   //Point to the option contents
+-   dnsServersOption = (Dhcpv6DnsServersOption *) option->value;
+    //Calculate the number of IPv6 addresses in the list
+    n = ntohs(option->length) / sizeof(Ipv6Addr);
+ 
+@@ -1097,7 +1095,9 @@
+    //Diplay the DNS servers
+    for(i = 0; i < n; i++)
+    {
+-      TRACE_DEBUG("%s%s\r\n", prefix[level + 1], ipv6AddrToString(dnsServersOption->address + i, NULL));
++      //Read each address from the variable-length byte payload
++      osMemcpy(&address, option->value + i * sizeof(Ipv6Addr), sizeof(Ipv6Addr));
++      TRACE_DEBUG("%s%s\r\n", prefix[level + 1], ipv6AddrToString(&address, NULL));
+    }
+ 
+    //No error to report
+--- a/CycloneTCP/dhcpv6/dhcpv6_client_misc.c
++++ b/CycloneTCP/dhcpv6/dhcpv6_client_misc.c
+@@ -955,7 +955,7 @@
+    //Automatic DNS server configuration?
+    if(!context->manualDnsConfig)
+    {
+-      Dhcpv6DnsServersOption *dnsServersOption;
++      Ipv6Addr dnsServer;
+ 
+       //Search for the DNS Recursive Name Server option
+       option = dhcpv6GetOption(message->options, length,
+@@ -964,9 +964,6 @@
+       //Option found?
+       if(option != NULL && ntohs(option->length) >= sizeof(Dhcpv6DnsServersOption))
+       {
+-         //Point to the DNS Recursive Name Server option
+-         dnsServersOption = (Dhcpv6DnsServersOption *) option->value;
+-
+          //Retrieve the number of addresses
+          n = ntohs(option->length) / sizeof(Ipv6Addr);
+ 
+@@ -974,7 +971,9 @@
+          for(i = 0; i < n && i < IPV6_DNS_SERVER_LIST_SIZE; i++)
+          {
+             //Record DNS server address
+-            interface->ipv6Context.dnsServerList[i] = dnsServersOption->address[i];
++            osMemcpy(&dnsServer, option->value + i * sizeof(Ipv6Addr),
++               sizeof(Ipv6Addr));
++            interface->ipv6Context.dnsServerList[i] = dnsServer;
+          }
+       }
+    }

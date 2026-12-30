@@ -1,0 +1,260 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function netAttachLinkChangeCallback:
+  contract:
+
+   requires \valid_read(context);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) ==> \valid(&context->linkChangeCallbacks[k]);
+   terminates \true;
+   exits \false;
+   assigns { context->linkChangeCallbacks[k].interface | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,interface;
+   assigns { context->linkChangeCallbacks[k].callback | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,callback;
+   assigns { context->linkChangeCallbacks[k].param | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null) } \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,param;
+   assigns \result \from indirect:context,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback;
+   ensures \result == (\old((\exists integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && context->linkChangeCallbacks[k].callback == \null)) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].interface == interface;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].callback == callback;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> context->linkChangeCallbacks[k].param == param;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old(context->linkChangeCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->linkChangeCallbacks[j].callback != \null)) ==> \initialized(&context->linkChangeCallbacks[k].param);
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function netDetachLinkChangeCallback:
+  contract:
+
+   requires \valid(context);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (\true) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback) ==> \initialized(&context->linkChangeCallbacks[k].param);
+   terminates \true;
+   exits \false;
+   assigns { context->linkChangeCallbacks[k].interface | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].param;
+   assigns { context->linkChangeCallbacks[k].callback | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].param;
+   assigns { context->linkChangeCallbacks[k].param | integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && (context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].interface,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].callback,indirect:context->linkChangeCallbacks[0 .. NET_MAX_LINK_CHANGE_CALLBACKS-1].param;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> context->linkChangeCallbacks[k].interface == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> context->linkChangeCallbacks[k].callback == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> context->linkChangeCallbacks[k].param == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \old((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param)) ==> \initialized(&context->linkChangeCallbacks[k].param);
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function netProcessLinkChange:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function netAttachTimerCallback:
+  contract:
+
+   requires \valid_read(context);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) ==> \initialized(&context->timerCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) ==> \valid(&context->timerCallbacks[k]);
+   terminates \true;
+   exits \false;
+   assigns { context->timerCallbacks[k].timerValue | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback;
+   assigns { context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,period;
+   assigns { context->timerCallbacks[k].callback | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,callback;
+   assigns { context->timerCallbacks[k].param | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null) } \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,param;
+   assigns \result \from indirect:context,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback;
+   ensures \result == (\old((\exists integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && context->timerCallbacks[k].callback == \null)) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].timerValue == 0;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].timerValue);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].timerPeriod == period;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].callback == callback;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> context->timerCallbacks[k].param == param;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old(context->timerCallbacks[k].callback == \null && (\forall integer j; 0 <= j < k ==> context->timerCallbacks[j].callback != \null)) ==> \initialized(&context->timerCallbacks[k].param);
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function netDetachTimerCallback:
+  contract:
+
+   requires \valid(context);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (\true) ==> \initialized(&context->timerCallbacks[k].callback);
+   requires \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback) ==> \initialized(&context->timerCallbacks[k].param);
+   terminates \true;
+   exits \false;
+   assigns { context->timerCallbacks[k].timerValue | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns { context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns { context->timerCallbacks[k].callback | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns { context->timerCallbacks[k].param | integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && (context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param) } \from indirect:context,indirect:callback,indirect:param,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].callback,indirect:context->timerCallbacks[0 .. NET_MAX_TIMER_CALLBACKS-1].param;
+   assigns \result \from \nothing;
+   ensures \result == NO_ERROR;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].timerValue == 0;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].timerValue);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].timerPeriod == 0;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].callback == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].callback);
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> context->timerCallbacks[k].param == \null;
+   ensures \forall integer k; 0 <= k < NET_MAX_TIMER_CALLBACKS && \old((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param)) ==> \initialized(&context->timerCallbacks[k].param);
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function netTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function netStartTimer:
+  contract:
+
+   requires \valid(timer);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns timer->startTime \from systemTicks,indirect:timer;
+   assigns timer->interval \from interval,indirect:timer;
+   assigns timer->running \from indirect:timer;
+   ensures \initialized(&timer->startTime);
+   ensures timer->interval == interval;
+   ensures \initialized(&timer->interval);
+   ensures timer->running == TRUE;
+   ensures \initialized(&timer->running);
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function netStopTimer:
+  contract:
+
+   requires valid: \valid(timer);
+   terminates \true;
+   exits \false;
+   assigns timer->running \from indirect: timer;
+   ensures stopped: timer->running == FALSE;
+   ensures \initialized(&timer->running);
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function netTimerRunning:
+  contract:
+
+   requires valid: \valid_read(timer) && \initialized(&timer->running);
+   assigns \nothing;
+   ensures value: \result == timer->running;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function netTimerExpired:
+  contract:
+
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures \result == FALSE || \result == TRUE;
+   ensures timer->running == 0 ==> \result == FALSE;
+   ensures timer->running != 0 && timer->interval == 0 ==> \result == TRUE;
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function netGetRemainingTime:
+  contract:
+
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from timer->startTime,timer->interval,systemTicks,indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures timer->running == 0 ==> \result == 0;
+   ensures timer->running != 0 ==> 0 <= \result <= timer->interval;
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function netInitRand:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function netGenerateRand:
+  contract:
+
+   requires \valid(context);
+   requires \initialized(context->randState.s + (0 .. 35));
+   requires \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. 35], \result
+      \from context->randState.s[0 .. 35], context->entropy, indirect:context;
+   ensures \initialized(context->randState.s + (0 .. 35));
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function netGenerateRandRange:
+  contract:
+
+   requires max > min ==> \valid(context);
+   requires max > min ==> \initialized(context->randState.s + (0 .. 35));
+   requires max > min ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. (max > min ? 35 : -1)], \result
+      \from min, max, context->randState.s[0 .. (max > min ? 35 : -1)],
+         (&context->entropy)[0 .. (max > min ? 0 : -1)], indirect:context, indirect:min, indirect:max;
+   ensures max <= min ==> \result == min;
+   ensures max > min ==> min <= \result <= max;
+   ensures max > min ==> \initialized(context->randState.s + (0 .. 35));
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function netGenerateRandData:
+  contract:
+
+   requires length > 0 ==> \valid(context);
+   requires length > 0 ==> \valid(data + (0 .. length - 1));
+   requires length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+   requires length > 0 ==> \initialized(&context->entropy);
+   terminates \true;
+   exits \false;
+   assigns context->randState.s[0 .. (length > 0 ? 35 : -1)], data[0 .. length - 1]
+      \from context->randState.s[0 .. (length > 0 ? 35 : -1)],
+         (&context->entropy)[0 .. (length > 0 ? 0 : -1)],
+         indirect:context, indirect:data, indirect:length;
+   ensures length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+   ensures \initialized(data + (0 .. length - 1));
+   ensures length > 0 && \initialized{Pre}(&context->running) ==> \initialized(&context->running);
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function netGenerateRandBit:
+  contract:
+
+   requires \valid(state);
+   requires \initialized(state->s + (0 .. 35));
+   terminates \true;
+   exits \false;
+   assigns state->s[0 .. 35], \result \from state->s[0 .. 35], indirect:state;
+   ensures \initialized(state->s + (0 .. 35));
+   ensures \result <= 1;
+
+// END CONTRACT 15

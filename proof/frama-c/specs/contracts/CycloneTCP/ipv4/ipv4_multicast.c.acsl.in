@@ -1,0 +1,386 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv4MulticastFilter:
+  contract:
+
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].srcFilterMode);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].srcFilter.numSources);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(interface->ipv4Context.multicastFilter[k].srcFilter.sources + (0 .. interface->ipv4Context.multicastFilter[k].srcFilter.numSources - 1));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv4JoinMulticastGroup:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].anySourceRefCount);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv4LeaveMulticastGroup:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].anySourceRefCount);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv4UpdateMulticastFilter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv4DeriveInterfaceState:
+  contract:
+
+   requires \valid(entry);
+   requires \valid_read(group);
+   requires \separated(entry, group);
+   requires \initialized(&entry->srcFilterMode);
+   requires \initialized(&entry->srcFilter.numSources);
+   requires entry->srcFilter.numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \initialized(&group->filterMode);
+   requires \initialized(&group->numSources);
+   requires group->numSources <= SOCKET_MAX_MULTICAST_SOURCES;
+   requires \initialized(entry->srcFilter.sources + (0 .. entry->srcFilter.numSources - 1));
+   requires \initialized(group->sources + (0 .. group->numSources - 1));
+   terminates \true;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv4AcceptMulticastAddr:
+  contract:
+
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+#endif
+   requires ipv4IsMulticastAddr(groupAddr);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv4DropMulticastAddr:
+  contract:
+
+#if (ETH_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+   requires ipv4IsMulticastAddr(groupAddr);
+#endif
+   terminates \false;
+   exits \true;
+   // Hardware callback effects remain unspecified.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv4MapMulticastAddrToMac:
+  contract:
+
+   requires macAddr != \null && ipv4IsMulticastAddr(ipAddr) ==> \valid(macAddr);
+   terminates \true;
+   exits \false;
+   behavior null_output:
+      assumes macAddr == \null;
+      assigns \result \from indirect: macAddr;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior invalid_address:
+      assumes macAddr != \null && !ipv4IsMulticastAddr(ipAddr);
+      assigns \result \from indirect: macAddr, indirect: ipAddr;
+      ensures \result == ERROR_INVALID_ADDRESS;
+   behavior mapped:
+      assumes macAddr != \null && ipv4IsMulticastAddr(ipAddr);
+      assigns \result \from indirect: macAddr, indirect: ipAddr;
+      assigns macAddr->b[0 .. 5] \from ipAddr, indirect: macAddr, indirect: ipAddr;
+      ensures \result == NO_ERROR;
+      ensures \initialized(macAddr->b + (0 .. 5));
+      ensures macAddr->b[0] == 1 && macAddr->b[1] == 0 && macAddr->b[2] == 0x5E;
+#ifdef _CPU_BIG_ENDIAN
+      ensures macAddr->b[3] == ((ipAddr >> 16) & 0x7F);
+      ensures macAddr->b[4] == ((ipAddr >> 8) & 0xFF);
+      ensures macAddr->b[5] == (ipAddr & 0xFF);
+#else
+      ensures macAddr->b[3] == ((ipAddr >> 8) & 0x7F);
+      ensures macAddr->b[4] == ((ipAddr >> 16) & 0xFF);
+      ensures macAddr->b[5] == ((ipAddr >> 24) & 0xFF);
+#endif
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv4CreateMulticastFilterEntry:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+   exits \false;
+   behavior full:
+      assumes \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].addr != IPV4_UNSPECIFIED_ADDR;
+      assigns \result \from interface, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
+         indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      ensures \result == \null;
+   behavior available:
+      assumes \exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && interface->ipv4Context.multicastFilter[k].addr == IPV4_UNSPECIFIED_ADDR;
+      assigns \result \from interface, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
+         indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr, multicastAddr, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      assigns interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources \from interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources, indirect: interface, indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+      ensures \result != \null && \valid(\result);
+      ensures \exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result == &interface->ipv4Context.multicastFilter[k] &&
+         \old(interface->ipv4Context.multicastFilter[k].addr) == IPV4_UNSPECIFIED_ADDR &&
+         (\forall integer j; 0 <= j < k ==> \old(interface->ipv4Context.multicastFilter[j].addr) != IPV4_UNSPECIFIED_ADDR);
+      ensures \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \result != &interface->ipv4Context.multicastFilter[k] ==>
+         interface->ipv4Context.multicastFilter[k].addr == \old(interface->ipv4Context.multicastFilter[k].addr);
+      ensures \result->addr == multicastAddr;
+      ensures \initialized(&\result->addr);
+      ensures \result->anySourceRefCount == 0;
+      ensures \initialized(&\result->anySourceRefCount);
+      ensures \result->macFilterConfigured == FALSE;
+      ensures \initialized(&\result->macFilterConfigured);
+      ensures \result->srcFilterMode == IP_FILTER_MODE_INCLUDE;
+      ensures \initialized(&\result->srcFilterMode);
+      ensures \result->srcFilter.numSources == 0;
+      ensures \initialized(&\result->srcFilter.numSources);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ipv4FindMulticastFilterEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==>
+      \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+   terminates \true;
+   exits \false;
+   assigns \result \from interface, multicastAddr,
+      interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr,
+      indirect: interface, indirect: multicastAddr,
+      indirect: interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr;
+   ensures \result == \null <==>
+      (\forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==>
+         interface->ipv4Context.multicastFilter[k].addr != multicastAddr);
+   ensures \result != \null ==> \valid_read(\result);
+   ensures \result != \null ==> \initialized(&\result->addr);
+   ensures \result != \null ==> (\exists integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE &&
+      \result == &interface->ipv4Context.multicastFilter[k] &&
+      interface->ipv4Context.multicastFilter[k].addr == multicastAddr &&
+      (\forall integer j; 0 <= j < k ==> interface->ipv4Context.multicastFilter[j].addr != multicastAddr));
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ipv4DeleteMulticastFilterEntry:
+  contract:
+
+   requires \valid(entry);
+   terminates \true;
+   exits \false;
+   assigns entry->addr \from indirect: entry;
+   ensures entry->addr == IPV4_UNSPECIFIED_ADDR;
+   ensures \initialized(&entry->addr);
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ipv4AddSrcAddr:
+  contract:
+
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+   terminates \true;
+   exits \false;
+   behavior duplicate:
+      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k] == srcAddr;
+      assigns \result \from indirect: list, indirect: list->numSources,
+         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      ensures \result == NO_ERROR;
+   behavior full:
+      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
+      assumes list->numSources == IPV4_MAX_MULTICAST_SOURCES;
+      assigns \result \from indirect: list, indirect: list->numSources,
+         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      ensures \result == ERROR_OUT_OF_RESOURCES;
+   behavior append:
+      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
+      assumes list->numSources < IPV4_MAX_MULTICAST_SOURCES;
+      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
+         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      assigns list->sources[list->numSources] \from srcAddr, indirect: list, indirect: list->numSources,
+         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      assigns \result \from indirect: list, indirect: list->numSources,
+         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      ensures \result == NO_ERROR;
+      ensures list->numSources == \old(list->numSources)+1;
+      ensures list->sources[\old(list->numSources)] == srcAddr;
+      ensures \initialized(&list->sources[\old(list->numSources)]);
+      ensures \forall integer k; 0 <= k < \old(list->numSources) ==>
+         list->sources[k] == \old(list->sources[k]);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == ERROR_NOT_IMPLEMENTED;
+#endif
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ipv4RemoveSrcAddr:
+  contract:
+
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+   requires \valid(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes \forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr;
+      assigns \nothing;
+   behavior remove:
+      assumes \exists integer k; 0 <= k < list->numSources && list->sources[k] == srcAddr;
+      assigns list->numSources \from list->numSources, indirect: list, indirect: list->numSources,
+         indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      assigns list->sources[0 .. list->numSources-1] \from list->sources[0 .. list->numSources-1],
+         indirect: list, indirect: list->numSources, indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+      ensures list->numSources == \old(list->numSources)-1;
+      ensures \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+      ensures \exists integer p; 0 <= p < \old(list->numSources) &&
+         \old(list->sources[p]) == srcAddr &&
+         (\forall integer k; 0 <= k < p ==> \old(list->sources[k]) != srcAddr && list->sources[k] == \old(list->sources[k])) &&
+         (\forall integer k; p <= k < list->numSources ==> list->sources[k] == \old(list->sources[k+1]));
+      ensures list->sources[\old(list->numSources)-1] == \old(list->sources[list->numSources-1]);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#endif
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ipv4FindSrcAddr:
+  contract:
+
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+   requires \valid_read(list);
+   requires \initialized(&list->numSources);
+   requires list->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+   terminates \true;
+   exits \false;
+   assigns \result \from list->numSources, list->sources[0 .. list->numSources-1], srcAddr,
+      indirect: list, indirect: list->numSources,
+      indirect: list->sources[0 .. list->numSources-1], indirect: srcAddr;
+   ensures -1 <= \result < list->numSources;
+   ensures \result == -1 <==>
+      (\forall integer k; 0 <= k < list->numSources ==> list->sources[k] != srcAddr);
+   ensures \result >= 0 ==> list->sources[\result] == srcAddr &&
+      (\forall integer k; 0 <= k < \result ==> list->sources[k] != srcAddr);
+#else
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == -1;
+#endif
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ipv4CompareSrcAddrLists:
+  contract:
+
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+   requires \valid_read(list1);
+   requires \valid_read(list2);
+   requires \initialized(&list1->numSources);
+   requires \initialized(&list2->numSources);
+   requires list1->numSources == list2->numSources ==> list1->numSources <= IPV4_MAX_MULTICAST_SOURCES;
+   requires list1->numSources == list2->numSources ==>
+      (\forall integer k; 0 <= k < list1->numSources ==> \initialized(&list1->sources[k]));
+   requires list1->numSources == list2->numSources ==>
+      (\forall integer k; 0 <= k < list2->numSources ==> \initialized(&list2->sources[k]));
+   terminates \true;
+   exits \false;
+   behavior different_count:
+      assumes list1->numSources != list2->numSources;
+      assigns \result \from indirect: list1, indirect: list2, indirect: list1->numSources, indirect: list2->numSources;
+      ensures \result == FALSE;
+   behavior equal_count:
+      assumes list1->numSources == list2->numSources;
+      assigns \result \from indirect: list1, indirect: list2, indirect: list1->numSources, indirect: list2->numSources,
+         indirect: list1->sources[0 .. list1->numSources-1], indirect: list2->sources[0 .. list2->numSources-1];
+      ensures \result == TRUE || \result == FALSE;
+      ensures \result == TRUE ==>
+         (\forall integer k; 0 <= k < list1->numSources ==>
+            (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
+      ensures (\forall integer k; 0 <= k < list1->numSources ==>
+            (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j])) ==> \result == TRUE;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == TRUE;
+#endif
+
+// END CONTRACT 14

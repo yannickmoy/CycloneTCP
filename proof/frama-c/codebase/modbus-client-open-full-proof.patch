@@ -1,0 +1,56 @@
+--- a/modbus/modbus_client_transport.c
++++ b/modbus/modbus_client_transport.c
+@@ -48,10 +48,17 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context) && \valid(&context->socket) && \initialized(&context->netContext);
++ requires \valid(context->netContext) && \separated(context,context->netContext);
++ requires \forall integer k; 0<=k<SOCKET_MAX_COUNT ==> \initialized(&context->netContext->socketTable[k].type) && context->netContext->socketTable[k].type!=SOCKET_TYPE_UNUSED && context->netContext->socketTable[k].type!=SOCKET_TYPE_STREAM;
++ requires \initialized(context->netContext->randState.s+(0 .. 35)) && \initialized(&context->netContext->entropy);
++ requires \initialized(&systemTicks);
++ terminates \true; exits \false;
++ assigns context->socket \from indirect:context,indirect:context->netContext,indirect:context->netContext->socketTable[0 .. SOCKET_MAX_COUNT-1].type;
++ assigns context->netContext->randState.s[0 .. 35] \from context->netContext->randState.s[0 .. 35],indirect:context,indirect:context->netContext;
++ assigns \result \from indirect:context,indirect:context->netContext,indirect:context->netContext->socketTable[0 .. SOCKET_MAX_COUNT-1].type;
++ ensures \result==ERROR_OPEN_FAILED && context->socket==\null && \initialized(&context->socket);
++ ensures \initialized(context->netContext->randState.s+(0 .. 35));
+ */
+ error_t modbusClientOpenConnection(ModbusClientContext *context)
+ {
+@@ -66,6 +73,7 @@
+       return ERROR_OPEN_FAILED;
+    }
+ 
++   /*@ assert excluded_open_socket: \false; */
+    //Associate the socket with the relevant interface
+    error = socketBindToInterface(context->socket, context->interface);
+    //Any error to report?
+--- a/modbus/modbus_client_transport.h
++++ b/modbus/modbus_client_transport.h
+@@ -42,10 +42,17 @@
+ 
+ //Modbus/TCP client related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context) && \valid(&context->socket) && \initialized(&context->netContext);
++ requires \valid(context->netContext) && \separated(context,context->netContext);
++ requires \forall integer k; 0<=k<SOCKET_MAX_COUNT ==> \initialized(&context->netContext->socketTable[k].type) && context->netContext->socketTable[k].type!=SOCKET_TYPE_UNUSED && context->netContext->socketTable[k].type!=SOCKET_TYPE_STREAM;
++ requires \initialized(context->netContext->randState.s+(0 .. 35)) && \initialized(&context->netContext->entropy);
++ requires \initialized(&systemTicks);
++ terminates \true; exits \false;
++ assigns context->socket \from indirect:context,indirect:context->netContext,indirect:context->netContext->socketTable[0 .. SOCKET_MAX_COUNT-1].type;
++ assigns context->netContext->randState.s[0 .. 35] \from context->netContext->randState.s[0 .. 35],indirect:context,indirect:context->netContext;
++ assigns \result \from indirect:context,indirect:context->netContext,indirect:context->netContext->socketTable[0 .. SOCKET_MAX_COUNT-1].type;
++ ensures \result==ERROR_OPEN_FAILED && context->socket==\null && \initialized(&context->socket);
++ ensures \initialized(context->netContext->randState.s+(0 .. 35));
+ */
+ error_t modbusClientOpenConnection(ModbusClientContext *context);
+ 

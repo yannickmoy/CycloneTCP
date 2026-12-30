@@ -1,0 +1,235 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ndpInit:
+  contract:
+
+   requires \valid(interface);
+   assigns interface->ndpContext;
+   ensures \result == NO_ERROR;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ndpEnable:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ndpSetReachableTime:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state) && \initialized(&interface->ndpContext.neighborCache[k].timeout));
+   assigns interface->ndpContext.reachableTime, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ndpSetRetransTimer:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   requires interface != \null ==> (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state) && \initialized(&interface->ndpContext.neighborCache[k].timeout));
+   assigns interface->ndpContext.retransTimer, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ndpAddStaticEntry:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ndpRemoveStaticEntry:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface == \null || \initialized(&interface->netContext);
+   requires interface == \null || \valid(interface->netContext);
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ndpResolve:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ndpEnqueuePacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ndpTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ndpLinkChangeEvent:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ndpProcessRouterAdv:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ndpProcessNeighborSol:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ndpProcessNeighborAdv:
+  contract:
+
+   requires \valid_read(buffer);
+   requires \initialized(&buffer->chunkCount);
+   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
+   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
+   requires \valid(interface);
+   requires \valid_read(pseudoHeader) && \initialized(pseudoHeader);
+   requires \valid_read(ancillary) && \initialized(&ancillary->ttl);
+   requires \initialized(&interface->ndpContext.reachableTime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state) && \initialized(&interface->ipv6Context.addrList[k].addr);
+   requires \separated(interface,buffer,ancillary,pseudoHeader);
+   terminates \false; exits \true;
+   //Callee effects remain open; this pass does not assume protocol handlers pure.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ndpProcessRedirect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ndpSendRouterSol:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function ndpSendNeighborSol:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function ndpSendNeighborAdv:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function ndpSendRedirect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function ndpDumpRouterSolMessage:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function ndpDumpRouterAdvMessage:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function ndpDumpNeighborSolMessage:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function ndpDumpNeighborAdvMessage:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function ndpDumpRedirectMessage:
+  contract:
+
+   assigns \nothing;
+
+// END CONTRACT 22

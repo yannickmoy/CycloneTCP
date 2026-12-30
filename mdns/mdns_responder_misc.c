@@ -95,60 +95,56 @@ void mdnsResponderChangeState(MdnsResponderContext *context,
 void mdnsResponderChangeHostname(MdnsResponderContext *context)
 {
    size_t i;
+   size_t j;
    size_t m;
    size_t n;
-   uint32_t index;
-   char_t s[16];
+   char_t s[MDNS_RESPONDER_MAX_HOSTNAME_LEN + 2];
 
-   //Retrieve the length of the string
    n = osStrlen(context->hostname);
-
-   //Parse the string backwards
    for(i = n; i > 0; i--)
    {
-      //Check whether the current character is a digit
-      if(!osIsdigit(context->hostname[i - 1]))
-      {
+      if(context->hostname[i - 1] < '0' || context->hostname[i - 1] > '9')
          break;
-      }
    }
 
-   //Any number following the host name?
-   if(context->hostname[i] != '\0')
+   //Increment decimal text directly, including suffixes wider than uint32_t
+   m = n - i;
+   if(m != 0)
    {
-      //Retrieve the number at the end of the name
-      index = atoi(context->hostname + i);
-      //Increment the value
-      index++;
+      osMemcpy(s, context->hostname + i, m);
+      for(j = m; j > 0 && s[j - 1] == '9'; j--)
+         s[j - 1] = '0';
 
-      //Strip the digits
-      context->hostname[i] = '\0';
+      if(j != 0)
+         s[j - 1]++;
+      else
+      {
+         osMemmove(s + 1, s, m);
+         s[0] = '1';
+         m++;
+      }
    }
    else
    {
-      //Append the digit "2" to the name
-      index = 2;
+      s[0] = '2';
+      m = 1;
    }
 
-   //Convert the number to a string of characters
-   m = osSprintf(s, "%" PRIu32, index);
-
-   //Sanity check
-   if((i + m) <= NET_MAX_HOSTNAME_LEN)
+   //A suffix that fills the entire name space restarts at 2
+   if(m > MDNS_RESPONDER_MAX_HOSTNAME_LEN)
    {
-      //Add padding if necessary
-      while((i + m) < n)
-      {
-         context->hostname[i++] = '0';
-      }
-
-      //Properly terminate the string
-      context->hostname[i] = '\0';
-      //Programmatically change the host name
-      osStrcat(context->hostname, s);
+      s[0] = '2';
+      m = 1;
    }
-}
 
+   //Make room for the suffix instead of leaving a full conflicting name intact
+   i = MIN(i, MDNS_RESPONDER_MAX_HOSTNAME_LEN - m);
+   //Do not split a UTF-8 character when shortening the base
+   while(i > 0 && ((uint8_t) context->hostname[i] & 0xC0) == 0x80)
+      i--;
+   osMemcpy(context->hostname + i, s, m);
+   context->hostname[i + m] = '\0';
+}
 
 /**
  * @brief Send probe packet

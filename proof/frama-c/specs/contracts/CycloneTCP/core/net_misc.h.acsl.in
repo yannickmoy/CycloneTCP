@@ -1,0 +1,129 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function netProcessLinkChange:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function netTick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function netStartTimer:
+  contract:
+
+   requires \valid(timer);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns timer->startTime \from systemTicks,indirect:timer;
+   assigns timer->interval \from interval,indirect:timer;
+   assigns timer->running \from indirect:timer;
+   ensures \initialized(&timer->startTime);
+   ensures timer->interval == interval;
+   ensures \initialized(&timer->interval);
+   ensures timer->running == TRUE;
+   ensures \initialized(&timer->running);
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function netStopTimer:
+  contract:
+
+   requires valid: \valid(timer);
+   terminates \true;
+   exits \false;
+   assigns timer->running \from indirect: timer;
+   ensures stopped: timer->running == FALSE;
+   ensures \initialized(&timer->running);
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function netTimerExpired:
+  contract:
+
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures \result == FALSE || \result == TRUE;
+   ensures timer->running == 0 ==> \result == FALSE;
+   ensures timer->running != 0 && timer->interval == 0 ==> \result == TRUE;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function netGetRemainingTime:
+  contract:
+
+   requires \valid_read(timer);
+   requires \initialized(&timer->running);
+   requires timer->running != 0 ==> \initialized(&timer->startTime) && \initialized(&timer->interval);
+   requires \initialized(&systemTicks);
+   terminates \true;
+   exits \false;
+   assigns \result \from timer->startTime,timer->interval,systemTicks,indirect:timer,indirect:timer->running,indirect:timer->startTime,indirect:timer->interval,indirect:systemTicks;
+   ensures timer->running == 0 ==> \result == 0;
+   ensures timer->running != 0 ==> 0 <= \result <= timer->interval;
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function netInitRand:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function netGenerateRand:
+  contract:
+
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function netGenerateRandRange:
+  contract:
+
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function netGenerateRandData:
+  contract:
+
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function netGenerateRandBit:
+  contract:
+
+   terminates \true;
+   exits \false;
+   // Field-level contract follows the definition after NetContext is complete.
+
+// END CONTRACT 10

@@ -1,0 +1,27 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function tlsIsRxReady:
+  contract:
+
+#if (DTLS_SUPPORT == DISABLED)
+   requires context != \null ==> \valid_read(&context->rxBufferLen);
+   requires context != \null ==> \initialized(&context->rxBufferLen);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == FALSE;
+   behavior present:
+      assumes context != \null;
+      assigns \result \from indirect:context, context->rxBufferLen, indirect:context->rxBufferLen;
+      ensures \result == (context->rxBufferLen > 0 ? TRUE : FALSE);
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 0

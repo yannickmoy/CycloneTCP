@@ -1,0 +1,43 @@
+[
+  {
+    "file": "core/net_misc.c",
+    "name": "netStartTimer",
+    "model": "Typed",
+    "strategy": "Memory",
+    "split": false,
+    "pruning": true,
+    "reviewed": false,
+    "inline": [],
+    "units": [
+      "../Common/os_port_none.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/snmp_boot_clock.h"
+    ],
+    "alias_vars": [
+      "systemTicks"
+    ],
+    "coverage_note": "Pinned no-RTOS clock, addressable systemTicks as in existing ARP/NDP clock integration. Separate actual-body proof of timer helper; no exact-time/concurrency claim."
+  },
+  {
+    "file": "core/tcp_misc.c",
+    "name": "tcpStartPersistTimer",
+    "model": "Typed",
+    "strategy": "Memory",
+    "split": false,
+    "pruning": true,
+    "reviewed": true,
+    "inline": [],
+    "units": [
+      "core/net_misc.c",
+      "../Common/os_port_none.c"
+    ],
+    "model_headers": [
+      "proof/frama-c/models/snmp_boot_clock.h"
+    ],
+    "alias_vars": [
+      "systemTicks"
+    ],
+    "coverage_note": "Pinned no-RTOS clock, addressable systemTicks as in existing ARP/NDP clock integration. Separate actual-body proof of timer helper; no exact-time/concurrency claim. Callee netStartTimer checked with the actual clock body in both target profiles (13 goals each); actual clock separately checked (two goals)."
+  }
+]

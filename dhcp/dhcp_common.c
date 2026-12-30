@@ -90,7 +90,9 @@ error_t dhcpAddOption(DhcpMessage *message, size_t *messageLen,
 
    //Ensure that the length of the resulting message will not exceed the
    //maximum DHCP message size
-   if((*messageLen + sizeof(DhcpOption) + optionLen) > DHCP_MAX_MSG_SIZE)
+   if(*messageLen > DHCP_MAX_MSG_SIZE ||
+      sizeof(DhcpOption) > (DHCP_MAX_MSG_SIZE - *messageLen) ||
+      optionLen > (DHCP_MAX_MSG_SIZE - *messageLen - sizeof(DhcpOption)))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -209,7 +211,7 @@ DhcpOption *dhcpGetOption(const DhcpMessage *message, size_t length,
 
             /*@ assert option_length_address: &option->length==message->options+i+1; */
             //Check the length of the option
-            if((i + sizeof(DhcpOption) + option->length) > length)
+            if(option->length > (length - i - sizeof(DhcpOption)))
             {
                break;
             }

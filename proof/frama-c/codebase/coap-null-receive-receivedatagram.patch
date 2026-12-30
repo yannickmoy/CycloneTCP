@@ -1,0 +1,46 @@
+--- a/coap/coap_client_transport.c
++++ b/coap/coap_client_transport.c
+@@ -336,10 +336,16 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(context);
++ requires (\true) ==> \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS;
++ requires (\true) ==> \initialized(&context->socket) && context->socket==\null;
++ requires (\true) ==> \valid(received);
++ requires (\true) ==> \separated(received,&context->socket,&context->transportProtocol);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->transportProtocol,indirect:context->socket,indirect:received;
++ assigns *received \from indirect:received,indirect:context,indirect:context->transportProtocol;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
+ */
+ error_t coapClientReceiveDatagram(CoapClientContext *context,
+    void *data, size_t size, size_t *received)
+--- a/coap/coap_client_transport.h
++++ b/coap/coap_client_transport.h
+@@ -84,10 +84,16 @@
+    const void *data, size_t length);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(context);
++ requires (\true) ==> \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS;
++ requires (\true) ==> \initialized(&context->socket) && context->socket==\null;
++ requires (\true) ==> \valid(received);
++ requires (\true) ==> \separated(received,&context->socket,&context->transportProtocol);
++ terminates \true; exits \false;
++ assigns \result \from indirect:context,indirect:context->transportProtocol,indirect:context->socket,indirect:received;
++ assigns *received \from indirect:received,indirect:context,indirect:context->transportProtocol;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ ensures *received==0 && \initialized(received);
+ */
+ error_t coapClientReceiveDatagram(CoapClientContext *context,
+    void *data, size_t size, size_t *received);

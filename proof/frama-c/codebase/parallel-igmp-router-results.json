@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "reviewed": false,
+  "certified": false,
+  "classification": "two_router_targets_reproduced_with_five_dispatcher_gaps",
+  "worker": {
+    "batch": "igmp-router-start-stop",
+    "reviewed": false,
+    "status": "qualified-scoped-candidate-with-dispatcher-gaps",
+    "independent_chain_certificate": false,
+    "targets": [
+      {
+        "identity": "igmp/igmp_router.c:igmpRouterStart:1",
+        "reviewed": false,
+        "independent": {
+          "total": 52,
+          "valid": 52,
+          "rte_total": 14,
+          "rte_valid": 14
+        },
+        "scope": "conditional on scoped dispatcher contract; helper closure incomplete",
+        "baseline_status": "wall_timeout"
+      },
+      {
+        "identity": "igmp/igmp_router.c:igmpRouterStop:1",
+        "reviewed": false,
+        "independent": {
+          "total": 52,
+          "valid": 52,
+          "rte_total": 14,
+          "rte_valid": 14
+        },
+        "scope": "conditional on scoped dispatcher contract; helper closure incomplete",
+        "baseline_status": "wall_timeout"
+      }
+    ],
+    "theorem": {
+      "profile": "captured IPv4, IGMP_ROUTER and ETH enabled; actual no-RTOS backend; IGMP trace off (effective0); Typed; no NIC register model",
+      "null": "No pointed storage requirements; returns ERROR_INVALID_PARAMETER without writes",
+      "nonnull_requirements": [
+        "Valid writable context and interface; initialized context.netContext/context.interface and interface.nicDriver",
+        "Valid_read pointed NetContext inherited from actual lock contracts",
+        "Context separated from interface; when nonnull NicDriver is valid_read and separated from context/interface",
+        "No driver allowed; configured and callback fields need no initialization in that branch",
+        "With a driver, initialized disableIrq/updateMacAddrFilter/configured and exact real loopbackDisable/Update callback addresses",
+        "If configured!=0, initialized enableIrq and exact real loopbackEnable callback address"
+      ],
+      "nonnull_guarantees": "Returns NO_ERROR; sets and initializes context.running and interface.acceptAllMulticast TRUE for Start, FALSE for Stop; no other writes in the scoped callback/no-RTOS profile",
+      "dependencies": "Only indirect context/interface/driver/control addresses; eleven context From clauses validated, not a universal dependency proof",
+      "not_required": [
+        "Whole-object initialization",
+        "Initial running/filter values",
+        "Initial mutex contents",
+        "Separation from NetContext",
+        "Any value for unrelated interface/driver fields"
+      ],
+      "not_claimed": [
+        "Hardware filtering success",
+        "General physical-driver callbacks",
+        "RTOS synchronization/concurrency",
+        "Trace-enabled configurations",
+        "Whole-object or padding initialization",
+        "Complete independent call-chain proof"
+      ]
+    },
+    "independent": {
+      "total": 179,
+      "valid": 174,
+      "unproved": [
+        "typed_nicUpdateMacAddrFilter_assert_rte_pointer_value_3",
+        "typed_nicUpdateMacAddrFilter_assert_rte_pointer_value_5",
+        "typed_nicUpdateMacAddrFilter_assert_rte_pointer_value_7",
+        "typed_nicUpdateMacAddrFilter_assert_rte_initialization_9_part1",
+        "typed_nicUpdateMacAddrFilter_assert_rte_initialization_9_part2"
+      ],
+      "by_function": {
+        "netLock": {
+          "total": 5,
+          "valid": 5,
+          "rte_total": 1,
+          "rte_valid": 1
+        },
+        "netUnlock": {
+          "total": 5,
+          "valid": 5,
+          "rte_total": 1,
+          "rte_valid": 1
+        },
+        "igmpRouterStart": {
+          "total": 52,
+          "valid": 52,
+          "rte_total": 14,
+          "rte_valid": 14
+        },
+        "loopbackDriverUpdateMacAddrFilter": {
+          "total": 2,
+          "valid": 2,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "osAcquireMutex": {
+          "total": 1,
+          "valid": 1,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "loopbackDriverEnableIrq": {
+          "total": 1,
+          "valid": 1,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "loopbackDriverDisableIrq": {
+          "total": 1,
+          "valid": 1,
+          "rte_total": 0,
+          "rte_valid": 0
+        },
+        "nicUpdateMacAddrFilter": {
+          "total": 59,
+          "valid": 54,
+          "rte_total": 26,
+          "rte_valid": 21
+        },
+        "igmpRouterStop": {
+          "total": 52,
+          "valid": 52,
+          "rte_total": 14,
+          "rte_valid": 14
+        },
+        "osReleaseMutex": {
+          "total": 1,
+          "valid": 1,
+          "rte_total": 0,
+          "rte_valid": 0
+        }
+      }
+    },
+    "modular_caller": {
+      "total": 75,
+      "valid": 75,
+      "unproved": [],
+      "by_function": {
+        "proofRouterLifecycleEntry": {
+          "total": 75,
+          "valid": 75,
+          "rte_total": 0,
+          "rte_valid": 0
+        }
+      }
+    },
+    "context": {
+      "entry": "proofRouterLifecycleEntry(int choice,int configured)",
+      "lib_entry": false,
+      "scope": "Fresh separated local objects, NULL/no-driver/exact real loopback tuple and arbitrary configured branch; only read fields initialized",
+      "selected_eva_properties": 220,
+      "all_selected_valid": true,
+      "caller_requirements_valid": 66,
+      "selected_statements_reached": 62,
+      "selected_statements_total": 62,
+      "combined_new_goals": {
+        "total": 27,
+        "valid": 27,
+        "unproved": [],
+        "by_function": {
+          "netUnlock": {
+            "total": 2,
+            "valid": 2,
+            "rte_total": 0,
+            "rte_valid": 0
+          },
+          "igmpRouterStart": {
+            "total": 4,
+            "valid": 4,
+            "rte_total": 0,
+            "rte_valid": 0
+          },
+          "netLock": {
+            "total": 2,
+            "valid": 2,
+            "rte_total": 0,
+            "rte_valid": 0
+          },
+          "nicUpdateMacAddrFilter": {
+            "total": 15,
+            "valid": 15,
+            "rte_total": 0,
+            "rte_valid": 0
+          },
+          "igmpRouterStop": {
+            "total": 4,
+            "valid": 4,
+            "rte_total": 0,
+            "rte_valid": 0
+          }
+        }
+      },
+      "combined_selected_properties_valid": 246,
+      "combined_scope": "27 remaining goals after Eva; not a new179-goal independent proof"
+    },
+    "from": {
+      "valid": 11,
+      "by_function": {
+        "nicUpdateMacAddrFilter": 2,
+        "igmpRouterStart": 4,
+        "igmpRouterStop": 4,
+        "loopbackDriverUpdateMacAddrFilter": 1
+      },
+      "scope": "constructed caller context"
+    },
+    "native": {
+      "cases_each_build_each_mode": 3076,
+      "instrumented": {
+        "original_and_candidate_pass": true,
+        "method": "GCC -finstrument-functions hooks count entries into unmodified actual callbacks and lock/unlock bodies",
+        "loopback_callback_cases": 2560,
+        "reenable_cases": 2048,
+        "identity": {
+          "tokens_identical": true,
+          "preprocessing_identical": true,
+          "preprocessed_hashes": {
+            "igmp/igmp_router.c": "bd9803f94784f7b3b795fdfbde7b6c75d3c9cb5c721fe9616da7e0a836bdde1a",
+            "core/nic.c": "53a3d9efbb8823034db7da6306fd6c36c0a0f28eb88c88a6e2b9934083d03245",
+            "drivers/loopback/loopback_driver.c": "faaa20a6d92402362d564dd8c9267a21dab114387a2ab4aded77aa27840dfc60"
+          }
+        }
+      },
+      "uninstrumented": {
+        "inputs_unchanged": true,
+        "original_pass": true,
+        "candidate_pass": true,
+        "cases_each": 3076,
+        "instrumented": false,
+        "callback_count_claim": false,
+        "checks": "status values, running/filter fields, all other context/interface bytes and entire network object unchanged"
+      },
+      "case_matrix": "2 NULL calls;256 byte patterns x6 driver/configuration modes x2 targets;2 fresh-output calls",
+      "checks": "status/field initialization; all other context/interface bytes and entire NetContext preserved; separate actual dispatcher no-driver error check",
+      "actual_original_bodies": true,
+      "backend_providers_or_sentinels": false,
+      "link_scope": "Full actual router/nic/loopback/net/no-RTOS TUs compiled; unused sections discarded. Fixture descriptor contains actual three callback pointers, not the complete loopback device descriptor."
+    },
+    "controls": {
+      "negative-requirement-igmpRouterStart": {
+        "rejected_predicate": "driver_initialized",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "negative-driver-igmpRouterStart": {
+        "rejected_predicate": "actual_callbacks",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "negative-requirement-igmpRouterStop": {
+        "rejected_predicate": "driver_initialized",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "negative-driver-igmpRouterStop": {
+        "rejected_predicate": "actual_callbacks",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      }
+    },
+    "false_post_controls": {
+      "igmpRouterStart": {
+        "total": 2,
+        "valid": 0,
+        "unproved": [
+          "typed_igmpRouterStart_ensures_false_control_part1",
+          "typed_igmpRouterStart_ensures_false_control_part2"
+        ],
+        "by_function": {
+          "igmpRouterStart": {
+            "total": 2,
+            "valid": 0,
+            "rte_total": 0,
+            "rte_valid": 0
+          }
+        }
+      },
+      "igmpRouterStop": {
+        "total": 2,
+        "valid": 0,
+        "unproved": [
+          "typed_igmpRouterStop_ensures_false_control_part1",
+          "typed_igmpRouterStop_ensures_false_control_part2"
+        ],
+        "by_function": {
+          "igmpRouterStop": {
+            "total": 2,
+            "valid": 0,
+            "rte_total": 0,
+            "rte_valid": 0
+          }
+        }
+      }
+    },
+    "trace_profile_control": "Trace-enabled native preprocessing rejected by scoped profile guard",
+    "hardware_boundary": {
+      "reviewed_source": "drivers/eth/enc28j60_driver.c",
+      "actual_effects": "IRQ callbacks call extIntDriver enable/disable; update filter computes hash then writes registers via actual SPI assertCs/transfer/deassertCs",
+      "unresolved": "No board interrupt/SPI provider selected or verified; physical callback symbols deliberately fail actual_callbacks requirement and calls are pruned",
+      "assumed_successful_hardware": false,
+      "nic_register_model_enabled": false
+    },
+    "limitations": [
+      "Five dispatcher RTE obligations remain: three degenerated function-pointer validity goals (valid_function not implemented) and two initialization goals",
+      "All target52 obligations pass only using scoped dispatcher contract whose independent body closure is54/59",
+      "WP skips some alignment/invalid-function guards; reachable actual-body Eva context validates its selected checks",
+      "Exact private complete-type provider matches source contracts; public target header cannot express full field contract with incomplete NetInterface and therefore has no globally installed scoped contract",
+      "Source annotation guard only checks no-RTOS; trace/feature restrictions are enforced by private profile.h. Patch must not be globally installed in other profiles",
+      "Callback tuple scope is not a full loopback-device or network lifecycle certification",
+      "Empty no-RTOS locks provide no synchronization guarantee",
+      "Zero direct caller RTE goals reflect known local stores; caller75 nonempty obligations include real requirements/assertions",
+      "Original unrelated core/net.c netStart task-callback conversion warning retained"
+    ],
+    "production_changes_this_batch": [],
+    "contracts_globally_installed": false,
+    "patch": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/tmp/router-start-stop/candidate.patch",
+    "patch_basis": "captured dirty production baseline, not upstream",
+    "hashes": {
+      "captured": {
+        "igmp/igmp_router.c": "bc8a9605692321a9a13a349c22360d03cd345b8081c854f9756ed4027fd17aad",
+        "igmp/igmp_router.h": "ecc841be048bc78c13382acf815946f9e6b58828aefcee6104154a455a72095e",
+        "core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+        "core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+        "drivers/loopback/loopback_driver.c": "0bad8a0b62b3ba755fbbeb16fd4a4e26015f83190854a4d960be33c3766d28e2",
+        "drivers/loopback/loopback_driver.h": "9e8c4637bae4c4d92e6e7a4a13efe2482c85bfc1cb98640d4b86b0ee3851c070"
+      },
+      "candidate": {
+        "igmp/igmp_router.c": "f66d422d163e18cf36d554e8d533cf35c052c96ffa9e40986ac47ab6c8e2d2a3",
+        "igmp/igmp_router.h": "ecde1542e02f786cacc44366f54bd8f66b5d9d8d855d0a6af42bb95f67f26fdd",
+        "core/nic.c": "a4cd96eb44aa1ed80a4d17a02d97f3f5a13afd15d1f6cb40afd82d88e78144c2",
+        "core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+        "drivers/loopback/loopback_driver.c": "4f4962c2baf7ee167e2cf988fd0cb0d14b93dc95b340098f3d7c667e78eb450a",
+        "drivers/loopback/loopback_driver.h": "4fc6e226cfdcbc01f627342625e09247e2a940f50f4589083a78f1ff89d2ce65"
+      },
+      "assets": {
+        "files.json": "206771bafea5b72659d6cb6273403cd2f97ef7fd4c8bb1c39005a0fe395866f8",
+        "prior-preservation.json": "7bbb741c503d8424bec1446848cf677c17e65743a3551f77b1da4d4238e94c14",
+        "missing-igmpRouterStart.c": "e31bebb45c370df89030819905450d13bea8df32ce03ccc3b6a101be4185a04f",
+        "wrong-driver-igmpRouterStart.c": "71a7be1441d31de09963a9e3b5bd52acdf07e0e64475962662291cf4575dfb69",
+        "candidate.patch": "ecc9933b44f106e4138e80d21daccdad3b06eb2721743f3872593bc38f08b8d0",
+        "profile.h": "f12556a670dccd4d19584415cad718a99147796193cdf79a814782b6af5c7274",
+        "prepare.py": "11ec1eafe44bf96c960238c7358419c5d581734fc9721aeeb91a30d3222a3864",
+        "validate.py": "8dadbd9a00f2ff7c2eb7919c689c95617e2c04a3190124e76209d17726b960ef",
+        "native_plain.py": "68df3d93785376b2062f93f9b58cc46d223cac653d3e1960354de9c9c0fd2a7f",
+        "wrong-driver-igmpRouterStop.c": "94894fa2057e4b878fde2b90c06461e11662fc9c9429dcae7beb572246ba09cf",
+        "missing-igmpRouterStop.c": "117d48ff2017284694f33d6e6c3ee3a060896038d1bdf747f46aacb0dd911914",
+        "native.c": "9809d52e5fbe1d57f7d3dadc61c9c77e2353b2ec78fcb3baed70fa50a62ad123",
+        "entry.c": "69e40619aae8d01538f2382ec0adcedb130b4260d2fcb5c430f82c8060e41071",
+        "false-igmpRouterStop.c": "706872b58fd02fc41c1099d7b2fd306e5f9eae7627a9ef2d572eb34e6495a006",
+        "refine_3.py": "ca09647e6f79c774af72255890846b39ea84754f7579af5a663a14418dce0426",
+        "replay.py": "de5cef2027a8dc5037bed07c770242f9a45aa780aa21e5206f044a5fe15bc193",
+        "provider.c": "600dc4404d4e0da5528692d50fc2499ea94aca0906f4d563626502f4c19150f1",
+        "selection.json": "105d45c20c500f2f11da9d50c8f1368147e29d3bb980f07e229bfb30b03a50ce",
+        "false-igmpRouterStart.c": "fd2377cc78fd49919098cef21a7234a5cf28bd7d922a46a7823a35a73856c505",
+        "finalize.py": "d8befc15a424e92d19b93ff85f27139048381c966e4a5fcd723325d18fa86c3a",
+        "original/drivers/loopback/loopback_driver.h": "9e8c4637bae4c4d92e6e7a4a13efe2482c85bfc1cb98640d4b86b0ee3851c070",
+        "original/drivers/loopback/loopback_driver.c": "0bad8a0b62b3ba755fbbeb16fd4a4e26015f83190854a4d960be33c3766d28e2",
+        "original/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+        "original/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+        "original/igmp/igmp_router.c": "bc8a9605692321a9a13a349c22360d03cd345b8081c854f9756ed4027fd17aad",
+        "original/igmp/igmp_router.h": "ecc841be048bc78c13382acf815946f9e6b58828aefcee6104154a455a72095e",
+        "archive-2/candidate.patch": "cf99343fbe3499a3e58f465e89cb1690b75219330c8ffafa31dfae089011c618",
+        "archive-2/prepare.py": "11ec1eafe44bf96c960238c7358419c5d581734fc9721aeeb91a30d3222a3864",
+        "archive-2/replay.py": "5af0bfb168511c97db10ebcbb74d6e6d53c7ae35565877f4d2d62f812585666c",
+        "archive-2/provider.c": "30c2b16e91131155a635c4032f0f05b44ef034fb17b8b627dd425cab659abb87",
+        "archive-2/view/drivers/loopback/loopback_driver.h": "4fc6e226cfdcbc01f627342625e09247e2a940f50f4589083a78f1ff89d2ce65",
+        "archive-2/view/drivers/loopback/loopback_driver.c": "4f4962c2baf7ee167e2cf988fd0cb0d14b93dc95b340098f3d7c667e78eb450a",
+        "archive-2/view/core/nic.c": "85c194c1d701861df9f8e1afe940eba78748315d4b86f787c68219526d25cab4",
+        "archive-2/view/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+        "archive-2/view/igmp/igmp_router.c": "4ced41cd14acf1522c6f58525f3ba05a573367b9cc756f9aab6852050ae81658",
+        "archive-2/view/igmp/igmp_router.h": "ecde1542e02f786cacc44366f54bd8f66b5d9d8d855d0a6af42bb95f67f26fdd",
+        "archive-1/candidate.patch": "6ea665dfbe7e6f3d071a7a025b9cf248777e74cf68b9515905a8fa611cc94509",
+        "archive-1/prepare.py": "8e695d52502bca6d63ccfa8820d0295d10f4cb1e9aef8ddc339a544a19cefd86",
+        "archive-1/view/drivers/loopback/loopback_driver.h": "4fc6e226cfdcbc01f627342625e09247e2a940f50f4589083a78f1ff89d2ce65",
+        "archive-1/view/drivers/loopback/loopback_driver.c": "4f4962c2baf7ee167e2cf988fd0cb0d14b93dc95b340098f3d7c667e78eb450a",
+        "archive-1/view/core/nic.c": "ab777b99a6f019acd3f66b9379ab32deade5a75de66ffddeea0966d9f8961905",
+        "archive-1/view/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+        "archive-1/view/igmp/igmp_router.c": "4ced41cd14acf1522c6f58525f3ba05a573367b9cc756f9aab6852050ae81658",
+        "archive-1/view/igmp/igmp_router.h": "ecde1542e02f786cacc44366f54bd8f66b5d9d8d855d0a6af42bb95f67f26fdd",
+        "view/drivers/loopback/loopback_driver.h": "4fc6e226cfdcbc01f627342625e09247e2a940f50f4589083a78f1ff89d2ce65",
+        "view/drivers/loopback/loopback_driver.c": "4f4962c2baf7ee167e2cf988fd0cb0d14b93dc95b340098f3d7c667e78eb450a",
+        "view/core/nic.c": "a4cd96eb44aa1ed80a4d17a02d97f3f5a13afd15d1f6cb40afd82d88e78144c2",
+        "view/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+        "view/igmp/igmp_router.c": "f66d422d163e18cf36d554e8d533cf35c052c96ffa9e40986ac47ab6c8e2d2a3",
+        "view/igmp/igmp_router.h": "ecde1542e02f786cacc44366f54bd8f66b5d9d8d855d0a6af42bb95f67f26fdd"
+      },
+      "dependencies": {
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/Common/os_port_none.h": "ec92ab97c016e2244c5f61731800d5273a8dbbb58cdcc232346558ed8442bfd2",
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/drivers/eth/enc28j60_driver.c": "01910e4394d56bfee1f017a6da212467f3bc94f08797c84aa08bfcece6928dd8"
+      },
+      "provider_exact_definition_match": true,
+      "preexisting_init_candidate": "013d6b9176bea6ce2c0e1c5f2f1456a9797cd9eb9fbea6293b9ab8a27cb55cda"
+    },
+    "inputs": {
+      "freezes": {
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-candidate-3": {
+          "count": 5863,
+          "unchanged": true,
+          "current_hashes_match": true
+        },
+        "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-native-plain": {
+          "count": 5643,
+          "unchanged": true,
+          "current_hashes_match": true
+        }
+      },
+      "installed_model_headers_theories_drivers_frozen_in_main_run": true,
+      "main_before": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-candidate-3/inputs-before.json",
+      "main_after": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-candidate-3/inputs-after.json",
+      "native_plain_before": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-native-plain/inputs-before.json",
+      "native_plain_after": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-native-plain/inputs-after.json",
+      "previous_batches_preserved": {
+        "out-igmp-init-final-2": {
+          "count": 5828,
+          "changed": []
+        },
+        "out-igmp-deinit-candidate-4": {
+          "count": 5887,
+          "changed": []
+        }
+      }
+    },
+    "models": {
+      "wp": "Typed",
+      "Bytes_accepted": false,
+      "string": "unchanged local-no-non-escaping, force-included before common_helpers.h",
+      "locks": "existing common_helpers mutex contracts checked against actual original no-RTOS bodies",
+      "tools": {
+        "frama-c": "33.0 (Arsenic)",
+        "gcc": "14.2.0",
+        "why3": "Why3 platform, version 1.8.2",
+        "alt-ergo": "2.4.3",
+        "z3": "Z3 version 4.13.3 - 64 bit",
+        "cvc5": "This is cvc5 version 1.2.1 [git tag 1.2.1 branch HEAD]\ncompiled with GCC version 9.4.0\non Jan 27 2025 19:58:17\n\nCopyright (c) 2009-2025 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/CVC4 for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information."
+      }
+    },
+    "tests": {
+      "policy": 31,
+      "features": 15,
+      "passed": true,
+      "after_freezes": true
+    },
+    "diagnostics": {
+      "candidate1": "Native full preprocessing identity rejected indentation change before proof; preserved",
+      "candidate2": "Six From clauses Unknown; preserved, superseded by exact indirect/control dependencies",
+      "candidate3": "Accepted qualified evidence; no increase in prover timeout"
+    },
+    "observations": [
+      "Both targets ignore dispatcher status and return NO_ERROR for a valid no-driver interface even though dispatcher returns ERROR_INVALID_INTERFACE. This is demonstrated behavior, not an established requirements bug."
+    ],
+    "new_confirmed_bugs": [],
+    "evidence": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-candidate-3",
+    "uninstrumented_evidence": "/home/moy/framac_parallel_llm_20261227_054649/worker-igmp/CycloneTCP/proof/frama-c/codebase/out-igmp-router-start-stop-native-plain",
+    "replay": {
+      "cwd": "CycloneTCP",
+      "baseline": "python3 ../tmp/replay_baseline.py --selection ../tmp/router-start-stop/selection.json --out FRESH_BASELINE",
+      "candidate": "python3 ../tmp/router-start-stop/replay.py --run FRESH_BASELINE/run --out FRESH_CANDIDATE",
+      "native_plain": "python3 ../tmp/router-start-stop/native_plain.py --run FRESH_CANDIDATE --out FRESH_NATIVE_PLAIN",
+      "validate": "python3 ../tmp/router-start-stop/validate.py --out FRESH_CANDIDATE --native-plain FRESH_NATIVE_PLAIN"
+    }
+  },
+  "coordinator": {
+    "reviewed": false,
+    "certified": false,
+    "classification": "coordinator_reproduced_scoped_router_lifecycle_with_five_dispatcher_gaps",
+    "evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-router-01",
+    "native_plain_evidence_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-router-native-plain-01",
+    "validation": {
+      "reviewed": false,
+      "independent_chain_complete": false,
+      "freezes": {
+        "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-router-01": {
+          "count": 5855,
+          "unchanged": true,
+          "current_hashes_match": true
+        },
+        "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-router-native-plain-01": {
+          "count": 5634,
+          "unchanged": true,
+          "current_hashes_match": true
+        }
+      },
+      "schedules": {
+        "independent": {
+          "total": 179,
+          "valid": 174
+        },
+        "combined": {
+          "total": 27,
+          "valid": 27
+        },
+        "modular-caller": {
+          "total": 75,
+          "valid": 75
+        },
+        "negative-false-igmpRouterStart": {
+          "total": 2,
+          "valid": 0
+        },
+        "negative-false-igmpRouterStop": {
+          "total": 2,
+          "valid": 0
+        }
+      },
+      "eva_properties": {
+        "osAcquireMutex": 1,
+        "osReleaseMutex": 1,
+        "proofRouterLifecycleEntry": 71,
+        "nicUpdateMacAddrFilter": 42,
+        "igmpRouterStart": 47,
+        "igmpRouterStop": 47,
+        "loopbackDriverEnableIrq": 1,
+        "loopbackDriverDisableIrq": 1,
+        "loopbackDriverUpdateMacAddrFilter": 3,
+        "netLock": 3,
+        "netUnlock": 3
+      },
+      "from": {
+        "nicUpdateMacAddrFilter": 2,
+        "igmpRouterStart": 4,
+        "igmpRouterStop": 4,
+        "loopbackDriverUpdateMacAddrFilter": 1
+      },
+      "caller_requirements": 66,
+      "combined_properties": {
+        "osAcquireMutex": 3,
+        "osReleaseMutex": 3,
+        "proofRouterLifecycleEntry": 71,
+        "nicUpdateMacAddrFilter": 46,
+        "igmpRouterStart": 51,
+        "igmpRouterStop": 51,
+        "loopbackDriverEnableIrq": 3,
+        "loopbackDriverDisableIrq": 3,
+        "loopbackDriverUpdateMacAddrFilter": 5,
+        "netLock": 5,
+        "netUnlock": 5
+      },
+      "negative-requirement-igmpRouterStart": {
+        "rejected_predicate": "driver_initialized",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "negative-driver-igmpRouterStart": {
+        "rejected_predicate": "actual_callbacks",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "negative-requirement-igmpRouterStop": {
+        "rejected_predicate": "driver_initialized",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "negative-driver-igmpRouterStop": {
+        "rejected_predicate": "actual_callbacks",
+        "status": "Invalid or unreachable",
+        "downstream_dead": 21
+      },
+      "native_identity": {
+        "tokens_identical": true,
+        "preprocessing_identical": true,
+        "preprocessed_hashes": {
+          "igmp/igmp_router.c": "bd9803f94784f7b3b795fdfbde7b6c75d3c9cb5c721fe9616da7e0a836bdde1a",
+          "core/nic.c": "53a3d9efbb8823034db7da6306fd6c36c0a0f28eb88c88a6e2b9934083d03245",
+          "drivers/loopback/loopback_driver.c": "faaa20a6d92402362d564dd8c9267a21dab114387a2ab4aded77aa27840dfc60"
+        }
+      },
+      "uninstrumented_native": {
+        "inputs_unchanged": true,
+        "original_pass": true,
+        "candidate_pass": true,
+        "cases_each": 3076,
+        "instrumented": false,
+        "callback_count_claim": false,
+        "checks": "status values, running/filter fields, all other context/interface bytes and entire network object unchanged"
+      }
+    },
+    "summary_matches_worker": true,
+    "profiles": {
+      "equal_after_only_checkout_root_normalization": true,
+      "coordinator_sha256": "36bfaf8e8f672c3e61ed50253c240df46cb6947c97a47f1b25fa1f7b5f49a9a3",
+      "worker_sha256": "68433a903e7a89c2f9c96d84cf06356113375cb56c7f07b19a193f1a26cc7688"
+    },
+    "outer_model_freeze_root": "/home/moy/framac_parallel_llm_20261227_054649/coordinator-validation/CycloneTCP/proof/frama-c/codebase/out-coordinator-igmp-router-model-freeze-01",
+    "outer_model_freeze": {
+      "command_returncode": 0,
+      "installed_inputs_unchanged": true,
+      "input_count": 402,
+      "started_unix": 1798349105.8582146,
+      "finished_unix": 1798349207.0142996,
+      "certificate": false
+    },
+    "worker_result_sha256": "b8e2376813fd3f2954c9fd19a6a89dec6e655d54ca47cebd99dcc854113777ae",
+    "worker_handoff_sha256": "02ab21dc3a6d65ee47b14fbc7232aa5d502493620a2e2b725d826b28fb0a8b83",
+    "production_contract_adopted": false
+  },
+  "report": "# Parallel IGMP router start/stop investigation\n\nThe coordinator reproduced both scoped target schedules at52/52, including14/14 RTE goals each. The actual dispatcher leaves five obligations open, so the complete independent chain is174/179 and remains uncertified. Both targets remain reviewed=false. Candidate contracts are maintained in private proof views; no production contract is installed.\n\nThe scope is the captured IPv4/IGMP-router/Ethernet configuration, trace disabled, actual no-RTOS locks and either no NIC driver or the three actual loopback callbacks. NULL contexts require no pointed storage and return ERROR_INVALID_PARAMETER. Active contexts require valid writable context/interface, initialized pointer inputs, a readable NetContext and context/interface separation. Nonnull drivers must be readable, separated from context/interface and have initialized required callback fields with the exact real callback addresses. The enable callback is required only when configured is nonzero. Unrelated fields, output flags and mutex bytes need not be initialized. NetContext separation is not added.\n\nEach target sets running and acceptAllMulticast to TRUE or FALSE and returns NO_ERROR. The actual dispatcher returns ERROR_INVALID_INTERFACE for a missing driver, but these callers ignore that status; this is demonstrated behavior, not an established requirements defect. Physical hardware filtering success, trace-enabled builds, RTOS concurrency and arbitrary callbacks are outside this theorem.\n\nIndependent nicUpdateMacAddrFilter proves54/59, including21/26 RTE obligations. The open goals are three unsupported function-pointer validity obligations and two initialization obligations. Real lock, mutex and loopback helpers supply the remaining16/16 goals. The modular caller proves75/75 obligations, including66 target/helper requirements and five assertions; this assumes the candidate interfaces and does not close the dispatcher gaps.\n\nActual-body Eva reaches62/62 selected statements and validates220 selected properties across eleven functions, including eleven dependency clauses. The constructed context covers NULL/no-driver/exact-loopback branches and both configured cases. Combined WP proves27/27 new goals after Eva, with246 selected Valid property rows; those are not a second independent179-goal proof.\n\nBoth original and candidate native builds pass3076 cases in each of two modes. Instrumented builds count entries into unmodified actual callbacks and lock bodies:2560 loopback cases and2048 re-enable cases. Separately, uninstrumented builds check return values, output flags and all remaining context/interface/network bytes without callback counters. All six C/H token streams and three complete translation-unit preprocessings match. Native code links the real router, NIC, loopback, network and no-RTOS bodies; no successful hardware backend provider is fabricated.\n\nFalse-post controls are nonempty0/2 schedules per target. Missing-driver initialization and actual physical-callback mismatch invalidate the intended requirements;21 subsequent Dead rows per control are excluded. A trace-enabled compile is rejected by the explicit profile guard. Source review of ENC28J60 reaches IRQ/SPI providers without a concrete board backend; this boundary remains unproved. Earlier preprocessing-identity and dependency failures are preserved as rejected diagnostics.\n\nThe coordinator verified frozen source/model inputs, matching profiles after checkout-root normalization, exact worker outcome reproduction and both native modes. The outer freeze includes402 installed model/header/source and tool inputs. Thirty-one policy and fifteen feature tests pass after import. [Worker handoff](parallel-igmp-router/WORKER_HANDOFF.md) and [machine record](parallel-igmp-router-results.json) retain detailed evidence and hashes.\n\nReplay in an isolated checkout with a fresh baseline for selection.json. Run replay.py --run BASELINE --out FRESH_OUTPUT, then native_plain.py --run FRESH_OUTPUT --out FRESH_NATIVE, then validate.py --out FRESH_OUTPUT --native-plain FRESH_NATIVE from the maintained parallel-igmp-router directory. Scripts resolve assets beside themselves and do not patch production files. Use the model_freeze.py wrapper for the broader installed-input bracket, with one Frama-C process and one prover job. The validator explicitly leaves independent_chain_complete=false.\n",
+  "artifacts": {
+    "WORKER_HANDOFF.md": "02ab21dc3a6d65ee47b14fbc7232aa5d502493620a2e2b725d826b28fb0a8b83",
+    "candidate.patch": "ecc9933b44f106e4138e80d21daccdad3b06eb2721743f3872593bc38f08b8d0",
+    "coordinator-review.json": "943983ad230539ae79bb27d6baf14efe0c1bb85742d403583511f02cca3e6f50",
+    "entry.c": "69e40619aae8d01538f2382ec0adcedb130b4260d2fcb5c430f82c8060e41071",
+    "false-igmpRouterStart.c": "fd2377cc78fd49919098cef21a7234a5cf28bd7d922a46a7823a35a73856c505",
+    "false-igmpRouterStop.c": "706872b58fd02fc41c1099d7b2fd306e5f9eae7627a9ef2d572eb34e6495a006",
+    "files.json": "206771bafea5b72659d6cb6273403cd2f97ef7fd4c8bb1c39005a0fe395866f8",
+    "missing-igmpRouterStart.c": "e31bebb45c370df89030819905450d13bea8df32ce03ccc3b6a101be4185a04f",
+    "missing-igmpRouterStop.c": "117d48ff2017284694f33d6e6c3ee3a060896038d1bdf747f46aacb0dd911914",
+    "model_freeze.py": "4d420daaf61ee232797e3cc479ad8f3cce26b3424bc94fcb2249b939568865dd",
+    "native.c": "9809d52e5fbe1d57f7d3dadc61c9c77e2353b2ec78fcb3baed70fa50a62ad123",
+    "native_plain.py": "68df3d93785376b2062f93f9b58cc46d223cac653d3e1960354de9c9c0fd2a7f",
+    "original/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+    "original/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+    "original/drivers/loopback/loopback_driver.c": "0bad8a0b62b3ba755fbbeb16fd4a4e26015f83190854a4d960be33c3766d28e2",
+    "original/drivers/loopback/loopback_driver.h": "9e8c4637bae4c4d92e6e7a4a13efe2482c85bfc1cb98640d4b86b0ee3851c070",
+    "original/igmp/igmp_router.c": "bc8a9605692321a9a13a349c22360d03cd345b8081c854f9756ed4027fd17aad",
+    "original/igmp/igmp_router.h": "ecc841be048bc78c13382acf815946f9e6b58828aefcee6104154a455a72095e",
+    "prior-preservation.json": "7bbb741c503d8424bec1446848cf677c17e65743a3551f77b1da4d4238e94c14",
+    "profile.h": "f12556a670dccd4d19584415cad718a99147796193cdf79a814782b6af5c7274",
+    "provider.c": "600dc4404d4e0da5528692d50fc2499ea94aca0906f4d563626502f4c19150f1",
+    "replay.py": "de5cef2027a8dc5037bed07c770242f9a45aa780aa21e5206f044a5fe15bc193",
+    "selection.json": "105d45c20c500f2f11da9d50c8f1368147e29d3bb980f07e229bfb30b03a50ce",
+    "validate.py": "8dadbd9a00f2ff7c2eb7919c689c95617e2c04a3190124e76209d17726b960ef",
+    "view/core/nic.c": "a4cd96eb44aa1ed80a4d17a02d97f3f5a13afd15d1f6cb40afd82d88e78144c2",
+    "view/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+    "view/drivers/loopback/loopback_driver.c": "4f4962c2baf7ee167e2cf988fd0cb0d14b93dc95b340098f3d7c667e78eb450a",
+    "view/drivers/loopback/loopback_driver.h": "4fc6e226cfdcbc01f627342625e09247e2a940f50f4589083a78f1ff89d2ce65",
+    "view/igmp/igmp_router.c": "f66d422d163e18cf36d554e8d533cf35c052c96ffa9e40986ac47ab6c8e2d2a3",
+    "view/igmp/igmp_router.h": "ecde1542e02f786cacc44366f54bd8f66b5d9d8d855d0a6af42bb95f67f26fdd",
+    "worker-result.json": "b8e2376813fd3f2954c9fd19a6a89dec6e655d54ca47cebd99dcc854113777ae",
+    "wrong-driver-igmpRouterStart.c": "71a7be1441d31de09963a9e3b5bd52acdf07e0e64475962662291cf4575dfb69",
+    "wrong-driver-igmpRouterStop.c": "94894fa2057e4b878fde2b90c06461e11662fc9c9429dcae7beb572246ba09cf"
+  },
+  "validation": {
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-igmp-router-integration/validation/policy.log": "73d4502b4512542ca18e8a9c03e22afa9d4f445d629583ac0d7f8eacf0af677f",
+    "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/codebase/out-parallel-igmp-router-integration/validation/features.log": "e18bb53503f49708089904f68a1f401e1c75cfa04c01b7c42de6ec52c2e5dc55"
+  }
+}

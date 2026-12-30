@@ -1,0 +1,399 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ksz8795Init:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ksz8795InitHook:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ksz8795Tick:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ksz8795EnableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ksz8795DisableIrq:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ksz8795EventHandler:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ksz8795TagFrame:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \false;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ksz8795UntagFrame:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)length)[..], ((char *)ancillary)[..];
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ksz8795GetLinkState:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ksz8795GetLinkSpeed:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ksz8795GetDuplexMode:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ksz8795SetPortState:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ksz8795GetPortState:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ksz8795SetAgingTime:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ksz8795EnableIgmpSnooping:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function ksz8795EnableMldSnooping:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function ksz8795EnableRsvdMcastTable:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function ksz8795AddStaticFdbEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+   requires \valid_read(entry);
+   requires \initialized(&entry->macAddr);
+   requires \separated(interface,entry);
+   requires \initialized(&entry->destPorts) && \initialized(&entry->override);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchSpiReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function ksz8795DeleteStaticFdbEntry:
+  contract:
+
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+   requires \valid_read(entry);
+   requires \initialized(&entry->macAddr);
+   requires \separated(interface,entry);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchSpiReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function ksz8795GetStaticFdbEntry:
+  contract:
+
+   requires index < KSZ8795_STATIC_MAC_TABLE_SIZE ==> \valid_read(interface);
+   requires index < KSZ8795_STATIC_MAC_TABLE_SIZE ==> \initialized(&interface->spiDriver);
+   requires index < KSZ8795_STATIC_MAC_TABLE_SIZE ==> \valid(entry);
+   requires index < KSZ8795_STATIC_MAC_TABLE_SIZE ==> \separated(interface,entry);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires index < KSZ8795_STATIC_MAC_TABLE_SIZE ==> proofSwitchSpiReady(interface);
+   terminates \true; exits \false;
+   ensures \result == NO_ERROR ==> \initialized(&entry->macAddr) &&
+      \initialized(&entry->srcPort) && \initialized(&entry->destPorts) &&
+      \initialized(&entry->override);
+   allocates \nothing; frees \nothing;
+   behavior in_range:
+      assumes index < KSZ8795_STATIC_MAC_TABLE_SIZE;
+      assigns entry->macAddr, entry->srcPort, entry->destPorts, entry->override,
+         proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   behavior out_of_range:
+      assumes index >= KSZ8795_STATIC_MAC_TABLE_SIZE;
+      assigns \result;
+   complete behaviors in_range,out_of_range;
+   disjoint behaviors in_range,out_of_range;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function ksz8795FlushStaticFdbTable:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function ksz8795GetDynamicFdbEntry:
+  contract:
+
+   requires index < KSZ8795_DYNAMIC_MAC_TABLE_SIZE ==> \valid_read(interface);
+   requires index < KSZ8795_DYNAMIC_MAC_TABLE_SIZE ==> \initialized(&interface->spiDriver);
+   requires index < KSZ8795_DYNAMIC_MAC_TABLE_SIZE ==> \valid(entry);
+   requires index < KSZ8795_DYNAMIC_MAC_TABLE_SIZE ==> \separated(interface,entry);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires index < KSZ8795_DYNAMIC_MAC_TABLE_SIZE ==> proofSwitchSpiReady(interface);
+   terminates \false; exits \false;
+   ensures \result == NO_ERROR ==> \initialized(&entry->macAddr) &&
+      \initialized(&entry->srcPort) && \initialized(&entry->destPorts) &&
+      \initialized(&entry->override);
+   allocates \nothing; frees \nothing;
+   behavior in_range:
+      assumes index < KSZ8795_DYNAMIC_MAC_TABLE_SIZE;
+      assigns entry->macAddr, entry->srcPort, entry->destPorts, entry->override,
+         proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+   behavior out_of_range:
+      assumes index >= KSZ8795_DYNAMIC_MAC_TABLE_SIZE;
+      assigns \result;
+   complete behaviors in_range,out_of_range;
+   disjoint behaviors in_range,out_of_range;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function ksz8795FlushDynamicFdbTable:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function ksz8795SetUnknownMcastFwdPorts:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function ksz8795WriteVlanEntry:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function ksz8795WritePhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 25
+// BEGIN CONTRACT 26
+function ksz8795ReadPhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 26
+// BEGIN CONTRACT 27
+function ksz8795DumpPhyReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 27
+// BEGIN CONTRACT 28
+function ksz8795WriteSwitchReg:
+  contract:
+
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchSpiReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
+
+// END CONTRACT 28
+// BEGIN CONTRACT 29
+function ksz8795ReadSwitchReg:
+  contract:
+
+   requires \valid_read(interface);
+   requires \initialized(&interface->spiDriver);
+#if defined(FRAMAC_SWITCH_BUS_MODEL)
+   //Assumed board callbacks: only device tokens may change. The profile does
+   //not prove physical bus behavior, DMA, interrupts or polling progress.
+   requires proofSwitchSpiReady(interface);
+   terminates \true; exits \false;
+   allocates \nothing; frees \nothing;
+   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
+#else
+   terminates \false; exits \true;
+   //Unmodeled board effects remain open.
+#endif
+
+// END CONTRACT 29
+// BEGIN CONTRACT 30
+function ksz8795DumpSwitchReg:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 30

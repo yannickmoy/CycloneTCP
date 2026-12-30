@@ -1,0 +1,42 @@
+--- a/coap/coap_client_transport.c
++++ b/coap/coap_client_transport.c
+@@ -394,10 +394,14 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(context);
++ requires (\true) ==> \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS;
++ requires (\true) ==> \initialized(&context->socket) && context->socket==\null;
++ requires (\true) ==> \valid(&context->event) && \initialized(&context->event);
++ terminates \true; exits \false;
++ assigns \result,context->event \from indirect:context,indirect:context->transportProtocol,indirect:context->socket,indirect:context->event,indirect:timeout;
++ ensures context->event==0 && \initialized(&context->event);
++ ensures \result==(\old(context->event)==0 ? ERROR_TIMEOUT : ERROR_WAIT_CANCELED);
+ */
+ error_t coapClientWaitForDatagram(CoapClientContext *context,
+    systime_t timeout)
+--- a/coap/coap_client_transport.h
++++ b/coap/coap_client_transport.h
+@@ -93,10 +93,14 @@
+    void *data, size_t size, size_t *received);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires (\true) ==> \valid_read(context);
++ requires (\true) ==> \initialized(&context->transportProtocol) && context->transportProtocol!=COAP_TRANSPORT_PROTOCOL_DTLS;
++ requires (\true) ==> \initialized(&context->socket) && context->socket==\null;
++ requires (\true) ==> \valid(&context->event) && \initialized(&context->event);
++ terminates \true; exits \false;
++ assigns \result,context->event \from indirect:context,indirect:context->transportProtocol,indirect:context->socket,indirect:context->event,indirect:timeout;
++ ensures context->event==0 && \initialized(&context->event);
++ ensures \result==(\old(context->event)==0 ? ERROR_TIMEOUT : ERROR_WAIT_CANCELED);
+ */
+ error_t coapClientWaitForDatagram(CoapClientContext *context,
+    systime_t timeout);

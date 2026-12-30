@@ -411,7 +411,7 @@ error_t mqttSerializeByte(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the output buffer is large enough
-   if((n + sizeof(uint8_t)) > bufferLen)
+   if(n > bufferLen || sizeof(uint8_t) > (bufferLen - n))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -470,7 +470,7 @@ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the output buffer is large enough
-   if((n + sizeof(uint16_t)) > bufferLen)
+   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -500,29 +500,29 @@ error_t mqttSerializeShort(uint8_t *buffer, size_t bufferLen,
 /*@
    requires \valid_read(pos);
    requires \initialized(pos);
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(pos));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+*pos));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
+   requires *pos+2+stringLen <= bufferLen ==> (\valid(pos));
+   requires *pos+2+stringLen <= bufferLen ==> (\valid(buffer+*pos));
+   requires *pos+2+stringLen <= bufferLen ==> (\valid(buffer+(size_t)(*pos+1)));
+   requires *pos+2+stringLen <= bufferLen ==> (\object_pointer(buffer+(size_t)(*pos+2)));
+   requires *pos+2+stringLen <= bufferLen ==> (valid_or_empty(buffer+(size_t)(*pos+2),stringLen));
+   requires *pos+2+stringLen <= bufferLen ==> (valid_read_or_empty((void *)string,stringLen));
+   requires *pos+2+stringLen <= bufferLen ==> ((stringLen==2 && (const char *)string==(char *)buffer+*pos &&
          (const char *)string+1==(char *)buffer+(size_t)(*pos+1)) ||
          (\forall integer k; 0<=k<stringLen &&
          (const char *)string+k != (char *)buffer+*pos &&
          (const char *)string+k != (char *)buffer+(size_t)(*pos+1) ==>
          \initialized((const char *)string+k)));
-   requires (size_t)(*pos+2+stringLen) <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
+   requires *pos+2+stringLen <= bufferLen ==> (\separated(((char *)string)+(0 .. stringLen-1),
          buffer+((size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1)));
    terminates \true;
    exits \false;
    behavior insufficient:
-      assumes (size_t)(*pos+2+stringLen) > bufferLen;
+      assumes *pos+2+stringLen > bufferLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
       ensures \result == ERROR_BUFFER_OVERFLOW;
       ensures *pos == \old(*pos);
    behavior success:
-      assumes (size_t)(*pos+2+stringLen) <= bufferLen;
+      assumes *pos+2+stringLen <= bufferLen;
       assigns *pos \from *pos,stringLen,indirect:pos,indirect:*pos,indirect:stringLen,indirect:bufferLen;
       assigns buffer[*pos],buffer[(size_t)(*pos+1)],
          buffer[(size_t)(*pos+2) .. (size_t)(*pos+2)+(integer)stringLen-1]
@@ -559,7 +559,8 @@ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the output buffer is large enough to hold the string
-   if((n + sizeof(uint16_t) + stringLen) > bufferLen)
+   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n) ||
+      stringLen > (bufferLen - n - sizeof(uint16_t)))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -595,12 +596,12 @@ error_t mqttSerializeString(uint8_t *buffer, size_t bufferLen,
    terminates \true;
    exits \false;
    behavior insufficient:
-      assumes (size_t)(*pos+dataLen) > bufferLen;
+      assumes *pos+dataLen > bufferLen;
       assigns \result \from indirect:pos,indirect:*pos,indirect:dataLen,indirect:bufferLen;
       ensures \result == ERROR_BUFFER_OVERFLOW;
       ensures *pos == \old(*pos);
    behavior success:
-      assumes (size_t)(*pos+dataLen) <= bufferLen;
+      assumes *pos+dataLen <= bufferLen;
       requires \valid(pos);
       requires \object_pointer(buffer+*pos);
       requires valid_or_empty(buffer+*pos,dataLen);
@@ -627,7 +628,7 @@ error_t mqttSerializeData(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the output buffer is large enough to hold the data
-   if((n + dataLen) > bufferLen)
+   if(n > bufferLen || dataLen > (bufferLen - n))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -673,7 +674,7 @@ error_t mqttDeserializeHeader(uint8_t *buffer, size_t bufferLen, size_t *pos,
    n = *pos;
 
    //Make sure the input buffer is large enough
-   if((n + sizeof(MqttPacketHeader)) > bufferLen)
+   if(n > bufferLen || sizeof(MqttPacketHeader) > (bufferLen - n))
    {
       return ERROR_INVALID_LENGTH;
    }
@@ -704,7 +705,7 @@ error_t mqttDeserializeHeader(uint8_t *buffer, size_t bufferLen, size_t *pos,
    for(i = 0; i < 4; i++)
    {
       //Sanity check
-      if((n + sizeof(uint8_t)) > bufferLen)
+      if(n > bufferLen || sizeof(uint8_t) > (bufferLen - n))
       {
          return ERROR_INVALID_LENGTH;
       }
@@ -787,7 +788,7 @@ error_t mqttDeserializeByte(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the input buffer is large enough
-   if((n + sizeof(uint8_t)) > bufferLen)
+   if(n > bufferLen || sizeof(uint8_t) > (bufferLen - n))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -848,7 +849,7 @@ error_t mqttDeserializeShort(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the input buffer is large enough
-   if((n + sizeof(uint16_t)) > bufferLen)
+   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -923,7 +924,7 @@ error_t mqttDeserializeString(uint8_t *buffer, size_t bufferLen,
    n = *pos;
 
    //Make sure the input buffer is large enough
-   if((n + sizeof(uint16_t)) > bufferLen)
+   if(n > bufferLen || sizeof(uint16_t) > (bufferLen - n))
    {
       return ERROR_BUFFER_OVERFLOW;
    }
@@ -932,7 +933,7 @@ error_t mqttDeserializeString(uint8_t *buffer, size_t bufferLen,
    *stringLen = (buffer[n] << 8) | buffer[n + 1];
 
    //Make sure the input buffer is large enough
-   if((n + sizeof(uint16_t) + *stringLen) > bufferLen)
+   if(*stringLen > (bufferLen - n - sizeof(uint16_t)))
    {
       return ERROR_BUFFER_OVERFLOW;
    }

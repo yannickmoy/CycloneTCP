@@ -188,7 +188,7 @@ void mldDumpQueryV2(const MldListenerQueryV2 *message, size_t length)
 
    //Dump Maximum Response Code field
    TRACE_DEBUG("  Maximum Response Code = %" PRIu16 " (%u.%03us)\r\n",
-      message->maxRespCode, maxRespDelay / 1000, maxRespDelay % 1000);
+      maxRespCode, maxRespDelay / 1000, maxRespDelay % 1000);
 
    //Dump Checksum field
    TRACE_DEBUG("  Checksum = 0x%04" PRIX16 "\r\n", ntohs(message->checksum));
@@ -213,8 +213,8 @@ void mldDumpQueryV2(const MldListenerQueryV2 *message, size_t length)
    }
    else
    {
-      //Max Resp Code represents a floating-point value
-      qqic = mldDecodeFloatingPointValue8(message->maxRespCode);
+      //QQIC represents a floating-point value
+      qqic = mldDecodeFloatingPointValue8(message->qqic);
    }
 
    //Dump QQIC field
@@ -389,8 +389,8 @@ void mldDumpMulticastAddrRecord(const MldMcastAddrRecord *record,
    requires \forall integer k; 0 <= k < paramListLen ==> \initialized(&paramList[k].value);
    requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> \initialized(&paramList[k].name);
    requires \forall integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) ==> (paramList[k].name == \null || \object_pointer(paramList[k].name));
-   //The uint_t index can wrap for larger size_t lengths; do not constrain those inputs away.
-   terminates paramListLen <= (uint_t)-1;
+   //The size_t index covers the full length domain without wrapping.
+   terminates \true;
    exits \false;
    assigns \result \from paramList[0 .. paramListLen-1].name, indirect:paramList, indirect:paramListLen, indirect:value, indirect:paramList[0 .. paramListLen-1].value;
    ensures !(\forall integer k; 0 <= k < paramListLen ==> paramList[k].value != value) ==> (\exists integer k; 0 <= k < paramListLen && paramList[k].value == value && (\forall integer j; 0 <= j < k ==> paramList[j].value != value) && \result == paramList[k].name);
@@ -401,7 +401,7 @@ void mldDumpMulticastAddrRecord(const MldMcastAddrRecord *record,
 const char_t *mldGetParamName(uint_t value, const MldParamName *paramList,
    size_t paramListLen)
 {
-   uint_t i;
+   size_t i;
 
    //Default name for unknown values
    static const char_t defaultName[] = "Unknown";

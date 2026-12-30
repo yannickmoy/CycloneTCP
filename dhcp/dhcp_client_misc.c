@@ -1125,7 +1125,9 @@ void dhcpClientParseAck(DhcpClientContext *context,
    else if(context->leaseTime != DHCP_INFINITE_TIME)
    {
       //By default, T2 is set to 87.5% of the lease time
-      context->t2 = context->leaseTime * 7 / 8;
+      //Split the quotient and remainder to avoid 32-bit multiplication wrap
+      context->t2 = (context->leaseTime / 8) * 7 +
+         ((context->leaseTime % 8) * 7) / 8;
    }
    else
    {

@@ -1,0 +1,47 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6GetPathMtu:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \initialized(&interface->ipv6Context.linkMtu);
+#if (NDP_SUPPORT == ENABLED)
+   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==>
+      \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15)) &&
+      \initialized(&interface->ndpContext.destCache[k].pathMtu);
+#endif
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6UpdatePathMtu:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(destAddr);
+   requires \initialized(destAddr->b + (0 .. 15));
+   requires \initialized(&interface->ipv6Context.linkMtu);
+#if (NDP_SUPPORT == ENABLED)
+   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==>
+      \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15)) &&
+      \initialized(&interface->ndpContext.destCache[k].pathMtu);
+#endif
+   terminates \true;
+   exits \false;
+#if (NDP_SUPPORT == ENABLED)
+   // Preserve the dependencies of unchanged slots as well as the selected slot.
+   assigns interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].pathMtu
+      \from interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].pathMtu,
+         interface->ndpContext.destCache[0 .. NDP_DEST_CACHE_SIZE - 1].destAddr.b[0 .. 15],
+         destAddr->b[0 .. 15], tentativePathMtu,
+         indirect:interface, indirect:destAddr;
+#else
+   assigns \nothing;
+#endif
+
+// END CONTRACT 1

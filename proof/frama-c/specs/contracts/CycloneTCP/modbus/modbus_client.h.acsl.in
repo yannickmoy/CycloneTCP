@@ -1,0 +1,114 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function modbusClientRegisterTlsInitCallback:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->tlsInitCallback \from callback, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->tlsInitCallback == callback;
+      ensures \initialized(&context->tlsInitCallback);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function modbusClientSetTimeout:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function modbusClientSetUnitId:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->unitId \from unitId, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->unitId == unitId;
+      ensures \initialized(&context->unitId);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function modbusClientBindToInterface:
+  contract:
+
+   requires context == \null || \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface, indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function modbusClientGetExceptionCode:
+  contract:
+
+   requires context != \null && exceptionCode != \null ==> \valid_read(context);
+   requires context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
+   requires context != \null && exceptionCode != \null ==> \valid(exceptionCode);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null || exceptionCode == \null;
+      assigns \result \from indirect:context,indirect:exceptionCode;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null && exceptionCode != \null;
+      assigns *exceptionCode \from context->exceptionCode,indirect:context,indirect:exceptionCode;
+      assigns \result \from indirect:context,indirect:exceptionCode;
+      ensures \result == NO_ERROR;
+      ensures *exceptionCode == \old(context->exceptionCode);
+      ensures \initialized(exceptionCode);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 4

@@ -99,75 +99,104 @@ void dnsSdResponderChangeState(DnsSdResponderService *service,
 void dnsSdResponderChangeInstanceName(DnsSdResponderService *service)
 {
    size_t i;
+   size_t j;
    size_t m;
    size_t n;
-   uint32_t index;
-   char_t s[16];
+   size_t capacity;
+   char_t s[DNS_SD_MAX_INSTANCE_NAME_LEN + 2];
 
-   //Retrieve the length of the string
    n = osStrlen(service->instanceName);
+   i = n;
+   m = 0;
 
-   //Parse the string backwards
-   for(i = n; i > 0; i--)
+   //Tiny configurations use a bare decimal suffix
+   if(DNS_SD_MAX_INSTANCE_NAME_LEN < 4)
    {
-      //Last character?
-      if(i == n)
+      for(i = n; i > 0; i--)
       {
-         //Check whether the last character is a bracket
-         if(service->instanceName[i - 1] != ')')
+         if(service->instanceName[i - 1] < '0' ||
+            service->instanceName[i - 1] > '9')
          {
             break;
          }
+      }
+      m = n - i;
+      if(m != 0)
+         osMemcpy(s, service->instanceName + i, m);
+   }
+   //Recognize only a complete trailing " (number)" suffix
+   else if(n != 0 && service->instanceName[n - 1] == ')')
+   {
+      for(i = n - 1; i > 0; i--)
+      {
+         if(service->instanceName[i - 1] < '0' ||
+            service->instanceName[i - 1] > '9')
+         {
+            break;
+         }
+      }
+
+      if(i >= 2 && i < n - 1 && service->instanceName[i - 2] == ' ' &&
+         service->instanceName[i - 1] == '(')
+      {
+         m = n - i - 1;
+         osMemcpy(s, service->instanceName + i, m);
+         i -= 2;
       }
       else
       {
-         //Check whether the current character is a digit
-         if(!osIsdigit(service->instanceName[i - 1]))
-         {
-            break;
-         }
+         i = n;
       }
    }
 
-   //Any number following the service instance name?
-   if(service->instanceName[i] != '\0')
+   //Avoid atoi overflow and preserve leading zeroes in an existing suffix
+   if(m != 0)
    {
-      //Retrieve the number at the end of the name
-      index = osAtoi(service->instanceName + i);
-      //Increment the value
-      index++;
+      for(j = m; j > 0 && s[j - 1] == '9'; j--)
+         s[j - 1] = '0';
 
-      //Check the length of the name
-      if(i >= 2)
+      if(j != 0)
+         s[j - 1]++;
+      else
       {
-         //Discard any space and bracket that may precede the number
-         if(service->instanceName[i - 2] == ' ' &&
-            service->instanceName[i - 1] == '(')
-         {
-            i -= 2;
-         }
+         osMemmove(s + 1, s, m);
+         s[0] = '1';
+         m++;
       }
-
-      //Strip the digits
-      service->instanceName[i] = '\0';
    }
    else
    {
-      //Append the digit "2" to the name
-      index = 2;
+      s[0] = '2';
+      m = 1;
    }
 
-   //Convert the number to a string of characters
-   m = osSprintf(s, " (%" PRIu32 ")", index);
+   //Tiny configured names use a bare number when parentheses cannot fit
+   capacity = DNS_SD_MAX_INSTANCE_NAME_LEN;
+   if(capacity >= 4)
+      capacity -= 3;
 
-   //Sanity check
-   if((i + m) <= DNS_SD_MAX_INSTANCE_NAME_LEN)
+   if(m > capacity)
    {
-      //Programmatically change the service instance name
-      osStrcat(service->instanceName, s);
+      s[0] = '2';
+      m = 1;
    }
-}
 
+   //Truncate only the base, reserving room before writing the new suffix
+   i = MIN(i, capacity - m);
+   //Do not split a UTF-8 character when shortening the base
+   while(i > 0 && ((uint8_t) service->instanceName[i] & 0xC0) == 0x80)
+      i--;
+   if(DNS_SD_MAX_INSTANCE_NAME_LEN >= 4)
+   {
+      service->instanceName[i++] = ' ';
+      service->instanceName[i++] = '(';
+   }
+   osMemcpy(service->instanceName + i, s, m);
+   i += m;
+   if(DNS_SD_MAX_INSTANCE_NAME_LEN >= 4)
+      service->instanceName[i++] = ')';
+   service->instanceName[i] = '\0';
+}
 
 /**
  * @brief Send probe packet
@@ -1631,6 +1660,9 @@ int_t dnsSdResponderCompareSrvRecord(NetInterface *interface,
 {
    int_t res;
    size_t offset;
+   size_t i;
+   size_t n;
+   uint8_t expected;
    uint16_t value;
    MdnsResponderContext *mdnsResponderContext;
    DnsSrvResourceRecord *srvRecord;
@@ -1673,61 +1705,43 @@ int_t dnsSdResponderCompareSrvRecord(NetInterface *interface,
    {
    }
 
-   //If the rrtype and rrclass both match, then the rdata is compared
+   //Compare the fixed network-order bytes without reading past a short rdata
+   n = ntohs(record->rdlength);
+   for(i = 0; i < 6 && i < n; i++)
+   {
+      if(i < 2)
+         value = service->priority;
+      else if(i < 4)
+         value = service->weight;
+      else
+         value = service->port;
+
+      expected = (i & 1) ? (value & 0xFF) : (value >> 8);
+      if(record->rdata[i] < expected)
+         return -1;
+      else if(record->rdata[i] > expected)
+         return 1;
+   }
+
+   //An equal prefix that ends before the target name is lexicographically first
+   if(n <= 6)
+   {
+      return -1;
+   }
+
    srvRecord = (DnsSrvResourceRecord *) record;
-   //Convert the Priority field to host byte order
-   value = ntohs(srvRecord->priority);
-
-   //Compare Priority fields
-   if(value < service->priority)
-   {
-      return -1;
-   }
-   else if(value > service->priority)
-   {
-      return 1;
-   }
-   else
-   {
-   }
-
-   //Convert the Weight field to host byte order
-   value = ntohs(srvRecord->weight);
-
-   //Compare Weight fields
-   if(value < service->weight)
-   {
-      return -1;
-   }
-   else if(value > service->weight)
-   {
-      return 1;
-   }
-   else
-   {
-   }
-
-   //Convert the Port field to host byte order
-   value = ntohs(srvRecord->port);
-
-   //Compare Port fields
-   if(value < service->port)
-   {
-      return -1;
-   }
-   else if(value > service->port)
-   {
-      return 1;
-   }
-   else
-   {
-   }
 
    //Compute the offset of the first byte of the Target field
    offset = srvRecord->target - (uint8_t *) message->dnsHeader;
 
+   //Keep the target comparison within this resource record's advertised extent
+   if(offset > message->length || (n - 6) > (message->length - offset))
+   {
+      return -1;
+   }
+
    //Compare Target fields
-   res = mdnsCompareName(message->dnsHeader, message->length, offset,
+   res = mdnsCompareName(message->dnsHeader, offset + n - 6, offset,
       "", mdnsResponderContext->hostname, ".local", 0);
 
    //Return comparison result

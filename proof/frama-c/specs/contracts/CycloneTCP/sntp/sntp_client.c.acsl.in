@@ -1,0 +1,132 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function sntpClientInit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \true;
+   exits \false;
+   assigns ((char *)context)[..];
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function sntpClientSetVersion:
+  contract:
+
+   requires context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4) ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior unsupported:
+      assumes context != \null && version != NTP_VERSION_3 && version != NTP_VERSION_4;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == ERROR_INVALID_VERSION;
+   behavior supported:
+      assumes context != \null && (version == NTP_VERSION_3 || version == NTP_VERSION_4);
+      assigns context->version \from version, indirect:context, indirect:version;
+      assigns \result \from indirect:context, indirect:version;
+      ensures \result == NO_ERROR;
+      ensures context->version == version;
+      ensures \initialized(&context->version);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function sntpClientSetTimeout:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->timeout \from timeout,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->timeout == timeout;
+      ensures \initialized(&context->timeout);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function sntpClientBindToInterface:
+  contract:
+
+   requires context != \null ==> \valid(context);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes context != \null;
+      assigns context->interface \from interface,indirect:context;
+      assigns \result \from indirect:context;
+      ensures \result == NO_ERROR;
+      ensures context->interface == interface;
+      ensures \initialized(&context->interface);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function sntpClientSetServerAddr:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function sntpClientGetTimestamp:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function sntpClientGetKissCode:
+  contract:
+
+   requires context != \null ==> \valid_read(context);
+   requires context != \null ==> \initialized(&context->kissCode);
+   terminates \true;
+   exits \false;
+   behavior absent:
+      assumes context == \null;
+      assigns \result \from indirect:context;
+      ensures \result == 0;
+   behavior read:
+      assumes context != \null;
+      assigns \result \from context->kissCode,indirect:context;
+      ensures \result == context->kissCode;
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function sntpClientDeinit:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7

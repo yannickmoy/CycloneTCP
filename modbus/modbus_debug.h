@@ -49,10 +49,18 @@ extern "C" {
 */
 error_t modbusDumpRequestPdu(const void *pdu, size_t length);
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface: configured logging implementations must terminate.
+   terminates \true;
+#if !defined(MODBUS_TRACE_LEVEL) || (MODBUS_TRACE_LEVEL < 5)
+   //Exact no-logging body: return NO_ERROR; no pointer is dereferenced.
+   exits \false;
+   assigns \result \from \nothing;
+   ensures disabled_result: \result == NO_ERROR;
+#else
+   //Termination remains an implementation obligation, including output backends.
    exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   //Write effects remain unresolved for enabled logging.
+#endif
 */
 error_t modbusDumpResponsePdu(const void *pdu, size_t length);
 
@@ -66,8 +74,8 @@ error_t modbusDumpReadCoilsReq(const ModbusReadCoilsReq *request,
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -84,8 +92,8 @@ error_t modbusDumpReadDiscreteInputsReq(const ModbusReadDiscreteInputsReq *reque
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -102,8 +110,8 @@ error_t modbusDumpReadHoldingRegsReq(const ModbusReadHoldingRegsReq *request,
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -120,8 +128,8 @@ error_t modbusDumpReadInputRegsReq(const ModbusReadInputRegsReq *request,
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -138,8 +146,8 @@ error_t modbusDumpWriteSingleCoilReq(const ModbusWriteSingleCoilReq *request,
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -156,8 +164,8 @@ error_t modbusDumpWriteSingleRegReq(const ModbusWriteSingleRegReq *request,
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -174,8 +182,8 @@ error_t modbusDumpWriteMultipleCoilsReq(const ModbusWriteMultipleCoilsReq *reque
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -192,8 +200,8 @@ error_t modbusDumpWriteMultipleRegsReq(const ModbusWriteMultipleRegsReq *request
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -210,8 +218,8 @@ error_t modbusDumpMaskWriteRegReq(const ModbusMaskWriteRegReq *request,
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -228,8 +236,8 @@ error_t modbusDumpReadWriteMultipleRegsReq(const ModbusReadWriteMultipleRegsReq 
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */
@@ -237,8 +245,8 @@ error_t modbusDumpReadWriteMultipleRegsResp(const ModbusReadWriteMultipleRegsRes
    size_t length);
 
 /*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   //Required logging interface; backend termination is a separate obligation.
+   terminates \true;
    exits \true;
    //Write effects remain unresolved; no bounded assigns guarantee.
 */

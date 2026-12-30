@@ -1,0 +1,105 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6ChangeAddrState:
+  contract:
+
+   requires \valid_read(entry);
+   requires \initialized(&entry->state);
+   requires newState != entry->state ==> \valid(&entry->state);
+   terminates \true;
+   exits \false;
+   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
+   ensures entry->state == newState;
+   ensures \initialized(&entry->state);
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6SetAddr:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv6AddAddr:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv6AddPrefix:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv6AddDefaultRouter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv6RemoveDefaultRouter:
+  contract:
+ terminates \true; exits \false; 
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv6CompPrefix:
+  contract:
+
+   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires 0 < length <= 128 ==>
+      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
+      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   ensures length == 0 ==> \result == TRUE;
+   ensures length > 128 ==> \result == FALSE;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv6GetMulticastAddrScope:
+  contract:
+
+   requires \valid_read(&ipAddr->b[1]);
+   requires \initialized(&ipAddr->b[1]);
+   terminates \true;
+   exits \false;
+   assigns \result \from ipAddr->b[1], indirect: ipAddr, indirect: ipAddr->b[1];
+   ensures \result == ((ipAddr->b[1] & 15) == 15 ? IPV6_ADDR_SCOPE_GLOBAL : (ipAddr->b[1] & 15));
+   ensures 0 <= \result <= IPV6_ADDR_SCOPE_GLOBAL;
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv6GetCommonPrefixLength:
+  contract:
+
+   requires \valid_read(ipAddr1);
+   requires \valid_read(ipAddr2);
+   requires \forall integer k; 0 <= k < 16 && (\forall integer j; 0 <= j < k ==> ipAddr1->b[j] == ipAddr2->b[j]) ==> \initialized(&ipAddr1->b[k]) && \initialized(&ipAddr2->b[k]);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->b[0 .. 15],indirect:ipAddr2->b[0 .. 15];
+   ensures 0 <= \result <= 128;
+   ensures equal_prefix: \forall integer k; 0 <= k < \result ==> (ipAddr1->b[k/8] & (1 << (7-k%8))) == (ipAddr2->b[k/8] & (1 << (7-k%8)));
+   ensures first_difference: \result < 128 ==> (ipAddr1->b[\result/8] & (1 << (7-\result%8))) != (ipAddr2->b[\result/8] & (1 << (7-\result%8)));
+
+// END CONTRACT 8

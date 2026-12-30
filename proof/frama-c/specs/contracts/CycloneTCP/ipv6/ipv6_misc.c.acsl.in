@@ -1,0 +1,466 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6ChangeAddrState:
+  contract:
+
+   requires \valid_read(entry);
+   requires \initialized(&entry->state);
+   requires newState != entry->state ==> \valid(&entry->state);
+   terminates \true;
+   exits \false;
+   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
+   ensures entry->state == newState;
+   ensures \initialized(&entry->state);
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6GetAddrState:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv6SetAddr:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv6AddAddr:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv6RemoveAddr:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv6AddPrefix:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function ipv6RemovePrefix:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(prefix);
+   requires \initialized(prefix->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+      \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
+      \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
+      \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function ipv6AddDefaultRouter:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function ipv6RemoveDefaultRouter:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   //Match the bytewise memcmp requirement across the union representation.
+   requires \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+      \initialized(&interface->ipv6Context.routerList[k].permanent);
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      interface->ipv6Context.routerList[k].lifetime != 0 ==>
+      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+   requires \separated(addr, interface->ipv6Context.routerList + (0 .. IPV6_ROUTER_LIST_SIZE - 1));
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime
+      \from interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
+      IPV6_UNSPECIFIED_ADDR, indirect:interface, indirect:addr,
+      indirect:addr->b[0 .. 15],
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
+
+   assigns ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1]
+      \from ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1],
+      indirect:interface, indirect:addr, indirect:addr->b[0 .. 15],
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function ipv6RemoveDefaultRouter:
+  contract:
+
+   requires \valid(interface);
+   requires \valid_read(addr);
+   requires \initialized(addr->b + (0 .. 15));
+   //Match the bytewise memcmp requirement across the union representation.
+   requires \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+      \initialized(&interface->ipv6Context.routerList[k].permanent);
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      interface->ipv6Context.routerList[k].lifetime != 0 ==>
+      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+   requires \separated(addr, interface->ipv6Context.routerList + (0 .. IPV6_ROUTER_LIST_SIZE - 1));
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime
+      \from interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
+      IPV6_UNSPECIFIED_ADDR, indirect:interface, indirect:addr,
+      indirect:addr->b[0 .. 15],
+      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function ipv6FlushAddrList:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
+   terminates \true;
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function ipv6FlushPrefixList:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+      \initialized(&interface->ipv6Context.prefixList[k].permanent);
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function ipv6FlushDefaultRouterList:
+  contract:
+
+   requires \valid(interface);
+   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+      \initialized(&interface->ipv6Context.routerList[k].permanent);
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
+   terminates \true;
+   exits \false;
+   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
+
+// END CONTRACT 12
+// BEGIN CONTRACT 13
+function ipv6FlushDnsServerList:
+  contract:
+
+   requires \valid(interface);
+   assigns interface->ipv6Context.dnsServerList[0 .. IPV6_DNS_SERVER_LIST_SIZE - 1];
+
+// END CONTRACT 13
+// BEGIN CONTRACT 14
+function ipv6CheckSourceAddr:
+  contract:
+
+   requires \valid_read(ipAddr);
+   requires \initialized(&ipAddr->b[0]);
+   assigns \nothing;
+
+// END CONTRACT 14
+// BEGIN CONTRACT 15
+function ipv6CheckDestAddr:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 15
+// BEGIN CONTRACT 16
+function ipv6SelectSourceAddr:
+  contract:
+
+   requires \valid_read(context);
+   requires \initialized(&context->numInterfaces) && \initialized(&context->interfaces);
+   requires \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
+   requires \forall integer k; 0 <= k < context->numInterfaces ==>
+    \initialized(&context->interfaces[k].linkState) && \initialized(&context->interfaces[k].ipv6Context.addrList);
+   requires \valid(interface) && \initialized(interface);
+   requires \valid_read(destAddr) && \initialized(destAddr);
+   requires \valid(srcAddr);
+   requires \initialized(&IPV6_LOOPBACK_ADDR);
+   requires \separated(interface,srcAddr,destAddr,context,context->interfaces + (0 .. context->numInterfaces-1));
+   terminates \true;
+   exits \false;
+   assigns *interface, *srcAddr;
+   ensures \result == NO_ERROR ==> \initialized(interface) && \initialized(srcAddr);
+
+// END CONTRACT 16
+// BEGIN CONTRACT 17
+function ipv6IsOnLink:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+      \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
+      \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
+      \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 17
+// BEGIN CONTRACT 18
+function ipv6IsAnycastAddr:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 18
+// BEGIN CONTRACT 19
+function ipv6IsTentativeAddr:
+  contract:
+
+   requires \valid_read(interface);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
+   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 19
+// BEGIN CONTRACT 20
+function ipv6IsLocalHostAddr:
+  contract:
+
+   requires \valid_read(context);
+   requires \initialized(&context->numInterfaces);
+   requires \initialized(&context->interfaces);
+   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
+   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv6Context.addrList[j].state);
+   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(context->interfaces[k].ipv6Context.addrList[j].addr.b + (0 .. 15));
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \initialized(IPV6_LOOPBACK_ADDR.b + (0 .. 15));
+   terminates \true;
+   assigns \nothing;
+
+// END CONTRACT 20
+// BEGIN CONTRACT 21
+function ipv6CompPrefix:
+  contract:
+
+   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires 0 < length <= 128 ==>
+      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
+      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   ensures length == 0 ==> \result == TRUE;
+   ensures length > 128 ==> \result == FALSE;
+
+// END CONTRACT 21
+// BEGIN CONTRACT 22
+function ipv6GetAddrScope:
+  contract:
+
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr);
+   requires \initialized(&IPV6_LOOPBACK_ADDR);
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+
+// END CONTRACT 22
+// BEGIN CONTRACT 23
+function ipv6GetMulticastAddrScope:
+  contract:
+
+   requires \valid_read(&ipAddr->b[1]);
+   requires \initialized(&ipAddr->b[1]);
+   terminates \true;
+   exits \false;
+   assigns \result \from ipAddr->b[1], indirect: ipAddr, indirect: ipAddr->b[1];
+   ensures \result == ((ipAddr->b[1] & 15) == 15 ? IPV6_ADDR_SCOPE_GLOBAL : (ipAddr->b[1] & 15));
+   ensures 0 <= \result <= IPV6_ADDR_SCOPE_GLOBAL;
+
+// END CONTRACT 23
+// BEGIN CONTRACT 24
+function ipv6GetCommonPrefixLength:
+  contract:
+
+   requires \valid_read(ipAddr1);
+   requires \valid_read(ipAddr2);
+   requires \forall integer k; 0 <= k < 16 && (\forall integer j; 0 <= j < k ==> ipAddr1->b[j] == ipAddr2->b[j]) ==> \initialized(&ipAddr1->b[k]) && \initialized(&ipAddr2->b[k]);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->b[0 .. 15],indirect:ipAddr2->b[0 .. 15];
+   ensures 0 <= \result <= 128;
+   ensures equal_prefix: \forall integer k; 0 <= k < \result ==> (ipAddr1->b[k/8] & (1 << (7-k%8))) == (ipAddr2->b[k/8] & (1 << (7-k%8)));
+   ensures first_difference: \result < 128 ==> (ipAddr1->b[\result/8] & (1 << (7-\result%8))) != (ipAddr2->b[\result/8] & (1 << (7-\result%8)));
+
+// END CONTRACT 24
+// BEGIN CONTRACT 25
+function ipv6ComputeSolicitedNodeAddr:
+  contract:
+
+   requires \initialized(IPV6_SOLICITED_NODE_ADDR_PREFIX.b + (0 .. 15));
+   requires \separated(solicitedNodeAddr + (..), &IPV6_SOLICITED_NODE_ADDR_PREFIX);
+   requires \valid_read(ipAddr);
+   requires \initialized(ipAddr->b + (0 .. 15));
+   requires \valid(solicitedNodeAddr);
+   terminates \true;
+   exits \false;
+   assigns solicitedNodeAddr->b[0 .. 15];
+   ensures \result == NO_ERROR ==> \initialized(solicitedNodeAddr->b + (0 .. 15));
+
+// END CONTRACT 25
+// BEGIN CONTRACT 26
+function ipv6GenerateLinkLocalAddr:
+  contract:
+
+   requires \valid_read(interfaceId) && \valid(ipAddr);
+   requires \initialized(interfaceId->w + (0 .. 3));
+   requires \separated(interfaceId, ipAddr);
+   assigns ipAddr->w[0 .. 7];
+
+// END CONTRACT 26
+// BEGIN CONTRACT 27
+function ipv6UpdateInStats:
+  contract:
+
+   requires \valid_read(destIpAddr);
+   requires \initialized(destIpAddr->b + (0 .. 15));
+#if (IPV6_STATS_SUPPORT == ENABLED)
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \valid(interface);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \valid(interface->netContext);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \separated(interface, interface->netContext);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext->ipv6SystemStats.inMcastPkts);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext->ipv6SystemStats.inMcastOctets);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->ipv6IfStats.inMcastPkts);
+   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->ipv6IfStats.inMcastOctets);
+   terminates \true;
+   exits \false;
+   behavior multicast:
+      assumes ipv6IsMulticastAddr(destIpAddr);
+   assigns interface->netContext->ipv6SystemStats.inMcastPkts,
+      interface->netContext->ipv6SystemStats.inMcastOctets,
+      interface->ipv6IfStats.inMcastPkts,
+      interface->ipv6IfStats.inMcastOctets;
+   behavior unicast:
+      assumes !ipv6IsMulticastAddr(destIpAddr);
+      assigns \nothing;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#endif
+
+// END CONTRACT 27
+// BEGIN CONTRACT 28
+function ipv6UpdateOutStats:
+  contract:
+
+   requires \valid_read(destIpAddr);
+   requires \initialized(destIpAddr->b + (0 .. 15));
+#if (IPV6_STATS_SUPPORT == ENABLED)
+   requires \valid(interface);
+   requires \initialized(&interface->netContext);
+   requires \valid(interface->netContext);
+   requires \separated(interface, interface->netContext);
+   requires \initialized(&interface->netContext->ipv6SystemStats.outMcastPkts);
+   requires \initialized(&interface->netContext->ipv6SystemStats.outMcastOctets);
+   requires \initialized(&interface->netContext->ipv6SystemStats.outTransmits);
+   requires \initialized(&interface->netContext->ipv6SystemStats.outOctets);
+   requires \initialized(&interface->ipv6IfStats.outMcastPkts);
+   requires \initialized(&interface->ipv6IfStats.outMcastOctets);
+   requires \initialized(&interface->ipv6IfStats.outTransmits);
+   requires \initialized(&interface->ipv6IfStats.outOctets);
+   terminates \true;
+   exits \false;
+   assigns interface->netContext->ipv6SystemStats.outMcastPkts,
+      interface->netContext->ipv6SystemStats.outMcastOctets,
+      interface->netContext->ipv6SystemStats.outTransmits,
+      interface->netContext->ipv6SystemStats.outOctets,
+      interface->ipv6IfStats.outMcastPkts,
+      interface->ipv6IfStats.outMcastOctets,
+      interface->ipv6IfStats.outTransmits,
+      interface->ipv6IfStats.outOctets;
+#else
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#endif
+
+// END CONTRACT 28

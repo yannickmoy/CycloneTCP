@@ -1,14 +1,4 @@
-"""Fresh Eva/combined replay with two minimum loop iterations; candidate and caller bodies unchanged."""
-import argparse,pathlib,json,sys,re,csv,shlex,collections
-r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--candidate',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();parent=args.candidate.resolve();w=args.out.resolve();w.mkdir();fn='mqttClientConnect';entry=w/'entry.c';entry.write_bytes((parent/'entry.c').read_bytes());ev=json.loads((parent/'eva/command.json').read_text());ev=[str(entry) if x==str(parent/'entry.c') else x.replace(str(parent/'eva'),str(w/'eva')) for x in ev];ev[ev.index('-eva'):ev.index('-eva')]=['-eva-min-loop-unroll','2'];c=json.loads((parent/'combined/command.json').read_text());c=c[c.index('-no-eva'):];c=[x.replace(str(parent/'combined'),str(w/'combined')) for x in c]
-strict=w/'strict.c';strict.write_text(entry.read_text().replace('#include <__fc_builtin.h>','extern int Frama_C_interval(int min,int max);\nextern unsigned int Frama_C_unsigned_int_interval(unsigned int min,unsigned int max);\nextern unsigned long long Frama_C_unsigned_long_long_interval(unsigned long long min,unsigned long long max);\nextern void Frama_C_make_unknown(char *p,size_t l);'));keys={pathlib.Path(k) for k in json.loads((parent/'inputs-before.json').read_text())};src=next(p for p in keys if p.name=='native-command.txt');cc=shlex.split(src.read_text());cc[-1]=str(strict);cc[1:1]=['-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration'];extra=keys|{pathlib.Path(__file__),entry,strict,parent/'eva/command.json',parent/'combined/command.json'};before=v.inputs(extra);v.write_json(w/'inputs-before.json',before)
-try:
- v.command_run(cc,w,'strict')
- for mode,cmd in [('eva',ev),('combined',ev+['-then']+c)]:
-  v.command_run(cmd,w/mode,timeout=180);rs=[x for x in csv.DictReader((w/mode/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];v.write_json(w/mode/'properties.json',rs);print(mode,collections.Counter((x['property kind'],x['status']) for x in rs),flush=True)
-  if (w/mode/'report.json').exists():
-   g=json.loads((w/mode/'report.json').read_text());assert g;assert len({(x['goal'],x.get('behavior')) for x in g})==len(g);assert re.findall(r'\[wp\] (\d+) goals? scheduled',(w/mode/'command.log').read_text())==[str(len(g))];print(sum(x['passed'] for x in g),len(g),flush=True)
- v.write_json(w/'result.json',{'target_view_unchanged':True,'caller_bytes_unchanged':entry.read_bytes()==(parent/'entry.c').read_bytes(),'eva_min_loop_unroll':2,'independent_replayed':False})
-finally:
- after=v.inputs(extra);v.write_json(w/'inputs-after.json',after);assert before==after
+#!/usr/bin/env python3
+# Compatibility entry point; maintained source is in specs/runners/payloads.
+# Keep this path for historical CLI/import consumers; use source_path for inspection.
+__import__("runpy").run_path(str(__import__("pathlib").Path(__file__).absolute().parents[1] / "specs/runners/loader.py"))["exec_legacy"](globals(), 'codebase/verify_mqtt_connect_unroll.py')

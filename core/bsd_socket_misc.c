@@ -110,6 +110,7 @@ struct cmsghdr *socketCmsgFirstHdr(struct msghdr *msg)
 struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg)
 {
    size_t n;
+   size_t step;
    CMSGHDR *next;
 
    //Initialize pointer
@@ -120,17 +121,20 @@ struct cmsghdr *socketCmsgNextHdr(struct msghdr *msg, struct cmsghdr *cmsg)
    {
       //Valid ancillary data header?
       if(cmsg->cmsg_len >= sizeof(CMSGHDR) &&
-         cmsg->cmsg_len <= msg->msg_controllen)
+         cmsg->cmsg_len <= msg->msg_controllen &&
+         cmsg->cmsg_len <= SIZE_MAX - (sizeof(size_t) - 1))
       {
-         //Offset to the next ancillary data header
-         n = (uint8_t *) cmsg - (uint8_t *) msg->msg_control +
-            CMSG_ALIGN(cmsg->cmsg_len);
+         //Check the aligned extent before forming the next header offset
+         n = (uint8_t *) cmsg - (uint8_t *) msg->msg_control;
+         step = CMSG_ALIGN(cmsg->cmsg_len);
 
-         //Check the length of the ancillary data buffer
-         if((n + sizeof(CMSGHDR)) <= msg->msg_controllen)
+         if(n <= msg->msg_controllen && step <= msg->msg_controllen - n)
          {
-            //Point to the next ancillary data header
-            next = (CMSGHDR *) ((uint8_t *) msg->msg_control + n);
+            n += step;
+            if(sizeof(CMSGHDR) <= msg->msg_controllen - n)
+            {
+               next = (CMSGHDR *) ((uint8_t *) msg->msg_control + n);
+            }
          }
       }
    }

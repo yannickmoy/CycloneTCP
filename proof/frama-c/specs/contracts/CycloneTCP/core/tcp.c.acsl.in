@@ -1,0 +1,152 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function tcpInit:
+  contract:
+
+   assigns \nothing;
+   ensures success: \result == NO_ERROR;
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function tcpSetInitialRto:
+  contract:
+
+   requires interface != \null && initialRto != 0 ==> \valid(interface);
+   requires interface != \null && initialRto != 0 ==> \initialized(&interface->netContext);
+   requires interface != \null && initialRto != 0 ==> \valid(interface->netContext);
+   terminates \true;
+   exits \false;
+   behavior invalid:
+      assumes interface == \null || initialRto == 0;
+      assigns \result \from indirect:interface, indirect:initialRto;
+      ensures \result == ERROR_INVALID_PARAMETER;
+   behavior success:
+      assumes interface != \null && initialRto != 0;
+      assigns interface->initialRto \from initialRto, indirect:initialRto, indirect:interface;
+      assigns \result \from indirect:interface, indirect:initialRto;
+      ensures \result == NO_ERROR;
+      ensures interface->initialRto == ((initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) > TCP_MIN_RTO ? (initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) : TCP_MIN_RTO);
+      ensures \initialized(&interface->initialRto);
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function tcpGetDynamicPort:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function tcpIsPortInUse:
+  contract:
+
+   requires context: \valid_read(context);
+   requires types_initialized: \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==>
+      \initialized(&context->socketTable[j].type);
+   requires ports_initialized: \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==>
+      (context->socketTable[j].type == SOCKET_TYPE_STREAM ==>
+       \initialized(&context->socketTable[j].localPort));
+   assigns \nothing;
+   ensures boolean: \result == FALSE || \result == TRUE;
+   ensures used: (\result != FALSE) <==>
+      (\exists integer j; 0 <= j < SOCKET_MAX_COUNT &&
+       context->socketTable[j].type == SOCKET_TYPE_STREAM &&
+       context->socketTable[j].localPort == port);
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function tcpConnect:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function tcpListen:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function tcpAccept:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function tcpSend:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function tcpReceive:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function tcpShutdown:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function tcpAbort:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10
+// BEGIN CONTRACT 11
+function tcpGetState:
+  contract:
+
+   requires socket: \valid_read(socket) && \initialized(&socket->netContext) && \initialized(&socket->state);
+   requires context: \valid(socket->netContext);
+   assigns \nothing;
+   ensures state: \result == socket->state;
+
+// END CONTRACT 11
+// BEGIN CONTRACT 12
+function tcpKillOldestConnection:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 12

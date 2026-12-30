@@ -1,0 +1,307 @@
+--- a/modbus/modbus_server.c
++++ b/modbus/modbus_server.c
+@@ -452,10 +452,27 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ requires \initialized(&context->tickCallback) && context->tickCallback==\null;
++ requires \initialized(&systemTicks);
++
++ requires \valid(&context->event) && \initialized(&context->event);
++ requires \initialized(&context->socket) && context->socket==\null;
++ requires \initialized(&context->stop);
++ requires context->stop!=0 ==> \valid(&context->running);
++ terminates \true; exits \false;
++ behavior stay:
++ assumes context->stop==0;
++ assigns context->event \from indirect:context;
++ ensures context->event==0 && \initialized(&context->event);
++ behavior stop:
++ assumes context->stop!=0;
++ assigns context->event \from indirect:context;
++ assigns context->running \from indirect:context,indirect:context->stop,indirect:context->event;
++ ensures context->event==0 && \initialized(&context->event);
++ ensures context->running==0 && \initialized(&context->running);
++ complete behaviors; disjoint behaviors;
+ */
+ void modbusServerTask(ModbusServerContext *context)
+ {
+@@ -480,7 +497,10 @@
+       osMemset(eventDesc, 0, sizeof(eventDesc));
+ 
+       //Specify the events the application is interested in
+-      for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
++      /*@ loop invariant 0<=i<=MODBUS_SERVER_MAX_CONNECTIONS;
++ loop invariant \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ loop assigns i,connection; loop variant MODBUS_SERVER_MAX_CONNECTIONS-i; */
++for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
+       {
+          //Point to the structure describing the current connection
+          connection = &context->connection[i];
+@@ -488,7 +508,8 @@
+          //Loop through active connections only
+          if(connection->state != MODBUS_CONNECTION_STATE_CLOSED)
+          {
+-            //Register connection events
++            /*@ assert excluded_0: \false; */
++//Register connection events
+             modbusServerRegisterConnectionEvents(connection, &eventDesc[i]);
+ 
+             //Check whether the socket is ready for I/O operation
+@@ -524,7 +545,10 @@
+          }
+ 
+          //Event-driven processing
+-         for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
++         /*@ loop invariant 0<=i<=MODBUS_SERVER_MAX_CONNECTIONS;
++ loop invariant \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ loop assigns i,connection; loop variant MODBUS_SERVER_MAX_CONNECTIONS-i; */
++for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
+          {
+             //Point to the structure describing the current connection
+             connection = &context->connection[i];
+@@ -535,7 +559,8 @@
+                //Check whether the socket is ready to perform I/O
+                if(eventDesc[i].eventFlags != 0)
+                {
+-                  //Connection event handler
++                  /*@ assert excluded_1: \false; */
++//Connection event handler
+                   modbusServerProcessConnectionEvents(connection);
+                }
+             }
+@@ -544,7 +569,8 @@
+          //Any connection request received on port 502?
+          if(eventDesc[i].eventFlags != 0)
+          {
+-            //Accept connection request
++            /*@ assert excluded_2: \false; */
++//Accept connection request
+             modbusServerAcceptConnection(context);
+          }
+       }
+--- a/modbus/modbus_server.h
++++ b/modbus/modbus_server.h
+@@ -424,6 +424,29 @@
+ error_t modbusServerStart(ModbusServerContext *context);
+ error_t modbusServerStop(ModbusServerContext *context);
+ 
++/*@
++ requires \valid_read(context);
++ requires \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ requires \initialized(&context->tickCallback) && context->tickCallback==\null;
++ requires \initialized(&systemTicks);
++
++ requires \valid(&context->event) && \initialized(&context->event);
++ requires \initialized(&context->socket) && context->socket==\null;
++ requires \initialized(&context->stop);
++ requires context->stop!=0 ==> \valid(&context->running);
++ terminates \true; exits \false;
++ behavior stay:
++ assumes context->stop==0;
++ assigns context->event \from indirect:context;
++ ensures context->event==0 && \initialized(&context->event);
++ behavior stop:
++ assumes context->stop!=0;
++ assigns context->event \from indirect:context;
++ assigns context->running \from indirect:context,indirect:context->stop,indirect:context->event;
++ ensures context->event==0 && \initialized(&context->event);
++ ensures context->running==0 && \initialized(&context->running);
++ complete behaviors; disjoint behaviors;
++*/
+ void modbusServerTask(ModbusServerContext *context);
+ 
+ void modbusServerDeinit(ModbusServerContext *context);
+--- a/modbus/modbus_server_misc.c
++++ b/modbus/modbus_server_misc.c
+@@ -49,10 +49,12 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ requires \initialized(&context->tickCallback) && context->tickCallback==\null;
++ requires \initialized(&systemTicks);
++ terminates \true; exits \false;
++ assigns \nothing;
+ */
+ void modbusServerTick(ModbusServerContext *context)
+ {
+@@ -65,7 +67,10 @@
+    time = osGetSystemTime();
+ 
+    //Loop through the connection table
+-   for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
++   /*@ loop invariant 0<=i<=MODBUS_SERVER_MAX_CONNECTIONS;
++ loop invariant \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ loop assigns i,connection; loop variant MODBUS_SERVER_MAX_CONNECTIONS-i; */
++for(i = 0; i < MODBUS_SERVER_MAX_CONNECTIONS; i++)
+    {
+       //Point to the current entry
+       connection = &context->connection[i];
+@@ -73,7 +78,8 @@
+       //Check the state of the current connection
+       if(connection->state != MODBUS_CONNECTION_STATE_CLOSED)
+       {
+-         //Retrieve idle connection timeout
++         /*@ assert excluded_0: \false; */
++//Retrieve idle connection timeout
+          timeout = context->timeout;
+ 
+          //A value of zero means no timeout
+@@ -94,7 +100,8 @@
+    //Any registered callback?
+    if(context->tickCallback != NULL)
+    {
+-      //Invoke user callback function
++      /*@ assert excluded_1: \false; */
++//Invoke user callback function
+       context->tickCallback(context);
+    }
+ }
+--- a/modbus/modbus_server_misc.h
++++ b/modbus/modbus_server_misc.h
+@@ -42,10 +42,12 @@
+ 
+ //Modbus/TCP server related functions
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires \valid_read(context);
++ requires \forall integer k; 0<=k<MODBUS_SERVER_MAX_CONNECTIONS ==> \initialized(&context->connection[k].state) && context->connection[k].state==MODBUS_CONNECTION_STATE_CLOSED;
++ requires \initialized(&context->tickCallback) && context->tickCallback==\null;
++ requires \initialized(&systemTicks);
++ terminates \true; exits \false;
++ assigns \nothing;
+ */
+ void modbusServerTick(ModbusServerContext *context);
+ 
+--- a/core/socket.c
++++ b/core/socket.c
+@@ -2634,10 +2634,26 @@
+  **/
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires eventDesc!=\null && size>0 ==> \valid_read(eventDesc+(0 .. size-1));
++ requires eventDesc!=\null && size>0 ==> (\forall integer k; 0<=k<size ==> \initialized(&eventDesc[k].socket) && eventDesc[k].socket==\null);
++ requires eventDesc!=\null && size>0 && extEvent!=\null ==> \valid(extEvent) && \initialized(extEvent);
++ requires eventDesc!=\null && size>0 && extEvent!=\null ==> (\forall integer k; 0<=k<size ==> \separated(extEvent,&eventDesc[k].socket));
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes eventDesc==\null || size==0;
++ assigns \result \from indirect:eventDesc,indirect:size;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior local_event:
++ assumes eventDesc!=\null && size>0 && extEvent==\null;
++ assigns \result \from indirect:eventDesc,indirect:size,indirect:eventDesc[0 .. size-1].socket,indirect:extEvent;
++ ensures \result==ERROR_TIMEOUT;
++ behavior external_event:
++ assumes eventDesc!=\null && size>0 && extEvent!=\null;
++ assigns \result \from indirect:eventDesc,indirect:size,indirect:eventDesc[0 .. size-1].socket,indirect:extEvent,indirect:*extEvent;
++ assigns *extEvent \from indirect:extEvent,indirect:*extEvent,indirect:eventDesc,indirect:size;
++ ensures *extEvent==0 && \initialized(extEvent);
++ ensures \result==(\old(*extEvent)==0 ? ERROR_TIMEOUT : ERROR_WAIT_CANCELED);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t socketPoll(SocketEventDesc *eventDesc, uint_t size, OsEvent *extEvent,
+    systime_t timeout)
+@@ -2673,12 +2689,14 @@
+    }
+ 
+    //Loop through descriptors
+-   for(i = 0; i < size; i++)
++   /*@ loop invariant 0<=i<=size; loop invariant \forall integer k; 0<=k<size ==> \initialized(&eventDesc[k].socket) && eventDesc[k].socket==\null; loop assigns i; loop variant size-i; */
++for(i = 0; i < size; i++)
+    {
+       //Valid socket handle?
+       if(eventDesc[i].socket != NULL)
+       {
+-         //Clear event flags
++         /*@ assert excluded_0: \false; */
++//Clear event flags
+          eventDesc[i].eventFlags = 0;
+ 
+          //Subscribe to the requested events
+@@ -2697,12 +2715,14 @@
+       status = FALSE;
+ 
+       //Loop through descriptors
+-      for(i = 0; i < size; i++)
++      /*@ loop invariant 0<=i<=size; loop invariant \forall integer k; 0<=k<size ==> \initialized(&eventDesc[k].socket) && eventDesc[k].socket==\null; loop invariant status==0; loop assigns i,status; loop variant size-i; */
++for(i = 0; i < size; i++)
+       {
+          //Valid socket handle?
+          if(eventDesc[i].socket != NULL)
+          {
+-            //Retrieve event flags for the current socket
++            /*@ assert excluded_1: \false; */
++//Retrieve event flags for the current socket
+             eventDesc[i].eventFlags = socketGetEvents(eventDesc[i].socket);
+             //Clear unnecessary flags
+             eventDesc[i].eventFlags &= eventDesc[i].eventMask;
+@@ -2732,12 +2752,14 @@
+    }
+ 
+    //Loop through descriptors
+-   for(i = 0; i < size; i++)
++   /*@ loop invariant 0<=i<=size; loop invariant \forall integer k; 0<=k<size ==> \initialized(&eventDesc[k].socket) && eventDesc[k].socket==\null; loop assigns i; loop variant size-i; */
++for(i = 0; i < size; i++)
+    {
+       //Valid socket handle?
+       if(eventDesc[i].socket != NULL)
+       {
+-         //Unsubscribe previously registered events
++         /*@ assert excluded_2: \false; */
++//Unsubscribe previously registered events
+          socketUnregisterEvents(eventDesc[i].socket);
+       }
+    }
+--- a/core/socket.h
++++ b/core/socket.h
+@@ -773,10 +773,26 @@
+ void socketClose(Socket *socket);
+ 
+ /*@
+-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+-   terminates \false;
+-   exits \true;
+-   //Write effects remain unresolved; no bounded assigns guarantee.
++ requires eventDesc!=\null && size>0 ==> \valid_read(eventDesc+(0 .. size-1));
++ requires eventDesc!=\null && size>0 ==> (\forall integer k; 0<=k<size ==> \initialized(&eventDesc[k].socket) && eventDesc[k].socket==\null);
++ requires eventDesc!=\null && size>0 && extEvent!=\null ==> \valid(extEvent) && \initialized(extEvent);
++ requires eventDesc!=\null && size>0 && extEvent!=\null ==> (\forall integer k; 0<=k<size ==> \separated(extEvent,&eventDesc[k].socket));
++ terminates \true; exits \false;
++ behavior invalid:
++ assumes eventDesc==\null || size==0;
++ assigns \result \from indirect:eventDesc,indirect:size;
++ ensures \result==ERROR_INVALID_PARAMETER;
++ behavior local_event:
++ assumes eventDesc!=\null && size>0 && extEvent==\null;
++ assigns \result \from indirect:eventDesc,indirect:size,indirect:eventDesc[0 .. size-1].socket,indirect:extEvent;
++ ensures \result==ERROR_TIMEOUT;
++ behavior external_event:
++ assumes eventDesc!=\null && size>0 && extEvent!=\null;
++ assigns \result \from indirect:eventDesc,indirect:size,indirect:eventDesc[0 .. size-1].socket,indirect:extEvent,indirect:*extEvent;
++ assigns *extEvent \from indirect:extEvent,indirect:*extEvent,indirect:eventDesc,indirect:size;
++ ensures *extEvent==0 && \initialized(extEvent);
++ ensures \result==(\old(*extEvent)==0 ? ERROR_TIMEOUT : ERROR_WAIT_CANCELED);
++ complete behaviors; disjoint behaviors;
+ */
+ error_t socketPoll(SocketEventDesc *eventDesc, uint_t size, OsEvent *extEvent,
+    systime_t timeout);

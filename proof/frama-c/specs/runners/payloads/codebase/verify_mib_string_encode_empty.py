@@ -1,0 +1,31 @@
+"""Prove implied-empty encoding with full bodies, untouched pointer arguments and explicit strlen model."""
+import argparse,pathlib,json,sys,shlex,subprocess,re
+r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();profile=run/'mibs__mib_common.c';overlay=out/'view/mibs';overlay.mkdir(parents=True);names=['mibEncodeOctetString','mibEncodeString'];contracts={}
+for fn in names:
+ string=fn=='mibEncodeString';contracts[fn]='/*@\n'+(' requires valid_read_string(string);\n requires \\initialized(string+(0..strlen(string)));\n requires strlen(string)==0;\n' if string else ' requires dataLen==0;\n')+''' requires implied != 0;
+ terminates \\true;
+ exits \\false;
+ assigns \\result \\from \\nothing;
+ ensures \\result == NO_ERROR;
+*/
+'''
+ contracts[fn]=contracts[fn].replace('\\from \\nothing','\\from '+('indirect:string,indirect:string[0..strlen(string)],indirect:implied' if string else 'indirect:dataLen,indirect:implied'))
+views=[]
+for ext in ['c','h']:
+ source=r/('mibs/mib_common.'+ext);original=source.read_text();s=original
+ for fn in names:
+  i=s.index('error_t '+fn+'(');a=s.rfind('/*@',0,i);s=s[:a]+contracts[fn]+s[i:]
+ redirect='#include "'+str(overlay/'mib_common.h')+'"'
+ if ext=='c':s=s.replace('#include "mibs/mib_common.h"',redirect)
+ assert v.verify.tokens(original)==v.verify.tokens(s.replace(redirect,'#include "mibs/mib_common.h"'));view=overlay/source.name;view.write_text(s);views.append(view)
+sourcecmd=profile/'mibEncodeOctetString/command.txt';a=shlex.split(sourcecmd.read_text());a=[str(views[0]) if x=='mibs/mib_common.c' else x for x in a];a[a.index('-wp-fct')+1]=','.join(names);a[a.index('-rte-initialized')+1]=','.join(names);a[a.index('-wp-report-json')+1]=str(out/'report.json');a[a.index('-wp-session')+1]=str(out/'session');i=a.index('-wp-strategy');del a[i:i+2];extra={pathlib.Path(__file__),sourcecmd,*views,run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',profile/'native-command.txt'};before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
+try:
+ parse=a[:a.index('-then')]+['-print','-ocode',str(out/'parsed.c')];v.command_run(parse,out,'parse');s=(out/'parsed.c').read_text()
+ for fn in names:
+  i=s.rindex('error_t '+fn+'(');spec=s[s.rfind('/*@',0,i):i];assert 'implied ≢ 0' in spec and 'ensures' in spec
+ v.command_run(a,out);g=json.load((out/'report.json').open());assert g;assert all(x['file']==str(views[0]) for x in g);integrity=json.loads(subprocess.check_output(['python3','/home/moy/framac_by_llm_project/LEANin/scripts/check_wp.py',str(out/'report.json'),str(out/'command.log'),'--functions',*names,'--allow-no-rte','mibEncodeString']))
+ native=shlex.split((profile/'native-command.txt').read_text());native.remove('-fsyntax-only');native[1:1]=['-E','-P'];one=subprocess.check_output(native,cwd=r);native[-1]=str(views[0]);two=subprocess.check_output(native,cwd=r);assert one==two;v.write_json(out/'native.json',{'preprocessing_identical':True,'command_view':native})
+finally:
+ after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);assert before==after
+v.write_json(out/'result.json',{'goals':g,'integrity':integrity,'inputs_unchanged':True,'contracts':contracts,'scope':'Implied-empty only: no output/cursor/octet-source read, write or initialization requirement; string wrapper still requires valid initialized empty string for existing strlen model. Complete actual bodies and original loop annotations retained. Separate From validation required.'});print(sum(x['passed'] for x in g),len(g),'implied empty encoder goals')

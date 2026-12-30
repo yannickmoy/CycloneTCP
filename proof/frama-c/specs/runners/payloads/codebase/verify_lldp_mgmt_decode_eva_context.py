@@ -1,0 +1,14 @@
+"""Fresh Eva/From proof for a partitioned caller; this is explicitly not an independent WP proof."""
+import argparse,pathlib,json,csv,shlex,sys,collections
+r=pathlib.Path.cwd();b=r/'proof/frama-c/codebase';sys.path.insert(0,str(b));import verify_response_body as v
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);args=p.parse_args();run=args.run.resolve();out=args.out.resolve();out.mkdir();fn='lldpDecodeMgmtAddrTlv';profile=run/'lldp__lldp_tlv.c';source=profile/fn/'eva'/fn/'command.txt';maintained=b/'contexts/lldp_mgmt_decode_partitioned.c';entry=out/'entry.c';entry.write_text(maintained.read_text());native=profile/'native-command.txt';view=out/'native-entry.c';view.write_text(entry.read_text().replace('#include <__fc_builtin.h>','extern int Frama_C_interval(int min,int max);'))
+fingerprint=json.load((run/'run-inputs.json').open())['fingerprint']['sha256']
+for file in ['lldp/lldp_tlv.c','lldp/lldp_tlv.h']:assert v.digest(r/file)==fingerprint[file]
+extra={source,maintained,entry,native,view,run/'run-inputs.json',run/'why3.conf',profile/'config/net_config.h',pathlib.Path(__file__)}|set((profile/fn/'interfaces').glob('*.c'));before=v.inputs(extra);v.write_json(out/'inputs-before.json',before)
+try:
+ a=[str(entry) if x.endswith('/entry.c') else x for x in shlex.split(source.read_text())];assert str(entry) in a;a[a.index('-save')+1]=str(out/'eva.sav');a[a.index('-report-csv')+1]=str(out/'properties.csv');i=a.index('-eva');a[i:i]=['-deps','-show-indirect-deps','-from-verify-assigns'];assert '-wp' not in a;v.command_run(a,out)
+ a=shlex.split(native.read_text());a[-1]=str(view);a[1:1]=['-Werror=incompatible-pointer-types','-Werror=implicit-function-declaration'];v.command_run(a,out,'native-type-check')
+finally:
+ after=v.inputs(extra);v.write_json(out/'inputs-after.json',after);assert before==after
+rows=[x for x in csv.DictReader((out/'properties.csv').open(),delimiter='\t') if x['function'] in [fn,'proofEvaGeneratedEntry']];assert rows and all(x['status']=='Valid' for x in rows);assert len(rows)==2148;assert sum(x['property kind']=='user assertion' for x in rows)==895;assert sum(x['property kind']=='from clause' and x['function']==fn for x in rows)==3
+v.write_json(out/'result.json',{'checks':rows,'inputs_unchanged':True,'accepted_eva_context':True,'accepted_independent':False,'wp_goals_claimed':0,'scope':'Every byte0 value: separate0..31 cases and32..255 range; every OID length byte; nine fixed length sites includingSIZE_MAX; only actually read bytes initialized.895caller assertions and3From clauses validated by Eva/From. This bounded, separate-output caller excludes general aliases and is not an independent theorem.'});print('Eva/From:',len(rows),'Valid;895 assertions,3 From; no WP theorem claimed.',flush=True)

@@ -1,6 +1,34 @@
+## ACSL Importer and source/evidence separation (2026-12-30)
+
+The user prioritized migration. Reusable function-contract templates and runners are now under `proof/frama-c/specs/`; unreviewed historical packages migrate at review. All three investigators paused their proof phases at closed capture boundaries for migration work. Pending native/finalization stages are not completed proofs. Updated LEANin adoption: `/home/moy/framac-proof-evidence/importer-migration-20261230/leanin-adoption/adoption.json`. Original source annotations remain checked compatibility mirrors; no prior result is promoted by conversion.
+
+## Updated LEANin guidance
+
+Future investigations use the current LEANin working tree (SKILL SHA256 f444477164d9f036fad9c191bbbe16b7a5ad2d1619fca868f46de0884403e864). Adoption and captured documentation: `/home/moy/framac_parallel_repaired_20261228_082231/leanin-adoption-20261229_073754/adoption.json`. All lanes were instructed to adopt it on future targets/successor attempts without changing active frozen inputs. Shared-contract publication/consumer invalidation and final two-mode campaign checks remain explicit coordinator obligations; this update does not claim that existing private harnesses already implement all required infrastructure. Prior results remain historical and unreviewed as recorded.
+
+## Latest investigator dispatch and continuous reassignment
+
+The user explicitly requires reassignment whenever an investigator finishes its pool. The coordinator must act on completion notices, keep two successors prepared per lane, and arrange the next pool before the last assigned item closes where possible. Investigators notify the coordinator before exhaustion and continue eligible work within their lease without routine feedback. Cross-pool claims require fresh deduplication and coordinator assignment; blockers must be reported promptly.
+
+Current assignments at the 2026-12-30 status check: DHCP reassigned to TFTP client Init/CloseConnection and eligible lifecycle functions; IPv6 reassigned to Router Advertisement Init/Deinit and eligible lifecycle/configuration functions; DNS-SD investigating the repaired ChangeInstanceName body. Two lanes had completed and were idle at the check; both were explicitly restarted. This is a dispatch snapshot, not a live process monitor. The five-repair DHCP integration bundle and private DNS-SD formatter repairs remain pending shared-source integration.
+
+Bounded refinements, private captures, updated LEANin guidance and explicit proof qualifications remain in force. Main source integration and proof acceptance remain coordinator-owned. The persistent policy and dispatch history are in `parallel-investigation-leases.json`.
+
 # Current proof continuation
 
 User objective: continue investigating unproved functions. This is a recovery index, not a certificate for the whole tree. Each linked result is bound to its own recorded input hashes; later annotation changes do not recertify earlier checkpoints.
+
+## Active repaired-baseline parallel campaign
+
+Resumed on2026-12-28: [campaign and lane ownership](/home/moy/framac_parallel_repaired_20261228_082231/README.md). Three autonomous investigators use fresh private snapshots; initial targets are DHCP option appending, UDP/IP allocation and IGMP/MLD name lookups. The coordinator separately revalidates CoAP name lookup and reviews submissions. Historical proof states remain preserved and no startup event counts as proof acceptance.
+
+Repaired-source investigation: [CoAP lookup](REPAIRED_COAP_NAME.md),26/26 independent WP with unconditional termination. Preliminary caller14/14; broader-capture full and split caller attempts time out. Native513 pass. Result remains unreviewed; other lanes continue.
+
+## Implementation repair checkpoint, 2026-12-28
+
+The user authorized direct implementation repairs and a dedicated [fixes index](../../../fixes/README.md). [Pinned source baseline](../../../fixes/approved-baseline-20261228/sources.json) and [revalidation receipt](../../../fixes/approved-baseline-20261228/revalidation.json) identify current changes. Previously captured results below remain historical: they are not certificates for these repaired sources or changed helper/header dependencies. Directly affected queue entries and declared helper users are back in investigation, with earlier stages/reviews preserved. Transitive caller revalidation remains pending.
+
+The [new Modbus callback context](../../../fixes/modbus-guarded-read/README.md) retains primary/fallback/absent callbacks, success/error paths and accepted quantities. Its finite context passes, while general modular31/45 remains open. The old absent-callback/dead-code witness is historical diagnostic evidence, not the general API proof. Logging termination contracts were imported separately; backend implementation closure is still required.
 
 ## Latest completed checkpoints
 
@@ -588,9 +616,179 @@ User objective: continue investigating unproved functions. This is a recovery in
 
 [Server initialization](MODBUS_SERVER_INIT.md): NULL-argument scope 162/162 independent and 5/5 combined; general matched partitions 352/400 with memory/function-pointer gaps, symbolic combined 19/19. Native 393,219 calls pass. Production unchanged.
 
-## Active batch
+[Idle server task and polling](MODBUS_SERVER_TASK_IDLE.md): task 127/141 with 14 byte-model gaps; exact poll255/255 and tick52/52, combined18/20/12. Native2,097,155calls. Production unchanged.
 
-Investigating modbusServerTask with all connections closed, NULL listener and absent tick callback, plus socketPoll with NULL descriptor sockets. Actual no-RTOS event/clock helpers; TLS remains enabled. Baselines pending.
+[Client deinitialization](MODBUS_CLIENT_DEINIT.md): resource-free105/114 independent,13/18combined; volatile indirect-call and byte-model gaps remain. NULL90/90and13/13. Native 393,217 calls pass. Production unchanged.
+
+[Conditional zeroizer supplement](MODBUS_CLIENT_DEINIT_ZEROIZE_CONTRACT.md): independent Bytes107/107 and recorded-caller Typed12/12, reported separately under an assumed zeroizer contract. Historical external/tool/model capture is incomplete. Original implementation-level gaps and investigated/reviewed=false status remain unchanged.
+
+[Secure entry rejection](MODBUS_SECURE_ENTRY.md): general41/43, NULL TLS/send43/43; combined6/6 each. Native327,681calls pass. Production unchanged.
+
+[Client initialization](MODBUS_CLIENT_INIT.md): general70/82, NULL47/47; helpers155/156+1/1 and wrapper47/47, combined6/4. Native196,609valid calls plus four NULL-default diagnostics. Production unchanged.
+
+[Full-table connection opening](MODBUS_CLIENT_OPEN_FULL.md): non-TCP full-table scope500/500 independent,37/37combined; exact bit-helper reuse audited. Native196,608calls. Production unchanged.
+
+[Secure connection allocation](MODBUS_SECURE_OPEN.md): proof remains open; caller64Unknown, native131,072calls pass. Original allocation/lookup/setup bodies, no production changes.
+
+[CoAP connection entry](COAP_CONNECTION_ENTRY.md): four scoped functions268/268independent,40/40combined; clock-model qualifications retained. Native786,439calls. Production unchanged.
+
+[CoAP NULL-socket processing](COAP_NULL_RECEIVE.md): four scoped functions1097/1097independent,63/63combined; exact-profile Wait helper closure193additional goals. Native1,966,084calls. Production unchanged.
+
+[Parallel initial SNTP/IGMP](PARALLEL_INITIAL_RESULTS.md): coordinator reproduces scoped SNTP36/36 with union warning and modular frame open; IGMP50/54 with four memory-model gaps. Both remain unreviewed; main C/H unchanged.
+
+[Parallel DHCP/DHCPv6](PARALLEL_DHCP_RESULTS.md): coordinator reproduces66/77 and54/61 independent, native6,824,021calls; packed/copy/returned-pointer gaps and error-domain restrictions remain. Main C/H unchanged.
+
+[Parallel IGMP deinitializers](PARALLEL_IGMP_DEINIT.md): both37/42 independent targets, actual helpers12/12 each, modular15/17; coordinator replay and negative/native controls match. Main C/H unchanged.
+
+[Guarded DHCP refinement](PARALLEL_DHCP_REFINED.md):151/165 target, all9postcondition goals, contexts/native/controls reproduced. Coordinator caller hits120-second wall limit without JSON; worker110/138 retained. Existing target only; main C/H unchanged.
+
+[Parallel IGMP router lifecycle](PARALLEL_IGMP_ROUTER.md): both52/52 target obligations; actual dispatcher54/59 leaves five gaps. Coordinator replay matches, including native/negative controls. Main production C/H unchanged.
+
+[Parallel SNTP lifecycle](PARALLEL_SNTP_LIFECYCLE.md): Init33/38; scoped Deinit14/18 plus actual helper13/13; general cleanup timeout without JSON. Coordinator standalone replay matches exact frozen views and outcomes. Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCPV6_FORMAT.md](PARALLEL_DHCPV6_FORMAT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_SNOOPING.md](PARALLEL_IGMP_SNOOPING.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCPV6_STATUS.md](PARALLEL_DHCPV6_STATUS.md). Main production C/H unchanged.
+
+[Installed-model capture qualification](PARALLEL_MODEL_COVERAGE.md): earlier extension-filtered manifests omitted .drv/.gen and detection files. Historical result bytes stay unchanged; future replays use full-share capture.
+
+[Snooping independent full-share supplement](PARALLEL_IGMP_SNOOPING_FULL_SHARE.md):510/510+effective false controls replayed under751 installed share files/758 total inputs. Other earlier provenance limitations remain explicit.
+
+Completed parallel batch: [PARALLEL_IGMP_INITIALIZERS.md](PARALLEL_IGMP_INITIALIZERS.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_SNTP_RESPONSE.md](PARALLEL_SNTP_RESPONSE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_INITIALIZERS.md](PARALLEL_DHCP_INITIALIZERS.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_ROUTER_GROUPS.md](PARALLEL_IGMP_ROUTER_GROUPS.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_DEINIT.md](PARALLEL_DHCP_DEINIT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_CREATE_LINK.md](PARALLEL_IGMP_HOST_CREATE_LINK.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_SNTP_TR.md](PARALLEL_SNTP_TR.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_STOP.md](PARALLEL_DHCP_STOP.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_START.md](PARALLEL_DHCP_START.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_SNOOPING_GROUPS.md](PARALLEL_IGMP_SNOOPING_GROUPS.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_LINK.md](PARALLEL_DHCP_LINK.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_MONITORING.md](PARALLEL_IGMP_MONITORING.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_SNTP_OPEN_CLOSE.md](PARALLEL_SNTP_OPEN_CLOSE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_RELEASE.md](PARALLEL_DHCP_RELEASE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_COMMON.md](PARALLEL_IGMP_COMMON.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_SNTP_SEND.md](PARALLEL_SNTP_SEND.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_TICK.md](PARALLEL_IGMP_TICK.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_INIT.md](PARALLEL_DHCP_SERVER_INIT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_STOP.md](PARALLEL_DHCP_SERVER_STOP.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_NTP_EXTENSIONS.md](PARALLEL_NTP_EXTENSIONS.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_BINDING.md](PARALLEL_DHCP_SERVER_BINDING.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_TICK.md](PARALLEL_IGMP_HOST_TICK.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_NTP_PACKET_EXTENSION.md](PARALLEL_NTP_PACKET_EXTENSION.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_LOOKUP.md](PARALLEL_DHCP_SERVER_LOOKUP.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_ROUTER_FSM.md](PARALLEL_IGMP_ROUTER_FSM.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_NTP_TIMESTAMP.md](PARALLEL_NTP_TIMESTAMP.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_ROUTER_QUERY.md](PARALLEL_IGMP_ROUTER_QUERY.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_DECLINE.md](PARALLEL_DHCP_SERVER_DECLINE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DNS_SOURCE.md](PARALLEL_DNS_SOURCE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_ROUTER_REPORT.md](PARALLEL_IGMP_ROUTER_REPORT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_MESSAGE.md](PARALLEL_DHCP_SERVER_MESSAGE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_NAMES.md](PARALLEL_MDNS_NAMES.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_ROUTER_MESSAGE.md](PARALLEL_IGMP_ROUTER_MESSAGE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_SERVER_DISCOVER.md](PARALLEL_DHCP_SERVER_DISCOVER.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_RECORDS.md](PARALLEL_MDNS_RECORDS.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_SNOOPING_MESSAGE.md](PARALLEL_IGMP_SNOOPING_MESSAGE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_ALLOCATION.md](PARALLEL_MDNS_ALLOCATION.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_MESSAGE.md](PARALLEL_DHCP_CLIENT_MESSAGE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_SNOOPING_REPORT.md](PARALLEL_IGMP_SNOOPING_REPORT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_SNOOPING_UNKNOWN.md](PARALLEL_IGMP_SNOOPING_UNKNOWN.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_INIT_SEND.md](PARALLEL_MDNS_INIT_SEND.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_SNOOPING_REPORT_V3.md](PARALLEL_IGMP_SNOOPING_REPORT_V3.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_ACK_NAK.md](PARALLEL_DHCP_CLIENT_ACK_NAK.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_RECEIVE.md](PARALLEL_IGMP_HOST_RECEIVE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_RECEIVE.md](PARALLEL_MDNS_RECEIVE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_TICK_TIMEOUT.md](PARALLEL_DHCP_CLIENT_TICK_TIMEOUT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_QUERY.md](PARALLEL_IGMP_HOST_QUERY.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_CLIENT_RECEIVE.md](PARALLEL_MDNS_CLIENT_RECEIVE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_SEND.md](PARALLEL_IGMP_HOST_SEND.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_SEND.md](PARALLEL_DHCP_CLIENT_SEND.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_FLUSH_MERGE.md](PARALLEL_IGMP_HOST_FLUSH_MERGE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_MDNS_CLIENT_SEND.md](PARALLEL_MDNS_CLIENT_SEND.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_DECLINE_RELEASE.md](PARALLEL_DHCP_CLIENT_DECLINE_RELEASE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_STATE_REPORT.md](PARALLEL_IGMP_HOST_STATE_REPORT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_INIT_REBOOT_BOUND.md](PARALLEL_DHCP_CLIENT_INIT_REBOOT_BOUND.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_COMMON_MESSAGE.md](PARALLEL_IGMP_COMMON_MESSAGE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DNS_CLIENT_SEND_SELECT.md](PARALLEL_DNS_CLIENT_SEND_SELECT.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_SELECTING_REQUESTING.md](PARALLEL_DHCP_CLIENT_SELECTING_REQUESTING.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_HOST_EVENT_ROUTER_QUERY.md](PARALLEL_IGMP_HOST_EVENT_ROUTER_QUERY.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DNS_RESOLVE_RESPONSE.md](PARALLEL_DNS_RESOLVE_RESPONSE.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_STATIC_FDB.md](PARALLEL_IGMP_STATIC_FDB.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DHCP_CLIENT_INIT_REBOOTING.md](PARALLEL_DHCP_CLIENT_INIT_REBOOTING.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_IGMP_DEBUG_MESSAGE_QUERY.md](PARALLEL_IGMP_DEBUG_MESSAGE_QUERY.md). Main production C/H unchanged.
+
+Completed parallel batch: [PARALLEL_DNS_CACHE_CREATE_TICK.md](PARALLEL_DNS_CACHE_CREATE_TICK.md). Main production C/H unchanged.
+
+Latest completed parallel batch: [PARALLEL_IGMP_DEBUG_REPORT_GROUP.md](PARALLEL_IGMP_DEBUG_REPORT_GROUP.md). Main production C/H unchanged.
+
+## Historical pre-repair active batch
+
+Three investigators continue in private snapshots: dhcp: dhcpv6DumpIaAddrOption; sntp: udpAllocBuffer; igmp: mdnsResponderParseNsRecords. Coordinator reviews and replays incoming handoffs. Pending handoffs: dhcp: HANDOFF_CLIENT_RENEWING_REBINDING.md, HANDOFF_CLIENT_PROBING_ANNOUNCING.md, HANDOFF_CLIENT_DUMP_CONFIG.md, HANDOFF_DHCP_DEBUG_SCALARS.md, HANDOFF_DHCP_DEBUG_VARIABLE.md, HANDOFF_DHCP_DEBUG_ADDRESSES.md, HANDOFF_DHCP_DEBUG_MESSAGE.md, HANDOFF_DHCPV6_DEBUG_ZERO_OPTIONS.md, HANDOFF_DHCPV6_DEBUG_BYTE_OPTIONS.md, HANDOFF_DHCPV6_DEBUG_ELAPSED_UNICAST.md, HANDOFF_DHCPV6_DEBUG_IDENTIFIERS.md, HANDOFF_DHCPV6_DEBUG_IA_NA_TA.md; sntp: HANDOFF_DNS_CACHE_FLUSH.md, HANDOFF_LLMNR_RESOLVE_RESPONSE.md, HANDOFF_LLMNR_SEND_QUERY.md, HANDOFF_LLMNR_SEND_RESPONSE.md, HANDOFF_MDNS_RESPONDER_INIT_DEINIT.md, HANDOFF_MDNS_HOSTNAME_PROBING.md, HANDOFF_MDNS_TICK_LINK.md, HANDOFF_MDNS_ANNOUNCEMENT_GOODBYE.md, HANDOFF_MDNS_SEND_PROBE.md; igmp: HANDOFF_DNS_DEBUG_QUESTION_NAME.md, HANDOFF_DNS_DEBUG_MESSAGE_RECORD.md, HANDOFF_LLMNR_ADDRESS_RECORDS.md, HANDOFF_LLMNR_INIT_QUERY.md, HANDOFF_MDNS_ADDRESS_RECORDS.md, HANDOFF_MDNS_PTR_RECORDS.md, HANDOFF_MDNS_ADDRESS_GENERATORS.md, HANDOFF_MDNS_PTR_GENERATORS.md, HANDOFF_MDNS_RECORD_ITERATORS.md, HANDOFF_MDNS_ADDITIONAL_NSEC.md, HANDOFF_MDNS_QUERY_QUESTION.md, HANDOFF_MDNS_ANSWER_RECORDS.md. 141 parallel target investigations are recorded with explicit scopes and unresolved limits. See PARALLEL_INVESTIGATION.md and parallel-investigation-leases.json.
 
 ## Continuation rules
 

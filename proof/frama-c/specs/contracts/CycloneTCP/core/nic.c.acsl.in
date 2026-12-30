@@ -1,0 +1,321 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function nicGetLogicalInterface:
+  contract:
+
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   requires \valid_read(&interface->netContext);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(&interface->netContext->numInterfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \forall NetInterface *node; \forall integer k;
+      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==>
+      \valid_read((char *)&node->macAddr+(0..5)) &&
+      \initialized((char *)&node->macAddr+(0..5));
+   requires \forall NetInterface *node; \forall integer k;
+      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==>
+      \valid_read(&node->parent) && \initialized(&node->parent) &&
+      (node->parent==\null || \object_pointer(node->parent));
+   terminates \true;
+   exits \false;
+   assigns \result;
+   ensures \exists integer k; 0<=k<=\old(interface->netContext->numInterfaces) &&
+      nicLogicalReached{Pre}(\old(interface),\result,k);
+   ensures \old(interface->netContext->numInterfaces)==0 ==> \result==\old(interface);
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from interface;
+   ensures \result==interface;
+#endif
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function nicGetPhysicalInterface:
+  contract:
+
+   requires \valid(interface);
+   requires \initialized(interface);
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->interfaces);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires \valid(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires \initialized(interface->netContext->interfaces +
+      (0 .. interface->netContext->numInterfaces - 1));
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentChain(interface, interface->netContext->interfaces,
+         interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces == 0 ||
+      nicParentPointersSafe(interface);
+#endif
+   terminates \true;
+   exits \false;
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   assigns \result \from interface, interface->netContext,
+      interface->netContext->numInterfaces, interface->netContext->interfaces,
+      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].parent,
+      interface->netContext->interfaces[0 .. interface->netContext->numInterfaces - 1].nicDriver;
+   ensures interface->netContext->numInterfaces == 0 ==> \result == interface;
+   ensures interface->netContext->numInterfaces > 0 ==>
+      (\exists integer k; 0 <= k < interface->netContext->numInterfaces &&
+         \result == interface->netContext->interfaces + k);
+#else
+   assigns \result \from interface;
+   ensures \result == interface;
+#endif
+   ensures \valid(\result);
+   ensures \initialized(\result);
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function nicGetSwitchPort:
+  contract:
+
+#if (ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->port);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent) && \initialized(&interface->netContext->interfaces[k].port);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
+   exits \false;
+   ensures interface->port!=0 ==> \result==interface->port;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==interface->port;
+   ensures \exists NetInterface *node;nicParentReachable(interface,node) && \valid_read(node) && \initialized(&node->port) && \result==node->port;
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from interface->port,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==interface->port;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].port,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].port,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+      ensures \exists integer k;0<=k<interface->netContext->numInterfaces && \result==interface->netContext->interfaces[k].port;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==0;
+#endif
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function nicGetVlanId:
+  contract:
+
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->vlanId);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent) && \initialized(&interface->netContext->interfaces[k].vlanId);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
+   exits \false;
+   ensures interface->vlanId!=0 ==> \result==interface->vlanId;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==interface->vlanId;
+   ensures \exists NetInterface *node;nicParentReachable(interface,node) && \valid_read(node) && \initialized(&node->vlanId) && \result==node->vlanId;
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from interface->vlanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==interface->vlanId;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vlanId,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vlanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+      ensures \exists integer k;0<=k<interface->netContext->numInterfaces && \result==interface->netContext->interfaces[k].vlanId;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==0;
+#endif
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function nicGetVmanId:
+  contract:
+
+#if (ETH_VMAN_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->vmanId);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent) && \initialized(&interface->netContext->interfaces[k].vmanId);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
+   exits \false;
+   ensures interface->vmanId!=0 ==> \result==interface->vmanId;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==interface->vmanId;
+   ensures \exists NetInterface *node;nicParentReachable(interface,node) && \valid_read(node) && \initialized(&node->vmanId) && \result==node->vmanId;
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from interface->vmanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==interface->vmanId;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vmanId,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].vmanId,indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+      ensures \exists integer k;0<=k<interface->netContext->numInterfaces && \result==interface->netContext->interfaces[k].vmanId;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \true;
+   exits \false;
+   assigns \result \from \nothing;
+   ensures \result==0;
+#endif
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function nicIsParentInterface:
+  contract:
+
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   requires \valid_read(interface);
+   requires \initialized(&interface->netContext);
+   requires \valid_read(interface->netContext);
+   requires \initialized(&interface->netContext->numInterfaces);
+   requires interface->netContext->numInterfaces>0 ==> (parent==\null || \object_pointer(parent));
+   requires interface->netContext->numInterfaces>0 ==> \initialized(&interface->netContext->interfaces);
+   requires interface->netContext->numInterfaces>0 ==> \valid_read(interface->netContext->interfaces + (0 .. interface->netContext->numInterfaces-1));
+   requires interface->netContext->numInterfaces>0 ==> (\exists integer k;0<=k<interface->netContext->numInterfaces && interface==interface->netContext->interfaces+k);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> \initialized(&interface->netContext->interfaces[k].parent);
+   requires \forall integer k;0<=k<interface->netContext->numInterfaces ==> (interface->netContext->interfaces[k].parent==\null || (\exists integer j;0<=j<interface->netContext->numInterfaces && interface->netContext->interfaces[k].parent==interface->netContext->interfaces+j));
+   terminates \true;
+   exits \false;
+   ensures \result==FALSE || \result==TRUE;
+   ensures \result==TRUE ==> nicParentReachable(interface,parent);
+   ensures parent==\null ==> \result==FALSE;
+   ensures interface->netContext->numInterfaces>0 && interface==parent ==> \result==TRUE;
+   ensures interface->netContext->numInterfaces>0 && interface->parent==\null ==> \result==(interface==parent ? TRUE : FALSE);
+   behavior zero:
+      assumes interface->netContext->numInterfaces==0;
+      assigns \result \from indirect:interface,indirect:interface->netContext,indirect:interface->netContext->numInterfaces;
+      ensures \result==FALSE;
+   behavior pool:
+      assumes interface->netContext->numInterfaces>0;
+      assigns \result \from indirect:interface,indirect:parent,indirect:interface->netContext,indirect:interface->netContext->numInterfaces,indirect:interface->netContext->interfaces,indirect:interface->netContext->interfaces[0 .. interface->netContext->numInterfaces-1].parent;
+   complete behaviors;
+   disjoint behaviors;
+#else
+   requires interface==\null || \object_pointer(interface);
+   requires parent==\null || \object_pointer(parent);
+   terminates \true;
+   exits \false;
+   assigns \result \from indirect:interface,indirect:parent;
+   ensures \result==(interface==parent ? TRUE : FALSE);
+#endif
+
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function nicTick:
+  contract:
+
+#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
+   //Dispatch pilot using existing loopback implementations. Hardware callbacks
+   //are outside this profile; a compatible C function type alone is insufficient.
+   requires \valid_read(interface);
+   requires \initialized(&interface->nicDriver);
+   requires interface->nicDriver != \null ==> \initialized(&interface->configured);
+   requires interface->nicDriver == \null || \valid_read(interface->nicDriver);
+   requires interface->nicDriver != \null ==>
+      \initialized(&interface->nicDriver->disableIrq) &&
+      \initialized(&interface->nicDriver->tick) &&
+      \initialized(&interface->nicDriver->enableIrq);
+   requires interface->nicDriver != \null ==>
+      interface->nicDriver->disableIrq == loopbackDriverDisableIrq &&
+      interface->nicDriver->tick == loopbackDriverTick &&
+      interface->nicDriver->enableIrq == loopbackDriverEnableIrq;
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function nicSendPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function nicUpdateMacAddrFilter:
+  contract:
+
+   requires \valid_read(&interface->nicDriver);
+   requires \initialized(&interface->nicDriver);
+   terminates interface->nicDriver == \null;
+#ifdef FRAMAC_NIC_REGISTER_MODEL
+   // A conditional default frame avoids losing the no-driver case when WP
+   // combines behavior frames. The range is empty for a null driver.
+   assigns (&proofNicDeviceState)[0 .. (interface->nicDriver == \null ? -1 : 0)],
+      \result;
+#endif
+   behavior no_driver:
+      assumes interface->nicDriver == \null;
+      exits \false;
+      assigns \result \from \nothing;
+      ensures \result == ERROR_INVALID_INTERFACE;
+   behavior driver:
+      assumes interface->nicDriver != \null;
+      exits \true;
+#ifdef FRAMAC_NIC_REGISTER_MODEL
+      // Explicit external assumption: device effects are represented by this
+      // ghost token; callbacks preserve ordinary C memory. See nic_registers.h.
+      // This frame is not a verification of any concrete MMIO driver.
+      assigns proofNicDeviceState, \result;
+      allocates \nothing;
+      frees \nothing;
+#else
+      // Device callbacks need their own implementations/contracts.
+#endif
+   complete behaviors;
+   disjoint behaviors;
+
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function nicProcessPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 9
+// BEGIN CONTRACT 10
+function nicNotifyLinkChange:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 10

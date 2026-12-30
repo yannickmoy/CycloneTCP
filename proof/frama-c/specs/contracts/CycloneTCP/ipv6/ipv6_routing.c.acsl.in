@@ -1,0 +1,84 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function ipv6InitRouting:
+  contract:
+
+   requires \valid(context);
+   assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function ipv6EnableRouting:
+  contract:
+
+   requires interface == \null || \valid(interface);
+   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
+   assigns interface->ipv6Context.isRouter;
+
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function ipv6AddRoute:
+  contract:
+
+#if defined(_OS_PORT_NONE_H)
+   // The no-RTOS locks have no write effects; only the routing table changes.
+   terminates \true;
+   exits \false;
+   behavior invalid_parameters:
+      assumes context == \null || prefix == \null || interface == \null;
+      assigns \nothing;
+   behavior active:
+      assumes context != \null && prefix != \null && interface != \null;
+      assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function ipv6DeleteRoute:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function ipv6DeleteAllRoutes:
+  contract:
+
+   requires context == \null || \valid(context);
+#if defined(_OS_PORT_NONE_H)
+   terminates \true;
+   exits \false;
+   behavior null_context:
+      assumes context == \null;
+      assigns \nothing;
+   behavior active_context:
+      assumes context != \null;
+      assigns context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+      ensures \initialized(context->ipv6RoutingTable + (0 .. IPV6_ROUTING_TABLE_SIZE - 1));
+   complete behaviors;
+   disjoint behaviors;
+#else
+   terminates \false;
+   exits \true;
+#endif
+
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function ipv6ForwardPacket:
+  contract:
+
+   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
+   terminates \false;
+   exits \true;
+   //Write effects remain unresolved; no bounded assigns guarantee.
+
+// END CONTRACT 5
