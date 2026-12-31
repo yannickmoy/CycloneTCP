@@ -115,12 +115,12 @@ const NicDriver ra8EthDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ra8EthInit(NetInterface *interface)
 {
    error_t error;
@@ -235,12 +235,12 @@ error_t ra8EthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void ra8EthInitGpio(NetInterface *interface)
 {
 //EK-RA8M1 evaluation board?
@@ -512,12 +512,12 @@ __weak_func void ra8EthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -574,12 +574,12 @@ void ra8EthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -605,12 +605,12 @@ void ra8EthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -639,12 +639,12 @@ void ra8EthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -672,12 +672,12 @@ void ra8EthDisableIrq(NetInterface *interface)
  * @brief RA8 Ethernet MAC interrupt service routine
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void EDMAC0_EINT_IRQHandler(void)
 {
    bool_t flag;
@@ -731,12 +731,12 @@ void EDMAC0_EINT_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -762,12 +762,12 @@ void ra8EthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ra8EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -836,12 +836,12 @@ error_t ra8EthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ra8EthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -920,12 +920,12 @@ error_t ra8EthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ra8EthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -991,12 +991,12 @@ error_t ra8EthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ra8EthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t mode;
@@ -1040,12 +1040,12 @@ error_t ra8EthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1076,12 +1076,12 @@ void ra8EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ra8EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1115,12 +1115,12 @@ uint16_t ra8EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @param[in] length Number of bits to be written
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ra8EthWriteSmi(uint32_t data, uint_t length)
 {
    //Skip the most significant bits since they are meaningless
@@ -1161,12 +1161,12 @@ void ra8EthWriteSmi(uint32_t data, uint_t length)
  * @return Data resulting from the MDIO read operation
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t ra8EthReadSmi(uint_t length)
 {
    uint32_t data = 0;

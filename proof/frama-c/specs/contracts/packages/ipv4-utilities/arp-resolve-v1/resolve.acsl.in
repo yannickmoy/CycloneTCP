@@ -1,0 +1,24 @@
+// Profile template. Resolve @CACHE_SIZE@ before import. Existing target C/H clauses remain.
+function arpResolve:
+  contract:
+    requires \valid_read(interface);
+    requires \forall integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) ==> \initialized(&interface->arpCache[k].state);
+    requires \forall integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state != ARP_STATE_NONE ==> \initialized(&interface->arpCache[k].ipAddr);
+    requires (\forall integer k; 0 <= k < @CACHE_SIZE@ ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr) ==> \initialized(&interface->enableArp);
+    requires \forall integer k; 0 <= k < @CACHE_SIZE@ && interface->arpCache[k].state != ARP_STATE_NONE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state != ARP_STATE_INCOMPLETE ==> \valid(macAddr) && \initialized(&interface->arpCache[k].macAddr);
+    requires \forall integer k; 0 <= k < @CACHE_SIZE@ && interface->arpCache[k].state == ARP_STATE_STALE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) ==> \valid(&interface->arpCache[k]) && \separated(&interface->arpCache[k], &systemTicks);
+    ensures result_set: \result == NO_ERROR || \result == ERROR_IN_PROGRESS || \result == ERROR_OUT_OF_RESOURCES || \result == ERROR_INVALID_ADDRESS;
+    behavior pending:
+      assumes \exists integer k; 0 <= k < @CACHE_SIZE@ && interface->arpCache[k].state == ARP_STATE_INCOMPLETE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr);
+      assigns \result \from \nothing;
+      ensures pending_result: \result == ERROR_IN_PROGRESS;
+    behavior disabled:
+      assumes \forall integer k; 0 <= k < @CACHE_SIZE@ ==> interface->arpCache[k].state == ARP_STATE_NONE || interface->arpCache[k].ipAddr != ipAddr;
+      assumes !interface->enableArp;
+      assigns \result \from \nothing;
+      ensures disabled_result: \result == ERROR_INVALID_ADDRESS;
+    behavior cached:
+      assumes \exists integer k; 0 <= k < @CACHE_SIZE@ && interface->arpCache[k].state != ARP_STATE_NONE && interface->arpCache[k].state != ARP_STATE_INCOMPLETE && interface->arpCache[k].state != ARP_STATE_STALE && interface->arpCache[k].ipAddr == ipAddr && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr);
+      assigns *macAddr, \result;
+      ensures cached_result: \result == NO_ERROR;
+// No complete/disjoint claim. Creation/send and STALE effects remain unbounded.

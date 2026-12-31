@@ -181,3 +181,24 @@ function pppAllocBuffer:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 13
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+ logic integer pppFrameHeaderOffset{L}(uint8_t *f,integer length) =
+   length>=2 && f[0]==255 && f[1]==3 ? 2 : 0;
+ logic integer pppFrameHeaderSize{L}(uint8_t *f,integer length) =
+   length<pppFrameHeaderOffset(f,length)+1 ? 0 :
+   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? pppFrameHeaderOffset(f,length)+1 :
+   length>=pppFrameHeaderOffset(f,length)+2 ? pppFrameHeaderOffset(f,length)+2 : 0;
+ logic integer pppFrameHeaderValue{L}(uint8_t *f,integer length) =
+   pppFrameHeaderSize(f,length)==0 ? 0 :
+   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? f[pppFrameHeaderOffset(f,length)] :
+   ((f[pppFrameHeaderOffset(f,length)] << 8) | f[pppFrameHeaderOffset(f,length)+1]);
+ logic integer pppFrameHeaderReadCount{L}(uint8_t *f,integer length) =
+   length==0 ? 0 : length==1 ? 1 :
+   f[0]==255 ? (f[1]==3 ? (length==2 ? 2 :
+      (length>=4 && (f[2]&1)==0 ? 4 : 3)) : 2) :
+   (f[0]&1)==0 ? 2 : 1;
+
+// END ANNOTATION 0

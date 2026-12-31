@@ -1,0 +1,60 @@
+--- v1/replay.py
++++ v2/replay.py
+@@ -105,6 +105,18 @@
+     return output_module.rewrite(result, out, HERE), inputs
+ 
+ 
++def checked_original_sources(prefix, setup, inputs):
++    # The importer deliberately symlinks unchanged original source files into
++    # source-view. Validate the lexical view path AND its captured real target.
++    paths = [Path(x) for x in prefix if x.endswith('.c')]
++    view = (setup / 'source-view').absolute()
++    assert paths and all(x.is_absolute() and '..' not in x.parts
++                         and view in x.absolute().parents
++                         and str(x.resolve()) in inputs
++                         and sha(x) == inputs[str(x.resolve())] for x in paths)
++    return paths
++
++
+ def inspect_setup(setup, captured):
+     run = json.loads((setup / 'run.json').read_text())
+     assert run['mode'] == 'catalog-checked-integrated'
+@@ -136,9 +148,7 @@
+     assert argv.count('-acsl-import') == 1
+     assert Path(argv[argv.index('-acsl-import') + 1]).resolve() == interface
+     prefix = argv[:cut]
+-    actual_sources = [Path(x).resolve() for x in prefix if x.endswith('.c')]
+-    assert actual_sources and all((setup / 'source-view').resolve() in x.parents
+-                                  and str(x) in inputs for x in actual_sources)
++    checked_original_sources(prefix, setup, inputs)
+     assert Path(record['cwd']).resolve() == (setup / 'source-view/CycloneTCP').resolve()
+     for name in ['run.json', 'analysis.status.json', 'analysis.argv.json', 'effective.c',
+                  'analysis-audit.json', 'resolved/project-consumption.json', 'resolved/project.acsl',
+--- v1/test_replay.py
++++ v2/test_replay.py
+@@ -76,6 +76,25 @@
+         text = 'void target(int x) {\n}\nstatic char *entry(void) {\n}\nvoid declaration(void);\n'
+         self.assertEqual(replay.definition_names(text), {'target', 'entry'})
+ 
++    def test_original_view_symlinks_require_pinned_real_target(self):
++        with tempfile.TemporaryDirectory() as t:
++            setup = Path(t) / 'setup'
++            view = setup / 'source-view/CycloneTCP'
++            view.mkdir(parents=True)
++            original = Path(t) / 'original.c'
++            original.write_text('void target(void) {}\n')
++            link = view / 'original.c'
++            link.symlink_to(original)
++            pins = {str(original): replay.sha(original)}
++            self.assertEqual(replay.checked_original_sources([str(link)], setup, pins), [link])
++            with self.assertRaises(AssertionError):
++                replay.checked_original_sources([str(original)], setup, pins)
++            with self.assertRaises(AssertionError):
++                replay.checked_original_sources([str(link)], setup, {})
++            original.write_text('void target(void) { int changed; }\n')
++            with self.assertRaises(AssertionError):
++                replay.checked_original_sources([str(link)], setup, pins)
++
+     def test_wrong_setup_mode_rejected_before_launch(self):
+         with tempfile.TemporaryDirectory() as t:
+             p = Path(t)

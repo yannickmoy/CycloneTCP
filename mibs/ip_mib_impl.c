@@ -57,12 +57,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibInit(void)
 {
    NetContext *context;
@@ -122,10 +122,10 @@ error_t ipMibInit(void)
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
-*/
+
+
+
+
 error_t ipMibSetIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -144,12 +144,12 @@ error_t ipMibSetIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -226,12 +226,12 @@ error_t ipMibGetIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpv4InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -295,10 +295,10 @@ error_t ipMibGetNextIpv4InterfaceEntry(const MibObject *object, const uint8_t *o
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
-*/
+
+
+
+
 error_t ipMibSetIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -317,12 +317,12 @@ error_t ipMibSetIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -446,12 +446,12 @@ error_t ipMibGetIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpv6InterfaceEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -513,12 +513,12 @@ error_t ipMibGetNextIpv6InterfaceEntry(const MibObject *object, const uint8_t *o
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpSystemStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -827,12 +827,12 @@ error_t ipMibGetIpSystemStatsEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpSystemStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -907,12 +907,12 @@ error_t ipMibGetNextIpSystemStatsEntry(const MibObject *object, const uint8_t *o
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpIfStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -1231,12 +1231,12 @@ error_t ipMibGetIpIfStatsEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpIfStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -1328,12 +1328,12 @@ error_t ipMibGetNextIpIfStatsEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpAddressPrefixEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -1606,12 +1606,12 @@ error_t ipMibGetIpAddressPrefixEntry(const MibObject *object, const uint8_t *oid
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpAddressPrefixEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -1898,20 +1898,20 @@ error_t ipMibGetNextIpAddressPrefixEntry(const MibObject *object, const uint8_t 
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(value);
-   requires \initialized(&value->integer);
-   requires \initialized(&ipMibBase.ipAddressSpinLock);
-   terminates \true;
-   exits \false;
-   assigns ipMibBase.ipAddressSpinLock \from ipMibBase.ipAddressSpinLock,indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer,indirect:commit;
-   assigns \result \from indirect:ipMibBase.ipAddressSpinLock,indirect:value,indirect:value->integer;
-   ensures \result == (\old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
-   ensures !commit || \old(value->integer) != \old(ipMibBase.ipAddressSpinLock) ==> ipMibBase.ipAddressSpinLock == \old(ipMibBase.ipAddressSpinLock);
-   ensures commit && \old(value->integer) == \old(ipMibBase.ipAddressSpinLock) ==>
-      ipMibBase.ipAddressSpinLock == (\old(ipMibBase.ipAddressSpinLock) < 0 || \old(ipMibBase.ipAddressSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipAddressSpinLock)+1);
-   ensures \initialized(&ipMibBase.ipAddressSpinLock);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -1931,17 +1931,17 @@ error_t ipMibSetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   requires \valid(&value->integer);
-   requires \initialized(&ipMibBase.ipAddressSpinLock);
-   terminates \true;
-   exits \false;
-   assigns value->integer \from ipMibBase.ipAddressSpinLock,indirect:value;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures value->integer == \old(ipMibBase.ipAddressSpinLock);
-   ensures \initialized(&value->integer);
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -1965,10 +1965,10 @@ error_t ipMibGetIpAddressSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
-*/
+
+
+
+
 error_t ipMibSetIpAddressEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -1987,12 +1987,12 @@ error_t ipMibSetIpAddressEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpAddressEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -2368,12 +2368,12 @@ error_t ipMibGetIpAddressEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpAddressEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -2565,10 +2565,10 @@ error_t ipMibGetNextIpAddressEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
-*/
+
+
+
+
 error_t ipMibSetIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -2587,12 +2587,12 @@ error_t ipMibSetIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -2823,12 +2823,12 @@ error_t ipMibGetIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpNetToPhysicalEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -3064,12 +3064,12 @@ error_t ipMibGetNextIpNetToPhysicalEntry(const MibObject *object, const uint8_t 
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpv6ScopeZoneIndexEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -3185,12 +3185,12 @@ error_t ipMibGetIpv6ScopeZoneIndexEntry(const MibObject *object, const uint8_t *
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpv6ScopeZoneIndexEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -3252,12 +3252,12 @@ error_t ipMibGetNextIpv6ScopeZoneIndexEntry(const MibObject *object, const uint8
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpDefaultRouterEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -3453,12 +3453,12 @@ error_t ipMibGetIpDefaultRouterEntry(const MibObject *object, const uint8_t *oid
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpDefaultRouterEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -3698,27 +3698,27 @@ error_t ipMibGetNextIpDefaultRouterEntry(const MibObject *object, const uint8_t 
  * @return Error code
  **/
 
-/*@
-#if (IPV6_SUPPORT == ENABLED)
-   requires \valid_read(value);
-   requires \initialized(&value->integer);
-   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
-   terminates \true;
-   exits \false;
-   assigns ipMibBase.ipv6RouterAdvertSpinLock \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer,indirect:commit;
-   assigns \result \from indirect:ipMibBase.ipv6RouterAdvertSpinLock,indirect:value,indirect:value->integer;
-   ensures \result == (\old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
-   ensures !commit || \old(value->integer) != \old(ipMibBase.ipv6RouterAdvertSpinLock) ==> ipMibBase.ipv6RouterAdvertSpinLock == \old(ipMibBase.ipv6RouterAdvertSpinLock);
-   ensures commit && \old(value->integer) == \old(ipMibBase.ipv6RouterAdvertSpinLock) ==>
-      ipMibBase.ipv6RouterAdvertSpinLock == (\old(ipMibBase.ipv6RouterAdvertSpinLock) < 0 || \old(ipMibBase.ipv6RouterAdvertSpinLock) == INT32_MAX ? 0 : \old(ipMibBase.ipv6RouterAdvertSpinLock)+1);
-   ensures \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_WRITE_FAILED;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipMibSetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -3743,24 +3743,24 @@ error_t ipMibSetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t 
  * @return Error code
  **/
 
-/*@
-#if (IPV6_SUPPORT == ENABLED)
-   requires \valid(&value->integer);
-   requires \initialized(&ipMibBase.ipv6RouterAdvertSpinLock);
-   terminates \true;
-   exits \false;
-   assigns value->integer \from ipMibBase.ipv6RouterAdvertSpinLock,indirect:value;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures value->integer == \old(ipMibBase.ipv6RouterAdvertSpinLock);
-   ensures \initialized(&value->integer);
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_OBJECT_NOT_FOUND;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -3789,10 +3789,10 @@ error_t ipMibGetIpv6RouterAdvertSpinLock(const MibObject *object, const uint8_t 
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
-*/
+
+
+
+
 error_t ipMibSetIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -3811,12 +3811,12 @@ error_t ipMibSetIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oi
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -3990,12 +3990,12 @@ error_t ipMibGetIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oi
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIpv6RouterAdvertEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -4063,12 +4063,12 @@ error_t ipMibGetNextIpv6RouterAdvertEntry(const MibObject *object, const uint8_t
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIcmpStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -4172,12 +4172,12 @@ error_t ipMibGetIcmpStatsEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIcmpStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -4252,12 +4252,12 @@ error_t ipMibGetNextIcmpStatsEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetIcmpMsgStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -4366,12 +4366,12 @@ error_t ipMibGetIcmpMsgStatsEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipMibGetNextIcmpMsgStatsEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {

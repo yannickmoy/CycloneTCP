@@ -50,12 +50,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapClientInit(CoapClientContext *context)
 {
    error_t error;
@@ -139,20 +139,20 @@ error_t coapClientInit(CoapClientContext *context)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires valid_context: context == \null || \valid(context);
-   behavior invalid:
-      assumes context == \null;
-      assigns \nothing;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes !(context == \null);
-      assigns context->transportProtocol;
-      ensures \result == NO_ERROR;
-      ensures context->transportProtocol == transportProtocol;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientSetTransportProtocol(CoapClientContext *context,
    CoapTransportProtocol transportProtocol)
@@ -185,24 +185,24 @@ error_t coapClientSetTransportProtocol(CoapClientContext *context,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires context != \null && callback != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || callback == \null;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && callback != \null;
-      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == NO_ERROR;
-      ensures context->dtlsInitCallback == callback;
-      ensures \initialized(&context->dtlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
    CoapClientDtlsInitCallback callback)
@@ -235,20 +235,20 @@ error_t coapClientRegisterDtlsInitCallback(CoapClientContext *context,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires valid_context: context == \null || \valid(context);
-   behavior invalid:
-      assumes context == \null;
-      assigns \nothing;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes !(context == \null);
-      assigns context->timeout;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientSetTimeout(CoapClientContext *context, systime_t timeout)
 {
@@ -278,20 +278,20 @@ error_t coapClientSetTimeout(CoapClientContext *context, systime_t timeout)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires valid_context: context == \null || \valid(context);
-   behavior invalid:
-      assumes context == \null || length > COAP_MAX_TOKEN_LEN;
-      assigns \nothing;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes !(context == \null || length > COAP_MAX_TOKEN_LEN);
-      assigns context->tokenLen;
-      ensures \result == NO_ERROR;
-      ensures context->tokenLen == length;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientSetTokenLength(CoapClientContext *context, size_t length)
 {
@@ -327,20 +327,20 @@ error_t coapClientSetTokenLength(CoapClientContext *context, size_t length)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires valid_context: context == \null || \valid(context);
-   behavior invalid:
-      assumes context == \null;
-      assigns \nothing;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes !(context == \null);
-      assigns context->interface;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientBindToInterface(CoapClientContext *context,
    NetInterface *interface)
@@ -371,12 +371,12 @@ error_t coapClientBindToInterface(CoapClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapClientConnect(CoapClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -485,12 +485,12 @@ error_t coapClientConnect(CoapClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapClientTask(CoapClientContext *context, systime_t timeout)
 {
    error_t error;
@@ -519,12 +519,12 @@ error_t coapClientTask(CoapClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapClientDisconnect(CoapClientContext *context)
 {
    error_t error;
@@ -566,12 +566,12 @@ error_t coapClientDisconnect(CoapClientContext *context)
  * @param[in] context Pointer to the CoAP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void coapClientDeinit(CoapClientContext *context)
 {
    //Make sure the CoAP client context is valid

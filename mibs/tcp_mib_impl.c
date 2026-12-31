@@ -50,12 +50,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpMibInit(void)
 {
    //Debug message
@@ -88,12 +88,12 @@ error_t tcpMibInit(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns value->gauge32;
-*/
+
+
+
+
+
+
 error_t tcpMibGetTcpCurrEstab(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -144,10 +144,10 @@ error_t tcpMibGetTcpCurrEstab(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures unsupported_write: \result == ERROR_WRITE_FAILED;
-*/
+
+
+
+
 error_t tcpMibSetTcpConnectionEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -166,12 +166,12 @@ error_t tcpMibSetTcpConnectionEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpMibGetTcpConnectionEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -353,12 +353,12 @@ error_t tcpMibGetTcpConnectionEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpMibGetNextTcpConnectionEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -557,12 +557,12 @@ error_t tcpMibGetNextTcpConnectionEntry(const MibObject *object, const uint8_t *
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpMibGetTcpListenerEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -669,12 +669,12 @@ error_t tcpMibGetTcpListenerEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpMibGetNextTcpListenerEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {

@@ -1,0 +1,36 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-audit-v1/validate.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-audit-v1/validate.py
+@@ -2,9 +2,9 @@
+ from pathlib import Path
+ import argparse,collections,hashlib,importlib.util,json,re,sys
+ from readers02 import h,rows,wp
+-TARGETS=['ipv4DumpHeader']
+-HELPERS=['osSuspendAllTasks','osResumeAllTasks','swapInt16','ipv4AddrToString','ipv4ProcessPacket','ipv4ProcessDatagram','ipv4SendPacket']
+-NEGATIVE_TARGETS={x:'ipv4DumpHeader' for x in ['falseHeader']}
++TARGETS=['icmpDumpEchoMessage','icmpDumpErrorMessage']
++HELPERS=['osSuspendAllTasks','osResumeAllTasks','swapInt16','icmpProcessEchoRequest','icmpSendErrorMessage']
++NEGATIVE_TARGETS={'falseEcho':'icmpDumpEchoMessage','falseError':'icmpDumpErrorMessage','falseScheduler':'osResumeAllTasks'}
+ 
+ def stream_log(p):
+  result={'warnings':[],'errors':[],'target_end_blocks':[],'named_false_alarm_lines':[],'pointer_pruning':False,'requirement_cut_lines':[],'loop_cut_lines':[],'runtime_cut_lines':[]};active=None
+@@ -48,17 +48,17 @@
+  def opt(name):return Path(argv[argv.index(name)+1])
+  ns=argparse.Namespace(consumption=opt('--consumption'),why3=opt('--why3'),out=opt('--out'),contexts=driver.parent/'contexts.c');assert ns.out==a.formal;expected=m.schedule(ns);stages=json.loads((a.formal/'schedule.json').read_text());expected_count=mapping.get('expected_stage_count',len(expected));assert type(expected_count)is int and expected_count==len(expected);assert stages==expected and len(stages)==expected_count and len({r['name']for r in stages})==expected_count;assert mapping.get('planned_schedule',mapping.get('planned',stages))==stages
+  source=ns.contexts;lines=source.read_text().splitlines();negatives={}
+- consumption=json.loads(ns.consumption.read_text());target_source=Path(consumption['root'])/'ipv4/ipv4.c';target_text=target_source.read_bytes().decode('latin1');same_tu=[]
++ consumption=json.loads(ns.consumption.read_text());target_source=Path(consumption['root'])/'ipv4/icmp.c';target_text=target_source.read_bytes().decode('latin1');same_tu=[]
+  for name in TARGETS:
+   definitions=list(re.finditer(r'^void\s+('+name+r')\s*\([^;{}]*\)\s*\{',target_text,re.M));assert len(definitions)==1
+   definition=definitions[0];same_tu.append({'function':name,'offset':definition.start(1),'line':target_text[:definition.start(1)].count('\n')+1,'signature':definition[0]})
+   body=target_text[definition.end():target_text.index('\n}',definition.end())]
+-  assert body.count('TRACE_DEBUG(')==12 and 'ipv4AddrToString(ipHeader->destAddr, NULL)' in body
++  assert body.count('TRACE_DEBUG(')==({'icmpDumpEchoMessage':5,'icmpDumpErrorMessage':4}[name]);assert 'ntohs(message->checksum)' in body
+  for i,line in enumerate(lines,1):
+   if 'assert negative_post:' in line:
+    fn=re.search(r'^void (\w+)\(',line);assert fn;negatives[fn[1]]={'line':i,'text':line}
+  assert set(negatives)==set(NEGATIVE_TARGETS)
+- result={'same_tu_call_scan_supplement':{'source':str(target_source),'sha256':h(target_source),'matches':same_tu,'scope':'Actual header target definition and twelve debug calls are source-bound. Own-target stderr end-state recognizes an exit only when explicitly nonbottom; no caller-end inference. Actual call inventory is separately retained by canonical audit; no exhaustive caller proof claim.'},'driver':str(driver),'driver_sha256':h(driver),'stages':{},'overlaps':[],'capture_integrity':[],'scope':'Same final frozen input set; actual helper, finite contexts, constructed caller and independent targets remain separate. No whole-function sum or inherited closure.','reviewed':False,'accepted':False,'certified':False}
++ result={'same_tu_call_scan_supplement':{'source':str(target_source),'sha256':h(target_source),'matches':same_tu,'scope':'Actual ICMP target definitions and five/four debug calls are source-bound. Own-target stderr end-state recognizes an exit only when explicitly nonbottom; no caller-end inference. Actual call inventory is separately retained by canonical audit; no exhaustive caller proof claim.'},'driver':str(driver),'driver_sha256':h(driver),'stages':{},'overlaps':[],'capture_integrity':[],'scope':'Same final frozen input set; actual helper, finite contexts, constructed caller and independent targets remain separate. No whole-function sum or inherited closure.','reviewed':False,'accepted':False,'certified':False}
+  for directory in a.freeze:
+   b=json.loads((directory/'inputs-before.json').read_text());assert b==json.loads((directory/'inputs-after.json').read_text());f=json.loads((directory/'freeze.json').read_text());assert f.get('stable',f.get('unchanged')) is True;result['capture_integrity'].append({'path':str(directory),'inputs':len(b),'before_sha256':h(directory/'inputs-before.json'),'after_sha256':h(directory/'inputs-after.json'),'historical_stable':True,'current_rehash':'not inferred'})
+  for row in stages:

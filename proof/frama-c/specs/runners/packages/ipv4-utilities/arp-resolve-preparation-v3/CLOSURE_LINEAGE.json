@@ -1,0 +1,41 @@
+{
+  "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-resolve-preparation-v2",
+  "files": {
+    "profile.py": {
+      "before": "88a5aa9f99776f1ea809b2e81d4a1476034781f4bac52de163b958f3b411b36b",
+      "after": "88a5aa9f99776f1ea809b2e81d4a1476034781f4bac52de163b958f3b411b36b",
+      "diff": ""
+    },
+    "prepare.py": {
+      "before": "e9ef38f55033407dc05cbce0603387d2fed02983bcfcd4902e011fc620f5a282",
+      "after": "24b07c4ba822cb22672f15d3dfbc7f942ed1cfe760dd7aa151322c1d90f64949",
+      "diff": "--- \n+++ \n@@ -3,7 +3,7 @@\n import argparse, difflib, hashlib, importlib.util, json, os, re, shlex, subprocess, sys\n \n HERE = Path(__file__).resolve().parent\n-UNITS = ['ipv4/arp.c', 'ipv4/arp_cache.c', 'core/net_mem.c', 'core/nic.c', 'ipv4/ipv4_misc.c', 'ipv4/ipv4.c', '../Common/os_port_none.c']\n+UNITS = ['ipv4/arp.c', 'ipv4/arp_cache.c', 'core/net_mem.c', 'core/nic.c', 'ipv4/ipv4_misc.c', '../Common/os_port_none.c']\n TARGET = 'arpResolve'\n \n def h(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()\n"
+    },
+    "LINEAGE.json": {
+      "before": "2781f8b53b3c72f13bd3c853d5734f044abf5bb701c49c333db14df5550abcd0",
+      "after": "2781f8b53b3c72f13bd3c853d5734f044abf5bb701c49c333db14df5550abcd0",
+      "diff": ""
+    },
+    "replay.py": {
+      "before": "2bc816f7593d832d85e6212dfc13490e07eb1c2871c0e8dddbb3cb81c27c920e",
+      "after": "b868909f28000b6f886d993d4aded4fa36918223b1f4cfdbe2f38fb0f601a4fd",
+      "diff": "--- \n+++ \n@@ -34,13 +34,13 @@\n     name='wp-'+TARGET;out=a.out/name;add(name,['-then',*wp(out,TARGET),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-wp')\n     for behavior in ['pending','disabled','cached']:\n         name='wp-behavior-'+behavior;out=a.out/name;add(name,['-then',*wp(out,TARGET),'-wp-bhv',behavior,'-then','-report','-report-csv',str(out/'properties.csv')],'selected-behavior-wp')\n-    name='wp-caller-requires';out=a.out/name;add(name,['-then',*wp(out,'ipv4SendPacket'),'-wp-prop','@requires','-then','-report','-report-csv',str(out/'properties.csv')],'ordinary-caller-requirements')\n+    # Full ordinary-caller canonical import failed on generated sprintf_va_1; preserve that setup blocker.\n     for key in ['missing_state','missing_ip','missing_output','false_post']:\n         name='wp-control-'+key;out=a.out/name;add(name,['-then',*wp(out,TARGET),'-then','-report','-report-csv',str(out/'properties.csv')],'negative-target-wp',variant=key)\n     for key,entry in [('missing_state','resolveMissingState'),('missing_ip','resolveMissingIp'),('missing_output','resolveMissingOutput'),('false_post','resolvePending'),('false_post','resolveCreateNoInterfaces')]:\n         name='eva-control-'+key+'-'+entry;out=a.out/name;add(name,[*eva(entry),'-then','-from-verify-assigns','-show-indirect-deps','-deps','-then','-report','-report-csv',str(out/'properties.csv')],'negative-target-eva',variant=key)\n     name='wp-resolveFalsePending';out=a.out/name;add(name,['-then',*wp(out,'resolveFalsePending'),'-then','-report','-report-csv',str(out/'properties.csv')],'negative-constructed-caller-wp')\n-    assert len(rows)==48 and len({r['name']for r in rows})==48\n+    assert len(rows)==47 and len({r['name']for r in rows})==47\n     return rows\n \n def main():\n"
+    },
+    "profile-check.c": {
+      "before": "5b0e634be4aa34ed3d9263b2c8dabdb88c4b44ad3606cbd418a3440776005905",
+      "after": "5b0e634be4aa34ed3d9263b2c8dabdb88c4b44ad3606cbd418a3440776005905",
+      "diff": ""
+    },
+    "SOURCE_SCOPE.md": {
+      "before": "81a9cf63804a5eda0774d9b5a6cdf0f81f33576e953bc699b9df8bc2d1492d83",
+      "after": "81a9cf63804a5eda0774d9b5a6cdf0f81f33576e953bc699b9df8bc2d1492d83",
+      "diff": ""
+    },
+    "contexts.c": {
+      "before": "1a163fa69b0b7ca92adb1a6f62302fc0347ecbb1b6dde00aee4233cda6c62279",
+      "after": "1a163fa69b0b7ca92adb1a6f62302fc0347ecbb1b6dde00aee4233cda6c62279",
+      "diff": ""
+    }
+  },
+  "scope": "Original full7-unit canonical normalization exposed unmapped generated sprintf_va_1. Fresh direct6-unit closure omits only ipv4.c ordinary caller TU. Target/helper domains and specifications unchanged. Ordinary caller setup remains blocked; no missing caller property counted as success. Fresh47-stage plan excludes only unexecutable caller-cut schedule."
+}

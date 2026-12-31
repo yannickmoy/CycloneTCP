@@ -1,0 +1,76 @@
+{
+  "identity": "ipv4/arp.c:arpEnqueuePacket:1",
+  "status": "Next reserved successor after active Resolve; source-only preparation. Fresh dedup/profile/source binding still required before activation.",
+  "source_bindings": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/ipv4/arp.c": "8649cc438f8205c8c3547f50825f4139506ef45be36f744d42084dbf2294d8a9",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/ipv4/arp.h": "d2e05191672e53736c218a3561896bafa9e6a28bd10684e11699bbe1b2fbf696",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "5c8ff6c4fc3504bd93aab9a510c52521cb49d76c87345d12a648d6e757e4fe58",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "d9a5941b1e02108dbe9dd652d61ac62916676e5ee14bfce28eacbf14eac2847b",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/ipv4/ipv4.c": "08846495351837ce83587f22083aed18cd5ff04aea83634daf4c5ef284f1a4c3",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/core/net_mem.c": "d6de83b0b9632db3a61515ff77f1ba0f8cbd080c9154a63420f9424e0513e5d5",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/core/net_mem.h": "f36fa39f78bd8e62dc6fa8dca18983610b1b22b556eeef230f9f2295d9b2a66c"
+  },
+  "actual_order": [
+    "GetLength(buffer) occurs before FindEntry(interface,ipAddr), so buffer metadata is reached even on cache miss or non-INCOMPLETE returns. Do not treat all inputs as unused on those paths.",
+    "Only a matching INCOMPLETE entry reads queueSize and uses ancillary; other states return ERROR_UNEXPECTED_STATE, missing entry ERROR_NOT_FOUND.",
+    "At a full queue, actual first queued buffer is freed before queue elements are shifted and queueSize decremented; allocation occurs afterward. The allocation-failure path has already evicted/shifted an entry and returns ERROR_OUT_OF_MEMORY.",
+    "Successful allocation writes entry.queue[i].buffer, calls actual Copy for total length with its status ignored, then stores caller offset and ancillary, increments queueSize and returns NO_ERROR. No claim that every successful return establishes copied bytes without checking actual Copy obligations.",
+    "ipv4SendPacket is an ordinary call source at ipv4.c:1870; actual Resolve and locking/ownership/context must be audited rather than fabricated."
+  ],
+  "guard_and_alias_boundaries": [
+    "Avoid global ancillary readability or whole-table initialization on actual early paths. Full-buffer extent and pointer initialization requirements must come from actual GetLength/Copy accesses.",
+    "If the caller source buffer or ancillary storage aliases a queue item that is evicted/freed/shifted, preserve the actual reread order. Classify any observed lifetime violation against real caller ownership before alleging a valid-API defect.",
+    "Caller offset is stored here, not used to index the source packet; distinguish this body from later SendQueued access requirements.",
+    "Use actual allocation/free/copy helpers and an isolated resource-failure observation if useful; no guaranteed-success allocator, initialization bridge, accepted prior helper contract or callback frame assumption."
+  ],
+  "scope": "Functional return, memory, frame/dependency, queue update and cleanup only; no authenticity/delivery or security claim. No new proof or native execution.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "lineage": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enqueue-source-v1/SOURCE_PLAN.json",
+    "sha256": "bd50cad8dab466f08a50f8c128bc6c012fb85562d69ed8d5e370399b9462a3b2",
+    "token_comparison": {
+      "ipv4/arp.c": {
+        "predecessor_sha256": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+        "current_sha256": "8649cc438f8205c8c3547f50825f4139506ef45be36f744d42084dbf2294d8a9",
+        "executable_tokens_equal": true
+      },
+      "ipv4/arp.h": {
+        "predecessor_sha256": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+        "current_sha256": "d2e05191672e53736c218a3561896bafa9e6a28bd10684e11699bbe1b2fbf696",
+        "executable_tokens_equal": true
+      },
+      "ipv4/arp_cache.c": {
+        "predecessor_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+        "current_sha256": "5c8ff6c4fc3504bd93aab9a510c52521cb49d76c87345d12a648d6e757e4fe58",
+        "executable_tokens_equal": true
+      },
+      "ipv4/arp_cache.h": {
+        "predecessor_sha256": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40",
+        "current_sha256": "d9a5941b1e02108dbe9dd652d61ac62916676e5ee14bfce28eacbf14eac2847b",
+        "executable_tokens_equal": true
+      },
+      "ipv4/ipv4.c": {
+        "predecessor_sha256": "71333bbab50783da456a5ce322b5a809a8595ab4e93e301f0ccf3bbf3f0b8a4f",
+        "current_sha256": "08846495351837ce83587f22083aed18cd5ff04aea83634daf4c5ef284f1a4c3",
+        "executable_tokens_equal": true
+      },
+      "core/net_mem.c": {
+        "predecessor_sha256": "ee9931d057078535fb74e1bde1dbe03894105683c337ad28f6aa44d523034473",
+        "current_sha256": "d6de83b0b9632db3a61515ff77f1ba0f8cbd080c9154a63420f9424e0513e5d5",
+        "executable_tokens_equal": true
+      },
+      "core/net_mem.h": {
+        "predecessor_sha256": "c7348fab6c18ec62ff578974406aae8e78ea495f285e4f1efa1275760dbfdc92",
+        "current_sha256": "f36fa39f78bd8e62dc6fa8dca18983610b1b22b556eeef230f9f2295d9b2a66c",
+        "executable_tokens_equal": true
+      }
+    }
+  },
+  "sidecar_catalog": {
+    "path": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-resolve/snapshot01/project/CycloneTCP/proof/frama-c/specs/contracts/catalog.json",
+    "sha256": "11efffc19f14b682def2bd86a9f09afb42b604e1432ec83da18478289e0bf949",
+    "scope": "Schema2 clean production sources require canonical checked materialization/importer; no historical proof transfer."
+  }
+}

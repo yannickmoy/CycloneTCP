@@ -1,0 +1,28 @@
+// Resolve @MAX_PENDING@ from the measured selected profile before importing.
+// This additive candidate preserves every original C/H clause and loop annotation.
+function arpFlushQueuedPackets:
+  contract:
+    requires \valid_read(&entry->state);
+    requires \initialized(&entry->state);
+    requires \valid(&entry->queueSize);
+    requires entry->state == ARP_STATE_INCOMPLETE ==>
+      \initialized(&entry->queueSize);
+    requires entry->state == ARP_STATE_INCOMPLETE ==>
+      entry->queueSize <= @MAX_PENDING@;
+    requires entry->state == ARP_STATE_INCOMPLETE ==>
+      (\forall integer k; 0 <= k < entry->queueSize ==>
+        \valid_read(&entry->queue[k].buffer) &&
+        \initialized(&entry->queue[k].buffer));
+    ensures entry->queueSize == 0;
+    behavior quiet_state:
+      assumes entry->state != ARP_STATE_INCOMPLETE;
+      assigns entry->queueSize \from indirect:entry;
+      ensures entry->state == \old(entry->state);
+    behavior empty_pending:
+      assumes entry->state == ARP_STATE_INCOMPLETE && entry->queueSize == 0;
+      assigns entry->queueSize \from indirect:entry;
+      ensures entry->state == \old(entry->state);
+    behavior queued:
+      assumes entry->state == ARP_STATE_INCOMPLETE && entry->queueSize > 0;
+    complete behaviors quiet_state, empty_pending, queued;
+    disjoint behaviors quiet_state, empty_pending, queued;

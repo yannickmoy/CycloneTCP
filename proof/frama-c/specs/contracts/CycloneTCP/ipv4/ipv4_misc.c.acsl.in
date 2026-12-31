@@ -355,3 +355,152 @@ function ipv4UpdateErrorStats:
 #endif
 
 // END CONTRACT 17
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv4CheckDestAddr:
+  at __leanin_source_site_0:
+
+         loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+         loop assigns i, error;
+         loop variant IPV4_ADDR_LIST_SIZE - i;
+      
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv4SelectSourceAddr:
+  at __leanin_source_site_1:
+ loop invariant 0 <= i <= context->numInterfaces;
+       loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
+       loop assigns i, j, currentInterface, bestInterface, currentAddr, bestAddr;
+       loop variant context->numInterfaces - i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipv4SelectSourceAddr:
+  at __leanin_source_site_2:
+ loop invariant 0 <= j <= IPV4_ADDR_LIST_SIZE;
+          loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
+          loop assigns j, bestInterface, currentAddr, bestAddr;
+          loop variant IPV4_ADDR_LIST_SIZE - j;
+      
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ipv4SelectDefaultGateway:
+  at __leanin_source_site_3:
+
+      loop invariant 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop assigns i, entry;
+      loop variant IPV4_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function ipv4IsHostAddrValid:
+  at __leanin_source_site_4:
+
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_VALID) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function ipv4IsOnLink:
+  at __leanin_source_site_5:
+
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr))) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function ipv4IsBroadcastAddr:
+  at __leanin_source_site_6:
+
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && (interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && ipv4IsOnSubnet(&interface->ipv4Context.addrList[k],ipAddr) && interface->ipv4Context.addrList[k].subnetMask != IPV4_BROADCAST_ADDR && (ipAddr | interface->ipv4Context.addrList[k].subnetMask) == IPV4_BROADCAST_ADDR)) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function ipv4IsTentativeAddr:
+  at __leanin_source_site_7:
+
+      loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+      loop invariant exact_prefix: flag == ((\exists integer k; 0 <= k < i && interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_TENTATIVE && interface->ipv4Context.addrList[k].addr == ipAddr) ? TRUE : FALSE);
+      loop assigns i,flag,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function ipv4IsLocalHostAddr:
+  at __leanin_source_site_8:
+
+         loop invariant bounds: 0 <= i <= context->numInterfaces;
+         loop invariant prefix: flag == ((\exists integer k,l; 0 <= k < i && 0 <= l < IPV4_ADDR_LIST_SIZE && context->interfaces[k].ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && context->interfaces[k].ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
+         loop assigns i,j,flag,interface,entry;
+         loop variant context->numInterfaces-i;
+      
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function ipv4IsLocalHostAddr:
+  at __leanin_source_site_9:
+
+            loop invariant bounds: 0 <= j <= IPV4_ADDR_LIST_SIZE;
+            loop invariant prefix: flag == ((\exists integer l; 0 <= l < j && interface->ipv4Context.addrList[l].state == IPV4_ADDR_STATE_VALID && interface->ipv4Context.addrList[l].addr == ipAddr) ? TRUE : FALSE);
+            loop assigns j,flag,entry;
+            loop variant IPV4_ADDR_LIST_SIZE-j;
+         
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function ipv4GetAddrScope:
+  at __leanin_source_site_10:
+ assert scope_mask_partition: (ipAddr & IPV4_MULTICAST_LNCB_MASK) == IPV4_MULTICAST_LNCB_PREFIX ==> ipv4IsMulticastAddr(ipAddr); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function ipv4GetPrefixLength:
+  at __leanin_source_site_11:
+
+      loop invariant bounds: 0 <= i <= 32;
+      loop invariant endian_value: mask == (uint32_t)NTOHL(\at(mask,Pre));
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> (mask & (1 << (31-k))) != 0;
+      loop assigns i;
+      loop variant 32-i;
+   
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function ipv4GetBroadcastAddr:
+  at __leanin_source_site_12:
+
+         loop invariant bounds: 0 <= i <= IPV4_ADDR_LIST_SIZE;
+         loop invariant pending: error == ERROR_NO_ADDRESS;
+         loop invariant prefix: \forall integer k; 0 <= k < i ==> interface->ipv4Context.addrList[k].state == IPV4_ADDR_STATE_INVALID;
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].state) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].state));
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> interface->ipv4Context.addrList[k].state == \at(interface->ipv4Context.addrList[k].state,Pre);
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].addr) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].addr));
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \at(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID),Pre) ==> interface->ipv4Context.addrList[k].addr == \at(interface->ipv4Context.addrList[k].addr,Pre);
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE ==> (\initialized(&interface->ipv4Context.addrList[k].subnetMask) <==> \initialized{Pre}(&interface->ipv4Context.addrList[k].subnetMask));
+         loop invariant \forall integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && \at(interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID && (\forall integer j; 0 <= j < k ==> interface->ipv4Context.addrList[j].state == IPV4_ADDR_STATE_INVALID),Pre) && addr != &interface->ipv4Context.addrList[k].subnetMask ==> interface->ipv4Context.addrList[k].subnetMask == \at(interface->ipv4Context.addrList[k].subnetMask,Pre);
+         loop assigns i,entry,error,addr[0 .. (\at((\exists integer k; 0 <= k < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[k].state != IPV4_ADDR_STATE_INVALID),Pre) ? 0 : -1)];
+         loop variant IPV4_ADDR_LIST_SIZE-i;
+      
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function ipv4GetBroadcastAddr:
+  at __leanin_source_site_13:
+ assert broadcast_complement: (*addr | (Ipv4Addr)~*addr) == (Ipv4Addr)-1; 
+// END ANNOTATION 13

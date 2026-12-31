@@ -50,12 +50,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papStartAuth(PppContext *context)
 {
    //Debug message
@@ -90,25 +90,25 @@ error_t papStartAuth(PppContext *context)
  * @return Error code
  **/
 
-/*@
-#if (PPP_TRACE_LEVEL < 4)
-   requires \valid(&context->papFsm.localState);
-   requires \valid(&context->papFsm.peerState);
-   terminates \true;
-   exits \false;
-   assigns context->papFsm.localState, context->papFsm.peerState \from indirect:context;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures context->papFsm.localState == PAP_STATE_0_INITIAL;
-   ensures context->papFsm.peerState == PAP_STATE_0_INITIAL;
-   ensures \initialized(&context->papFsm.localState);
-   ensures \initialized(&context->papFsm.peerState);
-#else
-   //Logging-enabled behavior requires a separate effect model.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t papAbortAuth(PppContext *context)
 {
    //Debug message
@@ -132,12 +132,12 @@ error_t papAbortAuth(PppContext *context)
  * @param[in] context PPP context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void papTick(PppContext *context)
 {
    //Check whether the restart timer is running
@@ -177,12 +177,12 @@ void papTick(PppContext *context)
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void papProcessPacket(PppContext *context,
    const PppPacket *packet, size_t length)
 {
@@ -255,12 +255,12 @@ void papProcessPacket(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papProcessAuthReq(PppContext *context,
    const PapAuthReqPacket *authReqPacket, size_t length)
 {
@@ -383,12 +383,12 @@ error_t papProcessAuthReq(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papProcessAuthAck(PppContext *context,
    const PapAuthAckPacket *authAckPacket, size_t length)
 {
@@ -452,12 +452,12 @@ error_t papProcessAuthAck(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papProcessAuthNak(PppContext *context,
    const PapAuthNakPacket *authNakPacket, size_t length)
 {
@@ -499,12 +499,12 @@ error_t papProcessAuthNak(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papSendAuthReq(PppContext *context)
 {
    error_t error;
@@ -588,12 +588,12 @@ error_t papSendAuthReq(PppContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papSendAuthAck(PppContext *context, uint8_t identifier)
 {
    error_t error;
@@ -648,12 +648,12 @@ error_t papSendAuthAck(PppContext *context, uint8_t identifier)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papSendAuthNak(PppContext *context, uint8_t identifier)
 {
    error_t error;
@@ -708,12 +708,12 @@ error_t papSendAuthNak(PppContext *context, uint8_t identifier)
  * @return TRUE if the password is valid, else FALSE
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 bool_t papCheckPassword(PppContext *context, const char_t *password)
 {
    size_t n;

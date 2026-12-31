@@ -1,0 +1,80 @@
+{
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "changes": [
+    {
+      "file": "interfaces.json",
+      "before_sha256": "da7fa8b5ecfb50d91ce639b00fd57ce4e14f798dbaa7d33390383326a306931a",
+      "after_sha256": "0c487cd68e10886e7ae636970a5364d28c3701da5099b891e41408f5d1b734f1",
+      "unchanged": false
+    },
+    {
+      "file": "ipv6AddrToString.acsl.in",
+      "before_sha256": "a380c6704ece277d9806851be7723bfd17e595c97aff35c2b3bbb41cb34285ac",
+      "after_sha256": "a380c6704ece277d9806851be7723bfd17e595c97aff35c2b3bbb41cb34285ac",
+      "unchanged": true
+    },
+    {
+      "file": "ipv6DumpHeader.acsl.in",
+      "before_sha256": "fd7bf4aa5383181d82ae09d8bac492c7b086bb1c204b5b2dce808dfc94f52c9b",
+      "after_sha256": "3d78f260432f0dbdac8eac4786c4949822dfffa6230cb14fa9fa901966f8bfe0",
+      "unchanged": false
+    },
+    {
+      "file": "osResumeAllTasks.acsl.in",
+      "before_sha256": "d600fdb9f902a6dc3c0ee7b90794f871df025bc1d0c99d4aa502bec6f67254a0",
+      "after_sha256": "d600fdb9f902a6dc3c0ee7b90794f871df025bc1d0c99d4aa502bec6f67254a0",
+      "unchanged": true
+    },
+    {
+      "file": "osSuspendAllTasks.acsl.in",
+      "before_sha256": "02e9cd67b1621ffaa67c4adbe17a83795325d3466869bbd4daf56fc197db020a",
+      "after_sha256": "02e9cd67b1621ffaa67c4adbe17a83795325d3466869bbd4daf56fc197db020a",
+      "unchanged": true
+    },
+    {
+      "file": "scope.json",
+      "before_sha256": "f7caf2f4f1d4c470b2c3b32a630ecb50b1720745c8548167db597a81c865eeaf",
+      "after_sha256": "f7caf2f4f1d4c470b2c3b32a630ecb50b1720745c8548167db597a81c865eeaf",
+      "unchanged": true
+    }
+  ],
+  "clause_mapping": [
+    {
+      "old": "   requires header_storage: \\valid_read(ipHeader);",
+      "new": "   requires header_storage: \\valid_read((const uint8_t *)ipHeader + (0..sizeof(Ipv6Header)-1));"
+    },
+    {
+      "old": "   requires initialized_header: \\initialized(ipHeader);",
+      "new": "   requires initialized_header: \\initialized((const uint8_t *)ipHeader + (0..sizeof(Ipv6Header)-1));"
+    },
+    {
+      "old": "   // Explicit stronger whole packed header domain; real logger/formatter effects.",
+      "new": "   // Fixed-size byte domain excludes flexible payload; Typed field-init cuts remain."
+    }
+  ],
+  "profile": {
+    "IPV6_TRACE_LEVEL": 5,
+    "IPV6_SUPPORT": 1,
+    "sizeof_ipv6_header": 40,
+    "sizeof_ipv6_addr": 16,
+    "sizeof_size_t": 8,
+    "linux_clock": true,
+    "little_endian": true,
+    "cpu_big_endian_macro": false
+  },
+  "trigger": "Initial header independent/context exit4: Duplicate definition Definitions.Symbol:IsInit_S38__Ipv6Header; undefined uint8[] sizes. Original reports preserved.",
+  "theorem_change": "Fixed sizeof(Ipv6Header) byte validity/initialization replaces whole flexible-array struct requirements. No equivalence in the Typed initialization model is claimed. Physical fixed-header extent remains40; flexible payload is unused by this body.",
+  "no_bridge": "No typed-field initialization, object/provenance, alignment, callee frame, formatted-string or output preservation fact is assumed from byte initialization. Such implications remain generated obligations/model limitations.",
+  "unchanged": [
+    "actual C/H executable bodies",
+    "three formatter loop annotations",
+    "formatter/noRTOS/endian contracts",
+    "entry/native fixtures",
+    "profile/models/limits"
+  ],
+  "scope_json_qualification": "Copied scope.json is the historical initial-scope record; this mapping supersedes only its header-domain description for the new variant.",
+  "native_qualification": "No new native execution claimed. Initial candidate native results remain separately scoped; source/CPP identity is not proof of byte-to-typed initialization.",
+  "schedule": "Fresh header assessment context/independent, final context/independent, two missing-requirement Eva controls, falseHeader Eva/WP and modular dumpIpv6Header caller. Supporting helpers require exact identity comparison with initial final independent records; no generic inheritance."
+}

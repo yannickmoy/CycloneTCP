@@ -46,12 +46,12 @@
  * @param[in] context Pointer to the Echo server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void echoServerTick(EchoServerContext *context)
 {
 #if (ECHO_SERVER_TCP_SUPPORT == ENABLED)
@@ -90,12 +90,12 @@ void echoServerTick(EchoServerContext *context)
  * @param[in] context Pointer to the Echo server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void echoServerAcceptTcpConnection(EchoServerContext *context)
 {
 #if (ECHO_SERVER_TCP_SUPPORT == ENABLED)
@@ -168,30 +168,30 @@ void echoServerAcceptTcpConnection(EchoServerContext *context)
  * @param[in] eventDesc Socket events to be registered
  **/
 
-/*@
-   requires \valid_read(connection);
-   requires \initialized(&connection->state);
-   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> \initialized(&connection->bufferPos) && \initialized(&connection->bufferLen) && \initialized(&connection->socket);
-   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> \valid(eventDesc);
-   requires connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ==> connection->socket == \null || \object_pointer(connection->socket);
-   terminates \true;
-   exits \false;
-   assigns (&eventDesc->socket)[0 .. (connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)],
-      (&eventDesc->eventMask)[0 .. (connection->state == ECHO_TCP_CONNECTION_STATE_OPEN ? 0 : -1)];
-   behavior inactive:
-      assumes connection->state != ECHO_TCP_CONNECTION_STATE_OPEN;
-      assigns \nothing;
-   behavior active:
-      assumes connection->state == ECHO_TCP_CONNECTION_STATE_OPEN;
-      assigns eventDesc->socket \from connection->socket,indirect:connection->socket,indirect:connection,indirect:connection->state,indirect:connection->bufferPos,indirect:connection->bufferLen,indirect:eventDesc;
-      assigns eventDesc->eventMask \from indirect:connection,indirect:connection->state,indirect:connection->bufferPos,indirect:connection->bufferLen,indirect:eventDesc;
-      ensures eventDesc->socket == \old(connection->socket);
-      ensures eventDesc->eventMask == (\old(connection->bufferPos) < \old(connection->bufferLen) ? SOCKET_EVENT_TX_READY : SOCKET_EVENT_RX_READY);
-      ensures \initialized(&eventDesc->socket);
-      ensures \initialized(&eventDesc->eventMask);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void echoServerRegisterTcpConnectionEvents(EchoTcpConnection *connection,
    SocketEventDesc *eventDesc)
 {
@@ -220,12 +220,12 @@ void echoServerRegisterTcpConnectionEvents(EchoTcpConnection *connection,
  * @param[in] connection Pointer to the TCP connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void echoServerProcessTcpConnectionEvents(EchoTcpConnection *connection)
 {
    error_t error;
@@ -290,12 +290,12 @@ void echoServerProcessTcpConnectionEvents(EchoTcpConnection *connection)
  * @param[in] connection Pointer to the TCP connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void echoServerCloseTcpConnection(EchoTcpConnection *connection)
 {
    //Close TCP connection
@@ -315,12 +315,12 @@ void echoServerCloseTcpConnection(EchoTcpConnection *connection)
  * @param[in] context Pointer to the Echo server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void echoServerProcessUdpDatagram(EchoServerContext *context)
 {
 #if (ECHO_SERVER_UDP_SUPPORT == ENABLED)

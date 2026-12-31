@@ -57,12 +57,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)context)[..];
-*/
+
+
+
+
+
+
 error_t tftpClientInit(TftpClientContext *context)
 {
    //Make sure the TFTP client context is valid
@@ -92,24 +92,24 @@ error_t tftpClientInit(TftpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t tftpClientBindToInterface(TftpClientContext *context,
    NetInterface *interface)
 {
@@ -135,37 +135,37 @@ error_t tftpClientBindToInterface(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context!=\null && serverIpAddr!=\null ==> \valid_read(&context->state);
-   requires context!=\null && serverIpAddr!=\null ==> \initialized(&context->state);
-   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverIpAddr);
-   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid(&context->serverPort);
-   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \valid_read(serverIpAddr);
-   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> \initialized(serverIpAddr);
-   requires context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED ==> (serverIpAddr==&context->serverIpAddr || \separated(serverIpAddr,&context->serverIpAddr));
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context==\null || serverIpAddr==\null;
-      assigns \result \from indirect:context,indirect:serverIpAddr;
-      ensures \result==ERROR_INVALID_PARAMETER;
-   behavior wrong_state:
-      assumes context!=\null && serverIpAddr!=\null && context->state!=TFTP_CLIENT_STATE_CLOSED;
-      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
-      ensures \result==ERROR_WRONG_STATE;
-   behavior success:
-      assumes context!=\null && serverIpAddr!=\null && context->state==TFTP_CLIENT_STATE_CLOSED;
-      assigns context->serverIpAddr \from *serverIpAddr,indirect:context,indirect:serverIpAddr,indirect:context->state;
-      assigns context->serverPort \from serverPort,indirect:context,indirect:serverIpAddr,indirect:context->state;
-      assigns \result \from indirect:context,indirect:serverIpAddr,indirect:context->state;
-      ensures \result==NO_ERROR;
-      ensures context->serverIpAddr==\old(*serverIpAddr);
-      ensures context->serverPort==serverPort;
-      ensures \initialized(&context->serverIpAddr);
-      ensures \initialized(&context->serverPort);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t tftpClientConnect(TftpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -199,12 +199,12 @@ error_t tftpClientConnect(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientOpenFile(TftpClientContext *context,
    const char_t *filename, uint_t mode)
 {
@@ -364,12 +364,12 @@ error_t tftpClientOpenFile(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientWriteFile(TftpClientContext *context,
    const void *data, size_t length, size_t *written, uint_t flags)
 {
@@ -463,12 +463,12 @@ error_t tftpClientWriteFile(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientFlushFile(TftpClientContext *context)
 {
    error_t error;
@@ -536,12 +536,12 @@ error_t tftpClientFlushFile(TftpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientReadFile(TftpClientContext *context,
    void *data, size_t size, size_t *received, uint_t flags)
 {
@@ -649,12 +649,12 @@ error_t tftpClientReadFile(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientCloseFile(TftpClientContext *context)
 {
    //Make sure the TFTP client context is valid
@@ -679,12 +679,12 @@ error_t tftpClientCloseFile(TftpClientContext *context)
  * @param[in] context Pointer to the TFTP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tftpClientDeinit(TftpClientContext *context)
 {
    //Make sure the TFTP client context is valid

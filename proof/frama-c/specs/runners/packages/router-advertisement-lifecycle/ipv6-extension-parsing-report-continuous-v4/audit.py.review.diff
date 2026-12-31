@@ -1,0 +1,45 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-audit-recovery-continuous-v2/audit3.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v2/audit.py
+@@ -21,7 +21,7 @@
+  assert not conflicts,conflicts
+  mismatches=[{'path':p,'expected':v,'actual':sha(p) if Path(p).is_file() else None} for p,v in expected.items() if not Path(p).is_file() or sha(p)!=v];assert not mismatches,mismatches
+  source_checks={};main_diff=[]
+- for generation in ['generation1']:
++ for generation in ['generation1','generation2']:
+   prepared=e/generation/'prepared';record=json.loads((prepared/'preparation.json').read_text());tokens=[]
+   for rel,row in record['copied_sources'].items():
+    src=Path(row['source']);dst=prepared/'project'/rel;assert sha(src)==row['sha256'];
+@@ -33,13 +33,27 @@
+  binding=json.loads((e/'initial-source-review.json').read_text());assert len(binding['source_checks'])==3373
+  review=json.loads((e/'initial-review-map.json').read_text())
+  for path,digest in review['pins'].items():assert sha(path)==digest,path
+- assert json.loads((e/'checks1-full/status.json').read_text())['exit']==1
+- assert json.loads((e/'checks1/stages.json').read_text())==[{'name':'plans','exit':0},{'name':'native-syntax','exit':0},{'name':'calibration','exit':1}]
+- assert 'assert captured.get(str(a.analysis.resolve())) == sha(a.analysis)' in (e/'calibration1/parse-wrapper.log').read_text()
+- assert json.loads((e/'calibration2-full/status.json').read_text())['exit']==1
+- assert not (e/'calibration1/parse/analysis.status.json').exists() and not (e/'calibration2/parse/analysis.status.json').exists()
++ for name,needle in [('setup1','Cannot find field routerAlert'),('setup2','Library-model override needs an explicit imported recipe: swapInt32')]:
++  assert json.loads((e/(name+'-full/status.json')).read_text())['exit']==1
++  text='\n'.join(p.read_text(errors='replace') for p in (e/name).rglob('*.log'))
++  assert needle in text,(name,needle)
++ assert not (e/'assess1-full/inputs-after.json').exists()
++ assert not (e/'assess1-full/freeze.json').exists()
++ observation=json.loads((e/'recovery-inspection2/inspection.json').read_text())
++ assert observation['historical_outer_closure_available'] is False
++ assert observation['current_inputs_equal_observation'] is True
++ assert len(observation['completed_inner_stages'])==8
++ before=json.loads((e/'assess1-full/inputs-before.json').read_text())
++ later=json.loads((e/'recovery-inspection2-full/inputs-before.json').read_text())
++ assert all(later.get(k)==v for k,v in before.items())
++ assert not (e/'assess1/independent-ipv6SkipExtensionHeaders/analysis.status.json').exists()
++ original=json.loads((e/'plans2/schedule.json').read_text())['phases']['assessment']
++ continuation=json.loads((e/'recovery-inspection2/plans/schedule.json').read_text())['phases']['assessment-continuation']
++ assert continuation==original[9:] and len(continuation)==2
++ for row in continuation:
++  assert (e/'plans2'/row['analysis']).read_bytes()==(e/'recovery-inspection2/plans'/row['analysis']).read_bytes()
+  tests=json.loads((e/'tests1/tests-status.json').read_text());assert len(tests)==3 and all(x['exit']==0 for x in tests)
+  native=json.loads((e/'nativecheck1/native.json').read_text());reports=json.loads((e/'reader1/reports.json').read_text());assert all(x is False for x in [native['reviewed'],native['accepted'],native['certified'],reports['reviewed'],reports['accepted'],reports['certified']])
+- out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':{'substantive_refinements':0,'candidate':'ipv6-header-format-continuous-v1','qualification':'Only pre-analysis plan/caller corrections; target/helper/profile/fixture contract snapshot unchanged.'},'effective_bindings_sha256':sha(e/'initial-source-review.json'),'review_map_sha256':sha(e/'initial-review-map.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; separately verify its own closure. Baseline Git-index changes and two pre-analysis replay-guard failures preserved; no proof acceptance or retrospective capture enlargement.'}
++ out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'missing_historical_assessment_outer_closure':observation,'later_input_equality_is_not_historical_closure':True,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':{'substantive_refinements':0,'candidate':'ipv6-extension-parsing-continuous-v2','qualification':'Preparation1 public ancillary incomplete type; preparation2 declaration placement correction; setup2 missing explicit swap32 override; setup3 passed. Assessment interruption recovery changes orchestration only. No target/helper/body refinement.'},'effective_bindings_sha256':sha(e/'initial-source-review.json'),'review_map_sha256':sha(e/'initial-review-map.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; separately verify its own closure. Baseline Git-index changes, two pre-analysis setup failures and interrupted initial assessment outer capture are preserved. Recovery inspection1 had incomplete reader-input enumeration; inspection2 includes all original inputs and closed unchanged. Its later equality observation does not restore missing historical closure. No proof acceptance or retrospective capture enlargement.'}
+  (a.out/'audit.json').write_text(json.dumps(out,indent=2)+'\n');os.sync();print('Source/input audit passed',len(expected))
+ if __name__=='__main__':main()

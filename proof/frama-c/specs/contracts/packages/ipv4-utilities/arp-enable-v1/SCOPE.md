@@ -1,0 +1,7 @@
+# ARP enable/disable candidate
+
+Only functional return, frame, dependency, initialization and memory obligations are investigated. This is additive to the actual original C/H clauses. NULL returns before context/cache access. Nonzero bool_t values are stored exactly, not normalized. Disable calls actual cache cleanup before the interface context is reread for unlock; lifetime, aliases and context-preservation assertions stay obligations. The three scalar behaviors partition all inputs without adding requirements. The disabling behavior inherits the general clauses and does not fabricate cleanup guarantees.
+
+Only normal-return guarantees and guarded absent/enabling frames are added. Existing terminates-false/exits-true declarations are retained so an ignored stronger C-only clause cannot be mistaken for proof. General cleanup ownership/count/lifetime and allocation-model boundaries remain open. Under measured noRTOS the actual mutex bodies are empty; this is not an RTOS or weak-symbol-override theorem.
+
+Candidate cache/state/queue interfaces are explicitly qualified assumptions until their fresh actual-body obligations close. No native, finite-context, or old helper proof transfer. Source caller census must distinguish public API constructed contexts from ordinary production callers. All source/runtime/header inputs and effective merged contracts must be checked before substantive execution. reviewed/accepted/certified=false.

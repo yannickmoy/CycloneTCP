@@ -180,3 +180,16 @@ function dhcpClientDumpConfig:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 14
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dhcpClientResetConfig:
+  at __leanin_source_site_0:
+
+         loop invariant 0 <= j <= IPV4_DNS_SERVER_LIST_SIZE;
+         loop invariant \forall integer k; 0 <= k < j ==> interface->ipv4Context.dnsServerList[k] == IPV4_UNSPECIFIED_ADDR;
+         loop invariant \initialized(interface->ipv4Context.dnsServerList + (0 .. j-1));
+         loop assigns j, interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1];
+         loop variant IPV4_DNS_SERVER_LIST_SIZE-j;
+      
+// END ANNOTATION 0

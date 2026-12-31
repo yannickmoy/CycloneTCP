@@ -86,12 +86,12 @@ const uint32_t rndisSupportOidList[] =
  * @brief RNDIS core initialization
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void rndisInit(void)
 {
    //Initialize RNDIS context
@@ -114,12 +114,12 @@ void rndisInit(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessMsg(const RndisMsg *message, size_t length)
 {
    error_t error;
@@ -180,12 +180,12 @@ error_t rndisProcessMsg(const RndisMsg *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessInitializeMsg(const RndisInitializeMsg *message, size_t length)
 {
    //Check the length of the message
@@ -215,12 +215,12 @@ error_t rndisProcessInitializeMsg(const RndisInitializeMsg *message, size_t leng
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessHaltMsg(const RndisHaltMsg *message, size_t length)
 {
    //Check the length of the message
@@ -247,12 +247,12 @@ error_t rndisProcessHaltMsg(const RndisHaltMsg *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessQueryMsg(const RndisQueryMsg *message, size_t length)
 {
    size_t n;
@@ -404,12 +404,12 @@ error_t rndisProcessQueryMsg(const RndisQueryMsg *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessSetMsg(const RndisSetMsg *message, size_t length)
 {
    uint32_t status;
@@ -461,12 +461,12 @@ error_t rndisProcessSetMsg(const RndisSetMsg *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessResetMsg(const RndisResetMsg *message, size_t length)
 {
    //Check the length of the message
@@ -499,12 +499,12 @@ error_t rndisProcessResetMsg(const RndisResetMsg *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisProcessKeepAliveMsg(const RndisKeepAliveMsg *message, size_t length)
 {
    //Check the length of the message
@@ -532,12 +532,12 @@ error_t rndisProcessKeepAliveMsg(const RndisKeepAliveMsg *message, size_t length
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatHaltMsg(void)
 {
    RndisHaltMsg *message;
@@ -564,12 +564,12 @@ error_t rndisFormatHaltMsg(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatIndicateStatusMsg(uint32_t status)
 {
    RndisIndicateStatusMsg *message;
@@ -598,12 +598,12 @@ error_t rndisFormatIndicateStatusMsg(uint32_t status)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatInitializeCmplt(uint32_t requestId)
 {
    RndisInitializeCmplt *message;
@@ -645,12 +645,12 @@ error_t rndisFormatInitializeCmplt(uint32_t requestId)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatQueryCmplt(uint32_t requestId, uint32_t status, uint32_t length)
 {
    RndisQueryCmplt *message;
@@ -681,12 +681,12 @@ error_t rndisFormatQueryCmplt(uint32_t requestId, uint32_t status, uint32_t leng
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatSetCmplt(uint32_t requestId, uint32_t status)
 {
    RndisSetCmplt *message;
@@ -716,12 +716,12 @@ error_t rndisFormatSetCmplt(uint32_t requestId, uint32_t status)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatResetCmplt(void)
 {
    RndisResetCmplt *message;
@@ -752,12 +752,12 @@ error_t rndisFormatResetCmplt(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisFormatKeepAliveCmplt(uint32_t requestId)
 {
    RndisKeepAliveCmplt *message;
@@ -785,12 +785,12 @@ error_t rndisFormatKeepAliveCmplt(uint32_t requestId)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t rndisSendNotification(uint32_t notification)
 {
    static RndisNotificationMsg message;
@@ -818,12 +818,12 @@ error_t rndisSendNotification(uint32_t notification)
  * @param[in] newState New RNDIS state to switch to
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void rndisChangeState(RndisState newState)
 {
    //Check transition event

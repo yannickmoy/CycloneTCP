@@ -310,120 +310,120 @@ extern "C" {
 extern const PhyDriver ksz8091PhyDriver;
 
 //KSZ8091 related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ksz8091Init(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8091InitHook(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8091Tick(NetInterface *interface);
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz8091EnableIrq(NetInterface *interface);
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz8091DisableIrq(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8091EventHandler(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8091WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ksz8091ReadPhyReg(NetInterface *interface, uint8_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8091DumpPhyReg(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8091WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ksz8091ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr);
 

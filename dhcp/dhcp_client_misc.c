@@ -67,12 +67,12 @@ static const uint8_t dhcpOptionList[] =
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientTick(DhcpClientContext *context)
 {
    //Make sure the DHCP client has been properly instantiated
@@ -167,12 +167,12 @@ void dhcpClientTick(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientLinkChangeEvent(DhcpClientContext *context)
 {
    NetInterface *interface;
@@ -229,12 +229,12 @@ void dhcpClientLinkChangeEvent(DhcpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpClientSendDiscover(DhcpClientContext *context)
 {
    error_t error;
@@ -354,12 +354,12 @@ error_t dhcpClientSendDiscover(DhcpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpClientSendRequest(DhcpClientContext *context)
 {
    uint_t i;
@@ -526,12 +526,12 @@ error_t dhcpClientSendRequest(DhcpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpClientSendDecline(DhcpClientContext *context)
 {
    error_t error;
@@ -649,12 +649,12 @@ error_t dhcpClientSendDecline(DhcpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpClientSendRelease(DhcpClientContext *context)
 {
    uint_t i;
@@ -779,12 +779,12 @@ error_t dhcpClientSendRelease(DhcpClientContext *context)
  * @param[in] param Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientProcessMessage(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *udpHeader,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary,
@@ -887,12 +887,12 @@ void dhcpClientProcessMessage(NetInterface *interface,
  * @param[in] length Length of the incoming message to parse
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientParseOffer(DhcpClientContext *context,
    const DhcpMessage *message, size_t length)
 {
@@ -970,12 +970,12 @@ void dhcpClientParseOffer(DhcpClientContext *context,
  * @param[in] length Length of the incoming message to parse
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientParseAck(DhcpClientContext *context,
    const DhcpMessage *message, size_t length)
 {
@@ -1256,12 +1256,12 @@ void dhcpClientParseAck(DhcpClientContext *context,
  * @param[in] length Length of the incoming message to parse
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientParseNak(DhcpClientContext *context,
    const DhcpMessage *message, size_t length)
 {
@@ -1348,12 +1348,12 @@ void dhcpClientParseNak(DhcpClientContext *context,
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientCheckTimeout(DhcpClientContext *context)
 {
    systime_t time;
@@ -1395,16 +1395,16 @@ void dhcpClientCheckTimeout(DhcpClientContext *context)
  * @return The elapsed time expressed in seconds
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid_read(context);
-   requires \initialized(&context->configStartTime);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns \result \from context->configStartTime,systemTicks,indirect:context->configStartTime,indirect:systemTicks,indirect:context;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
 uint16_t dhcpClientComputeElapsedTime(DhcpClientContext *context)
 {
    systime_t time;
@@ -1428,12 +1428,12 @@ uint16_t dhcpClientComputeElapsedTime(DhcpClientContext *context)
  * @param[in] delay Initial delay
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientChangeState(DhcpClientContext *context,
    DhcpState newState, systime_t delay)
 {
@@ -1494,38 +1494,38 @@ void dhcpClientChangeState(DhcpClientContext *context,
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \initialized(&context->interface);
-   requires \initialized(&context->ipAddrIndex);
-   requires \initialized(&context->manualDnsConfig);
-   requires \valid(context->interface);
-   requires context->ipAddrIndex < IPV4_ADDR_LIST_SIZE;
-   terminates \true;
-   exits \false;
-   assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
-   assigns context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1] \from context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1], indirect:context, indirect:context->interface, indirect:context->manualDnsConfig;
-   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].addr == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].addr);
-   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].state == IPV4_ADDR_STATE_INVALID;
-   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].state);
-   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].subnetMask == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].subnetMask);
-   ensures \old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].defaultGateway == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&\old(context->interface)->ipv4Context.addrList[\old(context->ipAddrIndex)].defaultGateway);
-   ensures \old(context->manualDnsConfig) != 0 ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> (\initialized(\old(context->interface)->ipv4Context.dnsServerList+k) <==> \initialized{Pre}(\at(context->interface,Pre)->ipv4Context.dnsServerList+k)));
-   ensures \old(context->manualDnsConfig) != 0 ==> (\forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE && \initialized{Pre}(\at(context->interface,Pre)->ipv4Context.dnsServerList+k) ==> \old(context->interface)->ipv4Context.dnsServerList[k] == \old(context->interface->ipv4Context.dnsServerList[k]));
-   behavior manual_dns:
-      assumes context->manualDnsConfig != 0;
-      assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway \from indirect:context, indirect:context->interface, indirect:context->ipAddrIndex;
-   behavior automatic_dns:
-      assumes context->manualDnsConfig == 0;
-      assigns context->interface->ipv4Context.addrList[context->ipAddrIndex].addr, context->interface->ipv4Context.addrList[context->ipAddrIndex].state, context->interface->ipv4Context.addrList[context->ipAddrIndex].subnetMask, context->interface->ipv4Context.addrList[context->ipAddrIndex].defaultGateway, context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1] \from context->interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1], indirect:context, indirect:context->interface, indirect:context->ipAddrIndex, indirect:context->manualDnsConfig;
-      ensures \forall integer k; 0 <= k < IPV4_DNS_SERVER_LIST_SIZE ==> context->interface->ipv4Context.dnsServerList[k] == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(context->interface->ipv4Context.dnsServerList + (0 .. IPV4_DNS_SERVER_LIST_SIZE-1));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dhcpClientResetConfig(DhcpClientContext *context)
 {
    uint_t i;
@@ -1551,13 +1551,13 @@ void dhcpClientResetConfig(DhcpClientContext *context)
    if(!context->manualDnsConfig)
    {
       //Loop through the list of DNS servers
-      /*@
-         loop invariant 0 <= j <= IPV4_DNS_SERVER_LIST_SIZE;
-         loop invariant \forall integer k; 0 <= k < j ==> interface->ipv4Context.dnsServerList[k] == IPV4_UNSPECIFIED_ADDR;
-         loop invariant \initialized(interface->ipv4Context.dnsServerList + (0 .. j-1));
-         loop assigns j, interface->ipv4Context.dnsServerList[0 .. IPV4_DNS_SERVER_LIST_SIZE-1];
-         loop variant IPV4_DNS_SERVER_LIST_SIZE-j;
-      */
+
+
+
+
+
+
+
       for(j = 0; j < IPV4_DNS_SERVER_LIST_SIZE; j++)
       {
          //The DNS server is no longer valid
@@ -1572,12 +1572,12 @@ void dhcpClientResetConfig(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientDumpConfig(DhcpClientContext *context)
 {
 #if (DHCP_TRACE_LEVEL >= TRACE_LEVEL_INFO)

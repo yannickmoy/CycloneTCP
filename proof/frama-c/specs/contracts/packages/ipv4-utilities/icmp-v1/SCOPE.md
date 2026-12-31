@@ -1,0 +1,3 @@
+# Profile-scoped initial candidates
+
+Only the measured no-RTOS backend and explicit ICMP DEBUG profile. Scheduler interfaces bind actual empty bodies; alternative OS implementations are excluded from this candidate applicability. Independent helper validation is required and zero-goal schedules remain diagnostics, never inherited certificates. Logger inputs are8and5accessed prefix bytes respectively; no unused tail/field initialization, no extra separation, no output/frame guarantee or initialization bridge. Existing source/header clauses remain original; reference-only insertion and Importer merged consumption must be audited for all four candidates. No general shared API acceptance.

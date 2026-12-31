@@ -1,0 +1,92 @@
+{
+  "interfaces": [
+    {
+      "function": "slaacDumpConfig",
+      "template": "slaacDumpConfig.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/slaac_misc.c": "remove",
+        "CycloneTCP/ipv6/slaac_misc.h": "remove"
+      }
+    },
+    {
+      "function": "ipv6AddrToString",
+      "template": "ipv6AddrToString.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/ipv6.c": "replace",
+        "CycloneTCP/ipv6/ipv6.h": "remove"
+      }
+    },
+    {
+      "function": "osSuspendAllTasks",
+      "template": "osSuspendAllTasks.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "osResumeAllTasks",
+      "template": "osResumeAllTasks.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    }
+  ],
+  "annotation_edits": [
+    {
+      "path": "CycloneTCP/ipv6/slaac_misc.c",
+      "before": "#endif\nvoid slaacDumpConfig(SlaacContext *context)",
+      "after": "#endif\n/*@\n   requires reached_context: \\valid_read(context);\n   requires reached_interface_pointer: \\initialized(&context->interface);\n   requires reached_interface: \\valid_read(context->interface);\n   requires reached_addresses: \\forall integer i; 0 <= i < 3 ==>\n      \\initialized(context->interface->ipv6Context.addrList[i].addr.w + (0 .. 7));\n   requires reached_prefixes: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(context->interface->ipv6Context.prefixList[i].prefix.w + (0 .. 7));\n   requires reached_prefix_lengths: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(&context->interface->ipv6Context.prefixList[i].prefixLen);\n   requires reached_routers: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(context->interface->ipv6Context.routerList[i].addr.w + (0 .. 7));\n   requires reached_dns: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(context->interface->ipv6Context.dnsServerList[i].w + (0 .. 7));\n   requires reached_mtu: \\initialized(&context->interface->ipv6Context.linkMtu);\n   terminates \\true;\n   exits \\false;\n   // Actual logging/static-buffer effects are not hidden by a bounded frame.\n*/\nvoid slaacDumpConfig(SlaacContext *context)",
+      "reason": "Enabled-trace candidate is outside the preserved disabled-trace guard"
+    },
+    {
+      "path": "CycloneTCP/ipv6/ipv6.c",
+      "before": "   //Find the longest run of zeros for \"::\" short-handing\n   for(i = 0; i < 8; i++)",
+      "after": "   //Find the longest run of zeros for \"::\" short-handing\n   /*@\n      loop invariant search_index: 0 <= i <= 8;\n      loop invariant zero_bounds: 0 <= zeroRunStart <= zeroRunEnd <= 8;\n      loop invariant zero_length: zeroRunEnd == 0 || zeroRunEnd - zeroRunStart > 1;\n      loop assigns i, j, zeroRunStart, zeroRunEnd;\n      loop variant 8 - i;\n   */\n   for(i = 0; i < 8; i++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    },
+    {
+      "path": "CycloneTCP/ipv6/ipv6.c",
+      "before": "      //Compute the length of the current sequence of zeroes\n      for(j = i; j < 8 && !ipAddr->w[j]; j++)",
+      "after": "      //Compute the length of the current sequence of zeroes\n      /*@\n         loop invariant run_index: i <= j <= 8;\n         loop assigns j;\n         loop variant 8 - j;\n      */\n      for(j = i; j < 8 && !ipAddr->w[j]; j++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    },
+    {
+      "path": "CycloneTCP/ipv6/ipv6.c",
+      "before": "   //Format IPv6 address\n   for(p = str, i = 0; i < 8; i++)",
+      "after": "   //Format IPv6 address\n   /*@\n      loop invariant format_index: 0 <= i <= 8;\n      loop invariant format_zero_bounds: 0 <= zeroRunStart <= zeroRunEnd <= 8;\n      loop invariant format_zero_length: zeroRunEnd == 0 || zeroRunEnd - zeroRunStart > 1;\n      loop variant 8 - i;\n   */\n   for(p = str, i = 0; i < 8; i++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    },
+    {
+      "path": "CycloneTCP/ipv6/slaac_misc.c",
+      "before": "   //Global addresses\n   for(i = 1; i < IPV6_ADDR_LIST_SIZE; i++)",
+      "after": "   //Global addresses\n   /*@\n      loop invariant display_index: 1 <= i <= 3;\n      loop variant 3 - i;\n   */\n   for(i = 1; i < IPV6_ADDR_LIST_SIZE; i++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    },
+    {
+      "path": "CycloneTCP/ipv6/slaac_misc.c",
+      "before": "   //IPv6 prefixes\n   for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)",
+      "after": "   //IPv6 prefixes\n   /*@\n      loop invariant display_index: 0 <= i <= 2;\n      loop variant 2 - i;\n   */\n   for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    },
+    {
+      "path": "CycloneTCP/ipv6/slaac_misc.c",
+      "before": "   //Default routers\n   for(i = 0; i < IPV6_ROUTER_LIST_SIZE; i++)",
+      "after": "   //Default routers\n   /*@\n      loop invariant display_index: 0 <= i <= 2;\n      loop variant 2 - i;\n   */\n   for(i = 0; i < IPV6_ROUTER_LIST_SIZE; i++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    },
+    {
+      "path": "CycloneTCP/ipv6/slaac_misc.c",
+      "before": "   //DNS servers\n   for(i = 0; i < IPV6_DNS_SERVER_LIST_SIZE; i++)",
+      "after": "   //DNS servers\n   /*@\n      loop invariant display_index: 0 <= i <= 2;\n      loop variant 2 - i;\n   */\n   for(i = 0; i < IPV6_DNS_SERVER_LIST_SIZE; i++)",
+      "reason": "Fresh loop bounds/frame/variant obligations; not an assumed lemma or body change"
+    }
+  ],
+  "extra_sources": [
+    {
+      "source": "../../../../runners/packages/router-advertisement-lifecycle/slaac-dump-preparation-continuous-v1/entry-draft.c",
+      "destination": "CycloneTCP/proof/frama-c/codebase/contexts/slaac-dump-entry.c"
+    }
+  ]
+}

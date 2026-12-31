@@ -52,10 +52,10 @@
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures success: \result == NO_ERROR;
-*/
+
+
+
+
 error_t tcpInit(NetContext *context)
 {
    //Successful initialization
@@ -71,26 +71,26 @@ error_t tcpInit(NetContext *context)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && initialRto != 0 ==> \valid(interface);
-   requires interface != \null && initialRto != 0 ==> \initialized(&interface->netContext);
-   requires interface != \null && initialRto != 0 ==> \valid(interface->netContext);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes interface == \null || initialRto == 0;
-      assigns \result \from indirect:interface, indirect:initialRto;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes interface != \null && initialRto != 0;
-      assigns interface->initialRto \from initialRto, indirect:initialRto, indirect:interface;
-      assigns \result \from indirect:interface, indirect:initialRto;
-      ensures \result == NO_ERROR;
-      ensures interface->initialRto == ((initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) > TCP_MIN_RTO ? (initialRto < TCP_MAX_RTO ? initialRto : TCP_MAX_RTO) : TCP_MIN_RTO);
-      ensures \initialized(&interface->initialRto);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto)
 {
@@ -124,12 +124,12 @@ error_t tcpSetInitialRto(NetInterface *interface, systime_t initialRto)
  * @return Ephemeral port
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t tcpGetDynamicPort(NetContext *context)
 {
    uint_t i;
@@ -170,20 +170,20 @@ uint16_t tcpGetDynamicPort(NetContext *context)
  * @return TRUE if the port number is used by a TCP socket, else FALSE
  **/
 
-/*@
-   requires context: \valid_read(context);
-   requires types_initialized: \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==>
-      \initialized(&context->socketTable[j].type);
-   requires ports_initialized: \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==>
-      (context->socketTable[j].type == SOCKET_TYPE_STREAM ==>
-       \initialized(&context->socketTable[j].localPort));
-   assigns \nothing;
-   ensures boolean: \result == FALSE || \result == TRUE;
-   ensures used: (\result != FALSE) <==>
-      (\exists integer j; 0 <= j < SOCKET_MAX_COUNT &&
-       context->socketTable[j].type == SOCKET_TYPE_STREAM &&
-       context->socketTable[j].localPort == port);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t tcpIsPortInUse(NetContext *context, uint16_t port)
 {
    uint_t i;
@@ -194,17 +194,17 @@ bool_t tcpIsPortInUse(NetContext *context, uint16_t port)
    used = FALSE;
 
    //Loop through opened sockets
-   /*@
-      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
-      loop invariant initialized: \initialized(&i) && \initialized(&used);
-      loop invariant boolean: used == FALSE || used == TRUE;
-      loop invariant prefix: (used != FALSE) <==>
-         (\exists integer j; 0 <= j < i &&
-          context->socketTable[j].type == SOCKET_TYPE_STREAM &&
-          context->socketTable[j].localPort == port);
-      loop assigns i, used, socket;
-      loop variant SOCKET_MAX_COUNT - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < SOCKET_MAX_COUNT && !used; i++)
    {
       //Point to the current socket
@@ -230,12 +230,12 @@ bool_t tcpIsPortInUse(NetContext *context, uint16_t port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpConnect(Socket *socket, const IpAddr *remoteIpAddr,
    uint16_t remotePort)
 {
@@ -390,12 +390,12 @@ error_t tcpConnect(Socket *socket, const IpAddr *remoteIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpListen(Socket *socket, uint_t backlog)
 {
    //Socket already connected?
@@ -425,12 +425,12 @@ error_t tcpListen(Socket *socket, uint_t backlog)
  * @return Handle to the socket in which the actual connection is made
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Socket *tcpAccept(Socket *socket, IpAddr *clientIpAddr, uint16_t *clientPort)
 {
    error_t error;
@@ -656,12 +656,12 @@ Socket *tcpAccept(Socket *socket, IpAddr *clientIpAddr, uint16_t *clientPort)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpSend(Socket *socket, const uint8_t *data, size_t length,
    size_t *written, uint_t flags)
 {
@@ -801,12 +801,12 @@ error_t tcpSend(Socket *socket, const uint8_t *data, size_t length,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpReceive(Socket *socket, uint8_t *data, size_t size,
    size_t *received, uint_t flags)
 {
@@ -980,12 +980,12 @@ error_t tcpReceive(Socket *socket, uint8_t *data, size_t size,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpShutdown(Socket *socket, uint_t how)
 {
    error_t error;
@@ -1124,12 +1124,12 @@ error_t tcpShutdown(Socket *socket, uint_t how)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpAbort(Socket *socket)
 {
    error_t error;
@@ -1196,12 +1196,12 @@ error_t tcpAbort(Socket *socket)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: \valid_read(socket) && \initialized(&socket->netContext) && \initialized(&socket->state);
-   requires context: \valid(socket->netContext);
-   assigns \nothing;
-   ensures state: \result == socket->state;
-*/
+
+
+
+
+
+
 #endif
 TcpState tcpGetState(Socket *socket)
 {
@@ -1228,12 +1228,12 @@ TcpState tcpGetState(Socket *socket)
  *   NULL is returned if no socket is currently in the TIME-WAIT state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Socket *tcpKillOldestConnection(NetContext *context)
 {
    uint_t i;

@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/timestamp-extension-audit-v1/preflight.py",
+      "predecessor_sha256": "d5ae1bfaf6e7f62eda2027c388ac5c317c8566cd863b59c51ceb8dced3cae940",
+      "sha256": "aed9765a3ed69a8272ef891e47119fe7d104f2ce758848311eacb55fa83d6221",
+      "diff": "--- \n+++ \n@@ -26,7 +26,7 @@\n  d=a.out/name;d.mkdir();(d/'proof.log').write_text('[wp] '+count+' goal scheduled\\n');(d/'report.json').write_text(data if isinstance(data,str) else json.dumps(data));result=wp(d,{'returncode':rc,'timeout':timeout},argv);record(name,want,result['completed']);record(name+'-diagnostic',not want,result['diagnostic_only'])\n for name,data,count in [('verdict-disagreement',[{**goal,'passed':False}],'1'),('duplicate',[goal,goal],'2'),('count-disagreement',[goal],'2')]:\n  d=a.out/name;d.mkdir();(d/'proof.log').write_text('[wp] '+count+' goals scheduled\\n');(d/'report.json').write_text(json.dumps(data));record(name,True,rejects(lambda:wp(d,{'returncode':0,'timeout':False},argv)))\n-for name,lines,want in [('extension-exit',['  type \u2208 {0}'],True),('timestamp-no-effects',['  NO EFFECTS'],True),('nontermination',['NON TERMINATING FUNCTION','  type \u2208 {31}'],False),('bottom',['  type \u2208 \u22a5'],False),('unrecognized',['  unrelated \u2208 {1}'],False),('empty',[],False)]:\n+for name,lines,want in [('extension-exit',['  type \u2208 {0}'],True),('timestamp-no-effects',['  NO EFFECTS'],True),('timestamp-stream',['  S___fc_stderr[0..1] \u2208 [--..--]'],True),('timestamp-stream-bottom',['  S___fc_stderr[0..1] \u2208 \u22a5'],False),('timestamp-stream-bottom-spaces',['  S___fc_stderr[0..1] \u2208   \u22a5'],False),('nontermination',['NON TERMINATING FUNCTION','  type \u2208 {31}'],False),('bottom',['  type \u2208 \u22a5'],False),('unrecognized',['  unrelated \u2208 {1}'],False),('empty',[],False)]:\n  record('exit-'+name,want,bool(recognized_target_exit([{'lines':lines}])))\n for name,line,want in [('valid',\"  assertion 'rte,mem_access' got status valid.\\n\",False),('invalid',\"  assertion 'rte,mem_access' got status invalid (stopping propagation).\\n\",True),('unknown',\"  assertion 'rte,initialization' got status unknown.\\n\",True),('generic-stop',\"  stopping propagation after invalid storage\\n\",True),('own-false',\"  assertion 'negative_post' got status invalid (stopping propagation).\\n\",False)]:\n  f=a.out/(name+'.log');f.write_text(line+'[eva:final-states] Values at end of function ntpDumpExtension:\\n  type \u2208 {0}\\n');r=stream_log(f);record('cut-'+name,want,bool(r['runtime_cut_lines']));record('own-target-'+name,True,bool(recognized_target_exit(r['target_end_blocks'])))\n"
+    },
+    {
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/timestamp-extension-audit-v1/validate.py",
+      "predecessor_sha256": "8487ae9d7e50d5d86c5f77585c39ddbe76f30afadcf68f9802894bb2bfe3a672",
+      "sha256": "ab0ce4f73eaf2eb66536ac072b98ceebb358e4dd649ace95f48f68ea417b0f6f",
+      "diff": "--- \n+++ \n@@ -31,7 +31,7 @@\n def recognized_target_exit(blocks):\n  # Values in the target's own reported end-state are positive exit evidence for\n  # this void function. Merely returning from an entry or lacking an alarm is not.\n- pattern=r'(?:__retres|\\\\result|__fc_result).*?\u2208|NO EFFECTS|SURELY TERMINATING|(?m:^\\s*(?:type|name)\\s+\u2208\\s+(?!\u22a5))'\n+ pattern=r'(?:__retres|\\\\result|__fc_result).*?\u2208|NO EFFECTS|SURELY TERMINATING|(?m:^\\s*(?:type|name|S___fc_stderr\\[[^\\]\\n]+\\])\\s+\u2208\\s+(?!\\s|\u22a5)\\S)'\n  return any('NON TERMINATING FUNCTION' not in (text:='\\n'.join(b['lines'])) and re.search(pattern,text) for b in blocks)\n \n def read_properties(path,status):\n@@ -96,5 +96,12 @@\n    if k<=n or not y.get('wp',{}).get('completed'):continue\n    both=set(map(tuple,x['wp']['goal_keys']))&set(map(tuple,y['wp']['goal_keys']))\n    if both:result['overlaps'].append({'stages':[n,k],'keys':sorted(both),'aggregate_allowed':False})\n+ dependency_postcheck={}\n+ for group,bindings in consumption['dependencies'].items():\n+  dependency_postcheck[group]=[]\n+  for path,digest in bindings.items():\n+   assert h(path)==digest,('Consumed dependency changed',group,path)\n+   dependency_postcheck[group].append({'path':path,'resolved':str(Path(path).resolve()),'sha256':digest})\n+ result['dependency_postcheck']={'bindings':dependency_postcheck,'consumption_sha256':h(ns.consumption),'scope':'Every original preparation dependency rehashed after fixed formal stages, matching the same captured manifest checked by the immutable driver before its first analyzer. The generated profile header was not separately enumerated in formal outer capture; this is explicit driver-precheck plus postcheck evidence, not retrospective outer coverage. Prepared symlink aliases are distinguished from resolved content paths.'}\n  a.out.mkdir(parents=True);(a.out/'result.json').write_text(json.dumps(result,indent=2)+'\\n');print(json.dumps({'stages':len(stages),'wp':{n:[x['wp'].get('passed'),x['wp'].get('total'),x['wp']['completed']]for n,x in result['stages'].items()if 'wp'in x},'overlap_pairs':len(result['overlaps'])}))\n if __name__=='__main__':main()\n"
+    },
+    {
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/timestamp-extension-audit-v1/native_audit.py",
+      "predecessor_sha256": "8c696e5c78e68e9cfba520ff154ebf449abf9806b2f3e1119bab7313ace875f6",
+      "sha256": "8c696e5c78e68e9cfba520ff154ebf449abf9806b2f3e1119bab7313ace875f6",
+      "diff": ""
+    },
+    {
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/timestamp-extension-audit-v1/readers02.py",
+      "predecessor_sha256": "2f89892bfd5a51eff58eef605c48585b6937aa80fcd219e5b5a9b91f7469ff86",
+      "sha256": "2f89892bfd5a51eff58eef605c48585b6937aa80fcd219e5b5a9b91f7469ff86",
+      "diff": ""
+    },
+    {
+      "new_source": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/timestamp-extension-audit-v2/native_attribution_check.py",
+      "sha256": "a797f169c644efc685b867954c22b53b944bdad092e317b12dbd2102de27790a",
+      "purpose": "Exact actual negative intent/geometry supplemental check; no analyzer/native rerun."
+    }
+  ],
+  "scope": "Read-only exact stderr-region exit recognizer (including whitespace-bottom control), full post-analysis consumption dependency hash check, and explicit native intent/geometry supplement. No proof input/model change; v1 preserved."
+}

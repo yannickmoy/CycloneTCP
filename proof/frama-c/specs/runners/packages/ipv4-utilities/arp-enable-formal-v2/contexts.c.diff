@@ -1,0 +1,31 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-formal-v1/contexts.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-formal-v2/contexts.c
+@@ -5,16 +5,16 @@
+ #include "ipv4/arp_cache.h"
+ 
+ void absentZero(void) {
+- error_t r=arpEnable(NULL,FALSE);
++ error_t r=arpEnable(NULL,FALSE);(void)r;
+  //@ assert rejected: r == ERROR_INVALID_PARAMETER;
+ }
+ void absentNonzero(void) {
+- error_t r=arpEnable(NULL,INT_MIN);
++ error_t r=arpEnable(NULL,INT_MIN);(void)r;
+  //@ assert rejected: r == ERROR_INVALID_PARAMETER;
+ }
+ void enableSparse(void) {
+  NetInterface i;NetContext c;i.netContext=&c;
+- error_t r=arpEnable(&i,7);
++ error_t r=arpEnable(&i,7);(void)r;
+  //@ assert returned: r == NO_ERROR;
+  //@ assert exact_flag: i.enableArp == 7;
+  //@ assert context_preserved: i.netContext == &c;
+@@ -30,7 +30,7 @@
+ void disablePermanent(void) {
+  NetInterface i;NetContext c;i.netContext=&c;
+  for(uint_t k=0;k<ARP_CACHE_SIZE;k++)i.arpCache[k].state=ARP_STATE_PERMANENT;
+- error_t r=arpEnable(&i,0);
++ error_t r=arpEnable(&i,0);(void)r;
+  //@ assert returned: r == NO_ERROR;
+  //@ assert flag_disabled: i.enableArp == 0;
+  //@ assert untouched: \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> i.arpCache[k].state == ARP_STATE_PERMANENT;

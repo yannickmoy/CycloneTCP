@@ -1,0 +1,7 @@
+# Unexecuted read-only reader draft
+
+Exact runtime and source captures,49-command schedule and completed status gate precede report interpretation. Literal seven-column physical reconstruction retains duplicates and complete/disjoint continuations. Every completed WP goal retains function/goal/behavior/property, verdict boolean agreement and RTE coverage. Timeout/nonzero/empty exports remain diagnostics. Overlapping identities are reported without aggregation.
+
+False controls are named wrapper postconditions after actual target calls; source/hash/line and their own target exit must be positively observed. Unknown/pruned helper/loop/RTE branches prevent positive efficacy, even if a false property is Invalid or unreachable. Sparse helper cuts stay distinct from native poison observations. Actual queueSize after target exit is distinct from a later entry exit. Draft needs binding against actual raw schema before execution; no outcome assumed here.
+
+Native validator will independently reconstruct exact driver argv, sixteen actual-M sets, unchanged preprocessing pairs and post-link runtime inputs; one exact-type free observer, four102-case predictions and twenty predicted controls become observations only from closed raw output. Native lifetime/undersize controls may satisfy the current candidate's incomplete storage requirements; no invented ownership exclusion. Ordinary FlushCache observations remain finite. Tests require contemporaneous before/after source/tool/runtime capture; all source assets separate from raw evidence.

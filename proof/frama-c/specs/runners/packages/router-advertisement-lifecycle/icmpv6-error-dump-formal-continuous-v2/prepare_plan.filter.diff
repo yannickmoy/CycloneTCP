@@ -1,0 +1,20 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/icmpv6-dump-formal-continuous-v3/prepare_plan.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/icmpv6-dump-formal-continuous-v4/prepare_plan.py
+@@ -6,7 +6,7 @@
+ def wp(function,prop=None):
+  return ['-wp-why3-config',str(a.baseline.resolve()/'why3.conf'),'-wp','-wp-model','Typed','-wp-rte','-wp-fct',function,'-rte-initialized',function,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-report-json','report.json','-wp-session','session']+(['-wp-prop',prop] if prop else [])+['-then','-report','-report-csv','properties.csv']
+ def eva(entry,selected):
+- return ['-main',entry,'-no-lib-entry','-warn-invalid-pointer','-rte','-rte-select',selected+','+entry,'-rte-initialized',selected+','+entry,'-then','-no-rte','-eva','-eva-msg-key=-initial-state','-eva-precision','4','-eva-context-depth','1','-eva-context-width','1','-eva-no-skip-stdlib-specs','-eva-no-remove-redundant-alarms','-deps','-show-indirect-deps','-from-verify-assigns','-then','-report','-report-csv','eva-properties.csv']
++ return ['-main',entry,'-no-lib-entry','-warn-invalid-pointer','-rte','-rte-select',selected+','+entry,'-rte-initialized',selected+','+entry,'-then','-no-rte','-eva','-eva-msg-key','-initial-state','-eva-precision','4','-eva-context-depth','1','-eva-context-width','1','-eva-no-skip-stdlib-specs','-eva-no-remove-redundant-alarms','-deps','-show-indirect-deps','-from-verify-assigns','-then','-report','-report-csv','eva-properties.csv']
+ phases={}
+ for phase in ['assessment','final']:
+  phases[phase]=[]
+@@ -21,7 +21,7 @@
+  phases['controls'].append(('false-eva-'+entry,eva(entry,','.join(order))))
+  phases['controls'].append(('false-wp-'+entry,wp(entry,'false_control')))
+ phases['callers']=[('modular-'+entry,wp(entry)) for entry in ['dumpMessageFields','dumpEchoFields','dumpMessageReadonly','icmpv6ProcessMessage','icmpv6ProcessEchoRequest']]
+-phases['calibration']=[('parse',['-eva-msg-key=-initial-state','-print','-no-unicode','-ocode','effective.c'])]
++phases['calibration']=[('parse',['-eva-msg-key','-initial-state','-print','-no-unicode','-ocode','effective.c'])]
+ index={}
+ for phase,stages in phases.items():
+  index[phase]=[]

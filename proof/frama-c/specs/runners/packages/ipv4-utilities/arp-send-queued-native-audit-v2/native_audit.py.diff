@@ -1,0 +1,12 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-audit-v1/native_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-audit-v2/native_audit.py
+@@ -57,7 +57,8 @@
+     assert not text.strip(),name
+    if row['role']=='positive':
+     assert text==m.POSITIVE;fields={k:int(v)for k,v in re.findall(r'(\w+)=(\d+)',text)};expected={'QUIET':7*4+1,'MATRIX':2*7*4*3*2*2};assert fields['POSITIVE']==sum(expected.values())==701 and fields=={'POSITIVE':701,**expected}
+-    for token in ['n<=2','o<7','t<4','d<3','s<2','p<2','{0,3,4,13,14,22,64}']:assert token in fixture,token
++    for token in ['n<=2','o<7','t<4','d<3','s<2','p<2']:assert token in fixture,token
++    assert len(re.findall(r'offsets\[\]\s*=\s*\{\s*0,3,4,13,14,22,64\s*\}',fixture))==1
+     positives.append({'name':name,'cases':fields,'total':701,'log_sha256':h(log),'packet_count_derived_from_fixture':(1+2)*7*4*3*2*2,'full_header_count_derived_from_offsets_and_tag_guards':(1+2)*(3+2+2+2)*3*2*2})
+    elif row['role']=='runtime':
+     paths={Path(x).resolve() for x in re.findall(r'(?:=>\s*)?(/\S+)',text)};assert paths

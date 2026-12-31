@@ -279,3 +279,121 @@ function mqttSnClientIsShortTopicName:
    ensures strlen(topicName) == 2 ==> ((\result == TRUE) <==> (topicName[0] != '#' && topicName[0] != '+' && topicName[1] != '#' && topicName[1] != '+'));
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function mqttSnClientDeleteTopic:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= MQTT_SN_CLIENT_TOPIC_TABLE_SIZE;
+      loop invariant \forall integer j; 0 <= j < i ==> strcmp(&context->topicTable[j].topicName[0],topicName) != 0;
+      loop assigns i;
+      loop variant MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function mqttSnClientFindTopicId:
+  at __leanin_source_site_1:
+
+         loop invariant 0 <= i <= MQTT_SN_CLIENT_TOPIC_TABLE_SIZE;
+         loop invariant topicName == \null;
+         loop invariant \forall integer j; 0 <= j < i ==> context->topicTable[j].topicId != topicId;
+         loop assigns i,topicName;
+         loop variant MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-i;
+      
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function mqttSnClientFindTopicName:
+  at __leanin_source_site_2:
+
+         loop invariant 0 <= i <= MQTT_SN_CLIENT_TOPIC_TABLE_SIZE;
+         loop invariant topicId == MQTT_SN_INVALID_TOPIC_ID;
+         loop invariant \forall integer j; 0 <= j < i ==> strcmp(&context->topicTable[j].topicName[0],topicName) != 0;
+         loop assigns i,topicId;
+         loop variant MQTT_SN_CLIENT_TOPIC_TABLE_SIZE-i;
+      
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function mqttSnClientFindPredefTopicId:
+  at __leanin_source_site_3:
+
+         loop invariant 0 <= i <= context->predefinedTopicTableSize;
+         loop invariant topicName == \null;
+         loop invariant \forall integer j; 0 <= j < i ==> context->predefinedTopicTable[j].topicId != topicId;
+         loop assigns i,topicName;
+         loop variant context->predefinedTopicTableSize-i;
+      
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function mqttSnClientFindPredefTopicName:
+  at __leanin_source_site_4:
+ assert first_entry: context->predefinedTopicTableSize == 0 || \valid_read(context->predefinedTopicTable); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function mqttSnClientFindPredefTopicName:
+  at __leanin_source_site_5:
+
+         loop invariant 0 <= i <= context->predefinedTopicTableSize;
+         loop invariant topicId == MQTT_SN_INVALID_TOPIC_ID;
+         loop invariant \forall integer j; 0 <= j < i ==> strcmp(context->predefinedTopicTable[j].topicName,topicName) != 0;
+         loop assigns i,topicId;
+         loop variant context->predefinedTopicTableSize-i;
+      
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function mqttSnClientStoreMessageId:
+  at __leanin_source_site_6:
+
+      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
+      loop invariant \forall integer j; 0 <= j < i ==> !(context->msgIdTable[j].ownership != 0 && context->msgIdTable[j].msgId == msgId);
+      loop assigns i;
+      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function mqttSnClientStoreMessageId:
+  at __leanin_source_site_7:
+
+      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
+      loop invariant \forall integer j; 0 <= j < i ==> context->msgIdTable[j].ownership != 0;
+      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[j].ownership) && context->msgIdTable[j].ownership == \at(context->msgIdTable[j].ownership,Pre));
+      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))));
+      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \at(context->msgIdTable[j].msgId,Pre));
+      loop invariant !(\exists integer k; 0 <= k < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE && (context->msgIdTable[k].ownership != 0 && context->msgIdTable[k].msgId == msgId));
+      loop assigns i;
+      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function mqttSnClientDiscardMessageId:
+  at __leanin_source_site_8:
+
+      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
+      loop invariant \forall integer j; 0 <= j < i ==> !(context->msgIdTable[j].ownership != 0 && context->msgIdTable[j].msgId == msgId);
+      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized(&context->msgIdTable[j].ownership) && context->msgIdTable[j].ownership == \at(context->msgIdTable[j].ownership,Pre));
+      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> (\initialized(&context->msgIdTable[j].msgId) <==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre))));
+      loop invariant (\forall integer j; 0 <= j < MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE ==> \initialized{Pre}(\at(&context->msgIdTable[j].msgId,Pre)) ==> context->msgIdTable[j].msgId == \at(context->msgIdTable[j].msgId,Pre));
+      loop assigns i;
+      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
+   
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function mqttSnClientIsDuplicateMessageId:
+  at __leanin_source_site_9:
+
+      loop invariant 0 <= i <= MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE;
+      loop invariant duplicate == FALSE;
+      loop invariant \forall integer j; 0 <= j < i ==> (context->msgIdTable[j].ownership == 0 || context->msgIdTable[j].msgId != msgId);
+      loop assigns i,duplicate;
+      loop variant MQTT_SN_CLIENT_MSG_ID_TABLE_SIZE-i;
+   
+// END ANNOTATION 9

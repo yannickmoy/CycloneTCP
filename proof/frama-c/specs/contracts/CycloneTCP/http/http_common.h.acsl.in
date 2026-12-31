@@ -108,3 +108,11 @@ function httpEncodeHexString:
    ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
 
 // END CONTRACT 5
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   logic integer httpHexDigit(integer n) = n<10 ? '0'+n : 'a'+n-10;
+   predicate httpIsHexDigit(integer c) = ('0'<=c<='9') || ('a'<=c<='f');
+
+// END ANNOTATION 0

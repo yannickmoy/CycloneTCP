@@ -1,0 +1,15 @@
+function netBufferAt:
+  contract:
+   requires count_storage: \valid_read(&buffer->chunkCount);
+   requires count_initialized: \initialized(&buffer->chunkCount);
+   requires single_chunk: buffer->chunkCount <= 1;
+   requires first_storage: buffer->chunkCount == 1 ==> \valid_read(&buffer->chunk[0]);
+   requires first_length_initialized: buffer->chunkCount == 1 ==> \initialized(&buffer->chunk[0].length);
+   requires guarded_no_wrap: buffer->chunkCount == 1 && offset < buffer->chunk[0].length ==> length <= SIZE_MAX-offset;
+   requires reached_address: buffer->chunkCount == 1 && offset < buffer->chunk[0].length && length <= buffer->chunk[0].length-offset ==> \initialized(&buffer->chunk[0].address);
+   requires reached_payload: buffer->chunkCount == 1 && offset < buffer->chunk[0].length && length <= buffer->chunk[0].length-offset ==> \valid_read((uint8_t *)buffer->chunk[0].address+(0..buffer->chunk[0].length-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from buffer->chunkCount,buffer->chunk[0..buffer->chunkCount-1].length,buffer->chunk[0..buffer->chunkCount-1].address,offset,length,indirect:buffer;
+   ensures single_result: \result == (buffer->chunkCount == 1 && offset < buffer->chunk[0].length && length <= buffer->chunk[0].length-offset ? (uint8_t *)buffer->chunk[0].address+offset : (uint8_t *)\null);
+   // Actual loop and returned_chunk_range assertion retained; no initialization bridge.

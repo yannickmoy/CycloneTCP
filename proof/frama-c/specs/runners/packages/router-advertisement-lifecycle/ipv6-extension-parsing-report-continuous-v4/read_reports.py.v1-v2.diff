@@ -1,0 +1,50 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v1/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v2/read_reports.py
+@@ -81,18 +81,33 @@
+     a = p.parse_args()
+     e = a.evidence.resolve()
+     a.out.mkdir()
+-    expected = {'assess1':11,'final1':11,'controls1':18,'callers1':10}
++    expected = {'assess1':8,'assess2':2,'final1':11,'controls1':18,'callers1':10}
+     result = {'reviewed': False, 'accepted': False, 'certified': False,
+               'phases': {}, 'controls': [], 'no_aggregate_proof_claim': True}
+     for phase, count in expected.items():
+-        assert json.loads((e / (phase + '-full/freeze.json')).read_text())['unchanged']
+-        assert json.loads((e / (phase + '-full/status.json')).read_text())['exit'] == 0
++        if phase != 'assess1':
++            assert json.loads((e / (phase + '-full/freeze.json')).read_text())['unchanged']
++            assert json.loads((e / (phase + '-full/status.json')).read_text())['exit'] == 0
++        else:
++            assert not (e/'assess1-full/inputs-after.json').exists()
++            assert not (e/'assess1-full/freeze.json').exists()
++            recovery=json.loads((e/'recovery-inspection2/inspection.json').read_text())
++            assert recovery['historical_outer_closure_available'] is False
++            assert recovery['current_inputs_equal_observation'] is True
++            assert json.loads((e/'recovery-inspection2-full/freeze.json').read_text())['unchanged']
++            result['interrupted_assessment']=recovery
++            partial=e/'assess1/independent-ipv6SkipExtensionHeaders'
++            assert not (partial/'analysis.status.json').exists()
++            assert not (partial/'wp.json').exists()
++            result['interrupted_assessment']['qualification']='Eight completed inner source-reuse receipts, but no historical outer runtime closure. Ninth initial Skip stage interrupted/no export; two remaining Options stages run only once in assess2. Fresh final schedules are separate preplanned runs, never a synthetic union.'
+         stages = json.loads((e / phase / 'stages.json').read_text())
+         assert len(stages) == count and len({r['name'] for r in stages}) == count, phase
+         assert all(r['wrapper_exit'] == 0 for r in stages), phase
+         result['phases'][phase] = [read_stage(e / phase / r['name'], r) for r in stages]
+-        key={'assess1':'assessment','final1':'final','controls1':'controls','callers1':'callers'}[phase]
+-        planned=json.loads((e/'plans2/schedule.json').read_text())['phases'][key]
++        key={'assess1':'assessment','assess2':'assessment-continuation','final1':'final','controls1':'controls','callers1':'callers'}[phase]
++        planroot=e/'recovery-inspection2/plans' if phase=='assess2' else e/'plans2'
++        planned=json.loads((planroot/'schedule.json').read_text())['phases'][key]
++        if phase=='assess1': planned=planned[:8]
+         assert [x['name'] for x in planned]==[x['name'] for x in stages]
+         for row,recipe in zip(result['phases'][phase],planned): exact_command(e,phase,row,recipe)
+ 
+@@ -119,7 +134,7 @@
+         'qualification': 'Counts are stage-scoped controls, not proof counts or universal contract consistency.'}
+     result['final_primary_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in ['context','independent']} for name in ['ipv6SkipExtensionHeaders','ipv6ParseOptions']}
+     result['helper_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in (['independent'] if name=='swapInt32' else ['context','independent'])} for name in ['netBufferAt','netBufferGetLength','swapInt16','swapInt32']}
+-    result['refinement_qualification']='No substantive refinement in this draft plan. Initial setup1 incomplete public ancillary type and setup2 undeclared swap32 original-body override were rejected before analysis; fresh setup3 passed. Definition requirements/posts and two original candidate loop annotations retained. Options public-header propagation is not installed; effective C-definition import checked.'
++    result['refinement_qualification']='No substantive refinement. Assessment interruption retained with missing outer closure; two never-started stages continued separately; final modes remain distinct. Initial setup1 incomplete public ancillary type and setup2 undeclared swap32 original-body override were rejected before analysis; fresh setup3 passed. Definition requirements/posts and two original candidate loop annotations retained. Options public-header propagation is not installed; effective C-definition import checked.'
+     (a.out / 'reports.json').write_text(json.dumps(result, indent=2) + '\n')
+     os.sync()
+     print(json.dumps({'summary': result['summary'], 'controls': result['control_summary']}, indent=2))

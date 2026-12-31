@@ -1,0 +1,30 @@
+// Postconditions are normal-return claims. Original terminates-false/exits-true remain.
+function arpCreateEntry:
+  contract:
+    requires \valid_read(interface);
+    requires \forall integer k; 0 <= k < @CACHE_SIZE@ &&
+      (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state != ARP_STATE_NONE) ==>
+      \initialized(&interface->arpCache[k].state);
+    ensures slot_result: \result == \null ||
+      (\exists integer k; 0 <= k < @CACHE_SIZE@ && \result == &interface->arpCache[k]);
+    ensures cleared_state: \result != \null ==> \result->state == ARP_STATE_NONE;
+    behavior first_empty:
+      assumes interface->arpCache[0].state == ARP_STATE_NONE;
+      requires \valid(&interface->arpCache[0]);
+      assigns interface->arpCache[0] \from indirect:interface,indirect:interface->arpCache[0].state;
+      assigns \result \from interface,indirect:interface->arpCache[0].state;
+      ensures first_slot: \result == &interface->arpCache[0];
+    behavior permanent_table:
+      assumes \forall integer k; 0 <= k < @CACHE_SIZE@ ==> interface->arpCache[k].state == ARP_STATE_PERMANENT;
+      assigns \result \from \nothing;
+      ensures unavailable: \result == \null;
+    behavior other:
+      assumes interface->arpCache[0].state != ARP_STATE_NONE;
+      assumes \exists integer k; 0 <= k < @CACHE_SIZE@ && interface->arpCache[k].state != ARP_STATE_PERMANENT;
+    complete behaviors first_empty,permanent_table,other;
+    disjoint behaviors first_empty,permanent_table,other;
+
+@STATE_CONTRACT@
+@QUEUE_CONTRACT@
+@CANONICAL_CLOCK@
+@CANONICAL_MUTEX@

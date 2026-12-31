@@ -1,0 +1,61 @@
+{
+  "status": "source preparation only; no proof or defect certificate",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "sources": {
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-03/CycloneTCP/ipv6/slaac_misc.c": "31259f9b393774830eee57d1bc330c48ac13e0fdff80ad2b35af451cb9c9ec85",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-03/CycloneTCP/ipv6/ipv6_misc.c": "915df43823079c02bb7704dd4688ea695d343e23011b4ac913900b6a12946092",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-03/CycloneTCP/ipv6/ndp_misc.c": "b667d014589b3f4ad2291bded7ecb6fb09cda2e49cc7cb753280d9a105678482"
+  },
+  "PrefixInfo": {
+    "early_order": [
+      "NULL or length!=4",
+      "a bit false",
+      "actual ipv6CompPrefix(...,10) link-local match",
+      "validLifetime==0 after ntohl",
+      "preferredLifetime>validLifetime",
+      "prefixLength!=64"
+    ],
+    "active_order": [
+      "volatile clock sample",
+      "context.interface read",
+      "actual nicGetLogicalInterface",
+      "prefix words and logical EUI64 copy",
+      "cache converted/clamped lifetimes",
+      "compare every non-link-local slot address, regardless state",
+      "only matching rows read permanent first, then state; all matching applicable rows update",
+      "if none found: inspect slot states and first INVALID calls actual ipv6SetAddr then configUpdated TRUE, ignoring helper error"
+    ],
+    "partial_fields": "Earlier invalid addresses still read by comparison. Nonmatching state/permanent/lifetime fields may be unused. Permanent match skips state/lifetimes; tentative match skips lifetimes. No global initialized object claim.",
+    "lifetime_boundary": "infinite values, milliseconds saturation, wrapping systime timestamp+validLifetime and actual timeCompare must retain exact semantics.",
+    "alias_boundary": "cached prefix/lifetimes differ from later live table/context fields; no blanket claim that every accepted alias preserves progression."
+  },
+  "RouterAdv": {
+    "early_order": [
+      "interface copy before running read",
+      "stopped return does not read message",
+      "running invokes actual GetLinkLocalAddrState before size_t subtraction"
+    ],
+    "active_order": [
+      "length -= header; configUpdated write before option pointer formation",
+      "ndpGetOption returns actual pointer; PrefixInfo can mutate state/storage",
+      "n recomputed from actual pointer difference then live prefixInfoOption.length reread",
+      "manual DNS read after prefix loop; actual RDNSS length and bounded slots",
+      "callback receives original message pointer and reduced options length",
+      "configUpdated reread after callback before enabled/disabled DumpConfig"
+    ],
+    "bounds": "No inference that unsigned header subtraction is safe for short length; uint_t n versus size_t length and callback/alias progress remain separate obligations. Existing ndpGetOption length<=SIZE_MAX-2048 is a current helper requirement, not a proof here.",
+    "domain_plan": "Preserve stopped and nonpreferred early paths with unused message. Active bounded packet/table domain and callback NULL scope will be explicit if selected; general callbacks remain unresolved."
+  },
+  "helper_reproof": [
+    "ipv6CompPrefix",
+    "nicGetLogicalInterface",
+    "osGetSystemTime",
+    "ipv6ChangeAddrState",
+    "ipv6SetAddr",
+    "ipv6GetLinkLocalAddrState",
+    "ndpGetOption"
+  ],
+  "no_implementation_fix_claim": true
+}

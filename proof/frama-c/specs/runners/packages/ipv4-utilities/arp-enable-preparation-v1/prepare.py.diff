@@ -1,0 +1,74 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-preparation-v2/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-preparation-v1/prepare.py
+@@ -2,8 +2,8 @@
+ from pathlib import Path
+ import argparse,difflib,hashlib,importlib.util,json,os,re,shlex,subprocess,sys
+ HERE=Path(__file__).resolve().parent
+-TARGET='arpFlushCache'
+-CANDIDATES=[TARGET,'arpChangeState','arpFlushQueuedPackets','osGetSystemTime','osAcquireMutex','osReleaseMutex']
++TARGET='arpEnable'
++CANDIDATES=[TARGET,'arpFlushCache','arpChangeState','arpFlushQueuedPackets','osGetSystemTime','osAcquireMutex','osReleaseMutex']
+ UNITS=['ipv4/arp_cache.c','core/net_mem.c','../Common/os_port_none.c','ipv4/arp.c','core/net.c']
+ SELECTED=[TARGET,'arpEnable','arpChangeState','netLock','netUnlock','osAcquireMutex','osReleaseMutex','osGetSystemTime','arpFlushQueuedPackets','netBufferFree','netBufferSetLength','memPoolFree','osFreeMem','memPoolAlloc','osAllocMem','netBufferAlloc','arpFlushCache','arpCreateEntry']
+ def h(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+@@ -23,7 +23,7 @@
+  for n in ['root','baseline','template','runtime_before','out']:p.add_argument('--'+n.replace('_','-'),type=Path,required=True)
+  a=p.parse_args();root=a.root.resolve();out=a.out.resolve();assert not out.exists()and'specs'not in out.parts;out.mkdir(parents=True)
+  tools=root/'proof/frama-c/specs/tools';sys.path.insert(0,str(tools));spec=importlib.util.spec_from_file_location('checked_importer',tools/'import_contracts.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);spec=importlib.util.spec_from_file_location('inventory',root/'proof/frama-c/codebase/inventory.py');inv=importlib.util.module_from_spec(spec);spec.loader.exec_module(inv)
+- old=a.baseline/'ipv4__arp_cache.c';native=shlex.split((old/'native-command.txt').read_text());nativeflags=native[1:native.index('-fsyntax-only')];captured=load(a.runtime_before);resolved={str(Path(p).resolve()):d for p,d in captured.items()};native_deps={}
++ old=a.baseline/'ipv4__arp.c';native=shlex.split((old/'native-command.txt').read_text());nativeflags=native[1:native.index('-fsyntax-only')];captured=load(a.runtime_before);resolved={str(Path(p).resolve()):d for p,d in captured.items()};native_deps={}
+  try:
+   for name,extra in [('profile-headers',['-M','-MT','profile']),('profile-macros',['-E','-dM']),('profile-strict',['-Wall','-Wextra','-Werror','-fsyntax-only'])]:
+    run(out,name,['gcc',*nativeflags,*extra,str(HERE/'profile-check.c')],root)
+@@ -48,13 +48,17 @@
+   mutex_sidecar='\n'.join('function '+name+':\n  contract:\n'+raw[3:-2]+'\n'for name,raw in mutex_contracts.items())
+   save(out/'mutex-resolution.json',{'catalog':str(catalog_path),'catalog_sha256':h(catalog_path),'source':str(mh),'source_sha256':h(mh),'canonical_template':str(mt),'canonical_template_sha256':h(mt),'contracts':mutex_items,'guard_USE_NO_RTOS':True,'scope':'Only existing exact canonical clauses imported against actual selected empty noRTOS bodies; no proof-header inclusion, RTOS override theorem, changed requirement or inherited proof. Independently checked leaf/consumer obligations remain necessary.'})
+   template=a.template.read_text();cache_size=macros['ARP_CACHE_SIZE'];assert re.fullmatch(r'[1-9][0-9]*',cache_size)
+-  helper_templates={n:(a.template.parent/n).read_text()for n in ['state-helper.acsl.in','queue-helper.acsl.in']}
++  helper_templates={n:(a.template.parent/n).read_text()for n in ['cache-helper.acsl.in','state-helper.acsl.in','queue-helper.acsl.in']}
+   dependency=load(a.template.parent/'dependencies.json')
+-  for key in ['state_predecessor','queue_predecessor']:assert h(dependency[key]['path'])==dependency[key]['sha256']
+-  assert helper_templates['queue-helper.acsl.in']==Path(dependency['queue_predecessor']['path']).read_text()
++  family=a.template.parent.parent.resolve();resolved_predecessors={}
++  for key,item in dependency['predecessors'].items():
++   rel=Path(item['package_relative']);assert not rel.is_absolute() and '..' not in rel.parts;path=(family/rel).resolve();assert path.is_relative_to(family) and h(path)==item['sha256'];resolved_predecessors[key]={'path':str(path),'sha256':h(path)}
++  assert helper_templates['cache-helper.acsl.in']==Path(resolved_predecessors['cache']['path']).read_text().split('@STATE_CONTRACT@')[0]
++  for key,name in [('state','state-helper.acsl.in'),('queue','queue-helper.acsl.in')]:assert helper_templates[name]==Path(resolved_predecessors[key]['path']).read_text()
++  dependency={**dependency,'resolved_predecessors':resolved_predecessors}
+   concrete=template
+-  substitutions={'@CACHE_SIZE@':cache_size,'@MAX_PENDING@':bound,'@STATE_CONTRACT@':helper_templates['state-helper.acsl.in'],'@QUEUE_CONTRACT@':helper_templates['queue-helper.acsl.in'],'@CANONICAL_CLOCK@':clock_sidecar,'@CANONICAL_MUTEX@':mutex_sidecar}
+-  for key in ['@STATE_CONTRACT@','@QUEUE_CONTRACT@','@CANONICAL_CLOCK@','@CANONICAL_MUTEX@','@CACHE_SIZE@','@MAX_PENDING@']:concrete=concrete.replace(key,substitutions[key])
++  substitutions={'@CACHE_CONTRACT@':helper_templates['cache-helper.acsl.in'],'@CACHE_SIZE@':cache_size,'@MAX_PENDING@':bound,'@STATE_CONTRACT@':helper_templates['state-helper.acsl.in'],'@QUEUE_CONTRACT@':helper_templates['queue-helper.acsl.in'],'@CANONICAL_CLOCK@':clock_sidecar,'@CANONICAL_MUTEX@':mutex_sidecar}
++  for key in ['@CACHE_CONTRACT@','@STATE_CONTRACT@','@QUEUE_CONTRACT@','@CANONICAL_CLOCK@','@CANONICAL_MUTEX@','@CACHE_SIZE@','@MAX_PENDING@']:concrete=concrete.replace(key,substitutions[key])
+   assert '@'not in concrete and not re.search(r'^\s*#',concrete,re.M);(out/'contracts.acsl').write_text(concrete)
+   blocks={name:body for name,body in re.findall(r'^function (\w+):\n  contract:\n(.*?)(?=^function |\Z)',concrete,re.M|re.S)}
+   assert set(blocks)==set(CANDIDATES)
+@@ -74,6 +78,8 @@
+      rel=Path(repo)/src.relative_to(root.parent/repo);files[str(rel)]=h(src)
+      for variant in ['reference','candidate']:
+       q=out/variant/rel;q.parent.mkdir(parents=True,exist_ok=True);q.symlink_to(src)
++  primary_source=root/'ipv4/arp.c';primary_text=primary_source.read_text();primary_sites=[x for x in m.extract(primary_text)if x['function']==TARGET and x['definition']];assert len(primary_sites)==1;primary_site=primary_sites[0];primary_raw=primary_site['raw'];primary_replacement=primary_raw[:-2]+'\n'+blocks[TARGET]+primary_raw[-2:];primary_reference=primary_text[:primary_site['start']]+primary_replacement+primary_text[primary_site['end']:]
++  assert m.c_tokens(primary_reference)==m.c_tokens(primary_text);pq=out/'reference/CycloneTCP/ipv4/arp.c';pq.unlink();pq.write_text(primary_reference)
+   source=root/'ipv4/arp_cache.c';text=source.read_text();sites=[];replacements=[]
+   for name in ['arpFlushCache','arpChangeState','arpFlushQueuedPackets']:
+    entries=[x for x in m.extract(text)if x['function']==name and x['definition']];assert len(entries)==1;site=entries[0];sites.append(site);original=site['raw'];body=blocks[name]
+@@ -93,8 +99,8 @@
+   cref=ct
+   for start,raw in sorted(insertions,reverse=True):cref=cref[:start]+raw+cref[start:]
+   assert m.c_tokens(cref)==m.c_tokens(ct);cq=out/'reference/Common/os_port_none.c';cq.unlink();cq.write_text(cref)
+-  save(out/'reference-addition.json',{'source':str(source),'source_sha256':h(source),'original_sites':sites,'helper_resolution':dependency,'reference_sha256':h(q),'exact_diff':''.join(difflib.unified_diff(text.splitlines(True),reference.splitlines(True))),'clock_source':str(clock_source),'clock_source_sha256':h(clock_source),'clock_reference_sha256':h(cq),'canonical_os_functions':list(os_contracts),'mutex_resolution_sha256':h(out/'mutex-resolution.json'),'clock_exact_diff':''.join(difflib.unified_diff(ct.splitlines(True),cref.splitlines(True))),'template':str(a.template),'template_sha256':h(a.template),'concrete_sha256':h(out/'contracts.acsl'),'scope':'Additive target and scoped helper candidates plus exact existing canonical clock and two mutex contracts at their actual definitions. Original requirements, C/H/loop clauses and executable tokens preserved. Candidate original C/H is byte-identical; no proof-header providers.'})
+-  oldcmd=shlex.split((profile/'parse-command.txt').read_text());frontend=oldcmd[1:oldcmd.index('ipv4/arp_cache.c')]
++  save(out/'reference-addition.json',{'primary_source':str(primary_source),'primary_source_sha256':h(primary_source),'primary_original_site':primary_site,'primary_reference_sha256':h(pq),'primary_exact_diff':''.join(difflib.unified_diff(primary_text.splitlines(True),primary_reference.splitlines(True))),'source':str(source),'source_sha256':h(source),'original_sites':sites,'helper_resolution':dependency,'reference_sha256':h(q),'exact_diff':''.join(difflib.unified_diff(text.splitlines(True),reference.splitlines(True))),'clock_source':str(clock_source),'clock_source_sha256':h(clock_source),'clock_reference_sha256':h(cq),'canonical_os_functions':list(os_contracts),'mutex_resolution_sha256':h(out/'mutex-resolution.json'),'clock_exact_diff':''.join(difflib.unified_diff(ct.splitlines(True),cref.splitlines(True))),'template':str(a.template),'template_sha256':h(a.template),'concrete_sha256':h(out/'contracts.acsl'),'scope':'Additive enable target and inherited conditional cache/state/queue candidates plus exact existing canonical clock and two mutex contracts at their actual definitions. Original requirements, C/H/loop clauses and executable tokens preserved. Candidate original C/H is byte-identical; no proof-header providers.'})
++  oldcmd=shlex.split((profile/'parse-command.txt').read_text());frontend=oldcmd[1:oldcmd.index('ipv4/arp.c')]
+   def flags(forest):
+    result=[]
+    for flag in frontend:
+@@ -125,7 +131,7 @@
+     paths=m.stable_dependencies(m.audit_sources(out/(label+'-audit.json'),cwd));paths=[share/str(q)[len('/FRAMAC_SHARE/'):]if str(q).startswith('/FRAMAC_SHARE/')else q for q in paths];deps[label]={str(q):h(q)for q in paths}
+    assert allrows['reference']==allrows['imported'];assert {k:v for k,v in allrows['bare'].items()if k not in CANDIDATES}=={k:v for k,v in allrows['imported'].items()if k not in CANDIDATES};assert allrows['bare'][TARGET]!=allrows['imported'][TARGET] and 'osGetSystemTime'not in allrows['bare'] and 'osGetSystemTime'in allrows['imported']
+    assert bodies['reference']==bodies['bare'] and set(bodies['reference'])==set(bodies['imported']);assert set(SELECTED)<=set(bodies['imported']);assert all(h(out/'candidate'/p)==d for p,d in files.items())
+-   save(out/'parsed-comparison.json',{'effective_interfaces':len(allrows['imported']),'original_target':allrows['bare'][TARGET],'candidate_target':allrows['imported'][TARGET],'original_helper_contracts':{n:allrows['bare'].get(n)for n in CANDIDATES},'candidate_helper_contracts':{n:allrows['imported'][n]for n in CANDIDATES},'clock_contract':allrows['imported']['osGetSystemTime'],'candidate_functions':CANDIDATES,'all_other_interfaces_equal':True,'normalized_body_count':len(bodies['imported']),'normalized_body_differences':[name for name in bodies['reference']if bodies['reference'][name]!=bodies['imported'][name]],'selected_bodies':{n:bodies['imported'][n]for n in SELECTED},'source_inputs':files,'dependencies':deps,'frontend':flags(out/'candidate'),'sources':[str((out/'candidate/CycloneTCP'/u).resolve())if u.startswith('../')else str(out/'candidate/CycloneTCP'/u)for u in UNITS],'cwd':str(out/'candidate/CycloneTCP'),'sidecar':str(out/'contracts.acsl'),'sidecar_sha256':h(out/'contracts.acsl'),'all_effective_contracts':allrows['imported'],'root':str(root),'view':str(out),'scope':'Zero-goal intended target/canonical-clock merge comparison only; dependency closure, exact printer differences, canonical profile and affected consumers remain separate before substantive runs.'})
++   save(out/'parsed-comparison.json',{'effective_interfaces':len(allrows['imported']),'original_target':allrows['bare'][TARGET],'candidate_target':allrows['imported'][TARGET],'original_helper_contracts':{n:allrows['bare'].get(n)for n in CANDIDATES},'candidate_helper_contracts':{n:allrows['imported'][n]for n in CANDIDATES},'clock_contract':allrows['imported']['osGetSystemTime'],'candidate_functions':CANDIDATES,'all_other_interfaces_equal':True,'normalized_body_count':len(bodies['imported']),'normalized_body_differences':[name for name in bodies['reference']if bodies['reference'][name]!=bodies['imported'][name]],'selected_bodies':{n:bodies['imported'][n]for n in SELECTED},'source_inputs':files,'dependencies':deps,'frontend':flags(out/'candidate'),'sources':[str((out/'candidate/CycloneTCP'/u).resolve())if u.startswith('../')else str(out/'candidate/CycloneTCP'/u)for u in UNITS],'cwd':str(out/'candidate/CycloneTCP'),'sidecar':str(out/'contracts.acsl'),'sidecar_sha256':h(out/'contracts.acsl'),'all_effective_contracts':allrows['imported'],'root':str(root),'view':str(out),'scope':'Zero-goal intended enable target/canonical-clock/mutex merge comparison only; dependency closure, exact printer differences, canonical profile and affected consumers remain separate before substantive runs.'})
+    print(json.dumps({'effective_interfaces':len(allrows['imported']),'bodies':len(bodies['imported']),'selected':SELECTED,'source_inputs':len(files),'commands':6,'reused_native_commands':0,'substantive':False}))
+   finally:
+    after=generated();save(out/'generated-inputs-after.json',after);save(out/'generated-freeze.json',{'unchanged':before==after,'count':len(before)});assert before==after

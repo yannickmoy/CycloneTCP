@@ -1,0 +1,44 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-create-entry-formal-v2/replay_formal.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-formal-v1/replay_formal.py
+@@ -2,9 +2,9 @@
+ from pathlib import Path
+ import argparse,hashlib,json,os,signal,subprocess,time
+ HERE=Path(__file__).resolve().parent
+-TARGETS=['arpCreateEntry']
+-HELPERS=['osGetSystemTime','osAcquireMutex','osReleaseMutex','osAllocMem','osFreeMem','memPoolAlloc','memPoolFree','netBufferSetLength','netBufferFree','netBufferAlloc','arpChangeState','arpFlushQueuedPackets','netLock','netUnlock']
+-ENTRIES=['firstEmpty', 'laterEmpty', 'comparedThenEmpty', 'permanentTable', 'readonlyPermanent', 'singleReachable', 'singleStale', 'singleIncomplete', 'stalePriority', 'staleFirst', 'equalTies', 'wrappedAge', 'actualAllocation', 'allIncompleteEmpty', 'helperQuiet', 'helperState', 'falseFirst', 'falsePermanent', 'falsePriority', 'nullInterface', 'tinyInterface', 'missingState', 'missingTimestamp', 'missingQueueCount', 'readonlyFirst', 'callerAddNew', 'callerAddFull', 'callerAddNull']
++TARGETS=['arpSendQueuedPackets']
++HELPERS=['osGetSystemTime', 'osAcquireMutex', 'osReleaseMutex', 'osAllocMem', 'osFreeMem', 'memPoolAlloc', 'memPoolFree', 'netBufferSetLength', 'netBufferFree', 'netBufferAlloc', 'netBufferGetLength', 'netBufferAt', 'swapInt16', 'ipv4IsBroadcastAddr', 'ipv4UpdateOutStats', 'nicGetSwitchPort', 'nicGetVlanId', 'nicGetVmanId', 'nicGetLogicalInterface', 'nicGetPhysicalInterface', 'ethEncodeVlanTag', 'ethUpdateOutStats', 'ethSendFrame', 'nicSendPacket']
++ENTRIES=['inactiveNone', 'inactiveStale', 'inactiveUnknown', 'emptyQueue', 'actualShort', 'actualHeader', 'actualTwo', 'actualMulticast', 'actualTagged', 'helperStats', 'helperNic', 'falseInactive', 'falseEmpty', 'falsePending', 'nullEntry', 'tinyEntry', 'missingState', 'missingCount', 'missingBuffer', 'missingOffset', 'readonlyEntry', 'nullInterfacePending', 'callerAddEmpty']
+ 
+ def h(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ def save(p,x):
+@@ -31,15 +31,15 @@
+   name='eva-'+entry;out=a.out/name;add(name,[*eva(entry),'-then','-from-verify-assigns','-show-indirect-deps','-deps','-then','-report','-report-csv',str(out/'properties.csv')],'finite-eva-from')
+  # Missing-input raw-body controls preserve actual implementation alarms separately
+  # from imported precondition pruning; no extra requirements or provider changes.
+- for entry in ['firstEmpty','nullInterface','missingState','missingTimestamp','readonlyFirst']:
++ for entry in ['inactiveNone','emptyQueue','nullEntry','missingState','missingCount','missingOffset']:
+   name='eva-original-'+entry;out=a.out/name
+   add(name,[*eva(entry),'-then','-from-verify-assigns','-show-indirect-deps','-deps','-then','-report','-report-csv',str(out/'properties.csv')],'finite-original-body-eva-from')
+   rows[-1]['argv']=[x for x in rows[-1]['argv'] if x not in ['-acsl-import-keep-unused-symbols','-acsl-import',c['sidecar']]]
+- for entry,fct in [(x,TARGETS[0])for x in ['firstEmpty','permanentTable','stalePriority','equalTies','actualAllocation']]:
++ for entry,fct in [(x,TARGETS[0])for x in ['inactiveNone','emptyQueue','actualShort','actualHeader','actualTwo']]:
+   name='combined-'+entry;out=a.out/name;add(name,[*eva(entry),'-then','-no-eva',*wp(out,fct),'-then','-report','-report-csv',str(out/'properties.csv')],'finite-eva-wp')
+- for fct in [*TARGETS,'falseFirst','falsePermanent','falsePriority']:
++ for fct in [*TARGETS,'falseInactive','falseEmpty','falsePending']:
+   name='wp-'+fct;out=a.out/name;add(name,['-then',*wp(out,fct),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-wp')
+- for behavior in ['first_empty','permanent_table','other']:
++ for behavior in ['inactive','empty','pending']:
+   name='wp-behavior-'+behavior;out=a.out/name;add(name,['-then',*wp(out,TARGETS[0]),'-wp-bhv',behavior,'-then','-report','-report-csv',str(out/'properties.csv')],'independent-selected-behavior-wp')
+  for fct in TARGETS:
+   name='wp-original-'+fct;out=a.out/name;add(name,['-then',*wp(out,fct),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-original-body-wp')
+@@ -48,7 +48,7 @@
+   name='wp-'+control['name'];out=a.out/name;add(name,['-then',*wp(out,control['function']),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-requirement-control-wp',control)
+  # Actual ordinary callers: complete AddStatic attempt and separate all-call requirement scope.
+  name='wp-caller-arpAddStaticEntry';out=a.out/name;add(name,['-then',*wp(out,'arpAddStaticEntry'),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-ordinary-caller-wp')
+- name='wp-caller-requirements';out=a.out/name;add(name,['-then',*wp(out,'arpAddStaticEntry,arpResolve,arpProcessReply'),'-wp-prop','@requires','-then','-report','-report-csv',str(out/'properties.csv')],'independent-ordinary-call-requirements-wp')
++ name='wp-caller-requirements';out=a.out/name;add(name,['-then',*wp(out,'arpAddStaticEntry,arpProcessReply'),'-wp-prop','@requires','-then','-report','-report-csv',str(out/'properties.csv')],'independent-ordinary-call-requirements-wp')
+  return rows
+ 
+ def main():

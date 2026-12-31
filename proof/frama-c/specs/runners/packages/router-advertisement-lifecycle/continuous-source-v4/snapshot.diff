@@ -1,0 +1,21 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/continuous-source-v3/snapshot.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/continuous-source-v4/snapshot.py
+@@ -9,6 +9,9 @@
+  for directory,dirs,names in os.walk(root):
+   rel=Path(directory).relative_to(root)
+   dirs[:]=sorted(n for n in dirs if n not in ['.git','__pycache__','.frama-c','node_modules'] and not n.startswith(('out','parallel-')))
++  # Live lane state is dedup metadata, not a production/proof source input.
++  if repo=='CycloneTCP' and rel.as_posix()=='proof/frama-c/codebase':
++   dirs[:]=[n for n in dirs if n!='continuous-dispatch-state']
+   for n in sorted(names):
+    source=Path(directory)/n;relative=source.relative_to(root)
+    if not source.is_file():continue
+@@ -31,7 +34,7 @@
+  if git.exists():shutil.copytree(git,out/repo/'.git',symlinks=True)
+ (out/'.proof-tools').symlink_to(main/'.proof-tools',target_is_directory=True)
+ for rel,row in copied.items():assert sha(Path(row['source']))==sha(out/rel)==row['sha256'],rel
+-manifest={'files':copied,'count':len(copied),'skipped_large_proof_metadata':skipped,'qualification':'Source/config/runner/catalog bytes copied and rehashed. Git alternates retain access to fixed upstream objects for diagnostic baseline guards; not a full Git object archive or a proof certificate. Original-body substantive inputs use copied sources.','reviewed':False,'accepted':False,'certified':False}
++manifest={'files':copied,'count':len(copied),'skipped_large_proof_metadata':skipped,'excluded_live_metadata':['CycloneTCP/proof/frama-c/codebase/continuous-dispatch-state/'],'live_metadata_evidence':'Fresh activation dedup separately captures every lane state hash; source snapshots omit those mutable narrative status files.','qualification':'Source/config/runner/catalog bytes copied and rehashed. Git alternates retain access to fixed upstream objects for diagnostic baseline guards; not a full Git object archive or a proof certificate. Original-body substantive inputs use copied sources.','reviewed':False,'accepted':False,'certified':False}
+ (out/'SOURCE_SNAPSHOT.json').write_text(json.dumps(manifest,indent=2)+'\n')
+ for repo in ['CycloneTCP','Common']:
+  if (out/repo/'.git').exists():

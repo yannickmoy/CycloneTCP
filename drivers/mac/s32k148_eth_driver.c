@@ -111,12 +111,12 @@ const NicDriver s32k148EthDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t s32k148EthInit(NetInterface *interface)
 {
    error_t error;
@@ -252,12 +252,12 @@ error_t s32k148EthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void s32k148EthInitGpio(NetInterface *interface)
 {
 //S32K148EVB-Q176 evaluation board?
@@ -308,12 +308,12 @@ __weak_func void s32k148EthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void s32k148EthInitBufferDesc(NetInterface *interface)
 {
    uint_t i;
@@ -375,12 +375,12 @@ void s32k148EthInitBufferDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void s32k148EthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -406,12 +406,12 @@ void s32k148EthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void s32k148EthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -442,12 +442,12 @@ void s32k148EthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void s32k148EthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -477,12 +477,12 @@ void s32k148EthDisableIrq(NetInterface *interface)
  * @brief Ethernet MAC transmit interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_TX_IRQHandler(void)
 {
    bool_t flag;
@@ -519,12 +519,12 @@ void ENET_TX_IRQHandler(void)
  * @brief Ethernet MAC receive interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_RX_IRQHandler(void)
 {
    bool_t flag;
@@ -556,12 +556,12 @@ void ENET_RX_IRQHandler(void)
  * @brief Ethernet MAC error interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_ERR_IRQHandler(void)
 {
    bool_t flag;
@@ -594,12 +594,12 @@ void ENET_ERR_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void s32k148EthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -655,12 +655,12 @@ void s32k148EthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t s32k148EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -731,12 +731,12 @@ error_t s32k148EthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t s32k148EthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -818,12 +818,12 @@ error_t s32k148EthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t s32k148EthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -913,12 +913,12 @@ error_t s32k148EthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t s32k148EthUpdateMacConfig(NetInterface *interface)
 {
    //Disable Ethernet MAC while modifying configuration registers
@@ -973,12 +973,12 @@ error_t s32k148EthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void s32k148EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1021,12 +1021,12 @@ void s32k148EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t s32k148EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1074,12 +1074,12 @@ uint16_t s32k148EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 uint32_t s32k148EthCalcCrc(const void *data, size_t length)
 {
    uint_t i;

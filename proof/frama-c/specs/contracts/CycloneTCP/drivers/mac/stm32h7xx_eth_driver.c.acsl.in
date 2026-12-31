@@ -215,3 +215,69 @@ function stm32h7xxEthCalcCrc:
       indirect:((const uint8_t *)data)[0 .. length - 1];
 
 // END CONTRACT 14
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function stm32h7xxEthUpdateMacAddrFilter:
+  at __leanin_source_site_0:
+ assert \initialized(interface->macAddr.w + (0 .. 2));
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function stm32h7xxEthUpdateMacAddrFilter:
+  at __leanin_source_site_1:
+ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function stm32h7xxEthUpdateMacAddrFilter:
+  at __leanin_source_site_2:
+ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+          loop invariant 0 <= j <= 3;
+          loop invariant \initialized(hashTable + (0 .. 1));
+          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
+          loop invariant \initialized(&interface->acceptAllMulticast);
+          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
+          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
+          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
+          loop variant MAC_ADDR_FILTER_SIZE - i;
+      
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function stm32h7xxEthUpdateMacAddrFilter:
+  at __leanin_source_site_3:
+ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function stm32h7xxEthUpdateMacAddrFilter:
+  at __leanin_source_site_4:
+ assert k < 64;
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function stm32h7xxEthUpdateMacAddrFilter:
+  at __leanin_source_site_5:
+ assert k / 32 < 2;
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function stm32h7xxEthCalcCrc:
+  at __leanin_source_site_6:
+ loop invariant 0 <= i <= length;
+       loop invariant \initialized(&crc);
+       loop assigns i, j, crc;
+       loop variant length - i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function stm32h7xxEthCalcCrc:
+  at __leanin_source_site_7:
+ loop invariant 0 <= j <= 8;
+          loop invariant \initialized(&crc);
+          loop assigns j, crc;
+          loop variant 8 - j;
+      
+// END ANNOTATION 7

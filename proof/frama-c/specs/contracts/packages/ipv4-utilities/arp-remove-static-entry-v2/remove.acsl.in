@@ -1,0 +1,33 @@
+// Guarded reached-prefix domain, preserving readonly nondeletion paths.
+// This replaces only three old C-only requires; helpers/public H stay unchanged.
+function arpRemoveStaticEntry:
+  contract:
+    requires interface == \null || \valid_read(interface);
+    requires interface == \null || \initialized(&interface->netContext);
+    requires interface == \null || \valid_read(interface->netContext);
+    requires interface != \null ==> (\forall integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) ==> \initialized(&interface->arpCache[k].state));
+    requires interface != \null ==> (\forall integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state != ARP_STATE_NONE ==> \initialized(&interface->arpCache[k].ipAddr));
+    requires interface != \null ==> (\forall integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state == ARP_STATE_PERMANENT && interface->arpCache[k].ipAddr == ipAddr ==> \valid(&interface->arpCache[k].state) && \valid(&interface->arpCache[k].timestamp));
+    ensures result_set: \result == NO_ERROR || \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_FOUND;
+    behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures invalid_result: \result == ERROR_INVALID_PARAMETER;
+    behavior no_delete:
+      assumes interface != \null && !(\exists integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state == ARP_STATE_PERMANENT && interface->arpCache[k].ipAddr == ipAddr);
+      assigns \result \from \nothing;
+      ensures no_delete_result: \result == ERROR_NOT_FOUND;
+    behavior deletion:
+      assumes interface != \null && (\exists integer k; 0 <= k < @CACHE_SIZE@ && (\forall integer j; 0 <= j < k ==> interface->arpCache[j].state == ARP_STATE_NONE || interface->arpCache[j].ipAddr != ipAddr) && interface->arpCache[k].state == ARP_STATE_PERMANENT && interface->arpCache[k].ipAddr == ipAddr);
+      assigns \result, interface->arpCache[0 .. @CACHE_SIZE@-1].state,
+        interface->arpCache[0 .. @CACHE_SIZE@-1].timestamp
+        \from systemTicks, indirect:interface, indirect:ipAddr,
+        indirect:interface->netContext,
+        indirect:interface->arpCache[0 .. @CACHE_SIZE@-1].state,
+        indirect:interface->arpCache[0 .. @CACHE_SIZE@-1].ipAddr;
+      ensures deletion_result: \result == NO_ERROR;
+    complete behaviors invalid,no_delete,deletion;
+    disjoint behaviors invalid,no_delete,deletion;
+
+@CANONICAL_CLOCK@
+@CANONICAL_MUTEX@

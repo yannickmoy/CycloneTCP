@@ -1,0 +1,22 @@
+function slaacParsePrefixInfoOption:
+  contract:
+   requires option_storage: option != \null ==> \valid_read(option);
+   requires length_read: option != \null ==> \initialized(&option->length);
+   requires full_option_after_length: option != \null && option->length == 4 ==> \initialized(option);
+   requires reached_context: option != \null && option->length == 4 && option->a != 0 && !(option->prefix.b[0] == 254 && (option->prefix.b[1] & 192) == 128) && option->validLifetime != 0 && ((option->preferredLifetime & 255)*16777216 + ((option->preferredLifetime >> 8) & 255)*65536 + ((option->preferredLifetime >> 16) & 255)*256 + ((option->preferredLifetime >> 24) & 255)) <= ((option->validLifetime & 255)*16777216 + ((option->validLifetime >> 8) & 255)*65536 + ((option->validLifetime >> 16) & 255)*256 + ((option->validLifetime >> 24) & 255)) && option->prefixLength == 64 ==> \valid(context) && \initialized(&context->interface);
+   requires reached_interface: option != \null && option->length == 4 && option->a != 0 && !(option->prefix.b[0] == 254 && (option->prefix.b[1] & 192) == 128) && option->validLifetime != 0 && ((option->preferredLifetime & 255)*16777216 + ((option->preferredLifetime >> 8) & 255)*65536 + ((option->preferredLifetime >> 16) & 255)*256 + ((option->preferredLifetime >> 24) & 255)) <= ((option->validLifetime & 255)*16777216 + ((option->validLifetime >> 8) & 255)*65536 + ((option->validLifetime >> 16) & 255)*256 + ((option->validLifetime >> 24) & 255)) && option->prefixLength == 64 ==> \valid(context->interface);
+   requires reached_eui: option != \null && option->length == 4 && option->a != 0 && !(option->prefix.b[0] == 254 && (option->prefix.b[1] & 192) == 128) && option->validLifetime != 0 && ((option->preferredLifetime & 255)*16777216 + ((option->preferredLifetime >> 8) & 255)*65536 + ((option->preferredLifetime >> 16) & 255)*256 + ((option->preferredLifetime >> 24) & 255)) <= ((option->validLifetime & 255)*16777216 + ((option->validLifetime >> 8) & 255)*65536 + ((option->validLifetime >> 16) & 255)*256 + ((option->validLifetime >> 24) & 255)) && option->prefixLength == 64 ==> \initialized(context->interface->eui64.w + (0 .. 3));
+   requires reached_rows: option != \null && option->length == 4 && option->a != 0 && !(option->prefix.b[0] == 254 && (option->prefix.b[1] & 192) == 128) && option->validLifetime != 0 && ((option->preferredLifetime & 255)*16777216 + ((option->preferredLifetime >> 8) & 255)*65536 + ((option->preferredLifetime >> 16) & 255)*256 + ((option->preferredLifetime >> 24) & 255)) <= ((option->validLifetime & 255)*16777216 + ((option->validLifetime >> 8) & 255)*65536 + ((option->validLifetime >> 16) & 255)*256 + ((option->validLifetime >> 24) & 255)) && option->prefixLength == 64 ==> (\forall integer k; 1 <= k < 3 ==>
+      \initialized(context->interface->ipv6Context.addrList[k].addr.b + (0 .. 15)) &&
+      \initialized(&context->interface->ipv6Context.addrList[k].permanent) &&
+      \initialized(&context->interface->ipv6Context.addrList[k].state) &&
+      \initialized(&context->interface->ipv6Context.addrList[k].preferredLifetime) &&
+      \initialized(&context->interface->ipv6Context.addrList[k].validLifetime) &&
+      \initialized(&context->interface->ipv6Context.addrList[k].timestamp));
+   terminates \true;
+   exits \false;
+   // General accepted effects/callbacks remain unbounded and callee cuts remain.
+   behavior ignored:
+      assumes !(option != \null && option->length == 4 && option->a != 0 && !(option->prefix.b[0] == 254 && (option->prefix.b[1] & 192) == 128) && option->validLifetime != 0 && ((option->preferredLifetime & 255)*16777216 + ((option->preferredLifetime >> 8) & 255)*65536 + ((option->preferredLifetime >> 16) & 255)*256 + ((option->preferredLifetime >> 24) & 255)) <= ((option->validLifetime & 255)*16777216 + ((option->validLifetime >> 8) & 255)*65536 + ((option->validLifetime >> 16) & 255)*256 + ((option->validLifetime >> 24) & 255)) && option->prefixLength == 64);
+      assigns \nothing;
+

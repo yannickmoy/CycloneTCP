@@ -120,3 +120,16 @@ function igmpRouterDeleteGroup:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 9
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function igmpRouterFindGroup:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= context->numGroups;
+      loop invariant no_selection: group == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> !(context->groups[k].state != IGMP_ROUTER_GROUP_STATE_NO_MEMBERS_PRESENT && context->groups[k].addr == groupAddr);
+      loop assigns i, group;
+      loop variant context->numGroups-i;
+   
+// END ANNOTATION 0

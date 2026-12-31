@@ -1,0 +1,50 @@
+{
+  "status": "Source-only preparation, not activated; must refresh queue/main/profile/source before use",
+  "identity": "ipv4/arp.c:arpEnable:1",
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-flush-cache/snapshot01/project/CycloneTCP/ipv4/arp.c",
+  "source_sha256": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+  "actual_definition": "error_t arpEnable(NetInterface *interface, bool_t enable)\n{\n   //Check parameters\n   if(interface == NULL)\n   {\n      return ERROR_INVALID_PARAMETER;\n   }\n\n   //Get exclusive access\n   netLock(interface->netContext);\n\n   //Enable or disable ARP protocol\n   interface->enableArp = enable;\n\n   //If ARP is disabled then flush dynamic entries from the ARP cache\n   if(!enable)\n   {\n      arpFlushCache(interface);\n   }\n\n   //Expose preservation of the lock context across the flag/cache updates.\n   //@ assert net_context_initialized: \\initialized(&interface->netContext);\n   //@ assert net_context_preserved: interface->netContext == \\at(interface->netContext, Pre);\n   //Release exclusive access\n   netUnlock(interface->netContext);\n\n   //Successful processing\n   return NO_ERROR;\n}",
+  "direct_callees": [
+    "netLock",
+    "arpFlushCache",
+    "netUnlock"
+  ],
+  "requirements": [
+    "Fresh queue/history/cross-lane dedup before activation; existing annotations are candidates, not certificates.",
+    "NULL interface returns before any context read. Nonzero enable assigns its actual bool_t value, not normalized TRUE.",
+    "Actual lock reads interface->netContext before flag update; unlock rereads after optional flush. Preserve aliases and asserted context preservation as real obligations.",
+    "Disable flushes dynamic entries with actual state/hook/clock/queue/free effects; permanent entries and empty queues remain distinct. No successful free/provider or initialized-pointer bridge.",
+    "No-RTOS, allocator, platform macros and ARP_CHANGE_STATE_HOOK must be measured and captured. Existing broad function contract has conditional From/frame clauses and no general termination/exit proof.",
+    "Actual helpers and ordinary callers require independent or explicitly conditional evidence; no prior allocation/flush/lock certificate transfer.",
+    "Only functional C return/state/frame/dependency/memory verification; no address authenticity or network-security claim."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "header": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-flush-cache/snapshot01/project/CycloneTCP/ipv4/arp.h",
+  "header_sha256": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+  "predecessor": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-source-v1/SOURCE_PLAN.json",
+    "sha256": "0e692f7a4675cfb546c5d5e2f4dbcf1248ae18bd680356b04fcbc05ff7402995"
+  },
+  "proposed_additions": "Add normal-return result and exact enable-value posts, absent no-write behavior and nonzero-enable frame; preserve existing general input domain and C/H terminates-false/exits-true until independently justified. Header explicitly contains broad clauses, so stronger body-only termination cannot be assumed effective.",
+  "ordinary_helper_dependencies": [
+    "netLock->osAcquireMutex",
+    "netUnlock->osReleaseMutex",
+    "arpFlushCache->arpFlushQueuedPackets->netBufferFree",
+    "arpFlushCache->arpChangeState->osGetSystemTime"
+  ],
+  "candidate_reuse_qualification": "Resolve/import final cache/state/queue/clock/mutex candidate versions and audit exact effective contracts; all general cache cleanup/model/loop/ownership obligations remain conditional until fresh checks. No independent proof transfer from native cases or previous selected behavior.",
+  "finite_plan": [
+    "NULL interface with unused context/cache",
+    "nonzero values including7 and negative bool_t with only reached context initialized",
+    "actual context containing this interface without artificial separation",
+    "disable permanent-only and quiet mixed states",
+    "actual pending-buffer cleanup/error/lifetime controls",
+    "false normalization/result/frame controls and missing reached-pointer/state initialization controls"
+  ],
+  "next_two_prepared": [
+    "ipv4/arp.c:arpEnable:1",
+    "ipv4/arp_cache.c:arpCreateEntry:1"
+  ]
+}

@@ -1,0 +1,32 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-create-entry-preparation-v2/profile-check.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-preparation-v1/profile-check.c
+@@ -3,6 +3,9 @@
+ #include "core/net.h"
+ #include "core/net_mem.h"
+ #include "ipv4/arp_cache.h"
++#include "ipv4/ipv4_misc.h"
++#include "core/ethernet.h"
++#include "core/nic.h"
+ #include "debug.h"
+ _Static_assert(IPV4_SUPPORT==ENABLED && ETH_SUPPORT==ENABLED,"Actual ARP body enabled");
+ _Static_assert(NET_RTOS_SUPPORT==DISABLED && NET_MEM_POOL_SUPPORT==DISABLED,"Measured backend");
+@@ -10,7 +13,7 @@
+ _Static_assert(sizeof(size_t)==8 && sizeof(uint_t)==4 && CHAR_BIT==8,"Measured widths");
+ _Static_assert(ARP_CACHE_SIZE>=1 && ARP_MAX_PENDING_PACKETS>=1,"Source table bound");
+ _Static_assert(_Generic(&((ArpCacheEntry*)0)->queueSize,uint_t*:1,default:0),"Counter type");
+-_Static_assert(_Generic(&arpCreateEntry,ArpCacheEntry*(*)(NetInterface*):1,default:0),"Target borrowed-slot prototype");
++_Static_assert(_Generic(&arpSendQueuedPackets,void(*)(NetInterface*,ArpCacheEntry*):1,default:0),"Target queued-send prototype");
+ _Static_assert(_Generic(&netBufferFree,void(*)(NetBuffer*):1,default:0),"Free helper prototype");
+ _Static_assert(_Generic(&netBufferSetLength,error_t(*)(NetBuffer*,size_t):1,default:0),"Length helper prototype");
+ #if defined(ARP_CHANGE_STATE_HOOK) || defined(__linux__) || defined(__FreeBSD__) || defined(_WIN32)
+@@ -34,3 +37,10 @@
+ 
+ _Static_assert(_Generic(&((NetInterface*)0)->enableArp,bool_t*:1,default:0),"Actual enable field type");
+ _Static_assert(sizeof(bool_t)==4 && (bool_t)7==7 && (bool_t)-3==-3,"Measured nonnormalized signed flag");
++
++_Static_assert(ETH_PORT_TAGGING_SUPPORT==ENABLED && ETH_VLAN_SUPPORT==ENABLED && ETH_VMAN_SUPPORT==ENABLED,"Retain measured tagging paths");
++_Static_assert(IPV4_STATS_SUPPORT==ENABLED,"Retain actual statistics");
++_Static_assert(NIC_TRACE_LEVEL<TRACE_LEVEL_DEBUG && ETH_TRACE_LEVEL<TRACE_LEVEL_DEBUG,"Measured logging profile, no override");
++_Static_assert(_Generic(&ethSendFrame,error_t(*)(NetInterface*,const MacAddr*,uint16_t,NetBuffer*,size_t,NetTxAncillary*):1,default:0),"Ethernet ABI");
++_Static_assert(_Generic(&nicSendPacket,error_t(*)(NetInterface*,const NetBuffer*,size_t,NetTxAncillary*):1,default:0),"NIC ABI");
++_Static_assert(_Generic(&ipv4UpdateOutStats,void(*)(NetInterface*,Ipv4Addr,size_t):1,default:0),"Stats ABI");

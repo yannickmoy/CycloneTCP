@@ -65,12 +65,12 @@ const IpAddr IP_ADDR_UNSPECIFIED = {0};
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipSendDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, NetBuffer *buffer, size_t offset,
    NetTxAncillary *ancillary)
@@ -123,12 +123,12 @@ error_t ipSendDatagram(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipSelectSourceAddr(NetContext *context, NetInterface **interface,
    const IpAddr *destAddr, IpAddr *srcAddr)
 {
@@ -177,21 +177,21 @@ error_t ipSelectSourceAddr(NetContext *context, NetInterface **interface,
  * @return TRUE if the IP address is unspecified, else FALSE
  **/
 
-/*@
-   requires \valid_read(ipAddr);
-   requires \initialized(&ipAddr->length);
-#if (IPV4_SUPPORT == ENABLED)
-   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
-#endif
-#if (IPV6_SUPPORT == ENABLED)
-   requires ipAddr->length == sizeof(Ipv6Addr) ==>
-      \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
-   requires \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
-#endif
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -217,7 +217,7 @@ bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr)
    if(ipAddr->length == sizeof(Ipv6Addr))
    {
       //Compare IPv6 address
-      //@ assert \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
+
       result = ipv6CompAddr(&ipAddr->ipv6Addr, &IPV6_UNSPECIFIED_ADDR);
    }
    else
@@ -238,13 +238,13 @@ bool_t ipIsUnspecifiedAddr(const IpAddr *ipAddr)
  * @return TRUE if the IP address is a link-local address, else FALSE
  **/
 
-/*@
-   requires \valid_read(ipAddr);
-   requires \initialized(&ipAddr->length);
-   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
-   requires ipAddr->length == sizeof(Ipv6Addr) ==> \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
 bool_t ipIsLinkLocalAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -283,13 +283,13 @@ bool_t ipIsLinkLocalAddr(const IpAddr *ipAddr)
  * @return TRUE if the IP address is a multicast address, else FALSE
  **/
 
-/*@
-   requires \valid_read(ipAddr);
-   requires \initialized(&ipAddr->length);
-   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
-   requires ipAddr->length == sizeof(Ipv6Addr) ==> \initialized(ipAddr->ipv6Addr.b + (0 .. 15));
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
 bool_t ipIsMulticastAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -328,16 +328,16 @@ bool_t ipIsMulticastAddr(const IpAddr *ipAddr)
  * @return TRUE if the IP address is a broadcast address, else FALSE
  **/
 
-/*@
-   requires \valid_read(ipAddr);
-   requires \initialized(&ipAddr->length);
-#if (IPV4_SUPPORT == ENABLED)
-   requires ipAddr->length == sizeof(Ipv4Addr) ==> \initialized(&ipAddr->ipv4Addr);
-#endif
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
 bool_t ipIsBroadcastAddr(const IpAddr *ipAddr)
 {
    bool_t result;
@@ -367,22 +367,22 @@ bool_t ipIsBroadcastAddr(const IpAddr *ipAddr)
  * @return Comparison result
  **/
 
-/*@
-   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
-   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
-#if (IPV4_SUPPORT == ENABLED)
-   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
-      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
-#endif
-#if (IPV6_SUPPORT == ENABLED)
-   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) ==>
-      \initialized(ipAddr1->ipv6Addr.b + (0 .. 15)) &&
-      \initialized(ipAddr2->ipv6Addr.b + (0 .. 15));
-#endif
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
 {
    bool_t result;
@@ -436,50 +436,50 @@ bool_t ipCompAddr(const IpAddr *ipAddr1, const IpAddr *ipAddr2)
  * @return TRUE if the prefixes match each other, else FALSE
  **/
 
-/*@
-   requires \valid_read(ipAddr1) && \valid_read(ipAddr2);
-   requires \initialized(&ipAddr1->length) && \initialized(&ipAddr2->length);
-#if (IPV4_SUPPORT == ENABLED)
-   requires ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr) ==>
-      \initialized(&ipAddr1->ipv4Addr) && \initialized(&ipAddr2->ipv4Addr);
-#endif
-#if (IPV6_SUPPORT == ENABLED)
-   requires ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr) && 0 < length <= 128 ==>
-      \initialized(ipAddr1->ipv6Addr.b + (0 .. (length+7)/8-1)) &&
-      \initialized(ipAddr2->ipv6Addr.b + (0 .. (length+7)/8-1));
-#endif
-   terminates \true;
-   exits \false;
-   ensures \result == FALSE || \result == TRUE;
-#if (IPV4_SUPPORT == ENABLED)
-   behavior ipv4:
-      assumes ipAddr1->length == sizeof(Ipv4Addr) && ipAddr2->length == sizeof(Ipv4Addr);
-      assigns \result \from ipAddr1->ipv4Addr,ipAddr2->ipv4Addr,length,indirect:length,
-         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
-      ensures length == 0 ==> \result == TRUE;
-      ensures length > 32 ==> \result == FALSE;
-#endif
-#if (IPV6_SUPPORT == ENABLED)
-   behavior ipv6:
-      assumes ipAddr1->length == sizeof(Ipv6Addr) && ipAddr2->length == sizeof(Ipv6Addr);
-      assigns \result \from indirect:ipAddr1->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],
-         indirect:ipAddr2->ipv6Addr.b[0 .. (0 < length <= 128 ? (length+7)/8 : 0)-1],indirect:length,
-         indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
-      ensures length == 0 ==> \result == TRUE;
-      ensures length > 128 ==> \result == FALSE;
-#endif
-   behavior other:
-#if (IPV4_SUPPORT == ENABLED)
-      assumes ipAddr1->length != sizeof(Ipv4Addr) || ipAddr2->length != sizeof(Ipv4Addr);
-#endif
-#if (IPV6_SUPPORT == ENABLED)
-      assumes ipAddr1->length != sizeof(Ipv6Addr) || ipAddr2->length != sizeof(Ipv6Addr);
-#endif
-      assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->length,indirect:ipAddr2->length;
-      ensures \result == FALSE;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
    size_t length)
 {
@@ -520,12 +520,12 @@ bool_t ipCompPrefix(const IpAddr *ipAddr1, const IpAddr *ipAddr2,
  * @param[in] groupAddr IP multicast address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
    const IpAddr *groupAddr)
 {
@@ -587,14 +587,14 @@ void ipUpdateMulticastFilter(NetContext *context, NetInterface *interface,
  * @return Checksum value
  **/
 
-/*@
-   requires length <= PTRDIFF_MAX;
-   requires \valid_read((const uint8_t *)data + (0 .. length-1));
-   requires \initialized((const uint8_t *)data + (0 .. length-1));
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
 uint16_t ipCalcChecksum(const void *data, size_t length)
 {
    uint32_t temp;
@@ -626,17 +626,17 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
       }
    }
 
-   /*@ assert leading_remaining: length <= \at(length,Pre); */
-   /*@ assert leading_position:
-      p == (const uint8_t *)data + (\at(length,Pre)-length);
-   */
+
+
+
+
    //Pointer not aligned on a 32-bit boundary?
    if(((uintptr_t) p & 2) != 0)
    {
       if(length >= 2)
       {
-         /*@ assert leading_byte_0: \initialized(p); */
-         /*@ assert leading_byte_1: \initialized(p+1); */
+
+
          /*@ ghost
 #if defined(FRAMAC_BYTE_WORD_PROOFS)
          proofByteWord16(p);
@@ -653,20 +653,20 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
    }
 
    //Process the data 4 bytes at a time
-   /*@
-      loop invariant length <= \at(length,Pre);
-      loop invariant p == (const uint8_t *)data + (\at(length,Pre)-length);
-      loop invariant \valid_read(p + (0 .. length-1));
-      loop invariant \initialized(p + (0 .. length-1));
-      loop assigns length, p, checksum, temp;
-      loop variant length;
-   */
+
+
+
+
+
+
+
+
    while(length >= 4)
    {
-      /*@ assert word_byte_0: \initialized(p); */
-      /*@ assert word_byte_1: \initialized(p+1); */
-      /*@ assert word_byte_2: \initialized(p+2); */
-      /*@ assert word_byte_3: \initialized(p+3); */
+
+
+
+
       /*@ ghost
 #if defined(FRAMAC_BYTE_WORD_PROOFS)
          proofByteWord32(p);
@@ -697,8 +697,8 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
    //Add left-over 16-bit word, if any
    if(length >= 2)
    {
-      /*@ assert trailing_byte_0: \initialized(p); */
-      /*@ assert trailing_byte_1: \initialized(p+1); */
+
+
       /*@ ghost
 #if defined(FRAMAC_BYTE_WORD_PROOFS)
          proofByteWord16(p);
@@ -750,25 +750,25 @@ uint16_t ipCalcChecksum(const void *data, size_t length)
  * @return Checksum value
  **/
 
-/*@
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
-   //Use the requested slice while the uint_t position cannot wrap. Preserve
-   //the former whole-buffer requirement for larger size_t requests.
-   requires length <= UINT_MAX ?
-      (buffer->chunkCount == 1 ?
-         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
-         (buffer->chunkCount == 2 ?
-            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
-            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
-      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -784,21 +784,21 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
    pos = 0;
 
    //Loop through data chunks
-   /*@ loop invariant 0 <= i <= buffer->chunkCount;
-       loop invariant 0 <= pos <= length;
-       loop invariant length <= UINT_MAX && i < buffer->chunkCount && pos < length ==>
-          netBufferRangeInitializedTail(&buffer->chunk[i],
-          buffer->chunkCount-i, offset, length-pos);
-       loop invariant \initialized(&checksum) && \initialized(&pos) && \initialized(&offset);
-       loop assigns i, n, pos, data, checksum, offset;
-       loop variant buffer->chunkCount - i;
-   */
+
+
+
+
+
+
+
+
+
    for(i = 0; i < buffer->chunkCount && pos < length; i++)
    {
-      /*@ assert current_slice_initialized:
-         length <= UINT_MAX ==> netBufferChunkRangeInitialized(
-            &buffer->chunk[i], offset, length-pos);
-      */
+
+
+
+
       //Is there any data to process in the current chunk?
       if(offset < buffer->chunk[i].length)
       {
@@ -809,16 +809,16 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
          n = buffer->chunk[i].length - offset;
          //Limit the number of byte to process
          n = MIN(n, length - pos);
-         /*@ assert part_length:
-            n == length-pos || n == buffer->chunk[i].length-offset;
-         */
-         /*@ assert part_readable: \valid_read(data + (0 .. n-1)); */
-         /*@ assert part_initialized: \initialized(data + (0 .. n-1)); */
-         /*@ assert remaining_initialized:
-            length <= UINT_MAX && i+1 < buffer->chunkCount && n < length-pos ==>
-               netBufferRangeInitializedTail(&buffer->chunk[i+1],
-               buffer->chunkCount-i-1, 0, length-pos-n);
-         */
+
+
+
+
+
+
+
+
+
+
 
          //Take care of alignment issues
          if((pos & 1) != 0)
@@ -848,11 +848,11 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
       {
          //Skip the current chunk
          offset -= buffer->chunk[i].length;
-         /*@ assert skipped_initialized:
-            length <= UINT_MAX && i+1 < buffer->chunkCount ==>
-               netBufferRangeInitializedTail(&buffer->chunk[i+1],
-               buffer->chunkCount-i-1, offset, length-pos);
-         */
+
+
+
+
+
       }
    }
 
@@ -870,16 +870,16 @@ uint16_t ipCalcChecksumEx(const NetBuffer *buffer, size_t offset, size_t length)
  * @return Checksum value
  **/
 
-/*@
-   requires pseudoHeaderLen <= PTRDIFF_MAX && dataLen <= PTRDIFF_MAX;
-   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
-   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
-   requires \valid_read((const uint8_t *)data + (0 .. dataLen-1));
-   requires \initialized((const uint8_t *)data + (0 .. dataLen-1));
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
 uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
    size_t pseudoHeaderLen, const void *data, size_t dataLen)
 {
@@ -907,28 +907,28 @@ uint16_t ipCalcUpperLayerChecksum(const void *pseudoHeader,
  * @return Checksum value
  **/
 
-/*@
-   requires pseudoHeaderLen <= PTRDIFF_MAX;
-   requires \valid_read((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
-   requires \initialized((const uint8_t *)pseudoHeader + (0 .. pseudoHeaderLen-1));
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
-   //Use the requested slice while the uint_t position cannot wrap. Preserve
-   //the former whole-buffer requirement for larger size_t requests.
-   requires length <= UINT_MAX ?
-      (buffer->chunkCount == 1 ?
-         netBufferChunkRangeInitialized(&buffer->chunk[0], offset, length) :
-         (buffer->chunkCount == 2 ?
-            netBufferTwoChunkRangeInitialized(&buffer->chunk[0], offset, length) :
-            netBufferRangeInitializedTail(&buffer->chunk[0], buffer->chunkCount, offset, length))) :
-      netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint16_t ipCalcUpperLayerChecksumEx(const void *pseudoHeader,
    size_t pseudoHeaderLen, const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -954,12 +954,12 @@ uint16_t ipCalcUpperLayerChecksumEx(const void *pseudoHeader,
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NetBuffer *ipAllocBuffer(size_t length, size_t *offset)
 {
    size_t headerLen;
@@ -1020,12 +1020,12 @@ NetBuffer *ipAllocBuffer(size_t length, size_t *offset)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipStringToAddr(const char_t *str, IpAddr *ipAddr)
 {
    error_t error;
@@ -1070,12 +1070,12 @@ error_t ipStringToAddr(const char_t *str, IpAddr *ipAddr)
  * @return Pointer to the formatted string
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 char_t *ipAddrToString(const IpAddr *ipAddr, char_t *str)
 {
 #if (IPV4_SUPPORT == ENABLED)

@@ -1,0 +1,23 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/icmpv6-generic-error-report-continuous-v2/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-report-continuous-v1/audit.py
+@@ -26,16 +26,16 @@
+   for rel,row in record['copied_sources'].items():
+    src=Path(row['source']);dst=prepared/'project'/rel;assert sha(src)==row['sha256'];
+    if src.read_bytes()!=dst.read_bytes():
+-    if rel=='CycloneTCP/ipv6/icmpv6.c':
+-     spec=importlib.util.spec_from_file_location('guard',rp/'icmpv6-generic-error-native-continuous-v1/source_guard.py');guard=importlib.util.module_from_spec(spec);spec.loader.exec_module(guard);guard.checked_tokens(src.read_text(),dst.read_text(),rel,u.c_tokens)
++    if rel=='CycloneTCP/ipv6/ipv6.c':
++     spec=importlib.util.spec_from_file_location('guard',rp/'ipv6-text-header-native-continuous-v1/source_guard.py');guard=importlib.util.module_from_spec(spec);spec.loader.exec_module(guard);guard.checked_tokens(src.read_text(),dst.read_text(),rel,u.c_tokens)
+     else:assert u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),(generation,rel)
+    tokens.append({'path':rel,'original':row['sha256'],'candidate':sha(dst),'comparison':'exact byte identity' if src.read_bytes()==dst.read_bytes() else 'strict UTF-8 token identity'})
+    current=main/rel.removeprefix('CycloneTCP/') if rel.startswith('CycloneTCP/') else main.parent/rel
+    if current.is_file() and sha(current)!=row['sha256']:main_diff.append({'generation':generation,'path':rel,'frozen':row['sha256'],'current_main':sha(current)})
+   source_checks[generation]={'files':tokens,'preparation_sha256':sha(prepared/'preparation.json'),'candidate_catalog_sha256':record['candidate_catalog_sha256'],'canonical_differences':record['canonical_differences']}
+- binding=json.loads((e/'preflight1/result.json').read_text());assert binding['setup_tokens_equal_calibration'] and len(binding['bindings'])==5
++ binding=json.loads((e/'preflight1/result.json').read_text());assert binding['setup_tokens_equal_calibration'] and len(binding['bindings'])==6
+  tests=json.loads((e/'tests1/tests-status.json').read_text());assert len(tests)==3 and all(x['exit']==0 for x in tests)
+  native=json.loads((e/'nativecheck1/native.json').read_text());reports=json.loads((e/'reader1/reports.json').read_text());assert all(x is False for x in [native['reviewed'],native['accepted'],native['certified'],reports['reviewed'],reports['accepted'],reports['certified']])
+- out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':{'substantive_refinements':0,'candidate':'icmpv6-generic-error-continuous-v1'},'effective_bindings_sha256':sha(e/'preflight1/result.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; its own closure must be checked separately. No proof acceptance and no retrospective enlargement of baseline capture scope.'}
++ out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':{'substantive_refinements':0,'candidate':'ipv6-text-header-continuous-v1'},'effective_bindings_sha256':sha(e/'preflight1/result.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; its own closure must be checked separately. No proof acceptance and no retrospective enlargement of baseline capture scope.'}
+  (a.out/'audit.json').write_text(json.dumps(out,indent=2)+'\n');os.sync();print('Source/input audit passed',len(expected))
+ if __name__=='__main__':main()

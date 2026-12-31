@@ -1,0 +1,22 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-audit-draft02/native_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-audit-draft03/native_audit.py
+@@ -28,7 +28,9 @@
+     assert m.FALSE[mode] in text and 'Assertion' in text;category='deliberately-false-observer-assertion'
+    else:
+     asan=re.search(r'ERROR: AddressSanitizer: ([^\s]+)',text);ubsan=re.search(r'^(.+?):(\d+):(\d+): runtime error: (.+)$',text,re.M)
+-    assert asan or ubsan;category=asan[1] if asan else 'UBSan: '+ubsan[4]
++    assert asan or ubsan
++    summary=re.search(r'^SUMMARY: AddressSanitizer: ([^\s]+)',text,re.M)
++    category=summary[1] if summary else (asan[1] if asan else 'UBSan: '+ubsan[4])
+    accesses=[{'operation':x[0],'width':int(x[1]),'address':x[2]} for x in re.findall(r'\b(READ|WRITE) of size (\d+) at (0x[0-9a-f]+)',text)]
+    regions=[]
+    pattern=r'(0x[0-9a-f]+) is located (\d+) bytes (after|before|inside of) (\d+)-byte region \[(0x[0-9a-f]+),(0x[0-9a-f]+)\)'
+@@ -46,7 +48,7 @@
+     assert captured.get(str(path))==h(path),(name,path)
+     frames.append({'raw':line,'source':str(path),'sha256':h(path),'line':lineno,'column':int(found[3])if found[3] else None,'source_line':lines[lineno-1]})
+    first=next((x for x in frames if any(unit in x['source']for unit in ['/ipv4/arp_cache.c','/ipv4/arp.c','/core/net.c','/core/net_mem.c','/Common/os_port_none.c']) or x['source']==str(ns.fixture.resolve())),None);assert first,(name,'No source-bound actual target/formatter/fixture fault frame')
+-   controls.append({'name':name,'mode':mode,'category':category,'returncode':status['returncode'],'log_sha256':h(log),'reported_accesses':accesses,'allocation_geometry':regions,'frames':frames,'first_target_or_fixture_frame':first,'scope':'Local invalid-memory or false-observer control. NULL/undersized/readonly-dynamic/freed interface violates inherited writable/lifetime storage. Duplicate-buffer, excessive-count and borrowed-descriptor paths retain explicit missing helper ownership/count boundaries; do not claim a new global target exclusion. Readonly all-permanent positive case is broader than the inherited domain; no candidate generalization is inferred. False functional controls are separate; ordinary caller lifetime remains open. A temporal fault stays invalid even when spatial bounds fit. Missing printed widths are not inferred.'})
++   controls.append({'name':name,'mode':mode,'category':category,'raw_sanitizer_headers':[line for line in text.splitlines() if 'ERROR: AddressSanitizer:' in line or line.startswith('SUMMARY: AddressSanitizer:') or 'runtime error:' in line],'category_scope':'Exact ASan SUMMARY category preferred when present; leading ERROR line retained separately, including attempting-free wording. No absent width inferred.','returncode':status['returncode'],'log_sha256':h(log),'reported_accesses':accesses,'allocation_geometry':regions,'frames':frames,'first_target_or_fixture_frame':first,'scope':'Local invalid-memory or false-observer control. NULL/undersized/readonly-dynamic/freed interface violates inherited writable/lifetime storage. Duplicate-buffer, excessive-count and borrowed-descriptor paths retain explicit missing helper ownership/count boundaries; do not claim a new global target exclusion. Readonly all-permanent positive case is broader than the inherited domain; no candidate generalization is inferred. False functional controls are separate; ordinary caller lifetime remains open. A temporal fault stays invalid even when spatial bounds fit. Missing printed widths are not inferred.'})
+   else:
+    assert status['returncode']==0,name
+    if row['role'] in ['compile','link']:

@@ -1,0 +1,24 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-formal-v2/prepare_controls.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-create-entry-formal-v1/prepare_controls.py
+@@ -1,12 +1,11 @@
+-"""Diagnostic-only one-clause removals; never replace the positive candidate."""
++"""One importer-clause removal per negative view; original C/H stays untouched."""
+ from pathlib import Path
+-import argparse,hashlib,importlib.util,json,sys
++import argparse,hashlib,json,re
+ p=argparse.ArgumentParser();p.add_argument('--consumption',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir()
+-c=json.loads(a.consumption.read_text());root=Path(c['root']);tools=root/'proof/frama-c/specs/tools';sys.path.insert(0,str(tools));spec=importlib.util.spec_from_file_location('bound_importer',tools/'import_contracts.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+-source=next(Path(x)for x in c['sources']if x.endswith('/ipv4/arp.c'));text=source.read_text();sites=[x for x in m.extract(text)if x['function']=='arpEnable'and x['definition']];assert len(sites)==1;site=sites[0];views=[];hashes={}
+-size=json.loads((Path(c['view'])/'profile/measurement.json').read_text())['cache_size']
+-for name,clause in [('missing-valid',r'requires interface == \null || \valid(interface);'),('missing-context-initialization',r'requires interface == \null || \initialized(&interface->netContext);'),('missing-context-valid',r'requires interface == \null || \valid(interface->netContext);'),('missing-state-initialization',"requires interface != \\null && !enable ==>\n      (\\forall integer k; 0 <= k < ARP_CACHE_SIZE ==>\n         \\initialized(&interface->arpCache[k].state));"),('missing-separation',"requires interface != \\null && !enable ==>\n      \\separated(interface, &systemTicks);")]:
+- assert site['raw'].count(clause)==1;raw=site['raw'].replace(clause,'',1);changed=text[:site['start']]+raw+text[site['end']:];assert m.c_tokens(changed)==m.c_tokens(text);path=a.out/(name+'.c');path.write_text(changed);hashes[str(path)]=h(path)
+- views.append({'name':name,'function':'arpEnable','raw_removed_clause':clause,'normalized_removed_clause':' '.join(clause.replace('ARP_CACHE_SIZE',str(size)).replace('!enable','enable == 0').split()),'replacements':{str(source):str(path)},'original':str(source),'original_sha256':h(source),'control_sha256':h(path),'scope':'One existing C requirement removed in a diagnostic view; all other source/header/imported clauses and executable tokens retained. A surviving proof is an insensitive control, not a necessity claim.'})
+-(a.out/'controls.json').write_text(json.dumps({'views':views,'input_hashes':hashes,'reviewed':False,'accepted':False,'certified':False},indent=2)+'\n')
+-print(json.dumps({'controls':len(views),'source_only':True}))
++c=json.loads(a.consumption.read_text());source=Path(c['sidecar']);text=source.read_text();h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
++start=text.index('function arpCreateEntry:\n');end=text.index('\nfunction ',start+1);block=text[start:end];views=[];hashes={}
++clauses=[('missing-readable',r'requires \valid_read(interface);'),('missing-state-initialization',next(re.finditer(r'requires \\forall integer k;.*?\\initialized\(&interface->arpCache\[k\]\.state\);',block,re.S)).group()),('missing-first-writable',r'requires \valid(&interface->arpCache[0]);')]
++for name,clause in clauses:
++ assert block.count(clause)==1;changed=text[:start]+block.replace(clause,'',1)+text[end:];path=a.out/(name+'.acsl');path.write_text(changed);hashes[str(path)]=h(path)
++ views.append({'name':name,'function':'arpCreateEntry','raw_removed_clause':clause,'normalized_removed_clause':' '.join(clause.split()),'replacements':{str(source):str(path)},'original':str(source),'original_sha256':h(source),'control_sha256':h(path),'scope':'Exactly one new importer requirement removed; public original C/H and all body/loop/helper clauses unchanged. Empty or insensitive results are diagnostics.'})
++(a.out/'controls.json').write_text(json.dumps({'views':views,'input_hashes':hashes,'reviewed':False,'accepted':False,'certified':False},indent=2)+'\n');print(json.dumps({'controls':len(views),'source_only':True}))

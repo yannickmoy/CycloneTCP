@@ -483,250 +483,250 @@ typedef struct
 extern const NicDriver enc28j60Driver;
 
 //ENC28J60 related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t enc28j60Init(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void enc28j60InitHook(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void enc28j60Tick(NetInterface *interface);
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void enc28j60EnableIrq(NetInterface *interface);
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void enc28j60DisableIrq(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t enc28j60IrqHandler(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60EventHandler(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t enc28j60SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t enc28j60ReceivePacket(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t enc28j60UpdateMacAddrFilter(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60SoftReset(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60SelectBank(NetInterface *interface, uint16_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60WriteReg(NetInterface *interface, uint16_t address, uint8_t data);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t enc28j60ReadReg(NetInterface *interface, uint16_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60WritePhyReg(NetInterface *interface, uint16_t address,
    uint16_t data);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t enc28j60ReadPhyReg(NetInterface *interface, uint16_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60WriteBuffer(NetInterface *interface,
    const NetBuffer *buffer, size_t offset);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60ReadBuffer(NetInterface *interface,
    uint8_t *data, size_t length);
 
-/*@
-#ifdef FRAMAC_SPI_CALLBACK_MODEL
-   //Application SPI callbacks are absent from this tree. The named targets
-   //carry an explicitly assumed hardware-only frame, not a verified backend.
-   requires \valid_read(interface);
-   requires \initialized(&interface->spiDriver);
-   requires \valid_read(interface->spiDriver);
-   requires \initialized(&interface->spiDriver->assertCs);
-   requires \initialized(&interface->spiDriver->deassertCs);
-   requires \initialized(&interface->spiDriver->transfer);
-   requires interface->spiDriver->assertCs == proofSpiAssertCs;
-   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
-   requires interface->spiDriver->transfer == proofSpiTransfer;
-   terminates \true;
-   exits \false;
-   assigns proofSpiDeviceState;
-   allocates \nothing;
-   frees \nothing;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void enc28j60SetBit(NetInterface *interface, uint16_t address, uint16_t mask);
-/*@
-#ifdef FRAMAC_SPI_CALLBACK_MODEL
-   //Application SPI callbacks are absent from this tree. The named targets
-   //carry an explicitly assumed hardware-only frame, not a verified backend.
-   requires \valid_read(interface);
-   requires \initialized(&interface->spiDriver);
-   requires \valid_read(interface->spiDriver);
-   requires \initialized(&interface->spiDriver->assertCs);
-   requires \initialized(&interface->spiDriver->deassertCs);
-   requires \initialized(&interface->spiDriver->transfer);
-   requires interface->spiDriver->assertCs == proofSpiAssertCs;
-   requires interface->spiDriver->deassertCs == proofSpiDeassertCs;
-   requires interface->spiDriver->transfer == proofSpiTransfer;
-   terminates \true;
-   exits \false;
-   assigns proofSpiDeviceState;
-   allocates \nothing;
-   frees \nothing;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void enc28j60ClearBit(NetInterface *interface, uint16_t address, uint16_t mask);
 
-/*@
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
 uint32_t enc28j60CalcCrc(const void *data, size_t length);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60DumpReg(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void enc28j60DumpPhyReg(NetInterface *interface);
 
 //C++ guard

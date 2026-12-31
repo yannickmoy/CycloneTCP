@@ -1,0 +1,34 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-formal-v1/prepare_formal.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-formal-v2/prepare_formal.py
+@@ -10,7 +10,12 @@
+   try:t='-I'+str(root.parent/x.relative_to(a.root.parent))
+   except ValueError:pass
+  ff.append(t)
+-rows=[['python3','-B',str(HERE/'canonical_audit.py'),'--comparison-tools',str(a.comparison_tools),'--root',str(a.root),'--catalog',str(a.root/'proof/frama-c/specs/contracts/catalog.json'),'--consumption',str(a.consumption),'--candidate',str(a.candidate),'--out',str(a.out/'canonical-audit.json')],['python3','-B',str(HERE/'publish_interfaces.py'),'--root',str(a.root),'--canonical-audit',str(a.out/'canonical-audit.json'),'--consumption',str(a.consumption),'--candidate',str(a.candidate),'--out',str(a.out/'interfaces.json')],['gcc',*ff,'-M','-MT','fixture',str(HERE/'contexts.c')],['gcc',*ff,'-Wall','-Wextra','-Werror','-fsyntax-only',str(HERE/'contexts.c')],['python3','-B',str(HERE/'replay_formal.py'),'--comparison-tools',str(a.comparison_tools),'--canonical-audit',str(a.out/'canonical-audit.json'),'--interface-metadata',str(a.out/'interfaces.json'),'--consumption',str(a.consumption),'--why3',str(why3),'--out',str(a.out/'parse'),'--parse-only']]
++prior=a.out.parent/'formal-readiness01'
++assert json.loads((a.out.parent/'formal-readiness-full01/freeze.json').read_text())['unchanged']
++assert json.loads((prior/'3-status.json').read_text())['returncode']!=0
++for name in ['canonical-audit.json','interfaces.json']:assert (prior/name).is_file()
++rows=[['gcc',*ff,'-M','-MT','fixture',str(HERE/'contexts.c')],['gcc',*ff,'-Wall','-Wextra','-Werror','-fsyntax-only',str(HERE/'contexts.c')],['python3','-B',str(HERE/'replay_formal.py'),'--comparison-tools',str(a.comparison_tools),'--canonical-audit',str(prior/'canonical-audit.json'),'--interface-metadata',str(prior/'interfaces.json'),'--consumption',str(a.consumption),'--why3',str(why3),'--out',str(a.out/'parse'),'--parse-only']]
++
+ def save(p,x):
+  with p.open('x') as f:json.dump(x,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+ save(a.out/'schedule.json',[{'argv':v,'cwd':str(root)} for v in rows])
+@@ -19,8 +24,8 @@
+  t=time.monotonic()
+  with (a.out/(str(i)+'.log')).open('xb') as f:r=subprocess.run(v,cwd=root,stdout=f,stderr=subprocess.STDOUT,timeout=120)
+  save(a.out/(str(i)+'-status.json'),{'returncode':r.returncode,'elapsed':time.monotonic()-t});assert r.returncode==0,(i,v)
+- if i==2:
+-  raw=(a.out/'2.log').read_text().replace('\\\n',' ');names=shlex.split(raw.split(':',1)[1])
++ if i==0:
++  raw=(a.out/'0.log').read_text().replace('\\\n',' ');names=shlex.split(raw.split(':',1)[1])
+   for name in names:
+    x=Path(name);x=x if x.is_absolute() else root/x;digest=hashlib.sha256(x.read_bytes()).hexdigest()
+    assert captured.get(str(x))==digest or captured.get(str(x.resolve()))==digest,('uncaptured native header',x)
+@@ -28,4 +33,5 @@
+   save(a.out/'native-dependencies-before.json',dependencies)
+ for name,digest in dependencies.items():assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest,name
+ save(a.out/'native-dependencies-after.json',dependencies)
+-print(json.dumps({'commands':len(rows),'no_substantive_analysis':True}))
++save(a.out/'reused-publication.json',{str(prior/x):hashlib.sha256((prior/x).read_bytes()).hexdigest() for x in ['canonical-audit.json','interfaces.json']})
++print(json.dumps({'commands':len(rows),'no_substantive_analysis':True,'reuse':'Source/candidate/helper publication unchanged; prior failure was fixture-only unused local variables.'}))

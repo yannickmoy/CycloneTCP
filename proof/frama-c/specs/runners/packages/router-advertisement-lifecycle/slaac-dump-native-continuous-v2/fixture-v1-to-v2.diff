@@ -1,0 +1,33 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-native-continuous-v1/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-native-continuous-v2/native.c
+@@ -59,6 +59,8 @@
+       printf("FORMAT %u %s\n",k,text);
+    }
+ }
++static const NetInterface readonlyInterface = {.ipv6Context = {.linkMtu = 1280}};
++static const SlaacContext readonlyContext = {.interface = (NetInterface *) &readonlyInterface};
+ int main(int argc,char **argv)
+ {
+    SlaacContext c;
+@@ -69,7 +71,20 @@
+    /* Deliberately initialize only fields actually read by the enabled dump. */
+    reached_fields(&i,seed);
+    c.interface=&i;
+-   if(strcmp(argv[1],"format")==0)
++   if(strcmp(argv[1],"readonly")==0)
++   {
++      slaacDumpConfig((SlaacContext *) &readonlyContext);
++      assert(!ferror(stderr));
++      puts("READONLY primary=1");
++   }
++   else if(strcmp(argv[1],"format-false")==0)
++   {
++      Ipv6Addr a;
++      address(&a,0);
++      (void) ipv6AddrToString(&a,NULL);
++      assert(!"FALSE_FORMATTER");
++   }
++   else if(strcmp(argv[1],"format")==0)
+    {
+       formatCases();
+       puts("FORMAT helpers=20");

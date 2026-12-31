@@ -1,0 +1,21 @@
+{
+  "status": "Source-only preparation, not activated or parsed",
+  "identity": "ipv4/ipv4.c:ipv4DumpHeader:1",
+  "source": "/home/moy/framac-proof-evidence/ntp-utilities-20261230/timestamp-extension/snapshot01/project/CycloneTCP/ipv4/ipv4.c",
+  "source_sha256": "71333bbab50783da456a5ce322b5a809a8595ab4e93e301f0ccf3bbf3f0b8a4f",
+  "actual_target_definition": "void ipv4DumpHeader(const Ipv4Header *ipHeader)\n{\n   //Dump IP header contents\n   TRACE_DEBUG(\"  Version = %\" PRIu8 \"\\r\\n\", ipHeader->version);\n   TRACE_DEBUG(\"  Header Length = %\" PRIu8 \"\\r\\n\", ipHeader->headerLength);\n   TRACE_DEBUG(\"  Type Of Service = %\" PRIu8 \"\\r\\n\", ipHeader->typeOfService);\n   TRACE_DEBUG(\"  Total Length = %\" PRIu16 \"\\r\\n\", ntohs(ipHeader->totalLength));\n   TRACE_DEBUG(\"  Identification = %\" PRIu16 \"\\r\\n\", ntohs(ipHeader->identification));\n   TRACE_DEBUG(\"  Flags = 0x%01X\\r\\n\", ntohs(ipHeader->fragmentOffset) >> 13);\n   TRACE_DEBUG(\"  Fragment Offset = %\" PRIu16 \"\\r\\n\", ntohs(ipHeader->fragmentOffset) & 0x1FFF);\n   TRACE_DEBUG(\"  Time To Live = %\" PRIu8 \"\\r\\n\", ipHeader->timeToLive);\n   TRACE_DEBUG(\"  Protocol = %\" PRIu8 \"\\r\\n\", ipHeader->protocol);\n   TRACE_DEBUG(\"  Header Checksum = 0x%04\" PRIX16 \"\\r\\n\", ntohs(ipHeader->headerChecksum));\n   TRACE_DEBUG(\"  Src Addr = %s\\r\\n\", ipv4AddrToString(ipHeader->srcAddr, NULL));\n   TRACE_DEBUG(\"  Dest Addr = %s\\r\\n\", ipv4AddrToString(ipHeader->destAddr, NULL));\n}",
+  "actual_formatter_definition": "char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)\n{\n   uint8_t *p;\n   static char_t buffer[16];\n\n   //@ assert \\separated(&ipAddr, buffer + (0 .. 15));\n\n   //If the NULL pointer is given as parameter, then the internal buffer is used\n   if(str == NULL)\n   {\n      str = buffer;\n   }\n\n   //Cast the address to byte array\n   p = (uint8_t *) &ipAddr;\n   //Format IPv4 address\n   osSprintf(str, \"%\" PRIu8 \".%\" PRIu8 \".%\" PRIu8 \".%\" PRIu8 \"\", p[0], p[1], p[2], p[3]);\n\n   //Return a pointer to the formatted string\n   return str;\n}",
+  "candidate": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/ipv4-utilities/header-v1/dump.acsl.in",
+  "candidate_sha256": "db93adca882c94f03d352b33a56a3d228057bf5522c63a292a100c90f127dfc9",
+  "requirements": [
+    "Explicit future IPv4 enabled/debug trace profile; disabled trace is separate inert behavior, not an enabled proof.",
+    "Packed20-byte prefix only, no option traversal or headerLength-derived access. Both bitfields share initialized byte0. No address-of-bitfield predicate.",
+    "Actual endian and static16-byte formatter/sprintf/noRTOS/fprintf dependencies; no successful substitutes or inherited helper closure.",
+    "Source-address formatting/logging precedes destination field reread. No input preservation, alias or callback/lifetime bridge.",
+    "Native full output oracle and read-only prefix plus actual caller cuts to be prepared; input pointer has no NULL/length guard when trace active.",
+    "Fresh queue/history/cross-lane dedup and source/profile capture before activation."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

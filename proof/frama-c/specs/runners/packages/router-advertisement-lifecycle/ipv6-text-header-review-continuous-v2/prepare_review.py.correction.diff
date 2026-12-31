@@ -1,0 +1,45 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-review-continuous-v1/prepare_review.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-review-continuous-v2/prepare_review.py
+@@ -38,7 +38,7 @@
+ review = {
+     'checks': checks,
+     'preflight_sha256': sha(e / 'preflight1/result.json'),
+-    'setup_bindings_sha256': sha(e / 'setup1/effective-bindings.json'),
++    'setup_bindings_sha256': sha(e / 'setup2/effective-bindings.json'),
+     'profile': json.loads((e / 'generation1/profile.json').read_text()),
+     'public_header_qualification': 'Target public prototype remains unannotated; effective C-definition contract checked. NoRTOS original header unannotated; actual private C-definition candidates and original endian declarations/bodies independently scheduled.',
+     'reader_correction': 'Unchanged legacy non-UTF-8 sources use exact byte equality. Changed files still require strict decoding and token checks. Inherited byte-first reader avoids decoding unchanged legacy comments; no predecessor failure is attributed to this package.',
+@@ -58,27 +58,27 @@
+         if file.is_file() and '__pycache__' not in file.parts:
+             pins[str(file)] = sha(file)
+ for name in ['activation-dedup.json', 'baseline1-profile-qualification.json', 'preparation-plan.json',
+-             'initial-source-review.json', 'generation1/profile.json',
+-             'generation1/prepared/preparation.json', 'setup1/effective-bindings.json',
++             'setup2-correction-plan.json', 'initial-source-review.json', 'generation1/profile.json',
++             'generation1/prepared/preparation.json', 'setup2/effective-bindings.json',
+              'preflight1/result.json', 'plans1/schedule.json']:
+     pins[str(e / name)] = sha(e / name)
+ for file in (e / 'plans1').glob('*.json'):
+     pins[str(file)] = sha(file)
+-for name in ['generation1', 'setup1', 'plans1', 'calibration1', 'preflight1', 'baseline-qualification1']:
++for name in ['generation1', 'setup2', 'plans1', 'calibration1', 'preflight1', 'baseline-qualification1']:
+     assert json.loads((e / (name + '-full/freeze.json')).read_text())['unchanged'], name
+     assert json.loads((e / (name + '-full/status.json')).read_text())['exit'] == 0, name
+ bindings = json.loads((e / 'preflight1/result.json').read_text())
+-assert len(bindings['bindings']) == 5 and len(bindings['schedule']) == 33
++assert len(bindings['bindings']) == 6 and len(bindings['schedule']) == 35
+ manifest = {
+     'reviewed': False, 'accepted': False, 'certified': False,
+     'worker_preflight_reviewed': True,
+     'pins': pins,
+     'bindings_sha256': sha(e / 'preflight1/result.json'),
+     'actual_profile': review['profile'],
+-    'phase_counts': {'assessment': 10, 'final': 10, 'controls': 9, 'callers': 3, 'native': 48},
++    'phase_counts': {'assessment': 11, 'final': 11, 'controls': 9, 'callers': 3, 'native': 48},
+     'primaries': ['ipv6/ipv6.c:ipv6AddrToString:1','ipv6/ipv6.c:ipv6DumpHeader:1'],
+     'new_primary_domain': 'Formatter initialized eight words and nullable actual static output or writable40-byte region; no separation/output initialization/frame promise. Header explicitly stronger initialized whole packed40-byte domain. Actual formatter/logger effects unbounded.',
+-    'helper_boundary': 'Fresh actual noRTOS/endian bodies and original declarations; no successful stdio/provider or returned-initialization bridge.',
++    'helper_boundary': 'Fresh actual noRTOS/endian16 bodies. Whole-unit swapInt32 override is explicitly exposed and independently checked as unused structural support, with no target-context claim. No successful stdio/provider or returned-initialization bridge.',
+     'ordinary_caller': 'Actual ipv6DumpHeader consumes formatter contract and retains unresolved formatter/logger cuts; constructed callers are finite contexts, no packet-processing proof.',
+     'provenance': 'Baseline source/profile and any private Git-index changes qualified exactly. Source snapshot excludes only live lane-state metadata separately pinned by dedup. Reader correction does not change sources or proof inputs.',
+ }

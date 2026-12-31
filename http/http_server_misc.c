@@ -80,12 +80,12 @@ static const HttpStatusCodeDesc statusCodeList[] =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpReadRequestHeader(HttpConnection *connection)
 {
    error_t error;
@@ -215,12 +215,12 @@ error_t httpReadRequestHeader(HttpConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpParseRequestLine(HttpConnection *connection, char_t *requestLine)
 {
    error_t error;
@@ -353,12 +353,12 @@ error_t httpParseRequestLine(HttpConnection *connection, char_t *requestLine)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpReadHeaderField(HttpConnection *connection,
    char_t *buffer, size_t size, char_t *firstChar)
 {
@@ -467,12 +467,12 @@ error_t httpReadHeaderField(HttpConnection *connection,
  * @param[in] value Value of the header field
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpParseHeaderField(HttpConnection *connection,
    const char_t *name, char_t *value)
 {
@@ -562,12 +562,12 @@ void httpParseHeaderField(HttpConnection *connection,
  * @param[in] value Connection field value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpParseConnectionField(HttpConnection *connection,
    char_t *value)
 {
@@ -614,12 +614,12 @@ void httpParseConnectionField(HttpConnection *connection,
  * @param[in] value Content-Type field value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpParseContentTypeField(HttpConnection *connection,
    char_t *value)
 {
@@ -705,12 +705,12 @@ void httpParseContentTypeField(HttpConnection *connection,
  * @param[in] value Accept-Encoding field value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpParseAcceptEncodingField(HttpConnection *connection,
    char_t *value)
 {
@@ -747,12 +747,12 @@ void httpParseAcceptEncodingField(HttpConnection *connection,
  * @param[in] value Accept-Encoding field value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpParseCookieField(HttpConnection *connection, char_t *value)
 {
 #if (HTTP_SERVER_COOKIE_SUPPORT == ENABLED)
@@ -768,12 +768,12 @@ void httpParseCookieField(HttpConnection *connection, char_t *value)
  * @param[in] connection Structure representing an HTTP connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpReadChunkSize(HttpConnection *connection)
 {
    error_t error;
@@ -867,12 +867,12 @@ error_t httpReadChunkSize(HttpConnection *connection)
  * @param[in] connection Structure representing an HTTP connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpInitResponseHeader(HttpConnection *connection)
 {
    //Default HTTP header fields
@@ -906,12 +906,12 @@ void httpInitResponseHeader(HttpConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpFormatResponseHeader(HttpConnection *connection, char_t *buffer)
 {
    uint_t i;
@@ -1086,12 +1086,12 @@ error_t httpFormatResponseHeader(HttpConnection *connection, char_t *buffer)
  * @param[in] flags Set of flags that influences the behavior of this function
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpSend(HttpConnection *connection,
    const void *data, size_t length, uint_t flags)
 {
@@ -1142,12 +1142,12 @@ error_t httpSend(HttpConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpReceive(HttpConnection *connection,
    void *data, size_t size, size_t *received, uint_t flags)
 {
@@ -1232,12 +1232,12 @@ error_t httpReceive(HttpConnection *connection,
  * @param[in] maxLen Maximum acceptable path length
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpGetAbsolutePath(HttpConnection *connection,
    const char_t *relative, char_t *absolute, size_t maxLen)
 {
@@ -1259,18 +1259,18 @@ void httpGetAbsolutePath(HttpConnection *connection,
  * @return TRUE is the filename matches the given extension, else FALSE
  **/
 
-/*@
-   requires valid_read_string(filename);
-   requires \initialized(filename+(0 .. strlen(filename)));
-   requires valid_read_string(extension);
-   requires \initialized(extension+(0 .. strlen(extension)));
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:filename, indirect:extension,
-      indirect:filename[0 .. strlen(filename)], indirect:extension[0 .. strlen(extension)];
-   ensures \result == FALSE || \result == TRUE;
-   ensures (uint_t)strlen(filename) < (uint_t)strlen(extension) ==> \result == FALSE;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t httpCompExtension(const char_t *filename, const char_t *extension)
 {
    uint_t n;
@@ -1307,40 +1307,40 @@ bool_t httpCompExtension(const char_t *filename, const char_t *extension)
  * @return Error code
  **/
 
-/*@
-   requires input != \null && output != \null ==> \valid_read(input);
-   requires input != \null && output != \null ==> \initialized(input);
-   requires input != \null && output != \null && outputSize > 0 ==> valid_read_string(input);
-   requires input != \null && output != \null && outputSize > 0 ==> \initialized(input+(0 .. strlen(input)));
-   requires input != \null && output != \null && outputSize > 0 ==> \valid(output+(0 .. outputSize-1));
-   requires input != \null && output != \null && outputSize > 0 ==>
-      (\separated(input+(0 .. strlen(input)),output+(0 .. outputSize-1)) ||
-       (\base_addr(output)==\base_addr(input) && output<=input));
-   //The existing strtoul model may modify errno; preserve unread input.
-   requires input != \null && output != \null && outputSize > 0 ==>
-      \separated(input+(0 .. strlen(input)), &__fc_errno);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes input == \null || output == \null;
-      assigns \result \from indirect:input,indirect:output;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior zero:
-      assumes input != \null && output != \null && outputSize == 0;
-      assigns \result \from indirect:input,indirect:output,indirect:outputSize,indirect:input[0];
-      ensures \result == ERROR_FAILURE;
-   behavior decode:
-      assumes input != \null && output != \null && outputSize > 0;
-      assigns output[0 .. outputSize-1] \from output[0 .. outputSize-1],input[0 .. strlen(input)],outputSize,indirect:input,indirect:output,indirect:input[0 .. strlen(input)];
-      assigns __fc_errno \from __fc_errno,input[0 .. strlen(input)],outputSize,indirect:input,indirect:output,indirect:input[0 .. strlen(input)];
-      assigns \result \from indirect:input,indirect:output,indirect:outputSize,indirect:input[0 .. strlen(input)];
-      ensures \result == NO_ERROR || \result == ERROR_FAILURE;
-      ensures \result == ERROR_FAILURE ==> \initialized(output+(0 .. outputSize-1));
-      ensures \result == NO_ERROR ==> (\exists integer k; 0<=k<outputSize && output[k]==0 && \initialized(output+(0 .. k)));
-      ensures \old(input[0])==0 ==> (\result==NO_ERROR && output[0]==0 && \initialized(output));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpDecodePercentEncodedString(const char_t *input,
    char_t *output, size_t outputSize)
 {
@@ -1354,26 +1354,26 @@ error_t httpDecodePercentEncodedString(const char_t *input,
    }
 
    //Decode the percent-encoded string
-   /*@
-      loop invariant 0 <= i <= outputSize;
-      loop invariant \base_addr(input)==\base_addr(\at(input,Pre));
-      loop invariant outputSize == 0 ==> input==\at(input,Pre);
-      loop invariant outputSize > 0 ==> (\at(input,Pre))[strlen{Pre}(\at(input,Pre))]==0;
-      loop invariant \valid_read(input);
-      loop invariant \initialized(input);
-      loop invariant outputSize > 0 ==> 0 <= input-\at(input,Pre) <= strlen{Pre}(\at(input,Pre));
-      loop invariant outputSize > 0 ==> i <= input-\at(input,Pre);
-      loop invariant outputSize > 0 ==> \valid_read(input+(0 .. strlen{Pre}(\at(input,Pre))-(input-\at(input,Pre))));
-      loop invariant outputSize > 0 ==> \initialized(input+(0 .. strlen{Pre}(\at(input,Pre))-(input-\at(input,Pre))));
-      loop invariant outputSize > 0 ==> (\forall integer k; input-\at(input,Pre)<=k<=strlen{Pre}(\at(input,Pre)) ==> (\at(input,Pre))[k]==\at(input[k],Pre));
-      loop invariant \initialized(output+(0 .. i-1));
-      loop assigns i,input,buffer[0 .. 2],output[0 .. i-1],(&__fc_errno)[0 .. (outputSize>0 ? 0 : -1)];
-      loop variant outputSize-i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; *input != '\0' && i < outputSize; i++)
    {
-      /*@ assert cursor_before_end: input-\at(input,Pre)<strlen{Pre}(\at(input,Pre)); */
-      /*@ assert write_preserves_suffix: \separated(output+i,input+(1 .. strlen{Pre}(\at(input,Pre))-(input-\at(input,Pre)))); */
+
+
       //Check current character
       if(*input == '+')
       {
@@ -1384,7 +1384,7 @@ error_t httpDecodePercentEncodedString(const char_t *input,
       }
       else if(input[0] == '%' && input[1] != '\0' && input[2] != '\0')
       {
-         /*@ assert percent_fits: input-\at(input,Pre)+3<=strlen{Pre}(\at(input,Pre)); */
+
          //Process percent-encoded characters
          buffer[0] = input[1];
          buffer[1] = input[2];
@@ -1423,22 +1423,22 @@ error_t httpDecodePercentEncodedString(const char_t *input,
  * @param[out] output NULL-terminated string resulting from the conversion
  **/
 
-/*@
-   requires bounded_length: inputLen <= (SIZE_MAX - 1) / 2;
-   requires readable_input: \valid_read(input + (0 .. inputLen - 1));
-   requires initialized_input: \initialized(input + (0 .. inputLen - 1));
-   requires writable_output: \valid(output + (0 .. 2 * inputLen));
-   requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
-   terminates \true;
-   exits \false;
-   assigns output[0 .. 2 * inputLen] \from output[0 .. 2 * inputLen],input[0 .. inputLen-1],inputLen,indirect:input,indirect:output,indirect:inputLen,indirect:input[0 .. inputLen-1];
-   ensures terminated: output[2 * inputLen] == 0;
-   ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
-   ensures alphabet: \forall integer k; 0<=k<2*inputLen ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
-   ensures hexadecimal: \forall integer k; 0<=k<inputLen ==>
-      output[2*k] == (\old(input[k])/16 < 10 ? '0'+\old(input[k])/16 : 'a'+\old(input[k])/16-10) &&
-      output[2*k+1] == (\old(input[k])%16 < 10 ? '0'+\old(input[k])%16 : 'a'+\old(input[k])%16-10);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void httpConvertArrayToHexString(const uint8_t *input,
    size_t inputLen, char_t *output)
 {
@@ -1451,35 +1451,35 @@ void httpConvertArrayToHexString(const uint8_t *input,
       '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
    };
 
-   /*@ assert digit_table: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10); */
+
    //Process byte array
-   /*@
-      loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
-      loop invariant digit_values: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10);
-      loop invariant bounds: 0 <= i <= inputLen;
-      loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
-      loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
-      loop invariant source_values: \forall integer k; 0<=k<inputLen ==> input[k]==\at(input[k],Pre);
-      loop invariant alphabet_prefix: \forall integer k;0<=k<2*i ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
-      loop invariant hex_upper: \forall integer k; 0<=k<i ==>
-         output[2*k] == (\at(input[k],Pre)/16 < 10 ? '0'+\at(input[k],Pre)/16 : 'a'+\at(input[k],Pre)/16-10);
-      loop invariant hex_lower: \forall integer k; 0<=k<i ==>
-         output[2*k+1] == (\at(input[k],Pre)%16 < 10 ? '0'+\at(input[k],Pre)%16 : 'a'+\at(input[k],Pre)%16-10);
-      loop assigns i, output[0 .. 2 * inputLen - 1];
-      loop variant inputLen - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < inputLen; i++)
    {
-      //@ assert initialized_byte: \initialized(&input[i]);
-      //@ assert byte_range: 0 <= input[i] <= 255;
-      //@ assert shift_range: 0 <= ((int)input[i] >> 4) <= 15;
-      //@ assert shift_cast: (int)(((int)input[i]) >> 4) == (((int)input[i]) >> 4);
-      //@ assert upper_cast: (int)(((int)(((int)input[i]) >> 4)) & 0x0F) == (((int)(((int)input[i]) >> 4)) & 0x0F);
-      //@ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
-      //@ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
-      //@ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
-      /*@ assert upper_arithmetic: ((input[i] >> 4) & 0x0F) == input[i]/16; */
-      /*@ assert lower_arithmetic: (input[i] & 0x0F) == input[i]%16; */
+
+
+
+
+
+
+
+
+
+
       //Convert upper nibble
       output[i * 2] = hexDigit[(input[i] >> 4) & 0x0F];
       //Then convert lower nibble

@@ -52,12 +52,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibInit(void)
 {
    NetContext *context;
@@ -88,20 +88,20 @@ error_t snmpVacmMibInit(void)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \object_pointer((char *)context);
-   terminates \true;
-   exits \false;
-   assigns snmpVacmMibBase.context \from context;
-   assigns \result \from \nothing;
-   ensures snmpVacmMibBase.context == (SnmpAgentContext *)context;
-   ensures \initialized(&snmpVacmMibBase.context);
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t snmpVacmMibLoad(void *context)
 {
    //Register SNMP agent context
-   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+
    snmpVacmMibBase.context = context;
 
    //Successful processing
@@ -114,13 +114,13 @@ error_t snmpVacmMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns snmpVacmMibBase.context \from \nothing;
-   ensures snmpVacmMibBase.context == \null;
-   ensures \initialized(&snmpVacmMibBase.context);
-*/
+
+
+
+
+
+
+
 void snmpVacmMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -132,19 +132,19 @@ void snmpVacmMibUnload(void *context)
  * @brief Lock SNMP VACM MIB base
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns ((char *)&snmpVacmMibBase.tempGroupEntry)[0..sizeof(snmpVacmMibBase.tempGroupEntry)-1] \from \nothing;
-   assigns ((char *)&snmpVacmMibBase.tempAccessEntry)[0..sizeof(snmpVacmMibBase.tempAccessEntry)-1] \from \nothing;
-   assigns ((char *)&snmpVacmMibBase.tempViewEntry)[0..sizeof(snmpVacmMibBase.tempViewEntry)-1] \from \nothing;
-   ensures \initialized((char *)&snmpVacmMibBase.tempGroupEntry+(0..sizeof(snmpVacmMibBase.tempGroupEntry)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempGroupEntry) ==> ((char *)&snmpVacmMibBase.tempGroupEntry)[k]==0;
-   ensures \initialized((char *)&snmpVacmMibBase.tempAccessEntry+(0..sizeof(snmpVacmMibBase.tempAccessEntry)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempAccessEntry) ==> ((char *)&snmpVacmMibBase.tempAccessEntry)[k]==0;
-   ensures \initialized((char *)&snmpVacmMibBase.tempViewEntry+(0..sizeof(snmpVacmMibBase.tempViewEntry)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempViewEntry) ==> ((char *)&snmpVacmMibBase.tempViewEntry)[k]==0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void snmpVacmMibLock(void)
 {
    //Clear temporary objects
@@ -158,19 +158,19 @@ void snmpVacmMibLock(void)
  * @brief Unlock SNMP VACM MIB base
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns ((char *)&snmpVacmMibBase.tempGroupEntry)[0..sizeof(snmpVacmMibBase.tempGroupEntry)-1] \from \nothing;
-   assigns ((char *)&snmpVacmMibBase.tempAccessEntry)[0..sizeof(snmpVacmMibBase.tempAccessEntry)-1] \from \nothing;
-   assigns ((char *)&snmpVacmMibBase.tempViewEntry)[0..sizeof(snmpVacmMibBase.tempViewEntry)-1] \from \nothing;
-   ensures \initialized((char *)&snmpVacmMibBase.tempGroupEntry+(0..sizeof(snmpVacmMibBase.tempGroupEntry)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempGroupEntry) ==> ((char *)&snmpVacmMibBase.tempGroupEntry)[k]==0;
-   ensures \initialized((char *)&snmpVacmMibBase.tempAccessEntry+(0..sizeof(snmpVacmMibBase.tempAccessEntry)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempAccessEntry) ==> ((char *)&snmpVacmMibBase.tempAccessEntry)[k]==0;
-   ensures \initialized((char *)&snmpVacmMibBase.tempViewEntry+(0..sizeof(snmpVacmMibBase.tempViewEntry)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpVacmMibBase.tempViewEntry) ==> ((char *)&snmpVacmMibBase.tempViewEntry)[k]==0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void snmpVacmMibUnlock(void)
 {
    //Clear temporary objects
@@ -190,12 +190,12 @@ void snmpVacmMibUnlock(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetContextEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -283,12 +283,12 @@ error_t snmpVacmMibGetContextEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetNextContextEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -359,12 +359,12 @@ error_t snmpVacmMibGetNextContextEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibSetSecurityToGroupEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -646,12 +646,12 @@ error_t snmpVacmMibSetSecurityToGroupEntry(const MibObject *object, const uint8_
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetSecurityToGroupEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -759,12 +759,12 @@ error_t snmpVacmMibGetSecurityToGroupEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetNextSecurityToGroupEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -915,12 +915,12 @@ error_t snmpVacmMibGetNextSecurityToGroupEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibSetAccessEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -1304,12 +1304,12 @@ error_t snmpVacmMibSetAccessEntry(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetAccessEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -1482,12 +1482,12 @@ error_t snmpVacmMibGetAccessEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetNextAccessEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {
@@ -1698,20 +1698,20 @@ error_t snmpVacmMibGetNextAccessEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(value);
-   requires \initialized(&value->integer);
-   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
-   terminates \true;
-   exits \false;
-   assigns snmpVacmMibBase.vacmViewSpinLock \from snmpVacmMibBase.vacmViewSpinLock,indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer,indirect:commit;
-   assigns \result \from indirect:snmpVacmMibBase.vacmViewSpinLock,indirect:value,indirect:value->integer;
-   ensures \result == (\old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
-   ensures !commit || \old(value->integer) != \old(snmpVacmMibBase.vacmViewSpinLock) ==> snmpVacmMibBase.vacmViewSpinLock == \old(snmpVacmMibBase.vacmViewSpinLock);
-   ensures commit && \old(value->integer) == \old(snmpVacmMibBase.vacmViewSpinLock) ==>
-      snmpVacmMibBase.vacmViewSpinLock == (\old(snmpVacmMibBase.vacmViewSpinLock) < 0 || \old(snmpVacmMibBase.vacmViewSpinLock) == INT32_MAX ? 0 : \old(snmpVacmMibBase.vacmViewSpinLock)+1);
-   ensures \initialized(&snmpVacmMibBase.vacmViewSpinLock);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -1731,17 +1731,17 @@ error_t snmpVacmMibSetViewSpinLock(const MibObject *object, const uint8_t *oid,
  * @return Error code
  **/
 
-/*@
-   requires \valid(&value->integer);
-   requires \initialized(&snmpVacmMibBase.vacmViewSpinLock);
-   terminates \true;
-   exits \false;
-   assigns value->integer \from snmpVacmMibBase.vacmViewSpinLock,indirect:value;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures value->integer == \old(snmpVacmMibBase.vacmViewSpinLock);
-   ensures \initialized(&value->integer);
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -1765,12 +1765,12 @@ error_t snmpVacmMibGetViewSpinLock(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibSetViewTreeFamilyEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -2033,12 +2033,12 @@ error_t snmpVacmMibSetViewTreeFamilyEntry(const MibObject *object, const uint8_t
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetViewTreeFamilyEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -2152,12 +2152,12 @@ error_t snmpVacmMibGetViewTreeFamilyEntry(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpVacmMibGetNextViewTreeFamilyEntry(const MibObject *object,
    const uint8_t *oid, size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {

@@ -549,151 +549,151 @@ typedef struct
 extern const NicDriver dm9000Driver;
 
 //DM9000 related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dm9000Init(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void dm9000InitHook(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void dm9000Tick(NetInterface *interface);
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dm9000EnableIrq(NetInterface *interface);
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dm9000DisableIrq(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t dm9000IrqHandler(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dm9000EventHandler(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dm9000SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dm9000ReceivePacket(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dm9000UpdateMacAddrFilter(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dm9000WriteReg(uint8_t address, uint8_t data);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t dm9000ReadReg(uint8_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dm9000WritePhyReg(uint8_t address, uint16_t data);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t dm9000ReadPhyReg(uint8_t address);
 
-/*@
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
 uint32_t dm9000CalcCrc(const void *data, size_t length);
 
 //C++ guard

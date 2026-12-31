@@ -41,88 +41,88 @@ extern "C" {
 #endif
 
 //SMTP client related functions
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns context->state \from newState,indirect:context;
-   assigns context->timestamp \from systemTicks,indirect:context;
-   ensures context->state == newState;
-   ensures \initialized(&context->state);
-   ensures \initialized(&context->timestamp);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void smtpClientChangeState(SmtpClientContext *context,
    SmtpClientState newState);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientSendCommand(SmtpClientContext *context,
    SmtpClientReplyCallback callback);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientFormatCommand(SmtpClientContext *context,
    const char_t *command, const char_t *argument);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientParseEhloReply(SmtpClientContext *context,
    char_t *replyLine);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientFormatMailHeader(SmtpClientContext *context,
    const SmtpMailAddr *from, const SmtpMailAddr *recipients,
    uint_t numRecipients, const char_t *subject);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientFormatMultipartHeader(SmtpClientContext *context,
    const char_t *filename, const char_t *contentType,
    const char_t *contentTransferEncoding, bool_t last);
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-#if (NET_RTOS_SUPPORT == DISABLED)
-   requires \valid_read(context);
-   requires \initialized(&context->timestamp);
-   requires \initialized(&context->timeout);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
-   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_TIMEOUT;
-#endif
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t smtpClientCheckTimeout(SmtpClientContext *context);
 
 //C++ guard

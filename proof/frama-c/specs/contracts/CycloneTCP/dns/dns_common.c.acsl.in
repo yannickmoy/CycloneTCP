@@ -79,3 +79,46 @@ function dnsGenerateIpv6ReverseName:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 5
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dnsEncodeName:
+  at __leanin_source_site_0:
+
+      loop unroll 70;
+      loop invariant 0 <= length <= \at(strlen(src),Pre);
+      loop invariant 0 <= i <= \at(strlen(src),Pre)-length;
+      loop invariant src == \at(src,Pre)+length;
+      loop invariant valid_read_string(src);
+      loop invariant strlen(src) == \at(strlen(src),Pre)-length;
+      loop invariant \initialized(\at(src,Pre) + (0 .. \at(strlen(src),Pre)));
+      loop invariant \initialized(src + (0 .. strlen(src)));
+      loop invariant \forall integer k; 0 <= k <= \at(strlen(src),Pre) ==>
+         \at(src,Pre)[k] == \at(src[k],Pre);
+      loop invariant \at(dest,Pre) == \null ? dest == \null : dest == \at(dest,Pre)+length;
+      loop invariant dest != \null ==> \initialized(\at(dest,Pre) + (0 .. length-1));
+      loop invariant dest != \null ==> \initialized(dest + (1 .. i));
+      loop assigns i,length,src,dest,
+         \at(dest,Pre)[0 .. (\at(dest,Pre)==\null ? -1 : \at(strlen(src),Pre)+1)];
+      loop variant \at(strlen(src),Pre)-length-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function dnsEncodeName:
+  at __leanin_source_site_1:
+ assert next_index: (uint_t)(i+1) == 0 || (uint_t)(i+1) == (integer)i+1; 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function dnsParseName:
+  at __leanin_source_site_2:
+
+      loop invariant pos<=length || pos==\at(pos,Pre);
+      loop invariant \at(pos,Pre)<sizeof(DnsHeader) || \at(pos,Pre)>=length ==> pos==\at(pos,Pre);
+      loop invariant pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
+      loop invariant pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
+      loop assigns pos,n,pointer;
+      loop variant length-pos;
+   
+// END ANNOTATION 2

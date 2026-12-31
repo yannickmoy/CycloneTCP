@@ -207,3 +207,77 @@ function netBufferRead:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 11
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   //Descriptor metadata and payload properties are separate: a buffer may
+   //describe read-only storage or storage whose contents are not initialized.
+   //Keep validity and initialization in separate predicates so WP can use
+   //the validity fact in obligations that do not track initialization.
+   logic integer netBufferLengthSum{L}(ChunkDesc *chunks, integer count) =
+      count <= 0 ? 0 : netBufferLengthSum(chunks,count-1) + chunks[count-1].length;
+
+   predicate netBufferChunkMetadataReadable{L}(ChunkDesc *chunks, integer count) =
+      0 <= count && \valid_read(chunks + (0 .. count-1));
+
+   predicate netBufferChunkMetadataInitialized{L}(ChunkDesc *chunks, integer count) =
+      //Allocators initialize the fields, not structure padding. No consumer
+      //of this metadata predicate reads a descriptor's padding bytes.
+      \forall integer k; 0 <= k < count ==>
+         \initialized(&chunks[k].address) &&
+         \initialized(&chunks[k].length) && \initialized(&chunks[k].size);
+
+   predicate netBufferChunksReadable{L}(ChunkDesc *chunks, integer count) =
+      \forall integer k; 0 <= k < count ==>
+         \valid_read((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   predicate netBufferChunksWritable{L}(ChunkDesc *chunks, integer count) =
+      \forall integer k; 0 <= k < count ==>
+         \valid((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   predicate netBufferChunksInitialized{L}(ChunkDesc *chunks, integer count) =
+      \forall integer k; 0 <= k < count ==>
+         \initialized((uint8_t *)chunks[k].address + (0 .. chunks[k].length-1));
+
+   //A ranged consumer reads only the intersection of its request and a chunk.
+   //Reserved transmit headers and bytes after the slice may be unwritten.
+   //This nonrecursive definition is also directly evaluable by Eva.
+   predicate netBufferChunkRangeInitialized{L}(ChunkDesc *chunk,
+      integer offset, integer length) =
+      length <= 0 || offset >= chunk->length ||
+      \initialized((uint8_t *)chunk->address +
+         (offset .. (offset + length < chunk->length ?
+            offset + length : chunk->length) - 1));
+
+   //An explicit two-chunk case permits Eva to evaluate concatenated packets.
+   //The exact two-descriptor expansion lets Eva check header/payload buffers.
+   predicate netBufferTwoChunkRangeInitialized{L}(ChunkDesc *chunks,
+      integer offset, integer length) =
+      length <= 0 ||
+      (offset >= chunks[0].length ?
+         netBufferChunkRangeInitialized(chunks+1, offset-chunks[0].length, length) :
+         (netBufferChunkRangeInitialized(chunks, offset, length) &&
+          netBufferChunkRangeInitialized(chunks+1, 0,
+             length-(chunks[0].length-offset))));
+
+   //Count decreases at each recursive step. A request past the descriptors
+   //needs no extra storage: the checksum loop stops at chunkCount.
+   predicate netBufferRangeInitializedTail{L}(ChunkDesc *chunks, integer count,
+      integer offset, integer length) =
+      count <= 0 || length <= 0 ||
+      (count == 1 ? netBufferChunkRangeInitialized(chunks, offset, length) :
+       (offset >= chunks[0].length ?
+          netBufferRangeInitializedTail(chunks + 1, count - 1,
+             offset - chunks[0].length, length) :
+          (netBufferChunkRangeInitialized(chunks, offset, length) &&
+           netBufferRangeInitializedTail(chunks + 1, count - 1, 0,
+              length - (chunks[0].length - offset)))));
+
+   predicate netBufferContainsRange{L}(ChunkDesc *chunks, integer count,
+      void *pointer, integer length) =
+      \exists integer k, j; 0 <= k < count && 0 <= j &&
+         j + length <= chunks[k].length &&
+         (uint8_t *)pointer == (uint8_t *)chunks[k].address + j;
+
+// END ANNOTATION 0

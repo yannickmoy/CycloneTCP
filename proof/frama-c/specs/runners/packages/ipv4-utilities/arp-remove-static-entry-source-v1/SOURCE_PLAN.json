@@ -1,0 +1,23 @@
+{
+  "identity": "ipv4/arp.c:arpRemoveStaticEntry:1",
+  "status": "Second successor source preparation only; requires fresh queue/history/cross-lane dedup before claim",
+  "source_hashes": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp.c": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp.h": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/../Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4"
+  },
+  "observations": [
+    "NULL interface returns ERROR_INVALID_PARAMETER before context/cache/IP reads. Original C context preconditions are guarded by interface==NULL and remain retained unless explicitly revised.",
+    "NonNULL locks using interface.netContext, calls actual FindEntry, and only a returned PERMANENT entry reaches actual ChangeState(NONE). Other states or no match yield ERROR_NOT_FOUND. It does not free queued packets in this body.",
+    "Actual FindEntry first-match semantics matter if duplicate addresses occur: a first dynamic matching entry can prevent deletion of a later permanent entry. Do not silently assume uniqueness; source observation is not a confirmed valid-API defect without ownership/cache invariant evidence.",
+    "Unlock rereads interface.netContext after actual State helper. Preserve hook/noRTOS profile and all alias/lifetime/frame hypotheses; earlier State/FindEntry diagnostics are not inherited general proofs. Cache state is reached before per-entry address, so NONE entries can leave address fields unused.",
+    "Native plan should retain NULL, no-match, first-static, first-dynamic, duplicate-address ordering, sparse unused slots and readonly/invalid storage controls with actual lock/search/state/clock bodies; record actual clock samples, no guessed equality or initialization bridge."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

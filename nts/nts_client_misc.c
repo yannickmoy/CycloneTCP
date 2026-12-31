@@ -52,19 +52,19 @@
  * @param[in] newState New state to switch to
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns context->state \from newState,indirect:context;
-   assigns context->timestamp \from systemTicks,indirect:context;
-   ensures context->state == newState;
-   ensures \initialized(&context->state);
-   ensures \initialized(&context->timestamp);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ntsClientChangeState(NtsClientContext *context,
    NtsClientState newState)
 {
@@ -82,12 +82,12 @@ void ntsClientChangeState(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientOpenNtsKeConnection(NtsClientContext *context)
 {
    error_t error;
@@ -201,12 +201,12 @@ error_t ntsClientOpenNtsKeConnection(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientEstablishNtsKeConnection(NtsClientContext *context)
 {
    error_t error;
@@ -233,12 +233,12 @@ error_t ntsClientEstablishNtsKeConnection(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientFormatNtsKeRequest(NtsClientContext *context)
 {
    size_t length;
@@ -307,12 +307,12 @@ error_t ntsClientFormatNtsKeRequest(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientSendNtsKeRequest(NtsClientContext *context)
 {
    error_t error;
@@ -373,12 +373,12 @@ error_t ntsClientSendNtsKeRequest(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientReceiveNtsKeResponse(NtsClientContext *context)
 {
    error_t error;
@@ -517,12 +517,12 @@ error_t ntsClientReceiveNtsKeResponse(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientParseEndOfMessageRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -607,38 +607,38 @@ error_t ntsClientParseEndOfMessageRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires readable_flag: \valid_read(&context->ntsNextProtoNegoRecordReceived);
-   requires initialized_flag: \initialized(&context->ntsNextProtoNegoRecordReceived);
-   requires writable_new_flag: context->ntsNextProtoNegoRecordReceived==0 ==> \valid(&context->ntsNextProtoNegoRecordReceived);
-   requires readable_record: context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
-   requires initialized_record: context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
-   terminates \true;
-   exits \false;
-   behavior duplicate:
-      assumes context->ntsNextProtoNegoRecordReceived!=0;
-      assigns \result \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
-      ensures \result==ERROR_INVALID_SYNTAX;
-      ensures context->ntsNextProtoNegoRecordReceived==\old(context->ntsNextProtoNegoRecordReceived);
-   behavior wrong_length:
-      assumes context->ntsNextProtoNegoRecordReceived==0 && length!=sizeof(uint16_t);
-      assigns context->ntsNextProtoNegoRecordReceived \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
-      assigns \result \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived,indirect:length;
-      ensures \result==ERROR_INVALID_PROTOCOL;
-      ensures context->ntsNextProtoNegoRecordReceived==TRUE;
-      ensures \initialized(&context->ntsNextProtoNegoRecordReceived);
-   behavior record:
-      assumes context->ntsNextProtoNegoRecordReceived==0 && length==sizeof(uint16_t);
-      assigns context->ntsNextProtoNegoRecordReceived \from indirect:context,indirect:context->ntsNextProtoNegoRecordReceived;
-      assigns \result \from body[0 .. 1],indirect:body[0 .. 1],indirect:body,indirect:context,indirect:context->ntsNextProtoNegoRecordReceived,indirect:length;
-      //The C body reads payload bytes AFTER setting the flag. Post-state
-      //bytes intentionally preserve this behavior when payload aliases it.
-      ensures \result==((body[0]==MSB(NTS_PROTOCOL_ID_NTPV4) && body[1]==LSB(NTS_PROTOCOL_ID_NTPV4)) ? NO_ERROR : ERROR_INVALID_PROTOCOL);
-      ensures context->ntsNextProtoNegoRecordReceived==TRUE;
-      ensures \initialized(&context->ntsNextProtoNegoRecordReceived);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -682,10 +682,10 @@ error_t ntsClientParseNtsNextProtoNegoRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures result: \result == ERROR_UNEXPECTED_RESPONSE;
-*/
+
+
+
+
 error_t ntsClientParseErrorRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -704,10 +704,10 @@ error_t ntsClientParseErrorRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures result: \result == NO_ERROR;
-*/
+
+
+
+
 error_t ntsClientParseWarningRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -726,38 +726,38 @@ error_t ntsClientParseWarningRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires readable_flag: \valid_read(&context->aeadAlgoNegoRecordReceived);
-   requires initialized_flag: \initialized(&context->aeadAlgoNegoRecordReceived);
-   requires writable_new_flag: context->aeadAlgoNegoRecordReceived==0 ==> \valid(&context->aeadAlgoNegoRecordReceived);
-   requires readable_record: context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
-   requires initialized_record: context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
-   terminates \true;
-   exits \false;
-   behavior duplicate:
-      assumes context->aeadAlgoNegoRecordReceived!=0;
-      assigns \result \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
-      ensures \result==ERROR_INVALID_SYNTAX;
-      ensures context->aeadAlgoNegoRecordReceived==\old(context->aeadAlgoNegoRecordReceived);
-   behavior wrong_length:
-      assumes context->aeadAlgoNegoRecordReceived==0 && length!=sizeof(uint16_t);
-      assigns context->aeadAlgoNegoRecordReceived \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
-      assigns \result \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived,indirect:length;
-      ensures \result==ERROR_UNSUPPORTED_ALGO;
-      ensures context->aeadAlgoNegoRecordReceived==TRUE;
-      ensures \initialized(&context->aeadAlgoNegoRecordReceived);
-   behavior record:
-      assumes context->aeadAlgoNegoRecordReceived==0 && length==sizeof(uint16_t);
-      assigns context->aeadAlgoNegoRecordReceived \from indirect:context,indirect:context->aeadAlgoNegoRecordReceived;
-      assigns \result \from body[0 .. 1],indirect:body[0 .. 1],indirect:body,indirect:context,indirect:context->aeadAlgoNegoRecordReceived,indirect:length;
-      //The C body reads payload bytes AFTER setting the flag. Post-state
-      //bytes intentionally preserve this behavior when payload aliases it.
-      ensures \result==((body[0]==MSB(AEAD_AES_SIV_CMAC_256) && body[1]==LSB(AEAD_AES_SIV_CMAC_256)) ? NO_ERROR : ERROR_UNSUPPORTED_ALGO);
-      ensures context->aeadAlgoNegoRecordReceived==TRUE;
-      ensures \initialized(&context->aeadAlgoNegoRecordReceived);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -804,16 +804,16 @@ error_t ntsClientParseAeadAlgoNegoRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires writable_context: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE ==> \valid(context);
-   requires initialized_length: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE ==> \initialized(&context->cookieLen);
-   requires readable_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \valid_read(body + (0 .. length - 1));
-   requires initialized_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \initialized(body + (0 .. length - 1));
-   requires separate_body: 0 < length <= NTS_CLIENT_MAX_COOKIE_SIZE && context->cookieLen == 0 ==> \separated(context->cookie + (0 .. length - 1), body + (0 .. length - 1));
-   assigns context->cookie[0 .. NTS_CLIENT_MAX_COOKIE_SIZE - 1], context->cookieLen;
-   ensures result: \result == (length == 0 ? ERROR_INVALID_SYNTAX : length > NTS_CLIENT_MAX_COOKIE_SIZE ? ERROR_BUFFER_OVERFLOW : NO_ERROR);
-   ensures stored_length: \result == NO_ERROR ==> context->cookieLen == (\old(context->cookieLen) == 0 ? length : \old(context->cookieLen));
-*/
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientParseNewCookieForNtpv4Record(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -853,15 +853,15 @@ error_t ntsClientParseNewCookieForNtpv4Record(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires writable_context: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \valid(context);
-   requires readable_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \valid_read(body + (0 .. length - 1));
-   requires initialized_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \initialized(body + (0 .. length - 1));
-   requires separate_body: 0 < length <= NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ==> \separated(context->ntpServerName + (0 .. length - 1), body + (0 .. length - 1));
-   assigns context->ntpServerName[0 .. NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN];
-   ensures result: \result == (length == 0 ? ERROR_INVALID_SYNTAX : length > NTS_CLIENT_MAX_NTP_SERVER_NAME_LEN ? ERROR_BUFFER_OVERFLOW : NO_ERROR);
-   ensures terminated: \result == NO_ERROR ==> context->ntpServerName[length] == 0;
-*/
+
+
+
+
+
+
+
+
+
 error_t ntsClientParseNtpv4ServerRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -898,26 +898,26 @@ error_t ntsClientParseNtpv4ServerRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires writable_port: length==sizeof(uint16_t) ==> \valid(&context->ntpServerPort);
-   requires readable_body: length==sizeof(uint16_t) ==> \valid_read(body+(0 .. 1));
-   requires initialized_body: length==sizeof(uint16_t) ==> \initialized(body+(0 .. 1));
-   terminates \true;
-   exits \false;
-   behavior wrong_length:
-      assumes length!=sizeof(uint16_t);
-      assigns \result \from indirect:length;
-      ensures \result==ERROR_INVALID_SYNTAX;
-   behavior success:
-      assumes length==sizeof(uint16_t);
-      assigns context->ntpServerPort \from body[0 .. 1],indirect:body,indirect:context,indirect:length;
-      assigns \result \from indirect:length;
-      ensures \result==NO_ERROR;
-      ensures context->ntpServerPort==256*\old(body[0])+\old(body[1]);
-      ensures \initialized(&context->ntpServerPort);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
    const uint8_t *body, size_t length)
 {
@@ -929,11 +929,11 @@ error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
 
    //The body consists of a 16-bit unsigned integer in network byte order,
    //denoting a UDP port number (refer to RFC 8915, section 4.1.8)
-   /*@ assert port_high_shift: (body[0]<<8)==256*body[0]; */
-   /*@ assert port_high_mask: ((body[0]<<8)&255)==0; */
-   /*@ assert port_low_mask: (body[1]&255)==body[1]; */
-   /*@ assert port_disjoint: ((body[0]<<8)&body[1])==0; */
-   /*@ assert port_value: ((body[0]<<8)|body[1])==256*body[0]+body[1]; */
+
+
+
+
+
    context->ntpServerPort = LOAD16BE(body);
 
    //Successful processing
@@ -947,12 +947,12 @@ error_t ntsClientParseNtpv4PortRecord(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientShutdownNtsKeConnection(NtsClientContext *context)
 {
    error_t error;
@@ -982,12 +982,12 @@ error_t ntsClientShutdownNtsKeConnection(NtsClientContext *context)
  * @param[in] context Pointer to the NTS client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ntsClientCloseNtsKeConnection(NtsClientContext *context)
 {
    //Valid TLS context?
@@ -1014,26 +1014,26 @@ void ntsClientCloseNtsKeConnection(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-#if (NET_RTOS_SUPPORT == DISABLED)
-   requires \valid_read(context);
-   requires \initialized(&context->timestamp);
-   requires \initialized(&context->timeout);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:context, indirect:context->timestamp,
-      indirect:context->timeout, indirect:systemTicks;
-   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_TIMEOUT;
-#endif
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context)
 {
 #if (NET_RTOS_SUPPORT == DISABLED)
@@ -1055,10 +1055,10 @@ error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context)
       error = ERROR_WOULD_BLOCK;
    }
 
-   /*@ assert sampled_timeout:
-      (error == ERROR_TIMEOUT) <==>
-      ((uint32_t)(time - (uint32_t)(context->timestamp + context->timeout)) < 2147483648);
-   */
+
+
+
+
    //Return status code
    return error;
 #else
@@ -1074,12 +1074,12 @@ error_t ntsClientCheckNtsKeTimeout(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientOpenNtpConnection(NtsClientContext *context)
 {
    error_t error;
@@ -1128,12 +1128,12 @@ error_t ntsClientOpenNtpConnection(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientSendNtpRequest(NtsClientContext *context)
 {
    error_t error;
@@ -1267,12 +1267,12 @@ error_t ntsClientSendNtpRequest(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientReceiveNtpResponse(NtsClientContext *context)
 {
    error_t error;
@@ -1360,12 +1360,12 @@ error_t ntsClientReceiveNtpResponse(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientDecryptNtpResponse(NtsClientContext *context,
    const IpAddr *ipAddr, uint16_t port, const uint8_t *message,
    size_t length)
@@ -1570,12 +1570,12 @@ error_t ntsClientDecryptNtpResponse(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientParseNtpResponse(NtsClientContext *context,
    NtpTimestamp *timestamp)
 {
@@ -1619,12 +1619,12 @@ error_t ntsClientParseNtpResponse(NtsClientContext *context,
  * @param[in] context Pointer to the NTS client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ntsClientCloseNtpConnection(NtsClientContext *context)
 {
    //Valid socket?
@@ -1643,39 +1643,39 @@ void ntsClientCloseNtpConnection(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && (NET_RTOS_SUPPORT == DISABLED)
-   requires \valid(context);
-   requires \initialized(&context->startTime);
-   requires \initialized(&context->timeout);
-   requires \initialized(&context->retransmitStartTime);
-   requires \initialized(&context->retransmitTimeout);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns context->retransmitTimeout \from context->retransmitTimeout,
-      indirect:context, indirect:context->startTime, indirect:context->timeout,
-      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
-   assigns context->state \from context->state, indirect:context, indirect:context->startTime, indirect:context->timeout,
-      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
-   assigns context->timestamp \from context->timestamp, systemTicks, indirect:context, indirect:context->startTime, indirect:context->timeout,
-      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
-   assigns \result \from indirect:context, indirect:context->startTime, indirect:context->timeout,
-      indirect:context->retransmitStartTime, indirect:context->retransmitTimeout, indirect:systemTicks;
-   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK || \result == NO_ERROR;
-   ensures \initialized(&context->retransmitTimeout);
-   ensures \result == NO_ERROR ==> context->state == NTS_CLIENT_STATE_NTP_SENDING &&
-      \initialized(&context->state) && \initialized(&context->timestamp);
-   ensures \result == NO_ERROR ==> context->retransmitTimeout ==
-      ((uint32_t)(2*\old(context->retransmitTimeout)) < NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT ?
-         (uint32_t)(2*\old(context->retransmitTimeout)) : NTS_CLIENT_MAX_NTP_RETRANSMIT_TIMEOUT);
-   ensures \result != NO_ERROR ==> context->retransmitTimeout == \old(context->retransmitTimeout);
-   ensures \result != NO_ERROR ==> (\initialized(&context->state) <==> \initialized{Pre}(&context->state));
-   ensures \result != NO_ERROR ==> (\initialized(&context->timestamp) <==> \initialized{Pre}(&context->timestamp));
-   ensures \result != NO_ERROR && \initialized{Pre}(&context->state) ==> context->state == \old(context->state);
-   ensures \result != NO_ERROR && \initialized{Pre}(&context->timestamp) ==> context->timestamp == \old(context->timestamp);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientCheckNtpTimeout(NtsClientContext *context)
 {
    error_t error;

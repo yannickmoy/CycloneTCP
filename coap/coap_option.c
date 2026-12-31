@@ -78,20 +78,20 @@ const CoapOptionParameters coapOptionList[] =
  * @return Error code
  **/
 
-/*@
-   requires length <= PTRDIFF_MAX;
-   requires \valid_read(p + (0 .. length-1));
-   requires \initialized(p + (0 .. length-1));
-   requires \valid(consumed);
-   requires \separated(consumed, p + (0 .. length-1));
-   terminates \true;
-   exits \false;
-   assigns *consumed \from length, p[0 .. length-1],
-      indirect:p, indirect:length, indirect:p[0 .. length-1], indirect:consumed;
-   assigns \result \from indirect:p, indirect:length, indirect:p[0 .. length-1];
-   ensures \initialized(consumed);
-   ensures *consumed <= length;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed)
 {
    error_t error;
@@ -109,16 +109,16 @@ error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed)
    option.number = 0;
 
    //Loop through CoAP options
-   /*@
-      loop invariant length <= \at(length,Pre);
-      loop invariant *consumed + length == \at(length,Pre);
-      loop invariant p == \at(p,Pre) + *consumed;
-      loop invariant \initialized(consumed) && \initialized(&option.number);
-      loop invariant \valid_read(p + (0 .. length-1));
-      loop invariant \initialized(p + (0 .. length-1));
-      loop assigns p, length, error, n, option, *consumed;
-      loop variant length;
-   */
+
+
+
+
+
+
+
+
+
+
    while(length > 0)
    {
       //Payload marker found?
@@ -158,32 +158,32 @@ error_t coapParseOptions(const uint8_t *p, size_t length, size_t *consumed)
  * @return Error code
  **/
 
-/*@
-   requires length <= PTRDIFF_MAX;
-   requires \valid_read(p + (0 .. length-1));
-   requires \initialized(p + (0 .. length-1));
-   requires \valid(option) && \valid(consumed);
-   requires \separated(option, consumed, p + (0 .. length-1));
-   terminates \true;
-   exits \false;
-   assigns option->delta, option->number, option->length
-      \from option->delta, option->number, option->length, *consumed,
-      length, prevOptionNum, p[0 .. length-1],
-      indirect:p, indirect:length, indirect:prevOptionNum,
-      indirect:p[0 .. length-1], indirect:option, indirect:consumed;
-   assigns *consumed \from *consumed, p, length, prevOptionNum,
-      p[0 .. length-1], indirect:p, indirect:length, indirect:prevOptionNum,
-      indirect:p[0 .. length-1], indirect:option, indirect:consumed;
-   assigns option->value \from option->value, p, indirect:p, indirect:length, indirect:prevOptionNum,
-      indirect:p[0 .. length-1], indirect:option;
-   assigns \result \from indirect:p, indirect:length, indirect:prevOptionNum,
-      indirect:option, indirect:consumed,
-      indirect:p[0 .. length-1];
-   ensures \result == NO_ERROR ==> \initialized(&option->delta) &&
-      \initialized(&option->number) && \initialized(&option->length) &&
-      \initialized(&option->value) && \initialized(consumed);
-   ensures \result == NO_ERROR ==> 0 < *consumed <= length;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t coapParseOption(const uint8_t *p, size_t length,
    uint16_t prevOptionNum, CoapOption *option, size_t *consumed)
 {
@@ -200,9 +200,9 @@ error_t coapParseOption(const uint8_t *p, size_t length,
    //Point to the CoAP option header
    header = (CoapOptionHeader *) p;
 
-   /*@ assert option_header_initialized:
-      \initialized((const uint8_t *)header + (0 .. sizeof(CoapOptionHeader)-1));
-   */
+
+
+
 
    //Point to the next field
    p += sizeof(CoapOptionHeader);
@@ -341,12 +341,12 @@ error_t coapParseOption(const uint8_t *p, size_t length,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapFormatOption(uint8_t *p, uint16_t prevOptionNum,
    CoapOption *option, size_t *written)
 {
@@ -473,12 +473,12 @@ error_t coapFormatOption(uint8_t *p, uint16_t prevOptionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapSetOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const uint8_t *optionValue, size_t optionLen)
 {
@@ -652,12 +652,12 @@ error_t coapSetOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapSetUintOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, uint32_t optionValue)
 {
@@ -686,12 +686,12 @@ error_t coapSetUintOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)optionValue)[..], ((char *)optionLen)[..];
-*/
+
+
+
+
+
+
 error_t coapGetOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, const uint8_t **optionValue, size_t *optionLen)
 {
@@ -778,12 +778,12 @@ error_t coapGetOption(const CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)optionValue)[..];
-*/
+
+
+
+
+
+
 error_t coapGetUintOption(const CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex, uint32_t *optionValue)
 {
@@ -823,12 +823,12 @@ error_t coapGetUintOption(const CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapDeleteOption(CoapMessage *message, uint16_t optionNum,
    uint_t optionIndex)
 {
@@ -977,12 +977,12 @@ error_t coapDeleteOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapSplitRepeatableOption(CoapMessage *message, uint16_t optionNum,
    const char_t *optionValue, char_t separator)
 {
@@ -1040,12 +1040,12 @@ error_t coapSplitRepeatableOption(CoapMessage *message, uint16_t optionNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns ((char *)optionValue)[..];
-*/
+
+
+
+
+
+
 error_t coapJoinRepeatableOption(const CoapMessage *message,
    uint16_t optionNum, char_t *optionValue, size_t maxLen, char_t separator)
 {
@@ -1119,15 +1119,15 @@ error_t coapJoinRepeatableOption(const CoapMessage *message,
  * @return Option parameters
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from optionNum, indirect:optionNum, indirect:coapOptionList[0 .. (sizeof(coapOptionList)/sizeof(coapOptionList[0]))-1].number;
-   ensures (\result == \null) <==> (\forall integer k; 0 <= k < (sizeof(coapOptionList)/sizeof(coapOptionList[0])) ==> coapOptionList[k].number != optionNum);
-   ensures \result != \null ==> (\exists integer k; 0 <= k < (sizeof(coapOptionList)/sizeof(coapOptionList[0])) && \result == &coapOptionList[k] && coapOptionList[k].number == optionNum && (\forall integer j; 0 <= j < k ==> coapOptionList[j].number != optionNum));
-   ensures \result == \null || \valid_read(\result);
-   ensures \result != \null ==> \initialized(&\result->number);
-*/
+
+
+
+
+
+
+
+
+
 const CoapOptionParameters *coapGetOptionParameters(uint16_t optionNum)
 {
    uint_t i;
@@ -1137,13 +1137,13 @@ const CoapOptionParameters *coapGetOptionParameters(uint16_t optionNum)
    optionParams = NULL;
 
    //Loop through the list of supported options
-   /*@
-      loop invariant 0 <= i <= (sizeof(coapOptionList)/sizeof(coapOptionList[0]));
-      loop invariant optionParams == \null;
-      loop invariant \forall integer j; 0 <= j < i ==> coapOptionList[j].number != optionNum;
-      loop assigns i, optionParams;
-      loop variant (sizeof(coapOptionList)/sizeof(coapOptionList[0]))-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < arraysize(coapOptionList); i++)
    {
       //Check option number against the expected value

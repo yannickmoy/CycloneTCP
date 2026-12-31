@@ -1,0 +1,21 @@
+{
+  "identities": [
+    "ipv4/arp_cache.c:arpFlushQueuedPackets:1"
+  ],
+  "status": "Source-only callee-first successor preparation; no claim/analysis until fresh queue/history/cross-lane dedup. Candidate before arpEnable chain.",
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/header/snapshot01/project/CycloneTCP/ipv4/arp_cache.c",
+  "source_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+  "body_sha256": "5857858a10ad9597bd7cb715a22d4b5cb4d8270a25be3b0018bd08433298607f",
+  "actual_body": "void arpFlushQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)\n{\n   uint_t i;\n\n   //Check the state of the ARP entry\n   if(entry->state == ARP_STATE_INCOMPLETE)\n   {\n      //Drop packets that are waiting for address resolution\n      /*@\n         loop invariant 0 <= i <= entry->queueSize;\n#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)\n         loop assigns i, { \\at(entry->queue[b].buffer, Pre)->chunkCount | integer b;\n            \\at(entry->state, Pre) == ARP_STATE_INCOMPLETE &&\n            0 <= b < \\at(entry->queueSize, Pre) },\n            { *\\at(&entry->queue[b].buffer->chunk[c], Pre) | integer b, c;\n            \\at(entry->state, Pre) == ARP_STATE_INCOMPLETE &&\n            0 <= b < \\at(entry->queueSize, Pre) &&\n            0 <= c < \\at(entry->queue[b].buffer->chunkCount, Pre) }, __fc_heap_status;\n#endif\n         loop variant entry->queueSize - i;\n      */\n      for(i = 0; i < entry->queueSize; i++)\n      {\n         //Release memory buffer\n         netBufferFree(entry->queue[i].buffer);\n      }\n   }\n\n   //The queue is now empty\n   entry->queueSize = 0;\n}",
+  "observations": [
+    "interface is unused throughout, so NULL/partial interface is legitimate.",
+    "Entry state read before queue access; non-INCOMPLETE only queueSize zero-store follows, no buffer reads.",
+    "INCOMPLETE zero queue avoids all queue item reads; live queueSize reread after each actual netBufferFree.",
+    "Preserve real allocator/free bodies, ownership/lifetime and entry-over-freed-buffer alias boundaries; no successful/failing provider or initialized-pointer bridge.",
+    "Existing loop invariant/variant and conditional noRTOS frame/From clauses must remain actual obligations, not silently deleted or accepted.",
+    "General caller chain arpFlushCache then arpEnable remains distinct; callback/hook/clock conditions measured in fresh profile."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

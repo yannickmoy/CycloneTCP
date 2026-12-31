@@ -1,0 +1,25 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-source-v1/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-source-v2/native.c
+@@ -15,7 +15,7 @@
+ #include "ipv4/ipv4_misc.h"
+ _Static_assert(ARP_MAX_PENDING_PACKETS==2,"measured pending capacity");
+ 
+-_Static_assert(IPV4_STATS_SUPPORT==ENABLED && NET_IF_STATS_SUPPORT==ENABLED,"measured statistics");
++_Static_assert(IPV4_STATS_SUPPORT==ENABLED && NET_IF_STATS_SUPPORT==DISABLED,"measured IPv4 enabled / interface stats disabled");
+ 
+ _Static_assert(ETH_VLAN_SUPPORT==ENABLED && ETH_VMAN_SUPPORT==ENABLED && ETH_PORT_TAGGING_SUPPORT==ENABLED,"measured tags");
+ 
+@@ -252,11 +252,13 @@
+ assert(context.ipv4SystemStats.outBcastPkts==iface.ipv4IfStats.outBcastPkts);
+ assert(context.ipv4SystemStats.outMcastPkts==iface.ipv4IfStats.outMcastPkts);
+ assert(context.ipv4SystemStats.outMcastOctets==iface.ipv4IfStats.outMcastOctets);
++#if (NET_IF_STATS_SUPPORT == ENABLED)
+ assert(iface.ifStats.outOctets==(formatted?(uint64_t)n*frame_length:0));
+ assert(iface.ifStats.outUcastPkts==(formatted&&dst==0?n:0));
+ assert(iface.ifStats.outNUcastPkts==(formatted&&dst!=0?n:0));
+ assert(iface.ifStats.outBroadcastPkts==(formatted&&dst==1?n:0));
+ assert(iface.ifStats.outMulticastPkts==(formatted&&dst==2?n:0));
++#endif
+ for(unsigned int k=0;
+ k<n;
+ k++){

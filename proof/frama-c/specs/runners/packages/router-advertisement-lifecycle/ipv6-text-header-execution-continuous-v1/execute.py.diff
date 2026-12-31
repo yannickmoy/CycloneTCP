@@ -1,0 +1,31 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/icmpv6-generic-error-execution-continuous-v1/execute.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-execution-continuous-v1/execute.py
+@@ -1,13 +1,13 @@
+ """One fixed stage at a time; stop on orchestration/freeze failure, never retry."""
+ from pathlib import Path
+ import argparse,json,hashlib,subprocess,os,datetime
+-p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);p.add_argument('--stage',required=True);a=p.parse_args();root=a.root.resolve();e=a.evidence.resolve();here=Path(__file__).resolve().parent;rp=here.parent;cp=rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/icmpv6-generic-error-continuous-v1';baseline=e/'baseline1/run';prepared=e/'generation1/prepared';formal=rp/'icmpv6-generic-error-formal-continuous-v1';runtime=rp/'continuous-runtime-v3/capture.py';name=a.stage
++p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);p.add_argument('--stage',required=True);a=p.parse_args();root=a.root.resolve();e=a.evidence.resolve();here=Path(__file__).resolve().parent;rp=here.parent;cp=rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/ipv6-text-header-continuous-v1';baseline=e/'baseline1/run';prepared=e/'generation1/prepared';formal=rp/'ipv6-text-header-formal-continuous-v1';runtime=rp/'continuous-runtime-v3/capture.py';name=a.stage
+ q=json.loads((e/'baseline1-profile-qualification.json').read_text());assert q['all_source_snapshot_files_currently_equal'] and q['all_other_outer_inputs_equal']
+ for path,digest in q['profile_pins'].items():assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest,path
+-roots=[here,rp/'icmpv6-generic-error-setup-continuous-v1',rp/'icmpv6-dump-error-tail-preparation-continuous-v3',formal,rp/'icmpv6-generic-error-native-continuous-v1',rp/'original-body-adapter-continuous-v3',rp/'original-body-reuse-continuous-v6',baseline]
+-configs=[baseline/'ipv6__icmpv6.c/config/net_config.h',baseline/'why3.conf',e/'baseline1-profile-qualification.json',e/'activation-dedup.json',e/'preparation-plan.json',root.parent/'SOURCE_SNAPSHOT.json']
++roots=[here,rp/'ipv6-text-header-setup-continuous-v1',rp/'ipv6-text-header-preparation-continuous-v2',formal,rp/'ipv6-text-header-native-continuous-v1',rp/'original-body-adapter-continuous-v3',rp/'original-body-reuse-continuous-v6',baseline]
++configs=[baseline/'ipv6__ipv6.c/config/net_config.h',baseline/'why3.conf',e/'baseline1-profile-qualification.json',e/'activation-dedup.json',e/'preparation-plan.json',root.parent/'SOURCE_SNAPSHOT.json']
+ if name=='generation1':
+- command=['python3','-B',str(rp/'icmpv6-generic-error-setup-continuous-v1/generate.py'),'--root',str(root),'--baseline',str(baseline),'--contracts',str(cp),'--out',str(e/name)]
++ command=['python3','-B',str(rp/'ipv6-text-header-setup-continuous-v1/generate.py'),'--root',str(root),'--baseline',str(baseline),'--contracts',str(cp),'--out',str(e/name)]
+ elif name=='setup1':
+  assert json.loads((e/'generation1-full/freeze.json').read_text())['unchanged'];roots += [prepared,cp]
+  command=['python3','-B',str(formal/'setup.py'),'--baseline',str(baseline),'--prepared',str(prepared),'--out',str(e/name)]
+@@ -15,8 +15,8 @@
+  assert json.loads((e/'setup1-full/freeze.json').read_text())['unchanged'];roots += [prepared,cp,e/'setup1']
+  command=['python3','-B',str(formal/'prepare_plan.py'),'--baseline',str(baseline),'--out',str(e/name)]
+ elif name=='preflight1':
+- assert json.loads((e/'calibration1-full/freeze.json').read_text())['unchanged'];roots += [prepared,cp,e/'setup1',e/'plans1',e/'calibration1',rp/'icmpv6-generic-error-preflight-continuous-v1']
+- command=['python3','-B',str(rp/'icmpv6-generic-error-preflight-continuous-v1/audit_setup.py'),'--setup',str(e/'setup1'),'--plans',str(e/'plans1'),'--calibration',str(e/'calibration1'),'--out',str(e/name)]
++ assert json.loads((e/'calibration1-full/freeze.json').read_text())['unchanged'];roots += [prepared,cp,e/'setup1',e/'plans1',e/'calibration1',rp/'ipv6-text-header-preflight-continuous-v1']
++ command=['python3','-B',str(rp/'ipv6-text-header-preflight-continuous-v1/audit_setup.py'),'--setup',str(e/'setup1'),'--plans',str(e/'plans1'),'--calibration',str(e/'calibration1'),'--out',str(e/name)]
+ else:
+  assert json.loads((e/'setup1-full/freeze.json').read_text())['unchanged'];roots += [prepared,cp,e/'setup1',e/'plans1']
+  phase={'calibration1':'calibration','assess1':'assessment','final1':'final','controls1':'controls','callers1':'callers'}[name]

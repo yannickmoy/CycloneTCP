@@ -1,0 +1,55 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v2/review.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v3/review.py
+@@ -8,9 +8,24 @@
+ adapter=rp/'original-body-adapter-continuous-v4/lane_importer.py'
+ spec=importlib.util.spec_from_file_location('lane',adapter)
+ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);u=m.upstream()
+-for stage in ['frontend1','baseline-qualification1','generation2','setup2','plans1','calibration1']:
++for stage in ['frontend1','baseline-qualification1','generation2','setup2','plans1','calibration2']:
+  assert json.loads((e/(stage+'-full/freeze.json')).read_text())['unchanged'],stage
+  assert json.loads((e/(stage+'-full/status.json')).read_text())['exit']==0,stage
++assert json.loads((e/'calibration1-full/freeze.json').read_text())['unchanged']
++assert json.loads((e/'calibration1-full/status.json').read_text())['exit']==1
++assert 'Outer capture omitted setup input' in (e/'calibration1/parse-wrapper.log').read_text()
++assert not (e/'calibration1/parse/analysis.argv.json').exists()
++assert json.loads((e/'calibration2/native-v2-status.json').read_text())=={'exit':0}
++native1=rp/'ipv6-options-header-native-continuous-v1';native2=rp/'ipv6-options-header-native-continuous-v2'
++old_native=(native1/'native.c').read_text();new_native=old_native.replace('uint8_t *bytes=calloc(64,1);assert(bytes);','uint8_t *bytes=calloc(128,1);assert(bytes);').replace('NetBuffer *p=descriptor(1);uint8_t bytes[64]={0};','NetBuffer *p=descriptor(1);uint8_t bytes[128]={0};')
++assert (native2/'native.c').read_text()==new_native and new_native!=old_native
++import difflib
++for name in ['native.c','native_replay.py']:
++ expected=''.join(difflib.unified_diff((native1/name).read_text().splitlines(True),(native2/name).read_text().splitlines(True),fromfile=str(native1/name),tofile=str(native2/name)))
++ assert (native2/(name+'.diff')).read_text()==expected,name
++old_argv=json.loads((e/'setup2/native-argv.json').read_text());new_argv=json.loads((e/'calibration2/native-v2-argv.json').read_text())
++assert old_argv[:-1]==new_argv[:-1] and old_argv[-1]==str(native1/'native.c') and new_argv[-1]==str(native2/'native.c')
++
+ prepared=e/'generation2/prepared';record=json.loads((prepared/'preparation.json').read_text())
+ root=Path(record['original_root']);snapshot=json.loads((root.parent/'SOURCE_SNAPSHOT.json').read_text())
+ raw_root=Path(snapshot['raw_snapshot']).parent
+@@ -65,7 +80,7 @@
+ for rel,text in expected_files.items():assert (prepared/'project'/rel).read_text()==text,rel
+ assert {x['path'] for x in checks if x['candidate_comparison']!='exact_bytes'}==set(expected_files)
+ bindings=json.loads((e/'setup2/effective-bindings.json').read_text());assert len(bindings)==10
+-cal=e/'calibration1/parse'
++cal=e/'calibration2/parse'
+ assert json.loads((cal/'analysis.status.json').read_text())=={'returncode':0}
+ assert json.loads((cal/'reuse-inputs-before.json').read_text())==json.loads((cal/'reuse-inputs-after.json').read_text())
+ actual=json.loads((cal/'analysis.argv.json').read_text())['argv']
+@@ -95,6 +110,8 @@
+  'scope':json.loads((cp/'scope.json').read_text()),'raw_schema2_snapshot':str(raw_root/'SOURCE_SNAPSHOT.json'),
+  'raw_schema2_snapshot_sha256':h(raw_root/'SOURCE_SNAPSHOT.json'),'frontend_binding_sha256':h(e/'frontend1/result.json'),
+  'setup_correction':{'failed_setup1':'Original-definition guard rejected missing actual noRTOS C contracts before any substantive analysis; stable capture preserved.','new_helpers':['osSuspendAllTasks','osResumeAllTasks'],'changed_project_files':changed,'primary_At_templates_unchanged':True,'independent_helpers_required':True},
++ 'native_fixture_qualification':'Original64 backing fixture preserved unexecuted; nativev2 active/alias backing128 with logical64 is narrower finite GCC/ABI evidence, not64-byte safety. Source-level pointer-arithmetic fix candidate remains unapplied.',
++ 'calibration_recovery':'calibration1 omitted adapter and was rejected before analysis; calibration2 adds exact five omitted setup files. Initial redundant per-file launch was rejected by OS E2BIG before any child or capture.',
+  'qualification':'Only exact function-contract replacements in disposable frontend; original bodies/body annotations unchanged. Raw schema2 production-to-frontend sidecars/tokens checked. No prior helper closure, no logger/back-end success or initialization bridge.'}
+ (e/'initial-source-review.json').write_text(json.dumps(review,indent=2)+'\n')
+ discovery={'canonical_snapshot':record['canonical_snapshot'],'canonical_differences':record['canonical_differences'],
+@@ -106,7 +123,7 @@
+ for directory in list(rp.glob('ipv6-options-header-*'))+[cp,rp/'original-body-adapter-continuous-v4',rp/'original-body-reuse-continuous-v6',rp/'sidecar-frontend-continuous-v1']:
+  for f in directory.rglob('*'):
+   if f.is_file() and '__pycache__' not in f.parts:pins[str(f)]=h(f)
+-for name in ['activation-dedup.json','canonical-discovery.json','baseline1-profile-qualification.json','frontend1-plan.json','frontend1/result.json','generation2-plan.json','setup2-plan.json','plans1-plan.json','initial-source-review.json','generation2/profile.json','generation2/prepared/preparation.json','setup2/effective-bindings.json']:
++for name in ['activation-dedup.json','canonical-discovery.json','baseline1-profile-qualification.json','frontend1-plan.json','frontend1/result.json','generation2-plan.json','setup2-plan.json','plans1-plan.json','calibration1-plan.json','calibration2-plan.json','calibration2-launch-plan.json','calibration2/native-v2-argv.json','calibration2/native-v2-status.json','initial-source-review.json','generation2/profile.json','generation2/prepared/preparation.json','setup2/effective-bindings.json']:
+  pins[str(e/name)]=h(e/name)
+ for f in (e/'plans1').glob('*.json'):pins[str(f)]=h(f)
+ manifest={'reviewed':False,'accepted':False,'certified':False,'worker_preflight_reviewed':True,'pins':pins,

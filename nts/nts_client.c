@@ -53,12 +53,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientInit(NtsClientContext *context)
 {
    error_t error;
@@ -100,24 +100,24 @@ error_t ntsClientInit(NtsClientContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->timeout \from timeout,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-      ensures \initialized(&context->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout)
 {
    //Make sure the NTS client context is valid
@@ -141,24 +141,24 @@ error_t ntsClientSetTimeout(NtsClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->tlsInitCallback \from callback,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->tlsInitCallback == callback;
-      ensures \initialized(&context->tlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
    NtsClientTlsInitCallback callback)
 {
@@ -183,24 +183,24 @@ error_t ntsClientRegisterTlsInitCallback(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->randCallback \from callback,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->randCallback == callback;
-      ensures \initialized(&context->randCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientRegisterRandCallback(NtsClientContext *context,
    NtsClientRandCallback callback)
 {
@@ -225,24 +225,24 @@ error_t ntsClientRegisterRandCallback(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ntsClientBindToInterface(NtsClientContext *context,
    NetInterface *interface)
 {
@@ -268,12 +268,12 @@ error_t ntsClientBindToInterface(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientSetServerAddr(NtsClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -307,12 +307,12 @@ error_t ntsClientSetServerAddr(NtsClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ntsClientGetTimestamp(NtsClientContext *context,
    NtpTimestamp *timestamp)
 {
@@ -532,22 +532,22 @@ error_t ntsClientGetTimestamp(NtsClientContext *context,
  * @return Kiss code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->kissCode);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == 0;
-   behavior read:
-      assumes context != \null;
-      assigns \result \from context->kissCode,indirect:context;
-      ensures \result == context->kissCode;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint32_t ntsClientGetKissCode(NtsClientContext *context)
 {
    uint32_t kissCode;
@@ -574,12 +574,12 @@ uint32_t ntsClientGetKissCode(NtsClientContext *context)
  * @param[in] context Pointer to the NTS client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ntsClientDeinit(NtsClientContext *context)
 {
    //Make sure the NTS client context is valid

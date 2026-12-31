@@ -1,0 +1,19 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-audit-draft02/validate.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-audit-draft03/validate.py
+@@ -3,7 +3,7 @@
+ import argparse,collections,hashlib,importlib.util,json,re,sys
+ from readers02 import h,rows,wp
+ TARGETS=['arpFlushCache']
+-HELPERS=['osGetSystemTime','arpChangeState','arpEnable','arpCreateEntry','arpFlushQueuedPackets','netBufferFree','netBufferSetLength','memPoolFree','osFreeMem','netLock','netUnlock','osAcquireMutex','osReleaseMutex']
++HELPERS=['osGetSystemTime','arpChangeState','arpEnable','arpCreateEntry','arpFlushQueuedPackets','netBufferFree','netBufferSetLength','memPoolFree','osFreeMem','netLock','netUnlock','osAcquireMutex','osReleaseMutex','osAllocMem','memPoolAlloc','netBufferAlloc']
+ NEGATIVE_TARGETS={'falsePermanent':'arpFlushCache','falseMixed':'arpFlushCache'}
+ 
+ def stream_log(p):
+@@ -67,6 +67,7 @@
+   definitions=list(re.finditer(r'^void\s+('+name+r')\s*\([^;{}]*\)\s*\{',target_text,re.M));assert len(definitions)==1
+   definition=definitions[0];same_tu.append({'function':name,'offset':definition.start(1),'line':target_text[:definition.start(1)].count('\n')+1,'signature':definition[0]})
+   body=target_text[definition.end():target_text.index('\n}',definition.end())]
++  assert re.search(r'\buint_t\s+i\s*;',body) and re.search(r'for\s*\(i\s*=\s*0;\s*i\s*<\s*ARP_CACHE_SIZE;\s*i\+\+\)',body)
+   assert body.index('arpFlushQueuedPackets(interface, entry);') < body.index('arpChangeState(entry, ARP_STATE_NONE);') and 'entry->state == ARP_STATE_PERMANENT' in body
+  for match in re.finditer(r'/\*@ ensures negative_post: \\false; \*/\s*void (\w+)\(',source.read_text()):
+   fn=match[1];line=source.read_text()[:match.start()].count('\n')+1;negatives[fn]={'line':line,'text':source.read_text().splitlines()[line-1]}

@@ -1,3 +1,55 @@
+## Production body/global annotations externalized (2026-12-31)
+
+An additional 1,111 loop/assertion/callback/logic blocks in 204 production files
+now live in the canonical sidecar templates. Catalog schema 3 reconstructs both
+annotation layers, and the integrated runner checks effective imported attachment
+before analysis. Five ghost-C bootstrap blocks remain explicit. Use a matched
+current catalog and complete `specs/tools` snapshot; preserve frozen private
+captures. See the [body/global migration](../specs/migration/BODY_SIDECARS_20261231.md).
+Format migration does not integrate or accept pending investigator proofs.
+
+## Earlier function-interface migration (2026-12-31)
+
+Production C/H files now contain zero inline function contracts: 12,668 sites in
+931 files were removed after validating unchanged ACSL Importer templates.
+Catalog schema 2 reconstructs the original annotated frontend only in disposable
+analysis views. Use the [importer workflow](../specs/README.md) for new runs;
+bare-source historical commands do not automatically load sidecars. That stage
+retained body/global annotations; the subsequent migration above externalizes
+them. Frozen historical evidence remains unchanged. The
+[migration record](../specs/migration/SIDECAR_ONLY_20261231.md) binds recovery and
+validation. This changes representation, not proof acceptance.
+
+## Continuous investigation restarted (2026-12-30)
+
+Reusable coordination tooling is now available in LEANin. The
+[project adapter](../specs/COORDINATION.md) connects existing lane files to a durable
+integration inbox at `/home/moy/framac-proof-evidence/coordination-20261231/queue.sqlite3`.
+Run adapter `sync` to refresh it and `status` to inspect pending submissions.
+This supplements the existing dispatch and proof registry; ingestion does not
+integrate or accept a result. The historical completion report below covers the
+earlier batch, not submissions from this restarted campaign.
+
+The user requested restarting all three investigators and keeping them working.
+The [continuous dispatch reservation](continuous-dispatch-20261230.json) assigns
+294 disjoint identities: TFTP/FTP 115, IPv6/SLAAC 110, and NTP/IPv4 69.
+It takes precedence over the historical integration pause below.
+
+- DHCP: resume TFTP ServerInit/Start; then Stop and connection lifecycle work.
+- IGMP: SLAAC Init/Stop; then DumpConfig and router-advertisement parsing.
+- SNTP: current-source NTP timestamp/extension dumps; then structural extension
+  logging and IPv4/ICMP work. Historical NTP results are revalidation, not new counts.
+
+Each lane seals a completed or budget-limited result, notifies the coordinator,
+and immediately starts an eligible reserved successor. Routine integration review
+is asynchronous. Maintain two prepared successor pools; record blockers and move
+to independent work. Reserve exhaustion is reported before the last two pools.
+Private snapshots and separate source/evidence roots remain mandatory. One Frama-C
+process and one prover job per lane; shared mutations and acceptance stay with the
+coordinator. [Lane states](continuous-dispatch-state/) record live progress. The
+[continuous-dispatch protocol](CONTINUOUS_DISPATCH.md) requires the coordinator
+to restart unexpected idle lanes immediately, including on status turns.
+
 ## Integration completed (2026-12-30)
 
 The requested integration is complete. Investigators stopped at closed capture

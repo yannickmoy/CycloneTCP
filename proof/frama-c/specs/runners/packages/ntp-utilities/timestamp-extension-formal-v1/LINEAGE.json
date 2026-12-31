@@ -1,0 +1,79 @@
+{
+  "files": [
+    {
+      "name": "canonical_audit.py",
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/repaired-dumps-formal-v1/canonical_audit.py",
+      "old_sha256": "376d3ea590a3fe34fc17371d087532eaed6e4db941aec658ab43c49f3cd5059e",
+      "new_sha256": "4826ffbba8d390dec22ec9df6cff02add2405ad870c67de0c958c57e430f6327",
+      "diff": "--- old\n+++ current\n@@ -7,11 +7,8 @@\n import re\n import sys\n \n-TARGETS = [\"ntpDumpExtensions\", \"ntpDumpPacket\"]\n-HELPERS = [\"osSuspendAllTasks\", \"osResumeAllTasks\", \"swapInt16\", \"swapInt32\",\n-           \"ntpGetParamName\", \"debugDisplayArray\", \"ntpDumpTimestamp\",\n-           \"ntpDumpNtsAeadExtension\", \"ntpDumpExtension\", \"ipIsMulticastAddr\",\n-           \"ipIsBroadcastAddr\", \"ipCompAddr\", \"sntpClientCheckResponse\", \"sntpClientSendRequest\"]\n+TARGETS = ['ntpDumpTimestamp', 'ntpDumpExtension']\n+HELPERS = ['osSuspendAllTasks', 'osResumeAllTasks', 'swapInt16', 'swapInt32', 'ntpGetParamName', 'debugDisplayArray', 'ntpDumpNtsAeadExtension', 'ntpDumpPacket', 'ntpDumpExtensions']\n NO_INLINE_CONTRACT = {\"osSuspendAllTasks\", \"osResumeAllTasks\", \"debugDisplayArray\"}\n \n \n@@ -62,10 +59,12 @@\n     texts = {label: (view / (label + \".c\")).read_text() for label in [\"reference\", \"bare\", \"imported\"]}\n     parsed = {label: {r[\"function\"]: re.sub(r\"\\s+\", \" \", r[\"body\"]).strip()\n                      for r in m.extract(text)} for label, text in texts.items()}\n-    bound = witness(texts[\"reference\"], texts[\"imported\"], (args.root / \"ntp/ntp_common.h\").read_text())\n-    audit = compare(parsed[\"reference\"][TARGETS[0]], parsed[\"imported\"][TARGETS[0]], bound)\n+    scalar = c[\"scalar_typedef_probe\"]\n+    assert sha(scalar[\"path\"]) == scalar[\"sha256\"]\n+    bound = witness(texts[\"reference\"], texts[\"imported\"], (args.root / \"ntp/ntp_common.h\").read_text(), Path(scalar[\"path\"]).read_text())\n+    audit = compare(parsed[\"reference\"][TARGETS[1]], parsed[\"imported\"][TARGETS[1]], bound)\n     projected = dict(parsed[\"imported\"])\n-    projected[TARGETS[0]] = parsed[\"reference\"][TARGETS[0]]\n+    projected[TARGETS[1]] = parsed[\"reference\"][TARGETS[1]]\n     assert projected == parsed[\"reference\"]\n     assert {k: v for k, v in projected.items() if k not in TARGETS} == parsed[\"bare\"]\n     assert len(projected) == c[\"all_effective_interfaces\"]\n@@ -95,9 +94,8 @@\n                 callers.append({\"source\": str(source), \"sha256\": sha(source), \"callee\": name,\n                                 \"containing_function\": owners[0][\"name\"],\n                                 \"line\": text[:occurrence.start()].count(\"\\n\") + 1,\n-                                \"scope\": \"source-location-only; NTS caller chain not analyzed\" if source.parts[-2] == \"nts\" else \"actual selected NTP/SNTP source\"})\n-    expected = {(\"ntpDumpPacket\", \"ntpDumpExtensions\"), (\"sntpClientCheckResponse\", \"ntpDumpPacket\"),\n-                (\"sntpClientSendRequest\", \"ntpDumpPacket\")}\n+                                \"scope\": \"source-location-only; NTS caller chain not analyzed\" if source.parts[-2] == \"nts\" else \"NTP actual body or external source-only caller; selected four-unit closure explicit\"})\n+    expected = {(\"ntpDumpPacket\", \"ntpDumpTimestamp\"), (\"ntpDumpExtensions\", \"ntpDumpExtension\")}\n     assert expected <= {(x[\"containing_function\"], x[\"callee\"]) for x in callers}\n     result = {\"catalog\": str(args.catalog), \"catalog_sha256\": sha(args.catalog), \"bindings\": bindings,\n               \"functions\": sorted(names), \"candidate_functions\": TARGETS, \"candidate_sha256\": sha(args.candidate),\n"
+    },
+    {
+      "name": "prepare_formal.py",
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/repaired-dumps-formal-v1/prepare_formal.py",
+      "old_sha256": "3747bbd463df859554b76d24e7be2036e7760821afc6b067ab792e6b9eb3e79f",
+      "new_sha256": "3747bbd463df859554b76d24e7be2036e7760821afc6b067ab792e6b9eb3e79f",
+      "diff": ""
+    },
+    {
+      "name": "publish_interfaces.py",
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/repaired-dumps-formal-v1/publish_interfaces.py",
+      "old_sha256": "b4a9a5156f548d420e8909d6e377297e8b6cf59a43b18b1a8cf1a14777cc6c04",
+      "new_sha256": "e4c4b360d5ed123c60134af3be957f4f1598a5d1e69d051091f82e707a5f7071",
+      "diff": "--- old\n+++ current\n@@ -3,4 +3,4 @@\n import argparse,hashlib,json\n h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()\n p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--canonical-audit',type=Path,required=True);p.add_argument('--consumption',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();c=json.loads(a.consumption.read_text());r=json.loads(a.canonical_audit.read_text());assert h(a.candidate)==c['sidecar_sha256']==r['candidate_sha256']\n-x={'identities':['ntp/ntp_debug.c:'+n+':1' for n in c['candidate_functions']],'revision':'repaired-dumps-v1','canonical_candidate':str(a.candidate),'active_sha256':h(a.candidate),'target_source_sha256':h(a.root/'ntp/ntp_debug.c'),'target_header_sha256':h(a.root/'ntp/ntp_debug.h'),'canonical_binding_report':str(a.canonical_audit),'canonical_binding_report_sha256':h(a.canonical_audit),'consumption_sha256':h(a.consumption),'functions':c['candidate_functions'],'callee_references':[n for n in r['functions']if n not in c['candidate_functions']],'affected_consumers':r['ordinary_source_call_sites'],'scope':'Guarded short/prefix inputs and early no-write candidates. Repaired remaining-length and cached-poll guards retained. Active logging/remaining-storage/helper domains remain incomplete. Original helper clauses and actual bodies retained; no acceptance or library-model bridge.','reviewed':False,'accepted':False,'certified':False};a.out.write_text(json.dumps(x,indent=2)+'\\n')\n+x={'identities':['ntp/ntp_debug.c:'+n+':1' for n in c['candidate_functions']],'revision':'timestamp-extension-v1','canonical_candidate':str(a.candidate),'active_sha256':h(a.candidate),'target_source_sha256':h(a.root/'ntp/ntp_debug.c'),'target_header_sha256':h(a.root/'ntp/ntp_debug.h'),'canonical_binding_report':str(a.canonical_audit),'canonical_binding_report_sha256':h(a.canonical_audit),'consumption_sha256':h(a.consumption),'functions':c['candidate_functions'],'callee_references':[n for n in r['functions']if n not in c['candidate_functions']],'affected_consumers':r['ordinary_source_call_sites'],'scope':'Guarded field/byte requirements for timestamps and single extensions; short NULL and sparse encoded lengths/tails retained. General logging effects intentionally unbounded; input preservation and helper/stdio/termination closure remain obligations. Original helper clauses and actual bodies retained; no acceptance or library-model bridge.','reviewed':False,'accepted':False,'certified':False};a.out.write_text(json.dumps(x,indent=2)+'\\n')\n"
+    },
+    {
+      "name": "replay_formal.py",
+      "predecessor": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/repaired-dumps-formal-v1/replay_formal.py",
+      "old_sha256": "61bc77a65d82bbed8c18fb9080bc1f1da2ac389731425a4e9c187b2e6a1777c9",
+      "new_sha256": "77d7f59f233205f13bf5e5a4ead6fd5a5411f3bb4ff4c7b26c74ad9d7aea504a",
+      "diff": "--- old\n+++ current\n@@ -2,9 +2,9 @@\n from pathlib import Path\n import argparse,hashlib,json,os,signal,subprocess,time\n HERE=Path(__file__).resolve().parent\n-TARGETS=['ntpDumpExtensions','ntpDumpPacket']\n-HELPERS=['osSuspendAllTasks', 'osResumeAllTasks', 'swapInt16', 'swapInt32', 'ntpGetParamName', 'debugDisplayArray', 'ntpDumpTimestamp', 'ntpDumpNtsAeadExtension', 'ntpDumpExtension', 'ipIsMulticastAddr', 'ipIsBroadcastAddr', 'ipCompAddr']\n-ENTRIES=['extensionsZero', 'extensionsThree', 'firstZero', 'firstThree', 'firstTooLarge', 'firstMax', 'emptyValue', 'trailingOne', 'trailingTwo', 'trailingThree', 'twoEmptyValues', 'secondInvalid', 'valueBytes', 'structuralEmpty', 'packetZero', 'packetShort', 'packetZeroHeader', 'packetPoll31', 'packetPoll32', 'packetPoll255', 'packetAllPolls', 'readonlyPacket', 'packetTrailingThree', 'callerShort', 'callerVersionZero', 'missingPrefixObject', 'missingPrefixInit', 'missingHeaderObject', 'missingHeaderInit', 'missingAppendedStorage', 'falseShortExtensions', 'falseFirstInvalid', 'falseShortPacket', 'falseActivePacket']\n+TARGETS=['ntpDumpTimestamp', 'ntpDumpExtension']\n+HELPERS=['osSuspendAllTasks', 'osResumeAllTasks', 'swapInt16', 'swapInt32', 'ntpGetParamName', 'debugDisplayArray', 'ntpDumpNtsAeadExtension']\n+ENTRIES=['timestampZero', 'timestampDistinct', 'timestampAll', 'timestampReadonly', 'extensionZero', 'extensionThree', 'extensionUnknownEmpty', 'extensionKnownEmpty', 'extensionSparseValue', 'extensionReadonlyValue', 'structuralFour', 'structuralSeven', 'structuralInvalid', 'structuralMaxLengths', 'structuralEmpty', 'structuralUnusedTail', 'structuralHugeArgument', 'callerExtensionsShort', 'callerExtensionsOne', 'callerPacket', 'missingTimestampObject', 'missingTimestampFraction', 'missingExtensionObject', 'missingExtensionType', 'missingValueStorage', 'missingStructuralLengths', 'missingStructuralPayload', 'falseShortExtension', 'falseTimestamp', 'falseStructuralShort']\n \n def h(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()\n def save(p,x):\n@@ -20,13 +20,13 @@\n  # Leaves first, then finite actual-body assessment, combined and fresh independent targets.\n  for fct in HELPERS:\n   name='wp-'+fct;out=a.out/name;add(name,['-then',*wp(out,fct),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-helper-wp')\n- for name,fct,bhv in [('wp-short-extensions',TARGETS[0],'short_input'),('wp-first-invalid',TARGETS[0],'first_invalid'),('wp-short-packet',TARGETS[1],'short_input')]:\n+ for name,fct,bhv in [('wp-short-extension',TARGETS[1],'short')]:\n   out=a.out/name;add(name,['-then',*wp(out,fct),'-wp-bhv',bhv,'-then','-report','-report-csv',str(out/'properties.csv')],'independent-selected-behavior-wp')\n  for entry in ENTRIES:\n   name='eva-'+entry;out=a.out/name;add(name,[*eva(entry),'-then','-from-verify-assigns','-show-indirect-deps','-deps','-then','-report','-report-csv',str(out/'properties.csv')],'finite-eva-from')\n- for entry,fct in [(x,TARGETS[0]) for x in ['extensionsThree','firstThree','trailingOne']]+[(x,TARGETS[1]) for x in ['packetShort','packetPoll31','callerVersionZero']]:\n+ for entry,fct in [(x,TARGETS[0]) for x in ['timestampZero','timestampReadonly']]+[(x,TARGETS[1]) for x in ['extensionThree','extensionSparseValue','structuralInvalid','structuralUnusedTail']]:\n   name='combined-'+entry;out=a.out/name;add(name,[*eva(entry),'-then','-no-eva',*wp(out,fct),'-then','-report','-report-csv',str(out/'properties.csv')],'finite-eva-wp')\n- for fct in [*TARGETS,'sntpClientCheckResponse','sntpClientSendRequest','falseShortExtensions','falseFirstInvalid','falseShortPacket','falseActivePacket']:\n+ for fct in [*TARGETS,'ntpDumpPacket','ntpDumpExtensions','falseShortExtension','falseTimestamp','falseStructuralShort']:\n   name='wp-'+fct;out=a.out/name;add(name,['-then',*wp(out,fct),'-then','-report','-report-csv',str(out/'properties.csv')],'independent-wp')\n  return rows\n \n@@ -60,7 +60,7 @@\n    tools=Path(c['root'])/'proof/frama-c/specs/tools';sys.path.insert(0,str(tools));spec=importlib.util.spec_from_file_location('checked_importer',tools/'import_contracts.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\n    expected=c['comparison_effective_contracts'];text=(out/'effective.c').read_text();found={r['function']:re.sub(r'\\s+',' ',r['body']).strip() for r in m.extract(text) if r['function'] in expected}\n    sys.path.insert(0,str(a.comparison_tools));from typedef_equivalence import witness,compare\n-   bound=witness((Path(c['view'])/'reference.c').read_text(),text,(root/'ntp/ntp_common.h').read_text());audit=compare(expected[TARGETS[0]],found[TARGETS[0]],bound);found[TARGETS[0]]=expected[TARGETS[0]];assert found==expected\n+   scalar=c['scalar_typedef_probe'];assert h(scalar['path'])==scalar['sha256'];bound=witness((Path(c['view'])/'reference.c').read_text(),text,(root/'ntp/ntp_common.h').read_text(),Path(scalar['path']).read_text());audit=compare(expected[TARGETS[1]],found[TARGETS[1]],bound);found[TARGETS[1]]=expected[TARGETS[1]];assert found==expected\n    save(out/'typedef-comparison.json',audit)\n  save(a.out/'statuses.json',statuses)\n if __name__=='__main__':main()\n"
+    }
+  ],
+  "entries": [
+    "timestampZero",
+    "timestampDistinct",
+    "timestampAll",
+    "timestampReadonly",
+    "extensionZero",
+    "extensionThree",
+    "extensionUnknownEmpty",
+    "extensionKnownEmpty",
+    "extensionSparseValue",
+    "extensionReadonlyValue",
+    "structuralFour",
+    "structuralSeven",
+    "structuralInvalid",
+    "structuralMaxLengths",
+    "structuralEmpty",
+    "structuralUnusedTail",
+    "structuralHugeArgument",
+    "callerExtensionsShort",
+    "callerExtensionsOne",
+    "callerPacket",
+    "missingTimestampObject",
+    "missingTimestampFraction",
+    "missingExtensionObject",
+    "missingExtensionType",
+    "missingValueStorage",
+    "missingStructuralLengths",
+    "missingStructuralPayload",
+    "falseShortExtension",
+    "falseTimestamp",
+    "falseStructuralShort"
+  ],
+  "targets": [
+    "ntpDumpTimestamp",
+    "ntpDumpExtension"
+  ],
+  "helpers": [
+    "osSuspendAllTasks",
+    "osResumeAllTasks",
+    "swapInt16",
+    "swapInt32",
+    "ntpGetParamName",
+    "debugDisplayArray",
+    "ntpDumpNtsAeadExtension"
+  ],
+  "planned_commands": 52,
+  "scope": "New source-bound target/helper/caller schedule, one prover90s/1s, actual4unit closure, prospective scalar/composite binding. No prior outcome transfer."
+}

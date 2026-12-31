@@ -1,0 +1,38 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-audit-draft-v1/preflight.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-audit-draft-v2/preflight.py
+@@ -1,9 +1,9 @@
+ """Synthetic reader controls only; no analyzed target result is generated."""
+ from pathlib import Path
+ import argparse,json
+-from readers02 import rows,wp,h
++from readers02 import rows,wp,h,source_witness,QUANTIFIER_HEAD,QUANTIFIER_TAILS,SOURCE_CLAUSES
+ from validate import stream_log,recognized_target_exit,read_properties,bind_goal_source
+-p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--formal',type=Path,required=True);p.add_argument('--contexts',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir(parents=True)
++p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--formal',type=Path,required=True);p.add_argument('--contexts',type=Path,required=True);p.add_argument('--nic-source',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir(parents=True)
+ observations=[]
+ def record(name,expected,actual):
+  assert actual==expected,(name,actual,expected)
+@@ -19,6 +19,23 @@
+ record('literal-seven-fields-and-duplicate',True,r['literal_bytes_preserved'] and r['duplicate_multiplicity']==1 and r['rows'][-1][-1]=='complete\r\n a, b')
+ for name,text in [('six-fields',header+b'a\tb\tc\td\te\tf\n'),('wrong-continuation',header+line+b' not_behavior_list\n')]:
+  f=a.out/(name+'.tsv');f.write_bytes(text);record(name,True,rejects(lambda:rows(f)))
++# Exact physical multiline property preservation; no arbitrary continuation accepted.
++for index,tail in enumerate(QUANTIFIER_TAILS):
++ for newline in ['\n','\r\n']:
++  lead='core\tnic.c\t73\tnicGetLogicalInterface\tprecondition\tUnknown\t'+QUANTIFIER_HEAD
++  text=('\t'.join(['directory','file','line','function','property kind','status','property'])+newline+lead+newline+tail+newline+lead+newline+tail+newline).encode()
++  q=a.out/('quantified-'+str(index)+'-'+str(len(newline))+'.tsv');q.write_bytes(text);data=rows(q)
++  record('quantified-literal-'+str(index)+'-'+str(len(newline)),True,data['literal_bytes_preserved'] and data['duplicate_multiplicity']==1 and data['rows'][0][6]==QUANTIFIER_HEAD+newline+tail)
++base='core\tethernet.c\t523\tethSendFrame\tprecondition of nicGetLogicalInterface\tUnknown\t'+QUANTIFIER_HEAD+'\n'
++for name,body in [('wrong-target',base.replace('ethSendFrame','other')+QUANTIFIER_TAILS[0]+'\n'),('wrong-kind',base.replace('precondition of nicGetLogicalInterface','postcondition')+QUANTIFIER_TAILS[0]+'\n'),('changed-formula',base+QUANTIFIER_TAILS[0].replace('0 .. 5','0 .. 6')+'\n'),('extra-continuation',base+QUANTIFIER_TAILS[0]+'\n'+QUANTIFIER_TAILS[1]+'\n'),('named-member',base.replace(QUANTIFIER_HEAD,'∀ struct _Other *node;')+QUANTIFIER_TAILS[0]+'\n')]:
++ q=a.out/(name+'.tsv');q.write_bytes(header+body.encode());record('quantified-reject-'+name,True,rejects(lambda:rows(q)))
++witness=source_witness(a.nic_source,{str(a.nic_source.resolve()):h(a.nic_source)})
++record('quantified-original-source-witness',True,len(witness['clauses'])==2)
++record('quantified-source-missing',True,rejects(lambda:source_witness(a.nic_source,{})))
++q=a.out/'changed-nic.c';q.write_text(a.nic_source.read_text().replace('nicLogicalReached(interface,node,k) ==>','nicLogicalReached(interface,node,k) <==>'))
++record('quantified-source-changed-clause',True,rejects(lambda:source_witness(q,{str(q.resolve()):h(q)})))
++q.write_text(a.nic_source.read_text());prior=h(q);q.write_text(q.read_text()+'\n')
++record('quantified-source-changed-hash',True,rejects(lambda:source_witness(q,{str(q.resolve()):prior})))
+ argv=['-wp-fct','target','-wp-par','1','-wp-timeout','1','-wp-model','Typed']
+ goal={'function':'target','goal':'g','property':'p','file':'synthetic.c','line':1,'passed':True,'verdict':'valid'}
+ cases=[('completed',0,False,[goal],'1',True),('timeout-partial',-15,True,'MALFORMED','1',False),('failed-nonempty',1,False,[goal],'1',False),('empty',0,False,[],'0',False)]

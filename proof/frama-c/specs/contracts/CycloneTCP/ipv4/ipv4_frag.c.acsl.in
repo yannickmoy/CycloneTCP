@@ -144,3 +144,76 @@ function ipv4DumpHoleList:
    assigns \nothing;
 
 // END CONTRACT 9
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv4CheckFragOverlap:
+  at __leanin_source_site_0:
+
+      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
+      loop assigns hole;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv4InsertHole:
+  at __leanin_source_site_1:
+ assert returned_pointer_initialized: \initialized(&hole); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipv4InsertHole:
+  at __leanin_source_site_2:
+ assert returned_hole_initialized:
+      hole == \null || \initialized(hole);
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ipv4InsertHole:
+  at __leanin_source_site_3:
+ assert returned_hole_range:
+      hole == \null || netBufferContainsRange(&frag->buffer.chunk[0],
+         frag->buffer.chunkCount, hole, sizeof(Ipv4HoleDesc));
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function ipv4FindHole:
+  at __leanin_source_site_4:
+ assert writable_chunks_at_call:
+      netBufferChunksWritable(&((NetBuffer *) &frag->buffer)->chunk[0],
+         ((NetBuffer *) &frag->buffer)->chunkCount);
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function ipv4FindHole:
+  at __leanin_source_site_5:
+ assert initialized_chunks_at_call:
+      netBufferChunksInitialized(&((NetBuffer *) &frag->buffer)->chunk[0],
+         ((NetBuffer *) &frag->buffer)->chunkCount);
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function ipv4FindHole:
+  at __leanin_source_site_6:
+ assert tmp_initialized: \initialized(&tmp); 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function ipv4FindHole:
+  at __leanin_source_site_7:
+ assert result_bytes_initialized:
+      tmp == \null || \initialized((uint8_t *)tmp + (0 .. sizeof(Ipv4HoleDesc)-1));
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function ipv4FindHole:
+  at __leanin_source_site_8:
+ assert result_typed_initialized:
+      tmp == \null || \initialized(tmp);
+   
+// END ANNOTATION 8

@@ -51,14 +51,14 @@
  **/
 
 #if defined(_OS_PORT_NONE_H) && !defined(NDP_CHANGE_STATE_HOOK)
-/*@
-   requires \valid(entry);
-   requires \separated(entry, &systemTicks);
-   terminates \true;
-   exits \false;
-   assigns entry->timestamp \from systemTicks, indirect:entry;
-   assigns entry->state \from newState, indirect:entry;
-*/
+
+
+
+
+
+
+
+
 #endif
 void ndpChangeState(NdpNeighborCacheEntry *entry, NdpState newState)
 {
@@ -79,12 +79,12 @@ void ndpChangeState(NdpNeighborCacheEntry *entry, NdpState newState)
  * @return Pointer to the newly created entry
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
 {
    uint_t i;
@@ -167,22 +167,22 @@ NdpNeighborCacheEntry *ndpCreateNeighborCacheEntry(NetInterface *interface)
  *   the specified IPv6 address could not be found in the Neighbor cache
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
-   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(interface->ndpContext.neighborCache[k].ipAddr.b + (0 .. 15));
-   terminates \true;
-   exits \false;
-   //The redundant indirect interface dependency works around From validation.
-   assigns \result \from interface, indirect:interface, indirect:ipAddr,
-      indirect:ipAddr->b[0 .. 15],
-      indirect:interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].state,
-      indirect:interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].ipAddr;
-   ensures \result == \null ||
-      (\exists integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE && \result == &interface->ndpContext.neighborCache[k]);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
    const Ipv6Addr *ipAddr)
 {
@@ -190,18 +190,18 @@ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
    NdpNeighborCacheEntry *entry;
 
    //Loop through Neighbor cache entries
-   /*@
-      loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
-      loop assigns i, entry;
-      loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
       entry = &interface->ndpContext.neighborCache[i];
-      /*@ assert \initialized(entry->ipAddr.b + (0 .. 15)); */
-          /*@ assert \initialized((char *)&entry->ipAddr + (0 .. sizeof(Ipv6Addr) - 1));
-      */
+
+
+
 
       //Check whether the entry is currently in use
       if(entry->state != NDP_STATE_NONE)
@@ -224,12 +224,12 @@ NdpNeighborCacheEntry *ndpFindNeighborCacheEntry(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpUpdateNeighborCache(NetInterface *interface)
 {
    uint_t i;
@@ -358,22 +358,22 @@ void ndpUpdateNeighborCache(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   requires \valid(interface);
-   requires \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state);
-   requires \separated(interface, &systemTicks);
-   terminates \true;
-*/
+
+
+
+
+
+
 void ndpFlushNeighborCache(NetInterface *interface)
 {
    uint_t i;
    NdpNeighborCacheEntry *entry;
 
    //Loop through Neighbor cache entries
-   /*@
-      loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
-      loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
-   */
+
+
+
+
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -403,12 +403,12 @@ void ndpFlushNeighborCache(NetInterface *interface)
  * @return The number of packets that have been sent
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint_t ndpSendQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry)
 {
    uint_t i;
@@ -468,12 +468,12 @@ uint_t ndpSendQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entr
  * @param[in] entry Pointer to a Neighbor cache entry
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpFlushQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry)
 {
    uint_t i;
@@ -517,12 +517,12 @@ void ndpFlushQueuedPackets(NetInterface *interface, NdpNeighborCacheEntry *entry
  * @return Pointer to the newly created entry
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface)
 {
    uint_t i;
@@ -574,16 +574,16 @@ NdpDestCacheEntry *ndpCreateDestCacheEntry(NetInterface *interface)
  *   the specified address could not be found in the Destination cache
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(destAddr);
-   requires \initialized(destAddr->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < NDP_DEST_CACHE_SIZE ==> \initialized(interface->ndpContext.destCache[k].destAddr.b + (0 .. 15));
-   terminates \true;
-   assigns \nothing;
-   ensures \result == \null ||
-      (\exists integer k; 0 <= k < NDP_DEST_CACHE_SIZE && \result == &interface->ndpContext.destCache[k]);
-*/
+
+
+
+
+
+
+
+
+
+
 NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
    const Ipv6Addr *destAddr)
 {
@@ -591,11 +591,11 @@ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
    NdpDestCacheEntry *entry;
 
    //Loop through Destination Cache entries
-   /*@
-      loop invariant 0 <= i <= NDP_DEST_CACHE_SIZE;
-      loop assigns i, entry;
-      loop variant NDP_DEST_CACHE_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < NDP_DEST_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -618,24 +618,24 @@ NdpDestCacheEntry *ndpFindDestCacheEntry(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   requires \valid(interface);
-   terminates \true;
-   exits \false;
-   assigns ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1]
-      \from indirect:interface;
-   ensures \initialized((char *)interface->ndpContext.destCache +
-      (0 .. sizeof(interface->ndpContext.destCache) - 1));
-*/
+
+
+
+
+
+
+
+
+
 void ndpFlushDestCache(NetInterface *interface)
 {
    //Clear the Destination Cache
    osMemset(interface->ndpContext.destCache, 0,
       sizeof(interface->ndpContext.destCache));
-   /*@ assert cleared_bytes_initialized:
-      \initialized((char *)interface->ndpContext.destCache +
-         (0 .. sizeof(interface->ndpContext.destCache) - 1));
-   */
+
+
+
+
 }
 
 #endif

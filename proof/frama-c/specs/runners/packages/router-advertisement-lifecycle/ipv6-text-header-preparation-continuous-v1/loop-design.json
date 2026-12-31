@@ -1,0 +1,46 @@
+{
+  "status": "prospective annotation design only; no generated or analysed contract",
+  "source_bound_function": "ipv6AddrToString",
+  "loop_sites": [
+    {
+      "source_exact": "for(i = 0; i < 8; i++)",
+      "invariants": [
+        "0 <= i <= 8",
+        "0 <= zeroRunStart <= zeroRunEnd <= 8"
+      ],
+      "assigns": [
+        "i",
+        "j",
+        "zeroRunStart",
+        "zeroRunEnd"
+      ],
+      "variant": "8-i",
+      "claim_limit": "Index bounds only, not longest-run correctness."
+    },
+    {
+      "source_exact": "for(j = i; j < 8 && !ipAddr->w[j]; j++)",
+      "invariants": [
+        "i <= j <= 8"
+      ],
+      "assigns": [
+        "j"
+      ],
+      "variant": "8-j"
+    },
+    {
+      "source_exact": "for(p = str, i = 0; i < 8; i++)",
+      "invariants": [
+        "0 <= i <= 8",
+        "0 <= zeroRunStart <= zeroRunEnd <= 8"
+      ],
+      "frame": "No bounded loop frame claimed across original sprintf boundary.",
+      "variant": "8-i",
+      "claim_limit": "Output pointer/capacity/string initialization depend on actual formatter/library boundary and remain independently requested RTE obligations."
+    }
+  ],
+  "header_annotation_issue": "Packed bitfields cannot be addressed with &field in ACSL. Any typed whole-header readable/initialized requirement must explicitly record its domain and compare to actual field reads; do not silently erase model failures.",
+  "body_changes": false,
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

@@ -1,0 +1,13 @@
+// Source-only prospective draft; NOT materialized, analyzed or adopted.
+// Original C/H clauses must be preserved and their narrower domains reported.
+function arpRemoveStaticEntry:
+  contract:
+    ensures result_set: \result == NO_ERROR || \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_FOUND;
+    behavior invalid:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+      ensures invalid_result: \result == ERROR_INVALID_PARAMETER;
+    behavior ordinary:
+      assumes interface != \null;
+    complete behaviors invalid,ordinary;
+    disjoint behaviors invalid,ordinary;

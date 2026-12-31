@@ -51,12 +51,12 @@
  * @param[in] eventDesc Socket events to be registered
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpServerRegisterControlChannelEvents(FtpClientConnection *connection,
    SocketEventDesc *eventDesc)
 {
@@ -148,12 +148,12 @@ void ftpServerRegisterControlChannelEvents(FtpClientConnection *connection,
  * @param[in] eventFlags Event to be processed
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpServerProcessControlChannelEvents(FtpClientConnection *connection,
    uint_t eventFlags)
 {
@@ -288,12 +288,12 @@ void ftpServerProcessControlChannelEvents(FtpClientConnection *connection,
  * @param[in] context Pointer to the FTP server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpServerAcceptControlChannel(FtpServerContext *context)
 {
    error_t error;
@@ -439,12 +439,12 @@ void ftpServerAcceptControlChannel(FtpServerContext *context)
  * @param[in] connection Pointer to the client connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpServerCloseControlChannel(FtpClientConnection *connection)
 {
    IpAddr clientIpAddr;

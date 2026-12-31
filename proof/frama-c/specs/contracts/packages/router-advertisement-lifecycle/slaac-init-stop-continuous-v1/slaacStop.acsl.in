@@ -1,0 +1,19 @@
+function slaacStop:
+  contract:
+    requires containing_context: context == \null || \valid_read(context);
+    requires writable_running: context != \null ==> \valid(&context->running);
+    requires reached_net: context != \null ==> \initialized(&context->netContext) && \valid_read(context->netContext);
+    terminates \true;
+    exits \false;
+    behavior absent:
+      assumes context == \null;
+      assigns \result \from \nothing;
+      ensures error: \result == ERROR_INVALID_PARAMETER;
+    behavior present:
+      assumes context != \null;
+      assigns context->running, \result \from indirect:context, indirect:context->netContext;
+      ensures stopped: context->running == FALSE;
+      ensures initialized_running: \initialized(&context->running);
+      ensures success: \result == NO_ERROR;
+    complete behaviors;
+    disjoint behaviors;

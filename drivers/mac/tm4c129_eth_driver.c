@@ -121,12 +121,12 @@ const NicDriver tm4c129EthDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tm4c129EthInit(NetInterface *interface)
 {
    error_t error;
@@ -302,12 +302,12 @@ error_t tm4c129EthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void tm4c129EthInitGpio(NetInterface *interface)
 {
 //DK-TM4C129X evaluation board?
@@ -345,12 +345,12 @@ __weak_func void tm4c129EthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -420,12 +420,12 @@ void tm4c129EthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -451,12 +451,12 @@ void tm4c129EthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthEnableIrq(NetInterface *interface)
 {
 #ifdef ti_sysbios_BIOS___VERS
@@ -490,12 +490,12 @@ void tm4c129EthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthDisableIrq(NetInterface *interface)
 {
 #ifdef ti_sysbios_BIOS___VERS
@@ -528,12 +528,12 @@ void tm4c129EthDisableIrq(NetInterface *interface)
  * @brief TM4C129 Ethernet MAC interrupt service routine
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthIrqHandler(void)
 {
    bool_t flag;
@@ -602,12 +602,12 @@ void tm4c129EthIrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -718,12 +718,12 @@ void tm4c129EthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tm4c129EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -783,12 +783,12 @@ error_t tm4c129EthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tm4c129EthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -859,12 +859,12 @@ error_t tm4c129EthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tm4c129EthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -1009,12 +1009,12 @@ error_t tm4c129EthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tm4c129EthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -1058,12 +1058,12 @@ error_t tm4c129EthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1106,12 +1106,12 @@ void tm4c129EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t tm4c129EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1155,12 +1155,12 @@ uint16_t tm4c129EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @brief Dump PHY registers for debugging purpose
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tm4c129EthDumpPhyReg(void)
 {
    uint8_t i;
@@ -1185,12 +1185,12 @@ void tm4c129EthDumpPhyReg(void)
  * @return Resulting CRC value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 uint32_t tm4c129EthCalcCrc(const void *data, size_t length)
 {
    uint_t i;

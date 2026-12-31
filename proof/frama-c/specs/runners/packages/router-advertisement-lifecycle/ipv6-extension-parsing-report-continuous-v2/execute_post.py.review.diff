@@ -1,0 +1,27 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v3/execute_post.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v2/execute_post.py
+@@ -2,19 +2,20 @@
+ from pathlib import Path
+ import argparse,json,subprocess,os
+ p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);p.add_argument('--steps',required=True);a=p.parse_args();root=a.root.resolve();e=a.evidence.resolve();here=Path(__file__).resolve().parent;rp=here.parent
+-for name in ['assess1','final1','callers1','controls1','native1']:
++for name in ['assess2','final1','callers1','controls1','native1']:
+  d=e/(name+'-full');assert json.loads((d/'freeze.json').read_text())['unchanged'] and json.loads((d/'status.json').read_text())['exit']==0,name
+-plan=json.loads((e/'final-report-plan3.json').read_text())
++plan=json.loads((e/'final-report-plan.json').read_text())
+ import hashlib
+ for name,digest in plan['tools'].items():assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest,name
+ for step in a.steps.split(','):
++ assert not (e/'assess1-full/freeze.json').exists()
+  assert step in ['tests1','reader1','nativecheck1','audit1']
+  script={'tests1':'run_tests.py','reader1':'read_reports.py','nativecheck1':'check_native.py','audit1':'audit.py'}[step];inner=['python3','-B',str(here/script),'--out',str(e/step)]
+  if step!='tests1':inner+=['--evidence',str(e)];inner=['python3','-B',str(here/'capture_post.py'),'--evidence',str(e),'--out',str(e/(step+'-raw')),'--',*inner]
+  cmd=['python3','-B',str(rp/'continuous-runtime-v3/capture.py'),'--root',str(root),'--out',str(e/(step+'-full'))]
+- for path in [here,rp/'original-body-adapter-continuous-v3',rp/'ipv6-header-format-native-continuous-v1',e/'generation1/prepared',rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/ipv6-header-format-continuous-v1',e/'baseline1/run']:
++ for path in [here,rp/'original-body-adapter-continuous-v3',rp/'ipv6-extension-parsing-native-continuous-v1',e/'generation2/prepared',rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/ipv6-extension-parsing-continuous-v2',e/'baseline1/run',e/'recovery-inspection2',rp/'ipv6-extension-parsing-run-continuous-v3']:
+   cmd+=['--input-root',str(path)]
+- for path in [e/'baseline1-profile-qualification.json',e/'initial-review-map.json',e/'initial-source-review.json',e/'final-report-plan3.json',root.parent/'SOURCE_SNAPSHOT.json',e/'baseline1/run/why3.conf',e/'baseline1/run/ipv6__ipv6.c/config/net_config.h']:
++ for path in [e/'baseline1-profile-qualification.json',e/'initial-review-map.json',e/'initial-source-review.json',e/'final-report-plan.json',root.parent/'SOURCE_SNAPSHOT.json',e/'baseline1/run/why3.conf',e/'baseline1/run/ipv6__ipv6.c/config/net_config.h']:
+   cmd+=['--config',str(path)]
+  cmd+=['--',*inner]
+  plan=e/(step+'-plan.json');assert not plan.exists() and not(e/(step+'-full')).exists();plan.write_text(json.dumps({'argv':cmd,'cwd':str(root)},indent=2)+'\n');os.sync()

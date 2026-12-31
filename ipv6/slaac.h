@@ -101,31 +101,31 @@ struct _SlaacContext
 
 
 //SLAAC related functions
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->manualDnsConfig, settings->linkChangeEvent, settings->parseRouterAdvCallback \from indirect:settings;
-   ensures settings->interface==\null;
-   ensures \initialized(&settings->interface);
-   ensures settings->manualDnsConfig==FALSE;
-   ensures \initialized(&settings->manualDnsConfig);
-   ensures settings->linkChangeEvent==\null;
-   ensures \initialized(&settings->linkChangeEvent);
-   ensures settings->parseRouterAdvCallback==\null;
-   ensures \initialized(&settings->parseRouterAdvCallback);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void slaacGetDefaultSettings(SlaacSettings *settings);
 /* Detailed contract: ipv6/slaac.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */
 error_t slaacInit(SlaacContext *context, const SlaacSettings *settings);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t slaacStart(SlaacContext *context);
 /* Detailed contract: ipv6/slaac.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */

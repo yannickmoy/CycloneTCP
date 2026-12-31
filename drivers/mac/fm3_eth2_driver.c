@@ -111,12 +111,12 @@ const NicDriver fm3Eth2Driver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t fm3Eth2Init(NetInterface *interface)
 {
    error_t error;
@@ -264,12 +264,12 @@ error_t fm3Eth2Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void fm3Eth2InitGpio(NetInterface *interface)
 {
 //SK-FM3-176PMC-ETH evaluation board?
@@ -322,12 +322,12 @@ __weak_func void fm3Eth2InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void fm3Eth2InitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -397,12 +397,12 @@ void fm3Eth2InitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void fm3Eth2Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -428,12 +428,12 @@ void fm3Eth2Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void fm3Eth2EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -462,12 +462,12 @@ void fm3Eth2EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void fm3Eth2DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -495,12 +495,12 @@ void fm3Eth2DisableIrq(NetInterface *interface)
  * @brief FM3 Ethernet MAC interrupt service routine
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ETHER1_CAN1_IRQHandler(void)
 {
    bool_t flag;
@@ -554,12 +554,12 @@ void ETHER1_CAN1_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void fm3Eth2EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -585,12 +585,12 @@ void fm3Eth2EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t fm3Eth2SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -650,12 +650,12 @@ error_t fm3Eth2SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t fm3Eth2ReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -726,12 +726,12 @@ error_t fm3Eth2ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t fm3Eth2UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -792,12 +792,12 @@ error_t fm3Eth2UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t fm3Eth2UpdateMacConfig(NetInterface *interface)
 {
    stc_ethernet_mac_mcr_field_t config;
@@ -841,12 +841,12 @@ error_t fm3Eth2UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void fm3Eth2WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -885,12 +885,12 @@ void fm3Eth2WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t fm3Eth2ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -934,12 +934,12 @@ uint16_t fm3Eth2ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 uint32_t fm3Eth2CalcCrc(const void *data, size_t length)
 {
    uint_t i;

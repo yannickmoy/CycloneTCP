@@ -1,0 +1,42 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-native-v1/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-native-v2/replay_native.py
+@@ -53,7 +53,7 @@
+             def add(name, argv, role, **extra):
+                 rows.append({"name": name, "argv": argv, "cwd": str(root), "role": role, "program": key, **extra})
+             for index, source in enumerate(sources):
+-                unit_options=options
++                unit_options=options+(["-Wno-error=format"] if index==0 else [])
+                 unit = key + "-" + str(index)
+                 add("M-before-" + unit, ["gcc", *unit_options, "-M", "-MT", "fixture", source], "dependency", unit=unit, when="before")
+                 if args.prepare_only:
+@@ -74,7 +74,7 @@
+                     for mode in range(1, 11):
+                         add("control-" + key + "-" + str(mode), [str(binary), str(mode)], "control", mode=mode)
+             for index, source in enumerate(sources):
+-                unit_options=options
++                unit_options=options+(["-Wno-error=format"] if index==0 else [])
+                 unit = key + "-" + str(index)
+                 add("M-after-" + unit, ["gcc", *unit_options, "-M", "-MT", "fixture", source], "dependency", unit=unit, when="after")
+     return rows
+@@ -143,7 +143,11 @@
+             continue
+         assert result.returncode == 0, row["name"]
+         if role in ("strict", "compile", "link"):
+-            assert not text.strip(), (row["name"], "No compiler warning allowance in initial profile")
++            if row.get("unit","").endswith("-0"):
++                expected=(HERE/"allowed-icmp-warnings.txt").read_text()
++                project=args.original.parent if row["program"].startswith("original-") else args.candidate.parent
++                assert text.replace(str(project),"PROJECT")==expected,(row["name"],"Unexpected compiler diagnostic")
++            else:assert not text.strip(), (row["name"],"No warning exception outside exact icmp.c object")
+         elif role == "dependency":
+             paths = shlex.split(text.replace("\\\n", " ").split(":",1)[1])
+             found = {}
+@@ -182,7 +186,7 @@
+     save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 16, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Three actual source units plus fixture. Initial strict all-warning policy; any observed failure retained before a mapped object-specific correction. No runtime ordinary network callers. No wrapped or substituted providers. Unused sections discarded by linker; general caller/logging-frame closure not claimed. Real-libc stream redirection and byte-backed casts are measured compiler/ABI observations.",
++         "scope": "Three actual source units plus fixture. Exactly four original icmp.c PRIuSIZE/%u-versus-size_t diagnostics at lines166,251,351,517 allowed only in that object; full original strict failure retained. No target logger format warning. All other diagnostics rejected. No runtime ordinary network callers. No wrapped or substituted providers. Unused sections discarded by linker; general caller/logging-frame closure not claimed. Real-libc stream redirection and byte-backed casts are measured compiler/ABI observations.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

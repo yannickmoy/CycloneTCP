@@ -100,12 +100,12 @@ const NicDriver esp8266WifiApDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t esp8266WifiInit(NetInterface *interface)
 {
    bool_t ret;
@@ -190,12 +190,12 @@ error_t esp8266WifiInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void esp8266WifiTick(NetInterface *interface)
 {
 }
@@ -206,12 +206,12 @@ void esp8266WifiTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void esp8266WifiEnableIrq(NetInterface *interface)
 {
 }
@@ -222,12 +222,12 @@ void esp8266WifiEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void esp8266WifiDisableIrq(NetInterface *interface)
 {
 }
@@ -238,12 +238,12 @@ void esp8266WifiDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void esp8266WifiEventHandler(NetInterface *interface)
 {
 }
@@ -259,12 +259,12 @@ void esp8266WifiEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t esp8266WifiSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -327,12 +327,12 @@ error_t esp8266WifiSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t esp8266WifiUpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented
@@ -345,12 +345,12 @@ error_t esp8266WifiUpdateMacAddrFilter(NetInterface *interface)
  * @param[in] netif Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void netif_set_up(struct netif *netif)
 {
    NetInterface *interface;
@@ -390,12 +390,12 @@ void netif_set_up(struct netif *netif)
  * @param[in] netif Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void netif_set_down(struct netif *netif)
 {
    NetInterface *interface;
@@ -436,12 +436,12 @@ void netif_set_down(struct netif *netif)
  * @param[in] p Pointer to the buffer allocated by the Wi-Fi driver
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ethernetif_input(struct netif *netif, struct pbuf *p)
 {
    NetInterface *interface;

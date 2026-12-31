@@ -60,6 +60,18 @@ class SourceScope(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Executable tokens changed in core/fixes/demo.c'):
             self.check()
 
+    def test_externalized_annotation_guards_do_not_hide_executable_code(self):
+        annotated='#if TRACE_LEVEL < TRACE_LEVEL_DEBUG\n/*@ assigns \\nothing; */\n#endif\nint f(void);'
+        external='#if TRACE_LEVEL < TRACE_LEVEL_DEBUG\n#endif\nint f(void);'
+        self.assertEqual(verify.tokens(annotated),verify.tokens(external))
+        self.assertEqual(verify.tokens(annotated),verify.tokens(external.replace('\n#endif','\n\n\n#endif')))
+        changed=external.replace('#endif','int hidden;\n#endif')
+        self.assertNotEqual(verify.tokens(annotated),verify.tokens(changed))
+        two='#if (NDP_SUPPORT == ENABLED)\n/*@ assigns \\nothing; */\n#else\n/*@ assigns \\nothing; */\n#endif\nint f(void);'
+        empty=two.replace('/*@ assigns \\nothing; */\n','')
+        self.assertEqual(verify.tokens(two),verify.tokens(empty))
+        self.assertNotEqual(verify.tokens(two),verify.tokens(empty.replace('#else','int hidden;\n#else')))
+
 
 if __name__ == '__main__':
     unittest.main()

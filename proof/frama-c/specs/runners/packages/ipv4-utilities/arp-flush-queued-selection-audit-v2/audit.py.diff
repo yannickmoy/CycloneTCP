@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-selection-audit-v1/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-selection-audit-v2/audit.py
+@@ -19,7 +19,7 @@
+  src=bind(a.root/('ipv4/ipv4_misc.c'if x['function']=='ipv4UpdateOutStats'else'core/net_mem.c'));matches=[s for s in m.extract(src.read_text())if s['function']==x['function']and s['definition']];assert len(matches)==1 and matches[0]['body']==x['body'];interfaces.append({'function':x['function'],'generated_raw':x['raw'],'generated_line':x.get('line'),'actual_source':str(src),'actual_source_sha256':h(src),'actual_body_contract':matches[0],'selected_actual_definition':x['function']!='ipv4UpdateOutStats'})
+ normalized=bind(Path(c['view'])/'imported.c');text=normalized.read_text();defs=inv.definitions(text);graph={}
+ for f in defs:
+- tokens=[t[0]for t in m.TOKENS.finditer(text[f['body_start']:f['end']])if not t[0].isspace()and not t[0].startswith(('/*','//'))]
++ body=text[f['body_start']:f['end']];lex=re.compile(m.TOKENS.pattern[:-1]+r'[A-Za-z_]\w*|.',re.S);all_tokens=[t[0]for t in lex.finditer(body)];assert ''.join(all_tokens)==body;tokens=[t for t in all_tokens if not t.isspace()and not t.startswith(('/*','//'))]
+  graph[f['name']]=sorted({tokens[i]for i in range(len(tokens)-1)if re.fullmatch(r'[A-Za-z_]\w*',tokens[i])and tokens[i+1]=='('and tokens[i]not in ['if','while','for','switch','sizeof','alignof','__alignof__']})
+ roots=['arpFlushQueuedPackets','arpFlushCache','arpCreateEntry','osFreeMem','memPoolFree','netBufferSetLength','netBufferFree','osAllocMem','memPoolAlloc','netBufferAlloc','arpChangeState'];reachable=set();pending=roots[:]
+ while pending:

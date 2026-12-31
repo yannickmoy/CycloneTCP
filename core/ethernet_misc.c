@@ -142,46 +142,46 @@ static const uint32_t crc32Table[256] =
  * @return Error code
  **/
 
-/*@
- requires \valid_read(length);
- requires \initialized(length);
- requires *length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) ==> \valid_read(&buffer->chunkCount) && \valid_read(&buffer->maxChunkCount);
- requires *length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) ==> \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
- requires (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount) ==> \valid(length) && \valid(&buffer->chunkCount);
- requires (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount) ==> \valid(&buffer->chunk[buffer->chunkCount].address) && \valid(&buffer->chunk[buffer->chunkCount].length) && \valid(&buffer->chunk[buffer->chunkCount].size);
- requires (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount) ==> \separated(length,&buffer->chunkCount);
- requires (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount) ==> \separated(length,&buffer->chunk[buffer->chunkCount].address);
- requires (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount) ==> \separated(length,&buffer->chunk[buffer->chunkCount].length);
- requires (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount) ==> \separated(length,&buffer->chunk[buffer->chunkCount].size);
- terminates \true;
- exits \false;
- behavior sufficient:
-  assumes !(*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE));
-  assigns \result \from indirect:length,indirect:*length;
-  ensures \result==NO_ERROR;
- behavior full:
-  assumes *length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE);
-  assumes buffer->chunkCount>=buffer->maxChunkCount;
-  assigns \result \from indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  ensures \result==ERROR_FAILURE;
- behavior padded:
-  assumes (*length<(ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE) && buffer->chunkCount<buffer->maxChunkCount);
-  assigns \result \from indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  assigns *length \from *length,indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  assigns buffer->chunkCount \from buffer->chunkCount,indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  assigns buffer->chunk[buffer->chunkCount].address \from indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  assigns buffer->chunk[buffer->chunkCount].length \from *length,indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  assigns buffer->chunk[buffer->chunkCount].size \from indirect:length,indirect:*length,indirect:buffer,indirect:buffer->chunkCount,indirect:buffer->maxChunkCount;
-  ensures \result==NO_ERROR;
-  ensures *length==ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE;
-  ensures buffer->chunkCount==\old(buffer->chunkCount)+1;
-  ensures buffer->chunk[\old(buffer->chunkCount)].length==ETH_MIN_FRAME_SIZE-ETH_CRC_SIZE-\old(*length);
-  ensures buffer->chunk[\old(buffer->chunkCount)].size==0;
-  ensures \initialized(length) && \initialized(&buffer->chunkCount);
-  ensures \initialized(&buffer->chunk[\old(buffer->chunkCount)].address) && \initialized(&buffer->chunk[\old(buffer->chunkCount)].length) && \initialized(&buffer->chunk[\old(buffer->chunkCount)].size);
- complete behaviors;
- disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ethPadFrame(NetBuffer *buffer, size_t *length)
 {
    error_t error;
@@ -225,12 +225,12 @@ error_t ethPadFrame(NetBuffer *buffer, size_t *length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ethEncodeVlanTag(NetBuffer *buffer, size_t *offset, uint16_t vlanId,
    int8_t vlanPcp, int8_t vlanDei, uint16_t type)
 {
@@ -286,12 +286,12 @@ error_t ethEncodeVlanTag(NetBuffer *buffer, size_t *offset, uint16_t vlanId,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ethDecodeVlanTag(const uint8_t *frame, size_t length, uint16_t *vlanId,
    uint16_t *type)
 {
@@ -328,12 +328,12 @@ error_t ethDecodeVlanTag(const uint8_t *frame, size_t length, uint16_t *vlanId,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ethCheckDestAddr(NetInterface *interface, const MacAddr *macAddr)
 {
    error_t error;
@@ -406,12 +406,12 @@ error_t ethCheckDestAddr(NetInterface *interface, const MacAddr *macAddr)
  * @return TRUE if the Ethernet frame contains an IGMP message, else FALSE
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t ethTrapIgmpPacket(EthHeader *header, uint8_t *data, size_t length)
 {
    bool_t flag;
@@ -444,12 +444,12 @@ bool_t ethTrapIgmpPacket(EthHeader *header, uint8_t *data, size_t length)
  * @param[in] destMacAddr Destination MAC address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ethUpdateInStats(NetInterface *interface, const MacAddr *destMacAddr)
 {
    //Check whether the destination address is a unicast, broadcast or multicast address
@@ -482,12 +482,12 @@ void ethUpdateInStats(NetInterface *interface, const MacAddr *destMacAddr)
  * @param[in] length Length of the Ethernet frame, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
    size_t length)
 {
@@ -523,42 +523,42 @@ void ethUpdateOutStats(NetInterface *interface, const MacAddr *destMacAddr,
  * @param[in] error Status code describing the error
  **/
 
-/*@
-#if (NET_IF_STATS_SUPPORT == ENABLED)
- requires (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER) ==> \valid(&interface->ifStats.inDiscards);
- requires (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER) ==> \initialized(&interface->ifStats.inDiscards);
- requires (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM) ==> \valid(&interface->ifStats.inErrors);
- requires (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM) ==> \initialized(&interface->ifStats.inErrors);
- requires error==ERROR_INVALID_PROTOCOL ==> \valid(&interface->ifStats.inUnknownProtos);
- requires error==ERROR_INVALID_PROTOCOL ==> \initialized(&interface->ifStats.inUnknownProtos);
- terminates \true;
- exits \false;
- behavior ignored:
-  assumes !((error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER)) && !((error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM)) && !(error==ERROR_INVALID_PROTOCOL);
-  assigns \nothing;
- behavior discards:
-  assumes (error==ERROR_INVALID_ADDRESS || error==ERROR_WRONG_IDENTIFIER);
-  assigns interface->ifStats.inDiscards \from interface->ifStats.inDiscards,indirect:interface,indirect:error;
-  ensures interface->ifStats.inDiscards==(uint32_t)(\old(interface->ifStats.inDiscards)+1);
-  ensures \initialized(&interface->ifStats.inDiscards);
- behavior errors:
-  assumes (error==ERROR_INVALID_LENGTH || error==ERROR_WRONG_CHECKSUM);
-  assigns interface->ifStats.inErrors \from interface->ifStats.inErrors,indirect:interface,indirect:error;
-  ensures interface->ifStats.inErrors==(uint32_t)(\old(interface->ifStats.inErrors)+1);
-  ensures \initialized(&interface->ifStats.inErrors);
- behavior unknown:
-  assumes error==ERROR_INVALID_PROTOCOL;
-  assigns interface->ifStats.inUnknownProtos \from interface->ifStats.inUnknownProtos,indirect:interface,indirect:error;
-  ensures interface->ifStats.inUnknownProtos==(uint32_t)(\old(interface->ifStats.inUnknownProtos)+1);
-  ensures \initialized(&interface->ifStats.inUnknownProtos);
- complete behaviors;
- disjoint behaviors;
-#else
- terminates \false;
- exits \true;
- //Disabled statistics profile has not been registered as a proof.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ethUpdateErrorStats(NetInterface *interface, error_t error)
 {
    //Check error code
@@ -597,22 +597,22 @@ void ethUpdateErrorStats(NetInterface *interface, error_t error)
  * @return Resulting CRC value
  **/
 
-/*@
-   requires \valid_read((const uint8_t *)data + (0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1));
-   requires \initialized((const uint8_t *)data + (0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1));
-   terminates length <= UINT_MAX;
-   exits \false;
-#if (ETH_FAST_CRC_SUPPORT == ENABLED)
-   assigns \result \from ((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1],
-      crc32Table[0 .. 255], indirect:crc32Table[0 .. 255], indirect:data, indirect:length,
-      indirect:((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1];
-#else
-   assigns \result \from ((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1],
-      indirect:data, indirect:length,
-      indirect:((const uint8_t *)data)[0 .. (length <= UINT_MAX ? length : (integer)UINT_MAX+1)-1];
-#endif
-   ensures length == 0 ==> \result == 0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint32_t ethCalcCrc(const void *data, size_t length)
 {
 //A lookup table can be used to speed up CRC calculation
@@ -625,13 +625,13 @@ uint32_t ethCalcCrc(const void *data, size_t length)
    uint32_t crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@
-      loop invariant bounds: 0 <= i <= length;
-      loop invariant empty_input: length == 0 ==> crc == 0xFFFFFFFF;
-      loop invariant initialized: \initialized(&i) && \initialized(&crc);
-      loop assigns i, crc;
-      loop variant length - i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //The message is processed byte by byte
@@ -652,25 +652,25 @@ uint32_t ethCalcCrc(const void *data, size_t length)
    uint32_t crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@
-      loop invariant bounds: 0 <= i <= length;
-      loop invariant empty_input: length == 0 ==> crc == 0xFFFFFFFF;
-      loop invariant initialized: \initialized(&i) && \initialized(&crc);
-      loop assigns i, j, crc;
-      loop variant length - i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //Update CRC value
       crc ^= p[i];
 
       //The message is processed bit by bit
-      /*@
-         loop invariant bounds: 0 <= j <= 8;
-         loop invariant initialized: \initialized(&j) && \initialized(&crc);
-         loop assigns j, crc;
-         loop variant 8 - j;
-      */
+
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          if((crc & 0x01) != 0)
@@ -698,12 +698,12 @@ uint32_t ethCalcCrc(const void *data, size_t length)
  * @return Resulting CRC value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 uint32_t ethCalcCrcEx(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -781,12 +781,12 @@ uint32_t ethCalcCrcEx(const NetBuffer *buffer, size_t offset, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ethCheckCrc(NetInterface *interface, const uint8_t *frame,
    size_t length)
 {

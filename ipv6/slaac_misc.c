@@ -51,12 +51,12 @@
  * @param[in] context Pointer to the SLAAC context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void slaacLinkChangeEvent(SlaacContext *context)
 {
    NetInterface *interface;
@@ -109,12 +109,12 @@ void slaacLinkChangeEvent(SlaacContext *context)
  * @param[in] length Length of the message, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void slaacParseRouterAdv(SlaacContext *context,
    NdpRouterAdvMessage *message, size_t length)
 {
@@ -214,12 +214,12 @@ void slaacParseRouterAdv(SlaacContext *context,
  * @param[in] option Pointer to the Prefix Information option
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void slaacParsePrefixInfoOption(SlaacContext *context,
    NdpPrefixInfoOption *option)
 {
@@ -477,12 +477,12 @@ void slaacParsePrefixInfoOption(SlaacContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t slaacGenerateLinkLocalAddr(SlaacContext *context)
 {
    error_t error;
@@ -535,9 +535,9 @@ error_t slaacGenerateLinkLocalAddr(SlaacContext *context)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_INFO
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void slaacDumpConfig(SlaacContext *context)
 {

@@ -1,0 +1,85 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-native-v1/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-native-v2/replay_native.py
+@@ -89,6 +89,7 @@
+     for name in ["original", "candidate", "native_command", "fixture", "out", "runtime_before"]:
+         parser.add_argument("--" + name.replace("_", "-"), type=Path, required=True)
+     parser.add_argument("--headers", type=Path)
++    parser.add_argument("--reuse-prefix", type=Path)
+     parser.add_argument("--prepare-only", action="store_true")
+     parser.add_argument("--plan-only", action="store_true")
+     args = parser.parse_args()
+@@ -96,12 +97,17 @@
+     rows = plan(args)
+     assert len(rows) == (84 if args.prepare_only else 120)
+     assert len({r["name"] for r in rows}) == len(rows)
++    reuse = rows[:12] if args.reuse_prefix else []
++    assert not reuse or (args.prepare_only and all(r["program"]=="original-plain" and r["role"] in ["dependency","strict","preprocessing"] and int(r["unit"].rsplit("-",1)[1])<4 for r in reuse))
+     if args.plan_only:
+-        print(json.dumps(rows, indent=2))
++        print(json.dumps([r for r in rows if r not in reuse], indent=2))
+         return
+     assert not args.out.exists() and "specs" not in args.out.parts
+     args.out.mkdir(parents=True)
+-    save(args.out / "schedule.json", rows)
++    save(args.out / "logical-schedule.json", rows)
++    save(args.out / "schedule.json", [r for r in rows if r not in reuse])
++    save(args.out / "reused-schedule.json", reuse)
++    reused_records=[]
+     captured = json.loads(args.runtime_before.read_text())
+     old_headers = json.loads(args.headers.read_text())["before"] if args.headers else None
+     assert args.prepare_only or old_headers is not None
+@@ -109,19 +115,25 @@
+     statuses, runtime, positive, controls = [], [], [], []
+     log_locations = {}
+     for row in rows:
+-        log = args.out / (row["name"] + ".log")
+-        log_locations[row["name"]] = log
+-        save(args.out / (row["name"] + ".argv.json"), row)
+-        started = time.monotonic()
+-        env = {**os.environ, "ASAN_OPTIONS": "detect_leaks=0:abort_on_error=1", "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"}
+-        with log.open("xb") as stream:
+-            try:
+-                result = subprocess.run(row["argv"], cwd=row["cwd"], stdout=stream, stderr=subprocess.STDOUT, timeout=90, env=env)
+-            except subprocess.TimeoutExpired:
+-                save(args.out / (row["name"] + ".status.json"), {"returncode": None, "timeout": True, "elapsed": time.monotonic()-started, "log_sha256": sha(log)})
+-                raise
+-        status = {"returncode": result.returncode, "timeout": False, "elapsed": time.monotonic()-started, "log_sha256": sha(log)}
+-        save(args.out / (row["name"] + ".status.json"), status)
++        directory=args.reuse_prefix if row in reuse else args.out
++        log=directory/(row["name"]+".log");log_locations[row["name"]]=log
++        if row in reuse:
++            assert json.loads((directory/(row["name"]+".argv.json")).read_text())==row
++            status=json.loads((directory/(row["name"]+".status.json")).read_text());assert status["returncode"]==0 and status["timeout"] is False and status["log_sha256"]==sha(log)
++            result=subprocess.CompletedProcess(row["argv"],0)
++            reused_records.append({"row":row,"log":str(log),"log_sha256":sha(log),"status":status,"scope":"Historical successful exact unchanged source-only invocation, not freshly executed; dependencies rehashed against new before-manifest."})
++        else:
++            save(args.out / (row["name"] + ".argv.json"), row)
++            started = time.monotonic()
++            env = {**os.environ, "ASAN_OPTIONS": "detect_leaks=0:abort_on_error=1", "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"}
++            with log.open("xb") as stream:
++                try:
++                    result = subprocess.run(row["argv"], cwd=row["cwd"], stdout=stream, stderr=subprocess.STDOUT, timeout=90, env=env)
++                except subprocess.TimeoutExpired:
++                    save(args.out / (row["name"] + ".status.json"), {"returncode": None, "timeout": True, "elapsed": time.monotonic()-started, "log_sha256": sha(log)})
++                    raise
++            status = {"returncode": result.returncode, "timeout": False, "elapsed": time.monotonic()-started, "log_sha256": sha(log)}
++            save(args.out / (row["name"] + ".status.json"), status)
+         statuses.append({"name": row["name"], **status})
+         text = log.read_text(errors="replace")
+         role = row["role"]
+@@ -180,12 +192,13 @@
+                 assert values[0] == values[1], ("Preprocessing differs", flavor, index)
+                 pairs.append({"flavor": flavor, "unit": index, "sha256": [sha(p) for p in paths], "equal_after_root_spelling_only": True})
+         save(args.out / "preprocessing.json", {"pairs": pairs, "scope": "Actual preprocessor bytes; only original/candidate project-root spellings normalized."})
+-    save(args.out / "result.json", {"commands": len(rows), "headers": 20, "prepare_only": args.prepare_only,
++    save(args.out / "reused-records.json",reused_records)
++    save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands":len(reuse), "headers": 20, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+          "scope": "Four actual units; one exact-type always-delegating clock observer; no substitute successful backend. Strict unused-parameter allowance only. Actual consumed -M and ELF dependencies checked before/after. Finite first-match state/IP matrix, readonly nondeletion, sparse first permanent match and queue storage canaries. Queue canaries are not factory-created packets and establish no ownership theorem. Native broader cases remain separate from formal domains. Actual finite clock values are not a formal clock-preservation bridge; no ordinary caller or network-delivery claim. Invalid-memory controls distinguish target entry requirements from later helper requirements and off-lifetime storage.",
+          "reviewed": False, "accepted": False, "certified": False})
+-    print(json.dumps({"commands": len(rows), "positive": len(positive), "controls": len(controls)}))
++    print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands":len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 
+ 
+ if __name__ == "__main__":

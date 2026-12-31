@@ -1,0 +1,10 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-native-updates-continuous-v1/execute.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-native-updates-continuous-v2/execute.py
+@@ -1,6 +1,6 @@
+ from pathlib import Path
+ import argparse,json,subprocess,os
+-p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);a=p.parse_args();r=a.root.resolve();e=a.evidence.resolve();here=Path(__file__).parent;rp=here.parent;name='native-updates1';assert json.loads((e/'native2-full/freeze.json').read_text())['unchanged'];cmd=['python3','-B',str(rp/'continuous-runtime-v3/capture.py'),'--root',str(r),'--out',str(e/(name+'-full'))]
++p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);a=p.parse_args();r=a.root.resolve();e=a.evidence.resolve();here=Path(__file__).parent;rp=here.parent;name='native-updates2';assert json.loads((e/'native2-full/freeze.json').read_text())['unchanged'];cmd=['python3','-B',str(rp/'continuous-runtime-v3/capture.py'),'--root',str(r),'--out',str(e/(name+'-full'))]
+ for x in [here,e/'native1',e/'native2',e/'generation2/prepared',e/'baseline1/run']:cmd+=['--input-root',str(x)]
+ for x in [e/'baseline1/run/why3.conf',e/'baseline1/run/ipv6__slaac_misc.c/config/net_config.h']:cmd+=['--config',str(x)]
+ cmd+=['--','python3','-B',str(here/'replay.py'),'--baseline',str(e/'baseline1/run'),'--prepared',str(e/'generation2/prepared'),'--prior',str(e/'native2'),'--capture',str(e/(name+'-full')),'--out',str(e/name)];assert not(e/name).exists();(e/(name+'-plan.json')).write_text(json.dumps({'argv':cmd,'cwd':str(r)},indent=2)+'\n')

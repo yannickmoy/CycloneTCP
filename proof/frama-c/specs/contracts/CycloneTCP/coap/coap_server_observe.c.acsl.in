@@ -165,3 +165,39 @@ function coapServerDeleteObserver:
 #endif
 
 // END CONTRACT 10
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function coapServerFindResource:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= context->numResources;
+      loop invariant resource == \null;
+      loop invariant \forall integer j; 0 <= j < i ==>
+         context->resources[j].uri[0] == 0 || strcmp(&context->resources[j].uri[0],uri) != 0;
+      loop assigns i, resource;
+      loop variant context->numResources-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function coapServerCreateObserver:
+  at __leanin_source_site_1:
+
+      loop invariant observer_index: 0<=i<=context->numObservers;
+      loop invariant no_slot_yet: observer==\null;
+      //No bounded loop frame claimed while conditional copy effects are unresolved.
+      loop variant context->numObservers-i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function coapServerFindObserver:
+  at __leanin_source_site_2:
+
+      loop invariant observer_index: 0<=i<=context->numObservers;
+      loop invariant previous_slot: 0<i ==> observer==context->observers+(i-1);
+      loop assigns i,observer;
+      loop variant context->numObservers-i;
+   
+// END ANNOTATION 2

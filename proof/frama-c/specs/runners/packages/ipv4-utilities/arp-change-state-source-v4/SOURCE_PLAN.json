@@ -1,0 +1,49 @@
+{
+  "identities": [
+    "ipv4/arp_cache.c:arpChangeState:1"
+  ],
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-flush-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.c",
+  "source_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+  "definition_metadata": {
+    "name": "arpChangeState",
+    "line": 69,
+    "signature": "void arpChangeState(ArpCacheEntry *entry, ArpState newState)",
+    "start": 2156,
+    "body_start": 2218,
+    "end": 2427
+  },
+  "actual_body": "void arpChangeState(ArpCacheEntry *entry, ArpState newState)\n{\n#if defined(ARP_CHANGE_STATE_HOOK)\n   ARP_CHANGE_STATE_HOOK(entry, newState);\n#endif\n\n   //Save current time\n   entry->timestamp = osGetSystemTime();\n   //Switch to the new state\n   entry->state = newState;\n}",
+  "observations": [
+    "Callee-first successor after FlushQueuedPackets and before FlushCache/Enable. Fresh dedup required before claim.",
+    "Actual optional ARP_CHANGE_STATE_HOOK(entry,newState) runs first, then osGetSystemTime is sampled/stored in timestamp, then state is stored unconditionally. There is no state-equality test or unchanged-state early exit.",
+    "Without the hook, prior entry field values are not read by this body; only the two reached writable fields and actual clock dependency matter. Hook-induced lifetime/alias changes remain unresolved without real callback evidence.",
+    "Existing C/H candidate clauses and hook guards remain source-bound, not inherited proof closure.",
+    "Current selected clock body is time=systemTicks;returntime with measured identity OS_SYSTICKS_TO_MS. Canonical parsed audit has no osGetSystemTime function contract; body is present but modular WP does not derive its frame automatically.",
+    "Future fresh callee-first candidate may specify only actual noRTOS clock frame/termination and needed initialized global read, independently checked on the actual body before ChangeState. Do not equate return to pre-call/after-call volatile clock without a justified model. Such helper requirements become explicit ordinary caller obligations.",
+    "Current helper target7goals has five Valid and two timeout goals; source-only lead for successor, not inherited accepted closure or a reason to omit fresh baseline/dedup."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "predecessor": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-source-v3/SOURCE_PLAN.json",
+    "sha256": "7cdb81fdd732999fc8ce104873bcdea060150682a6bee6aa7c0f72b72bd4b37e"
+  },
+  "helper_diagnostic": {
+    "path": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-flush-queued/formal01/wp-arpChangeState/report.json",
+    "sha256": "ceff9f96736073e965d425f2dc8059f676535cc2605508ddc8057484ef48abb0",
+    "scope": "Completed helper-only initial scope in another active target,5/7 with state-write RTE and frame part open. No primary investigation activation, publication or proof transfer."
+  },
+  "proposed_future_assessment": {
+    "status": "Source preparation only; final clauses require fresh snapshot/profile/parser consumption before use",
+    "primary_contract": "Preserve original C-only valid(entry) and separated(entry,&systemTicks), original timestamp/state From. Add normal-return state==newState and initialized timestamp only. Do not equate timestamp with a later volatile clock value.",
+    "clock_candidate": "On measured bare-metal noRTOS identity OS_SYSTICKS_TO_MS only: initialized systemTicks input, result From systemTicks, no memory writes, termination/exits checked independently on actual body. No value-equality or initialized-pointer bridge.",
+    "ordinary_callers": [
+      "arpFlushCache",
+      "arpCreateEntry",
+      "arpTick"
+    ],
+    "native": "Actual noRTOS clock body with controlled finite samples, all state values, sparse prior fields, same-state unconditional timestamp update, source/clock overlap only explicitly excluded-domain observations. No callback/provider replacement.",
+    "limits": "One analyzer/prover, fixed90/1, max2 substantive refinements; keep general no-hook scope separate from unsupported custom hooks/host clocks."
+  }
+}

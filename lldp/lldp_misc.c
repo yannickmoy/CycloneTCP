@@ -55,12 +55,12 @@ const MacAddr LLDP_MULTICAST_ADDR = {{{0x01, 0x80, 0xC2, 0x00, 0x00, 0x0E}}};
  * @param[in] context Pointer to the LLDP agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpTick(LldpAgentContext *context)
 {
    uint_t i;
@@ -173,12 +173,12 @@ void lldpTick(LldpAgentContext *context)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpProcessFrame(LldpAgentContext *context)
 {
    error_t error;
@@ -251,12 +251,12 @@ void lldpProcessFrame(LldpAgentContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpCheckDataUnit(LldpPortEntry *port, LldpDataUnit *lldpdu)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -459,39 +459,39 @@ error_t lldpCheckDataUnit(LldpPortEntry *port, LldpDataUnit *lldpdu)
  * @return Pointer to the newly created entry
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \initialized(&context->numNeighbors);
-   requires context->numNeighbors > 0 ==> \initialized(&context->neighbors);
-   requires context->numNeighbors > 0 ==>
-      \valid_read(context->neighbors + (0 .. context->numNeighbors-1));
-   requires \forall integer k; 0 <= k < context->numNeighbors ==>
-      \initialized(&context->neighbors[k].rxInfo.length);
-   terminates \true;
-   exits \false;
-   behavior empty:
-      assumes context->numNeighbors == 0;
-      assigns \result \from indirect: context, indirect: context->numNeighbors;
-      ensures \result == \null;
-   behavior scan:
-      assumes context->numNeighbors > 0;
-      assigns \result \from context->neighbors, context->numNeighbors,
-         context->neighbors[0 .. context->numNeighbors-1].rxInfo.length,
-         indirect: context, indirect: context->neighbors,
-         indirect: context->numNeighbors,
-         indirect: context->neighbors[0 .. context->numNeighbors-1].rxInfo.length;
-      ensures \result == \null <==>
-         (\forall integer k; 0 <= k < context->numNeighbors ==>
-            context->neighbors[k].rxInfo.length != 0);
-      ensures \result != \null ==> \valid_read(\result);
-      ensures \result != \null ==> \initialized(&\result->rxInfo.length);
-      ensures \result != \null ==> (\exists integer k;
-         0 <= k < context->numNeighbors && \result == &context->neighbors[k] &&
-         context->neighbors[k].rxInfo.length == 0 &&
-         (\forall integer j; 0 <= j < k ==> context->neighbors[j].rxInfo.length != 0));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context)
 {
    uint_t i;
@@ -501,14 +501,14 @@ LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context)
    entry = NULL;
 
    //Loop through the remote systems MIB
-   /*@
-      loop invariant bounds: 0 <= i <= context->numNeighbors;
-      loop invariant no_selection: entry == \null;
-      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
-         context->neighbors[k].rxInfo.length != 0;
-      loop assigns i, entry;
-      loop variant context->numNeighbors - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < context->numNeighbors; i++)
    {
       //Check whether the current entry is available for use
@@ -532,12 +532,12 @@ LldpNeighborEntry *lldpCreateNeighborEntry(LldpAgentContext *context)
  * @return Pointer to the matching entry, if any
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 LldpNeighborEntry *lldpFindNeighborEntry(LldpAgentContext *context,
    LldpDataUnit *lldpdu)
 {
@@ -590,19 +590,19 @@ LldpNeighborEntry *lldpFindNeighborEntry(LldpAgentContext *context,
  * @param[in] entry Pointer to a given entry
  **/
 
-/*@
-   requires \valid(entry);
-   terminates \true;
-   exits \false;
-   assigns entry->rxInfoTTL, entry->rxInfo.length, entry->portIndex
-      \from indirect: entry;
-   ensures \initialized(&entry->rxInfoTTL);
-   ensures \initialized(&entry->rxInfo.length);
-   ensures \initialized(&entry->portIndex);
-   ensures entry->rxInfoTTL == 0;
-   ensures entry->rxInfo.length == 0;
-   ensures entry->portIndex == 0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpDeleteNeighborEntry(LldpNeighborEntry *entry)
 {
    //Invalidate the current entry
@@ -619,12 +619,12 @@ void lldpDeleteNeighborEntry(LldpNeighborEntry *entry)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t lldpGetLinkState(LldpAgentContext *context, uint_t portIndex)
 {
    bool_t linkState;
@@ -661,12 +661,12 @@ bool_t lldpGetLinkState(LldpAgentContext *context, uint_t portIndex)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpAcceptMulticastAddr(LldpAgentContext *context)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -722,12 +722,12 @@ error_t lldpAcceptMulticastAddr(LldpAgentContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpDropMulticastAddr(LldpAgentContext *context)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -782,39 +782,39 @@ error_t lldpDropMulticastAddr(LldpAgentContext *context)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   requires \valid(port);
-   requires \initialized(&port->context);
-   requires \valid_read(port->context);
-   requires \initialized(&port->context->numPorts);
-   requires \initialized(&port->context->interface);
-   requires \valid_read(port->context->interface);
-   requires \initialized(port->context->interface->macAddr.b + (0 .. 5));
-   requires port->context->numPorts > 1 ==> \initialized(&port->portIndex);
-   requires port->context->numPorts <= 1 ==>
-      (&port->macAddr == &port->context->interface->macAddr ||
-       \separated(&port->macAddr, &port->context->interface->macAddr));
-   terminates \true;
-   exits \false;
-   ensures \initialized(port->macAddr.b + (0 .. 5));
-   ensures \old(port->context->numPorts) <= 1 ==>
-      (\forall integer k; 0 <= k < 6 ==> port->macAddr.b[k] == \old(port->context->interface->macAddr.b[k]));
-   ensures \old(port->context->numPorts) > 1 ==>
-      port->macAddr.b[5] == (\old(port->context->interface->macAddr.b[5]) + \old(port->portIndex)) % 256;
-   behavior single:
-      assumes port->context->numPorts <= 1;
-      assigns port->macAddr \from port->context->interface->macAddr.b[0 .. 5],
-         indirect:port, indirect:port->context, indirect:port->context->interface,
-         indirect:port->context->numPorts;
-   behavior multiple:
-      assumes port->context->numPorts > 1;
-      assigns port->macAddr \from port->context->interface->macAddr.b[0 .. 5], port->portIndex,
-         indirect:port, indirect:port->context, indirect:port->context->interface,
-         indirect:port->context->numPorts,
-         indirect:port->context->interface->macAddr.b[0 .. 5], indirect:port->portIndex;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpGeneratePortAddr(LldpPortEntry *port)
 {
    int_t i;
@@ -835,19 +835,19 @@ void lldpGeneratePortAddr(LldpPortEntry *port)
       c = port->portIndex;
 
       //Generate a unique MAC address for the port
-      /*@
-         loop invariant bounds: -1 <= i <= 5;
-         loop invariant initialized_locals: \initialized(&i) && \initialized(&c) && \initialized(&macAddr);
-         loop invariant source_initialized: \initialized(macAddr->b + (0 .. 5));
-         loop invariant output_suffix: \initialized(port->macAddr.b + (i+1 .. 5));
-         loop invariant first_byte: i == 5 ==>
-            c == \at(port->portIndex,Pre) &&
-            macAddr->b[5] == \at(port->context->interface->macAddr.b[5],Pre);
-         loop invariant last_byte: i < 5 ==>
-            port->macAddr.b[5] == (\at(port->context->interface->macAddr.b[5],Pre) + \at(port->portIndex,Pre)) % 256;
-         loop assigns i, c, port->macAddr.b[0 .. 5];
-         loop variant i + 1;
-      */
+
+
+
+
+
+
+
+
+
+
+
+
+
       for(i = 5; i >= 0; i--)
       {
          //Generate current byte
@@ -879,12 +879,12 @@ void lldpGeneratePortAddr(LldpPortEntry *port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns lldpdu->pos, ((char *)msapId)[..];
-*/
+
+
+
+
+
+
 error_t lldpGetMsapId(LldpDataUnit *lldpdu, LldpMsapId *msapId)
 {
    error_t error;
@@ -913,51 +913,51 @@ error_t lldpGetMsapId(LldpDataUnit *lldpdu, LldpMsapId *msapId)
  * @return TRUE if the MSAP identifiers match, else FALSE
  **/
 
-/*@
-   requires \valid_read(msapId1);
-   requires \initialized(&msapId1->chassisIdLen);
-   requires \valid_read(msapId2);
-   requires \initialized(&msapId2->chassisIdLen);
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(&msapId1->chassisId);
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> msapId1->chassisId != \null;
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> valid_read_or_empty((void *)msapId1->chassisId,msapId1->chassisIdLen);
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(((char *)msapId1->chassisId)+(0 .. msapId1->chassisIdLen-1));
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(&msapId2->chassisId);
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> msapId2->chassisId != \null;
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> valid_read_or_empty((void *)msapId2->chassisId,msapId2->chassisIdLen);
-   requires (msapId1->chassisIdLen == msapId2->chassisIdLen) ==> \initialized(((char *)msapId2->chassisId)+(0 .. msapId2->chassisIdLen-1));
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(&msapId1->portId);
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> msapId1->portId != \null;
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> valid_read_or_empty((void *)msapId1->portId,msapId1->portIdLen);
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(((char *)msapId1->portId)+(0 .. msapId1->portIdLen-1));
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(&msapId2->portId);
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> msapId2->portId != \null;
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> valid_read_or_empty((void *)msapId2->portId,msapId2->portIdLen);
-   requires (proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen) ==> \initialized(((char *)msapId2->portId)+(0 .. msapId2->portIdLen-1));
-   requires proofLldpChassisEqual(msapId1,msapId2) ==> \initialized(&msapId1->portIdLen);
-   requires proofLldpChassisEqual(msapId1,msapId2) ==> \initialized(&msapId2->portIdLen);
-   terminates \true;
-   exits \false;
-   ensures \result == FALSE || \result == TRUE;
-   behavior chassis_length:
-      assumes !(msapId1->chassisIdLen == msapId2->chassisIdLen);
-      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen;
-      ensures \result == FALSE;
-   behavior chassis_bytes:
-      assumes msapId1->chassisIdLen == msapId2->chassisIdLen && !proofLldpChassisEqual(msapId1,msapId2);
-      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1];
-      ensures \result == FALSE;
-   behavior port_length:
-      assumes proofLldpChassisEqual(msapId1,msapId2) && !(msapId1->portIdLen == msapId2->portIdLen);
-      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1],indirect:msapId1->portIdLen,indirect:msapId2->portIdLen;
-      ensures \result == FALSE;
-   behavior port_bytes:
-      assumes proofLldpChassisEqual(msapId1,msapId2) && msapId1->portIdLen == msapId2->portIdLen;
-      assigns \result \from indirect:msapId1,indirect:msapId2,indirect:msapId1->chassisIdLen,indirect:msapId2->chassisIdLen,indirect:msapId1->chassisId,indirect:msapId2->chassisId,indirect:msapId1->chassisId[0 .. msapId1->chassisIdLen-1],indirect:msapId2->chassisId[0 .. msapId2->chassisIdLen-1],indirect:msapId1->portIdLen,indirect:msapId2->portIdLen,indirect:msapId1->portId,indirect:msapId2->portId,indirect:msapId1->portId[0 .. msapId1->portIdLen-1],indirect:msapId2->portId[0 .. msapId2->portIdLen-1];
-      ensures \result == (memcmp{Here,Here}((char *)msapId1->portId,(char *)msapId2->portId,msapId1->portIdLen)==0 ? TRUE : FALSE);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2)
 {
    bool_t res;
@@ -996,52 +996,52 @@ bool_t lldpCompareMsapId(const LldpMsapId *msapId1, const LldpMsapId *msapId2)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
-/*@
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires \valid_read(context);
-   requires \initialized(&context->numPorts);
-   requires context->numPorts > 0 ==> \initialized(&context->ports);
-   requires context->numPorts > 0 ==>
-      \valid(context->ports + (0 .. context->numPorts-1));
-   requires context->numPorts > 0 ==>
-      \separated(&context->numPorts, &context->ports,
-         context->ports + (0 .. context->numPorts-1));
-   terminates \true;
-   exits \false;
-   behavior empty:
-      assumes context->numPorts == 0;
-      assigns \nothing;
-   behavior update:
-      assumes context->numPorts > 0;
-      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
-         \from indirect: context, indirect: context->ports, indirect: context->numPorts;
-      ensures \forall integer k; 0 <= k < context->numPorts ==>
-         context->ports[k].somethingChangedLocal == TRUE;
-      ensures \forall integer k; 0 <= k < context->numPorts ==>
-         \initialized(&context->ports[k].somethingChangedLocal);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpSomethingChangedLocal(LldpAgentContext *context)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
    uint_t i;
 
    //Loop through the ports
-   /*@
-      loop invariant bounds: 0 <= i <= context->numPorts;
-      loop invariant marked_prefix: \forall integer k; 0 <= k < i ==>
-         context->ports[k].somethingChangedLocal == TRUE;
-      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==>
-         \initialized(&context->ports[k].somethingChangedLocal);
-      loop assigns i, context->ports[0 .. context->numPorts-1].somethingChangedLocal;
-      loop variant context->numPorts - i;
-   */
+
+
+
+
+
+
+
+
+
    for(i = 0; i < context->numPorts; i++)
    {
       context->ports[i].somethingChangedLocal = TRUE;
@@ -1055,15 +1055,15 @@ void lldpSomethingChangedLocal(LldpAgentContext *context)
  * @param[in,out] x Actual timer value
  **/
 
-/*@
-   requires \valid(x);
-   requires \initialized(x);
-   terminates \true;
-   exits \false;
-   assigns *x \from *x, indirect: *x, indirect: x;
-   ensures \initialized(x);
-   ensures *x == (\old(*x) > 0 ? \old(*x) - 1 : 0);
-*/
+
+
+
+
+
+
+
+
+
 void lldpDecrementTimer(uint_t *x)
 {
    //If the variable has a non-zero value, this procedure decrements the value

@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-source-v1/SOURCE_PLAN.json
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-source-v2/SOURCE_PLAN.json
+@@ -15,8 +15,8 @@
+   "actual_body": "void arpChangeState(ArpCacheEntry *entry, ArpState newState)\n{\n#if defined(ARP_CHANGE_STATE_HOOK)\n   ARP_CHANGE_STATE_HOOK(entry, newState);\n#endif\n\n   //Save current time\n   entry->timestamp = osGetSystemTime();\n   //Switch to the new state\n   entry->state = newState;\n}",
+   "observations": [
+     "Callee-first successor after FlushQueuedPackets and before FlushCache/Enable. Fresh dedup required before claim.",
+-    "Actual newState comparison controls whether timestamp, state and optional hook execute; inspect exact order and clock sampling.",
+-    "Preserve unchanged/partial-entry paths and any actual hook aliases; no callback preservation or clock-equality bridge.",
++    "Actual optional ARP_CHANGE_STATE_HOOK(entry,newState) runs first, then osGetSystemTime is sampled/stored in timestamp, then state is stored unconditionally. There is no state-equality test or unchanged-state early exit.",
++    "Without the hook, prior entry field values are not read by this body; only the two reached writable fields and actual clock dependency matter. Hook-induced lifetime/alias changes remain unresolved without real callback evidence.",
+     "Existing C/H candidate clauses and hook guards remain source-bound, not inherited proof closure."
+   ],
+   "reviewed": false,

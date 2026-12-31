@@ -57,12 +57,12 @@ const PhyDriver ksz9131PhyDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ksz9131Init(NetInterface *interface)
 {
    //Debug message
@@ -120,12 +120,12 @@ error_t ksz9131Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void ksz9131InitHook(NetInterface *interface)
 {
    uint16_t value;
@@ -143,12 +143,12 @@ __weak_func void ksz9131InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz9131Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -187,38 +187,38 @@ void ksz9131Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz9131EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntEnableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->enableIrq();
    }
 }
@@ -229,38 +229,38 @@ void ksz9131EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz9131DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntDisableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->disableIrq();
    }
 }
@@ -271,12 +271,12 @@ void ksz9131DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz9131EventHandler(NetInterface *interface)
 {
    uint16_t value;
@@ -355,12 +355,12 @@ void ksz9131EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz9131WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -385,12 +385,12 @@ void ksz9131WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ksz9131ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -417,12 +417,12 @@ uint16_t ksz9131ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz9131DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -448,12 +448,12 @@ void ksz9131DumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz9131WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -481,12 +481,12 @@ void ksz9131WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ksz9131ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {

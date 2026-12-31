@@ -1,0 +1,18 @@
+function ipv6ParseDestOptHeader:
+  contract:
+   requires offset_storage: \valid_read(headerOffset);
+   requires offset_initialized: \initialized(headerOffset);
+   requires count_storage: \valid_read(&ipPacket->chunkCount);
+   requires count_initialized: \initialized(&ipPacket->chunkCount);
+   requires single_chunk: ipPacket->chunkCount <= 1;
+   requires first_storage: ipPacket->chunkCount == 1 ==> \valid_read(&ipPacket->chunk[0]);
+   requires first_length_initialized: ipPacket->chunkCount == 1 ==> \initialized(&ipPacket->chunk[0].length);
+   requires reached_address: ipPacket->chunkCount == 1 && *headerOffset < ipPacket->chunk[0].length && 2 <= ipPacket->chunk[0].length-*headerOffset ==> \initialized(&ipPacket->chunk[0].address);
+   requires reached_payload: ipPacket->chunkCount == 1 && *headerOffset < ipPacket->chunk[0].length && 2 <= ipPacket->chunk[0].length-*headerOffset ==> \valid_read((uint8_t *)ipPacket->chunk[0].address+(0..ipPacket->chunk[0].length-1));
+   requires reached_length_initialized: ipPacket->chunkCount == 1 && *headerOffset < ipPacket->chunk[0].length && 2 <= ipPacket->chunk[0].length-*headerOffset ==> \initialized(&((Ipv6DestOptHeader *)((uint8_t *)ipPacket->chunk[0].address+*headerOffset))->hdrExtLen);
+   requires malformed_capacity: ipPacket->chunkCount == 1 && *headerOffset < ipPacket->chunk[0].length && 2 <= ipPacket->chunk[0].length-*headerOffset ==> 8 * ((Ipv6DestOptHeader *)((uint8_t *)ipPacket->chunk[0].address+*headerOffset))->hdrExtLen + 8 > ipPacket->chunk[0].length-*headerOffset;
+   terminates \true;
+   exits \false;
+   assigns \result;
+   ensures capacity_failure: \result == ERROR_FAILURE;
+   ensures offset_unchanged: *headerOffset == \old(*headerOffset);

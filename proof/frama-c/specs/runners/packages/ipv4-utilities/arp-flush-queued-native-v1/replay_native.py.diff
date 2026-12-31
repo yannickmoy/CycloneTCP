@@ -1,0 +1,88 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-native-v2/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-native-v1/replay_native.py
+@@ -1,4 +1,4 @@
+-"""Strict original/candidate logger regression using actual sources and real libc."""
++"""Strict original/candidate queue cleanup using actual sources and delegated real libc free."""
+ from pathlib import Path
+ import argparse
+ import hashlib
+@@ -10,9 +10,9 @@
+ import time
+ 
+ HERE = Path(__file__).resolve().parent
+-UNITS = ["ipv4/icmp.c", "../Common/os_port_none.c", "../Common/cpu_endian.c"]
+-POSITIVE = "POSITIVE=1542 MATRIX=1536 READONLY=2 UNALIGNED=2 TYPED=2\n"
+-FALSE = {7: "FALSE_BYTE_ORDER", 8: "FALSE_PARAMETER_WIDTH", 9: "FALSE_INPUT_MUTATION", 10: "FALSE_FIELD_OMISSION"}
++UNITS = ["ipv4/arp_cache.c", "core/net_mem.c", "../Common/os_port_none.c"]
++POSITIVE = "POSITIVE=102 QUIET=60 EMPTY=2 OWNED=24 SPARSE=12 CALLER=4\n"
++FALSE = {7: "FALSE_NONPENDING_FREE", 8: "FALSE_STATE_CHANGE", 9: "FALSE_COUNT_PRESERVED", 10: "FALSE_PENDING_NOT_FREED"}
+ 
+ 
+ def sha(path):
+@@ -53,7 +53,7 @@
+             def add(name, argv, role, **extra):
+                 rows.append({"name": name, "argv": argv, "cwd": str(root), "role": role, "program": key, **extra})
+             for index, source in enumerate(sources):
+-                unit_options=options+(["-Wno-error=format"] if index==0 else [])
++                unit_options=options
+                 unit = key + "-" + str(index)
+                 add("M-before-" + unit, ["gcc", *unit_options, "-M", "-MT", "fixture", source], "dependency", unit=unit, when="before")
+                 if args.prepare_only:
+@@ -65,7 +65,7 @@
+                     add("compile-" + unit, ["gcc", *unit_options, "-c", source, "-o", str(obj)], "compile", unit=unit)
+             if not args.prepare_only:
+                 binary = args.out / key
+-                add("link-" + key, ["gcc", *options, *objects, "-Wl,--gc-sections", "-o", str(binary)], "link")
++                add("link-" + key, ["gcc", *options, *objects, "-Wl,--gc-sections", "-Wl,--wrap=free", "-o", str(binary)], "link")
+                 add("symbols-" + key, ["nm", "--defined-only", str(binary)], "symbols")
+                 add("dynamic-" + key, ["nm", "-D", str(binary)], "dynamic")
+                 add("ldd-" + key, ["ldd", str(binary)], "runtime")
+@@ -74,7 +74,7 @@
+                     for mode in range(1, 11):
+                         add("control-" + key + "-" + str(mode), [str(binary), str(mode)], "control", mode=mode)
+             for index, source in enumerate(sources):
+-                unit_options=options+(["-Wno-error=format"] if index==0 else [])
++                unit_options=options
+                 unit = key + "-" + str(index)
+                 add("M-after-" + unit, ["gcc", *unit_options, "-M", "-MT", "fixture", source], "dependency", unit=unit, when="after")
+     return rows
+@@ -143,11 +143,7 @@
+             continue
+         assert result.returncode == 0, row["name"]
+         if role in ("strict", "compile", "link"):
+-            if row.get("unit","").endswith("-0"):
+-                expected=(HERE/"allowed-icmp-warnings.txt").read_text()
+-                project=args.original.parent if row["program"].startswith("original-") else args.candidate.parent
+-                assert text.replace(str(project),"PROJECT")==expected,(row["name"],"Unexpected compiler diagnostic")
+-            else:assert not text.strip(), (row["name"],"No warning exception outside exact icmp.c object")
++            assert not text.strip(), (row["name"],"No compiler diagnostic exception")
+         elif role == "dependency":
+             paths = shlex.split(text.replace("\\\n", " ").split(":",1)[1])
+             found = {}
+@@ -164,9 +160,15 @@
+             assert text == POSITIVE
+             positive.append({"name": row["name"], **status})
+         elif role == "symbols":
+-            for symbol in ["icmpDumpEchoMessage", "icmpDumpErrorMessage", "osSuspendAllTasks", "osResumeAllTasks", "swapInt16"]:
++            for symbol in ["arpFlushQueuedPackets", "arpFlushCache", "arpChangeState", "netBufferFree", "netBufferSetLength", "memPoolFree", "netBufferAlloc", "__wrap_free"]:
+                 assert re.search(r"\bT\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
+-            assert "__wrap_" not in text
++            for symbol in ["osFreeMem", "osAllocMem", "osGetSystemTime"]:
++                assert re.search(r"\b[WT]\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
++            wrappers=re.findall(r"\b[WT]\s+(__wrap_\w+)$",text,re.M)
++            assert wrappers==["__wrap_free"],wrappers
++        elif role == "dynamic":
++            assert re.search(r"\bU\s+free(?:@|$)",text,re.M)
++            assert re.search(r"\bU\s+malloc(?:@|$)",text,re.M)
+         elif role == "runtime":
+             paths = {Path(p).resolve() for p in re.findall(r"(?:=>\s*)?(/\S+)", text)}
+             for path in paths:
+@@ -186,7 +188,7 @@
+     save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 16, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Three actual source units plus fixture. Exactly four original icmp.c PRIuSIZE/%u-versus-size_t diagnostics at lines166,251,351,517 allowed only in that object; full original strict failure retained. No target logger format warning. All other diagnostics rejected. No runtime ordinary network callers. No wrapped or substituted providers. Unused sections discarded by linker; general caller/logging-frame closure not claimed. Real-libc stream redirection and byte-backed casts are measured compiler/ABI observations.",
++         "scope": "Three actual source units plus fixture; strict diagnostics with unused-parameter allowance only. One exact-type delegating libc free observer, always forwarding to real free. Actual selected FlushCache caller included, no network-provider substitutions. Saved pre-free integer addresses and sparse native poison observations remain finite ABI scopes; no ownership, allocation-success or model closure theorem.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

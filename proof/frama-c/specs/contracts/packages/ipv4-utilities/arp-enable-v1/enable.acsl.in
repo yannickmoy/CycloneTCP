@@ -1,0 +1,24 @@
+// Additive normal-return and guarded frame candidate. Existing C/H requirements,
+// terminates-false/exits-true clauses, and body assertions remain unchanged.
+function arpEnable:
+  contract:
+    ensures result_set: \result ==
+      (interface == \null ? ERROR_INVALID_PARAMETER : NO_ERROR);
+    ensures exact_enable: interface != \null ==> interface->enableArp == enable;
+    behavior absent:
+      assumes interface == \null;
+      assigns \result \from indirect:interface;
+    behavior enabling:
+      assumes interface != \null && enable != 0;
+      assigns interface->enableArp, \result
+        \from enable, indirect:interface, indirect:interface->netContext;
+    behavior disabling:
+      assumes interface != \null && enable == 0;
+    complete behaviors absent, enabling, disabling;
+    disjoint behaviors absent, enabling, disabling;
+
+@CACHE_CONTRACT@
+@STATE_CONTRACT@
+@QUEUE_CONTRACT@
+@CANONICAL_CLOCK@
+@CANONICAL_MUTEX@

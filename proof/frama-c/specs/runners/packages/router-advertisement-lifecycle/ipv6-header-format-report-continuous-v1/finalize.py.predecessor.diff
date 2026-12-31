@@ -1,0 +1,126 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-report-continuous-v3/finalize.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v1/finalize.py
+@@ -11,8 +11,7 @@
+ a = p.parse_args()
+ e, root = a.evidence.resolve(), Path.cwd()
+ rp = Path(__file__).resolve().parent.parent
+-candidate = rp.parents[2] / 'contracts/packages/router-advertisement-lifecycle/ipv6-text-header-continuous-v1'
+-byte_candidate=candidate.parent/'ipv6-text-header-byte-header-continuous-v1'
++candidate = rp.parents[2] / 'contracts/packages/router-advertisement-lifecycle/ipv6-header-format-continuous-v1'
+ for name in ['tests1', 'reader1', 'nativecheck1', 'audit1']:
+     assert json.loads((e / (name + '-full/freeze.json')).read_text())['unchanged']
+     assert json.loads((e / (name + '-wrapper-status.json')).read_text()) == {'exit': 0}
+@@ -22,33 +21,32 @@
+ reports = json.loads((e / 'reader1/reports.json').read_text())
+ audit = json.loads((e / 'audit1/audit.json').read_text())
+ native = json.loads((e / 'nativecheck1/native.json').read_text())
+-identities = ['ipv6/ipv6.c:ipv6AddrToString:1', 'ipv6/ipv6.c:ipv6DumpHeader:1']
++identities = ['ipv6/ipv6.c:ipv6FormatHopByHopOptHeader:1','ipv6/ipv6.c:ipv6FormatFragmentHeader:1']
+ 
+ def ref(path):
+     return {'path': str(path), 'sha256': sha(path)}
+ 
+ scope = [
+-    'Actual IPv6 enabled DEBUG trace5/Linux profile, measured40-byte packed header and16-byte address,64-bit size_t and little-endian native ABI. Disabled trace profiles are separate.',
+-    'Formatter requires readable initialized eight16-bit words and either NULL selecting the actual static40-byte array, or a writable40-byte output region. Output bytes need not initially be initialized. No separation requirement is introduced; aliases are permitted by the candidate, with unresolved model/callee obligations retained.',
+-    'Formatter attempts termination/no-exit and pointer-return selection/non-NULL posts. Three real loops have bound/variant annotations; output effects remain unbounded. No exact RFC formatting, initialized-string, length, source-preservation or whole write-frame theorem is claimed.',
+-    'Initial Header used whole-object validity/initialization on the actual packed struct with a flexible payload array at byte40. Both initial modes aborted in duplicate IsInit/undefined-array-size translation. The separate final Header theorem requires readable initialized fixed bytes0..39; no byte-to-typed initialization or semantic-equivalence bridge is assumed. Its payload remains unused; no output/input-preservation or bounded write-frame claim.',
+-    'Actual noRTOS suspend/resume and endian16 bodies are independently selected. Original swapInt32 is exposed because the whole endian translation unit triggers the importer library-override guard; independent support checks do not imply a call from either primary.',
+-    'Header is an actual formatter caller. Separate modular wrappers exercise explicit/static-zero formatting and an initialized header. No packet-processing public caller or general network-path closure is inferred.',
+-    'Native real sprintf/fprintf/noRTOS/endian16 bodies:19 direct formatter plus2 direct header positive calls and2 reached false aborts per view. Static reuse, canaries, readonly input, asymmetric network bytes, exact header text and a real /dev/full error are finite GCC/Linux/UBSan observations. Four nested formatter calls are a source-derived count, not dynamic coverage instrumentation.'
++    'Actual IPv6 enabled DEBUG5/Linux64 little-endian profile. Measured hop2+router-alert4+option2 and fragment8; size_t8, ChunkDesc16, NetBuffer base8. Other feature/ABI profiles are separate.',
++    'Both primary candidates cover offset<8 with readable initialized offset only: readonly offset and NULL unused buffer/nextHeader are permitted. They attempt ERROR_INVALID_PARAMETER, no writes and precise result From. Scalars fragId/fragOffset unrestricted on that branch.',
++    'Active domain is explicitly first-chunk-only: writable offset and nextHeader, initialized reached offset/nextHeader/count/first address+length, positive count, old offset<=first length and whole first payload writable. Payload bytes, maxChunkCount, size and unreached suffix metadata need not initialize. Guarded separation among outputs, payload and reached descriptor fields excludes legitimate active aliases.',
++    'Active posts attempt offset-=8, exact next-header/network-order fields and eight output bytes, bounded output frame, termination/noexit. Actual offset update precedes At and byte writes; returned-local initialization/pointer and packed-storage obligations stay visible.',
++    'Fresh netBufferAt helper contract replaces its broader C/H requirements with a nonempty first-chunk scope and exact first.address+offset result. Actual original loop and returned_chunk_range assertion remain. Endian16/32 original bodies/interfaces are independently selected. Every open helper/model obligation remains a caller cut; no successful pointer provider or initialization bridge.',
++    'Separate modular early/active wrappers and actual-body later-chunk challenge. Direct ordinary caller ipv6SendPacket is attempted with its real source and current imported dependencies; no general send/network/callback closure.',
++    'Native each view:180 primary calls (168 restricted early/first/partial,12 broader),69 direct At calls,3 false aborts. Actual malloc fixture storage, real original At/endian bodies and UBSan; no replaced buffer provider. Unwritten payload/reached metadata and readonly early fixtures remain distinct from all-initialized runs.'
+ ]
+ limitations = [
+-    'Both final modes and actual-body From/Eva retain all observed stdio, variadic, initialization, alignment, packed/union and unsupported-check diagnostics. No successful logger/provider or initialized-result bridge is supplied. Context completion does not close real libc effects or physical I/O termination.',
+-    'Full7-column CSV rows, continuations, duplicates, statuses and From rows remain lossless. Selected goal closure, helper closure and complete API correctness are different claims. Empty or missing exports are not certificates.',
+-    'Public target prototypes remain unannotated in the consumed private view; effective imported C-definition contracts are checked. Original noRTOS header is unannotated while private C-definition candidates are independently checked. Original endian declaration/definition contracts are unchanged.',
+-    'False-control efficacy requires its named rejected post and own nonbottom target exit, or a separately identified modular false goal. Earlier alarms, Unknown requirements and missing reports remain ineffective. Finite reached controls do not establish consistency for every allowed alias or initialized-memory model.',
+-    'negativeTextOutput tests the conservative40-byte output requirement with a3-byte array sufficient for its actual all-zero rendering. Candidate-precondition rejection is not an actual buffer-overflow witness. No separation precondition exists, so no artificial false-separation test is invented.',
+-    'Baseline15s timeouts are diagnostic. Its outer capture changed only two private Git indexes; exact original source/profile qualification is preserved. No baseline proof claim or retrospective capture enlargement.',
+-    'setup1 failed before analysis because whole-unit endian inclusion needed an explicit swapInt32 original-definition override. Its closed unchanged capture, exact correction map and setup2 success are preserved. No target/helper executable, model, contract or fixture change was used for this tooling correction.',
+-    'Native extraction retains actual declarations/global prefixes and verbatim selected bodies; function-local static buffer stays inside the formatter. Five selected definitions are linkage inventory, not universal execution coverage. Full original/candidate preprocessing tokens are compared separately from raw byte differences.',
+-    'One separate Header refinement changed only two memory requirements and explanatory comment; original bodies, helpers, loops, profile and fixtures stayed unchanged. Four initial final helper reports are reused only by exact source/profile/merged-contract identity, with original hashes/argv and no new helper count. Formatter final mode remains original; Header final mode is the byte variant. Initial native observations were not rerun or promoted to the byte theorem.',
+-    'The unexecuted byte-preflight reader originally expected uint8 spelling; actual parsed ACSL prints unsigned char const. A separately preserved exact reader correction checks the two canonical byte ranges. No proof/native rerun or target contract correction followed that reader change.',
+-    'The byte-header modular initialized-struct caller fails before export with Undefined array-size (uint8[]), exit1; it has no completed proof report. The initial caller remains separately3/4, with open initialized_header requirement. Successful target byte schedules do not close this ordinary storage/model boundary.',
+-    'No production fix, Bytes acceptance or canonical promotion. Future consumers must match source/profile/contracts and retain all open stdio/helper/model cuts. Coordinator review and acceptance remain pending.'
++    'Independent and Eva-context modes are separate source-bound attempts. Scope excludes legitimate later-chunk and active alias calls, even if a restricted schedule closes. No full API certificate, Bytes acceptance or assumed result initialization.',
++    'Original At void-pointer arithmetic, original returned_chunk_range assertion, Typed packed/FAM/initialization and unsupported-check warnings are retained. Actual Eva/From and modular posts may have different residues; finite helper/native success never closes formal cuts.',
++    'All seven CSV fields, continuations/duplicates, exact actual argv and full four-field goal keys retained. Missing/empty exports remain nonpositive. From dependencies are finite actual-body evidence, not universal caller closure.',
++    'Control efficacy is source/first-alarm-bound, and false Eva posts additionally require their own nonbottom target exit. Earlier alarms, Unknown requirements and missing reports are ineffective. The empty-At negative rejects a legitimate input to the original general helper under its deliberately narrower candidate; not an actual C defect.',
++    'Formal false/negative fixtures cast NetBuffer1 to NetBuffer; retain captured Typed/GCC layout/provenance qualification. Positive formal entries use real malloc FAM storage with the actual NULL branch. Native positive fixtures use malloc FAM descriptors; no unconditional successful allocation assumption.',
++    'Native broader twelve comprise six later-chunk, four offset/payload alias and two logical-short physically-ample cases. These are separate finite observations; the logical-short inputs do not establish production logical-offset invariants or network reachability. Five selected actual definitions/three prefixes are linkage inventory, not universal execution coverage.',
++    'Baseline15s timeouts diagnostic; outer baseline changed exactly two private Git indexes, qualified by closed source/profile audit. No source/model/config change was ignored. All later captures must close unchanged.',
++    'Calibration1 failed before analysis because newly produced plan was not in before-manifest; calibration2 failed before analysis on equals-form JSON input. Preserved failures, metadata-only split-input correction and successful calibration3; actual executed Frama argv contains one equals-form output-filter flag. No completed proof/native stage was retried.',
++    'Original preparation scope/schedule metadata said ordinary SendDatagram; source review corrected actual scheduled selector to direct ipv6SendPacket before substantive work. Original indirect-caller wording remains historical, not the executed selection. Two RTE/WP selectors and schedule filename/name changed; all target/helper/profile/fixture bytes remained fixed.',
++    'Candidate C/H contracts and effective merged definitions are checked; original source bodies remain intact through original-body importer materialization. Canonical support interfaces not independently selected are assumptions, not inherited certificates. Candidate publication is pending coordinator review; no shared canonical update.',
++    'No implementation repair is proposed from these restricted/native logical-storage cases. All review/acceptance/certification flags remain false.'
+ ]
+ result = {
+     'schema': 'continuous-functional-investigation-v1',
+@@ -56,21 +54,18 @@
+     'primary_identities': identities, 'selected_primary_count': 2,
+     'fully_closed_primary_count': 0, 'unresolved_primary_identities': identities,
+     'source_root': str(root), 'source_snapshot': ref(root.parent / 'SOURCE_SNAPSHOT.json'),
+-    'initial_interfaces': ref(candidate / 'interfaces.json'),'final_header_interfaces':ref(byte_candidate/'interfaces.json'),'final_mode_origins':reports['final_mode_origins'],'historical_header_final_modes':reports['historical_header_final_modes'],
++    'interfaces':ref(candidate/'interfaces.json'),'helper_modes':reports['helper_modes'],
+     'reports': ref(e / 'reader1/reports.json'), 'source_audit': ref(e / 'audit1/audit.json'),
+     'native': native, 'summary': reports['summary'], 'controls': reports['control_summary'],
+-    'final_primary_modes': reports['final_primary_modes'],'caller_modes':{phase:[{'name':row['name'],'wp':row['wp'],'analysis_status':row['analysis_status']} for row in reports['phases'][phase]] for phase in ['callers1','byte-callers1']},
+-    'stdio_model_boundaries': reports['logger_model_boundaries'],
+-    'refinements_used': 1, 'source_versions_vs_main': audit['current_main_source_differences'],
++    'final_primary_modes': reports['final_primary_modes'],'caller_modes':{phase:[{'name':row['name'],'wp':row['wp'],'analysis_status':row['analysis_status']} for row in reports['phases'][phase]] for phase in ['callers1']},
++    'model_failures':reports['model_failures'],
++    'refinements_used': 0, 'source_versions_vs_main': audit['current_main_source_differences'],
+     'confirmed_implementation_fixes': [], 'scope': scope, 'limitations': limitations,
+-    'replay': {
+-        'formal': str(rp / 'ipv6-text-header-execution-continuous-v2/execute.py'),
+-        'native': str(rp / 'ipv6-text-header-native-execution-continuous-v2/execute.py'),'header_followup':str(rp/'ipv6-text-header-byte-refinement-continuous-v1/execute.py'),
+-        'read_only': str(Path(__file__).parent / 'execute_post.py')},
++    'replay': {'fixed_phase_controller':str(rp/'ipv6-header-format-run-continuous-v3/execute.py'),'read_only':str(Path(__file__).parent/'execute_post.py')},
+     'raw_stage_identity_policy': 'Exact argv/cwd, nonempty successful schedule, unique(goal,behavior) and full4field identity, passed iff Valid, raw7column CSV and continuations/duplicates; solver variance is not acceptance.'
+ }
+ (e / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+-lines = ['# IPv6 address formatter and header dump investigation', '',
++lines = ['# IPv6 Hop-by-Hop and Fragment header formatting investigation', '',
+     'Local self-reviewed investigation; **reviewed=false, accepted=false, certified=false**. Two selected primaries; zero fully closed general APIs. Supporting helpers are separate.', '',
+     '| Primary | Mode | Valid/total | Classification |', '|---|---|---|---|']
+ for name, modes in reports['final_primary_modes'].items():
+@@ -80,22 +75,21 @@
+ lines += ['', '## Qualifications', ''] + ['- ' + x for x in limitations]
+ lines += ['', f"Controls: {reports['control_summary']['effective']} effective, {reports['control_summary']['ineffective']} ineffective; exact first alarm and own target-exit evidence retained.", '',
+     'Captured policy31, feature15 and reader tests passed. No implementation repair proposed.', '',
+-    'Prepared successors: Hop-by-Hop/Fragment formatting, then extension-header skipping and option parsing.']
++    'Prepared successors: extension-header skipping/option parsing, then Hop-by-Hop/Destination option-header parsing.']
+ (e / 'HANDOFF.md').write_text('\n'.join(lines) + '\n')
+ publication = {
+-    'reviewed': False, 'accepted': False, 'certified': False,
+-    'interfaces': ref(candidate / 'interfaces.json'),'header_variant_interfaces':ref(byte_candidate/'interfaces.json'),'header_effective_binding':ref(e/'byte-preflight1/result.json'),
+-    'contracts': {x.stem: sha(x) for x in candidate.glob('*.acsl.in')},
+-    'effective_binding': ref(e / 'preflight1/result.json'),
+-    'canonical_action': 'Pending coordinator review; lane candidate is not integrated canonical reuse.',
+-    'consumers': ['ipv6AddrToString', 'ipv6DumpHeader', 'constructed helper/explicit/static/header/control wrappers'],
+-    'affected_ordinary_consumers': ['ipv6DumpHeader', 'IPv6 packet-processing callers excluded from this investigation'],
+-    'ordinary_consumers_revalidated': False,
+-    'helper_qualification': 'Actual header consumer attempted; its formatter/logger cuts remain open. No packet-processing validation.'
++    'reviewed':False,'accepted':False,'certified':False,
++    'interfaces':ref(candidate/'interfaces.json'),'contracts':{x.stem:sha(x) for x in candidate.glob('*.acsl.in')},
++    'effective_binding':ref(e/'initial-source-review.json'),
++    'canonical_action':'Pending coordinator review; lane candidate is not integrated canonical reuse.',
++    'consumers':['ipv6FormatHopByHopOptHeader','ipv6FormatFragmentHeader','constructed helper/early/active/control wrappers'],
++    'affected_ordinary_consumers':['ipv6SendPacket','other netBufferAt callers excluded from restricted helper domain'],
++    'ordinary_consumers_revalidated':False,
++    'helper_qualification':'Fresh restricted At independently attempted; all open helper/interface/model obligations retained. No transfer to general At callers.'
+ }
+ (e / 'publication-consumption.json').write_text(json.dumps(publication, indent=2) + '\n')
+ paths, links = set(), {}
+-roots = [e] + list(rp.glob('ipv6-text-header-*')) + [candidate,byte_candidate,
++roots = [e] + list(rp.glob('ipv6-header-format-*')) + [candidate,
+     rp / 'original-body-adapter-continuous-v3', rp / 'original-body-reuse-continuous-v6',
+     rp / 'continuous-runtime-v3', rp / 'continuous-source-v4']
+ for directory in roots:

@@ -105,12 +105,12 @@ const NicDriver cc33xxApDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t cc33xxInit(NetInterface *interface)
 {
    int_t ret;
@@ -240,12 +240,12 @@ error_t cc33xxInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void cc33xxTick(NetInterface *interface)
 {
 }
@@ -256,12 +256,12 @@ void cc33xxTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void cc33xxEnableIrq(NetInterface *interface)
 {
 }
@@ -272,12 +272,12 @@ void cc33xxEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void cc33xxDisableIrq(NetInterface *interface)
 {
 }
@@ -288,12 +288,12 @@ void cc33xxDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void cc33xxEventHandler(NetInterface *interface)
 {
 }
@@ -309,12 +309,12 @@ void cc33xxEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t cc33xxSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -373,12 +373,12 @@ error_t cc33xxSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t cc33xxUpdateMacAddrFilter(NetInterface *interface)
 {
    //Debug message
@@ -394,12 +394,12 @@ error_t cc33xxUpdateMacAddrFilter(NetInterface *interface)
  * @param[in] event Pointer to the event object
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void __weak_func cc33xxEventCallback(WlanEvent_t *event)
 {
    //Debug message
@@ -449,12 +449,12 @@ void __weak_func cc33xxEventCallback(WlanEvent_t *event)
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void cc33xxStaRxCallback(WlanRole_e role, uint8_t *data, uint32_t length)
 {
    NetRxAncillary ancillary;
@@ -487,12 +487,12 @@ void cc33xxStaRxCallback(WlanRole_e role, uint8_t *data, uint32_t length)
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void cc33xxApRxCallback(WlanRole_e role, uint8_t *data, uint32_t length)
 {
    NetRxAncillary ancillary;

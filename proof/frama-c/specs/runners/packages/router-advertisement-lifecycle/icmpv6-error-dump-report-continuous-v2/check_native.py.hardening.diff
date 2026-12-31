@@ -1,0 +1,12 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/icmpv6-error-dump-report-continuous-v1/check_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/icmpv6-error-dump-report-continuous-v2/check_native.py
+@@ -40,6 +40,9 @@
+   for item in runtime['dependencies']:assert capture[item['path']]==item['sha256']==sha(item['path'])
+  stages=json.loads((n/'stages.json').read_text());expected_names={label+'-'+part+source.replace('/','_') for label in ['original','candidate'] for source in identity['selection'] for part in ['pp-','deps-','whole-strict-','selected-strict-','compile-']} | {label+'-'+part for label in ['original','candidate'] for part in ['fixture-deps','build','binary-ldd','matrix','readonly','error','false-dest','false-big']}
+  assert len(stages)==46 and {s['name'] for s in stages}==expected_names
++ for stage in stages:
++  expected_exit=-6 if stage['name'].endswith(('false-dest','false-big')) else 0
++  assert stage['exit']==expected_exit and json.loads((n/stage['name']/'status.json').read_text())=={'exit':expected_exit},stage
+  result={'reviewed':False,'accepted':False,'certified':False,'reconstructed_definitions':count,'unique_selected_definitions':6,'source_prefixes':3,'original_candidate_full_PP_tokens_equal':True,'native_commands':len(stages),'primary_calls_per_view':18,'aborts_per_view':2,'observations':observations,'qualifications':['Native real fprintf/stdio/noRTOS/endian bodies; no logger replacement.','Finite GCC/Linux/UBSan observations with initialized reached fields and readonly storage; no universal alias/padding/effective-type or physical I/O termination theorem.','Three extracted source prefixes and six selected bodies are linkage inventory, not universal execution coverage.','Six whole-TU strict and six selected-definition strict checks retain only unused-parameter warning exception.','Fresh source checker admits exact whole-source byte equality and retains candidate guard/directive/PP identity checks; no historical native result transfer.','No ordinary ICMPv6 processing caller executed.']}
+  (a.out/'native.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print('Native audit passed')
+ if __name__=='__main__':main()

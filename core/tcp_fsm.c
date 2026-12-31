@@ -70,12 +70,12 @@
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpProcessSegment(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const NetBuffer *buffer, size_t offset,
    const NetRxAncillary *ancillary)
@@ -486,12 +486,12 @@ void tcpProcessSegment(NetInterface *interface,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateClosed(NetInterface *interface, const IpPseudoHeader *pseudoHeader,
    const TcpHeader *segment, size_t length)
 {
@@ -520,12 +520,12 @@ void tcpStateClosed(NetInterface *interface, const IpPseudoHeader *pseudoHeader,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateListen(Socket *socket, NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const TcpHeader *segment, size_t length)
 {
@@ -735,12 +735,12 @@ void tcpStateListen(Socket *socket, NetInterface *interface,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateSynSent(Socket *socket, const TcpHeader *segment, size_t length)
 {
    const TcpOption *option;
@@ -915,12 +915,12 @@ void tcpStateSynSent(Socket *socket, const TcpHeader *segment, size_t length)
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateSynReceived(Socket *socket, const TcpHeader *segment,
    const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -1047,12 +1047,12 @@ void tcpStateSynReceived(Socket *socket, const TcpHeader *segment,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateEstablished(Socket *socket, const TcpHeader *segment,
    const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -1145,12 +1145,12 @@ void tcpStateEstablished(Socket *socket, const TcpHeader *segment,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateCloseWait(Socket *socket, const TcpHeader *segment, size_t length)
 {
    uint_t flags = 0;
@@ -1216,12 +1216,12 @@ void tcpStateCloseWait(Socket *socket, const TcpHeader *segment, size_t length)
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateLastAck(Socket *socket, const TcpHeader *segment, size_t length)
 {
    //Debug message
@@ -1277,12 +1277,12 @@ void tcpStateLastAck(Socket *socket, const TcpHeader *segment, size_t length)
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateFinWait1(Socket *socket, const TcpHeader *segment,
    const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -1378,12 +1378,12 @@ void tcpStateFinWait1(Socket *socket, const TcpHeader *segment,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateFinWait2(Socket *socket, const TcpHeader *segment,
    const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -1457,12 +1457,12 @@ void tcpStateFinWait2(Socket *socket, const TcpHeader *segment,
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateClosing(Socket *socket, const TcpHeader *segment, size_t length)
 {
    //Debug message
@@ -1520,12 +1520,12 @@ void tcpStateClosing(Socket *socket, const TcpHeader *segment, size_t length)
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpStateTimeWait(Socket *socket, const TcpHeader *segment, size_t length)
 {
    //Debug message

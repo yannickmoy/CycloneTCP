@@ -44,75 +44,75 @@ extern "C" {
 error_t ipv6MulticastFilter(NetInterface *interface, const Ipv6Addr *destAddr,
    const Ipv6Addr *srcAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv6JoinMulticastGroup(NetInterface *interface,
    const Ipv6Addr *groupAddr);
 
 error_t ipv6LeaveMulticastGroup(NetInterface *interface,
    const Ipv6Addr *groupAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6UpdateMulticastFilter(NetInterface *interface,
    const Ipv6Addr *groupAddr);
 
 void ipv6DeriveInterfaceState(Ipv6FilterEntry *entry,
    SocketMulticastGroup *group);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv6AcceptMulticastAddr(NetInterface *interface,
    const Ipv6Addr *groupAddr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6DropMulticastAddr(NetInterface *interface,
    const Ipv6Addr *groupAddr);
 
 /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */
-/*@
-   requires \valid_read(&ipAddr->b[0]);
-   requires \initialized(&ipAddr->b[0]);
-   requires ipv6IsMulticastAddr(ipAddr) ==> \valid(macAddr);
-   requires ipv6IsMulticastAddr(ipAddr) ==> \valid_read(ipAddr->b + (12 .. 15));
-   requires ipv6IsMulticastAddr(ipAddr) ==> \initialized(ipAddr->b + (12 .. 15));
-   terminates \true;
-   exits \false;
-   behavior invalid_address:
-      assumes !ipv6IsMulticastAddr(ipAddr);
-      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
-      ensures \result == ERROR_INVALID_ADDRESS;
-   behavior mapped:
-      assumes ipv6IsMulticastAddr(ipAddr);
-      assigns \result \from indirect: ipAddr, indirect: ipAddr->b[0];
-      assigns macAddr->b[0 .. 5] \from ipAddr->b[12 .. 15], indirect: ipAddr,
-         indirect: macAddr, indirect: ipAddr->b[0];
-      ensures \result == NO_ERROR;
-      ensures \initialized(macAddr->b + (0 .. 5));
-      ensures macAddr->b[0] == 0x33 && macAddr->b[1] == 0x33;
-      ensures \separated(macAddr->b + (0 .. 4), ipAddr->b + (12 .. 15)) ==>
-         (\forall integer k; 0 <= k < 4 ==> macAddr->b[k+2] == \old(ipAddr->b[k+12]));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv6MapMulticastAddrToMac(const Ipv6Addr *ipAddr, MacAddr *macAddr);
 
 /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
@@ -125,14 +125,14 @@ Ipv6FilterEntry *ipv6FindMulticastFilterEntry(NetInterface *interface,
 
 /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */
-/*@
-   requires \valid(entry);
-   terminates \true;
-   exits \false;
-   assigns entry->addr \from IPV6_UNSPECIFIED_ADDR, indirect:entry;
-   ensures \initialized(entry->addr.b + (0 .. 15));
-   ensures \forall integer k; 0 <= k < 16 ==> entry->addr.b[k] == 0;
-*/
+
+
+
+
+
+
+
+
 void ipv6DeleteMulticastFilterEntry(Ipv6FilterEntry *entry);
 
 /* Detailed contract: ipv6/ipv6_multicast.c. The proof runner imports it after

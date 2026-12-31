@@ -1,0 +1,9 @@
+# ARP resolution initial scope
+
+The primary is arpResolve; arpFindEntry, arpCreateEntry, arpChangeState and arpSendRequest are actual helper bodies. Prior investigated helper candidates are discoverable alternatives, not silently adopted API closure. The initial candidate adds guarded prefix and output requirements to the existing weak target interface; actual creation/network lifetime and frame obligations remain open.
+
+This snapshot is the first lane source snapshot after schema2 migration. Clean C/H remains clean. A canonical temporary frontend reconstructs annotated source for the legacy15s profile diagnostic only. The canonical original-body importer resolves and strips active project interfaces, retains original libc/model paths and validates consumed dependencies before any later candidate run. No normalized C is analyzed as a substantive body.
+
+NULL output is permitted on matched INCOMPLETE, unmatched disabled and actual all-permanent creation failure. No NULL interface early-return exists. First-match semantics hide later duplicates. Matched non-INCOMPLETE copies MAC before a STALE state transition; output may alias context or the selected entry. No blanket separation or source-preservation guarantee is added. STALE explicit whole-entry validity/systemTicks separation follows the existing actual ChangeState contract. Creation helper may evict active entries; actual SendRequest error is ignored before timeout/state updates. No packet delivery, allocator success or callback preservation theorem is claimed.
+
+Only actual ipv4SendPacket is an ordinary direct caller (four call sites1815/1820/1825/1837 in captured ipv4.c). The initial metadata typo naming another caller is preserved as an unexecuted draft. The source-prepared Enqueue and Tick are successors, not current primaries.

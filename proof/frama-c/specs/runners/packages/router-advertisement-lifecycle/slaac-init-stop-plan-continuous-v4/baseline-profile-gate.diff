@@ -1,0 +1,14 @@
+--- initial/execute.py
++++ qualified-profile/execute.py
+@@ -2,7 +2,10 @@
+ from pathlib import Path
+ import argparse,json,hashlib,subprocess,os,datetime
+ p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--root',type=Path,required=True);p.add_argument('--stages',required=True);a=p.parse_args();e=a.evidence.resolve();root=a.root.resolve();here=Path(__file__).resolve().parent;rp=here.parent;cp=rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/slaac-init-stop-continuous-v1';driver=rp/'slaac-init-stop-continuous-v1';adapter=rp/'original-body-adapter-continuous-v1';baseline=e/'baseline2/run';candidate=e/'candidate1';runtime=rp/'continuous-runtime-v2/capture.py';state=rp.parents[3]/'codebase/continuous-dispatch-state/igmp.json'
+-assert json.loads((e/'baseline2-full/freeze.json').read_text())['unchanged']
++qualification=json.loads((e/'baseline2-profile-qualification.json').read_text())
++assert qualification['all_other_outer_inputs_equal'] and qualification['all_source_snapshot_files_currently_equal']
++for path,digest in qualification['profile_pins'].items():assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest
++# Baseline proof outcomes are not reused; only these exact profile inputs are consumed.
+ def write(path,value):
+  path.write_text(json.dumps(value,indent=2)+'\n')
+  with path.open('rb') as f:os.fsync(f.fileno())

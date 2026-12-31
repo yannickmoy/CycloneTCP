@@ -75,12 +75,12 @@ const SwitchDriver lan9355SwitchDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355Init(NetInterface *interface)
 {
    uint_t port;
@@ -200,12 +200,12 @@ error_t lan9355Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func void lan9355InitHook(NetInterface *interface)
 {
 }
@@ -216,12 +216,12 @@ __weak_func void lan9355InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void lan9355Tick(NetInterface *interface)
 {
    uint_t port;
@@ -296,12 +296,12 @@ __weak_func void lan9355Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void lan9355EnableIrq(NetInterface *interface)
 {
 }
@@ -312,12 +312,12 @@ void lan9355EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void lan9355DisableIrq(NetInterface *interface)
 {
 }
@@ -328,12 +328,12 @@ void lan9355DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void lan9355EventHandler(NetInterface *interface)
 {
    uint_t port;
@@ -484,12 +484,12 @@ __weak_func void lan9355EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355TagFrame(NetInterface *interface, NetBuffer *buffer,
    size_t *offset, NetTxAncillary *ancillary)
 {
@@ -568,12 +568,12 @@ error_t lan9355TagFrame(NetInterface *interface, NetBuffer *buffer,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355UntagFrame(NetInterface *interface, uint8_t **frame,
    size_t *length, NetRxAncillary *ancillary)
 {
@@ -639,12 +639,12 @@ error_t lan9355UntagFrame(NetInterface *interface, uint8_t **frame,
  * @return Link state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t lan9355GetLinkState(NetInterface *interface, uint8_t port)
 {
    uint16_t status;
@@ -677,12 +677,12 @@ bool_t lan9355GetLinkState(NetInterface *interface, uint8_t port)
  * @return Link speed
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t lan9355GetLinkSpeed(NetInterface *interface, uint8_t port)
 {
    uint16_t status;
@@ -733,12 +733,12 @@ uint32_t lan9355GetLinkSpeed(NetInterface *interface, uint8_t port)
  * @return Duplex mode
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NicDuplexMode lan9355GetDuplexMode(NetInterface *interface, uint8_t port)
 {
    uint16_t status;
@@ -789,12 +789,12 @@ NicDuplexMode lan9355GetDuplexMode(NetInterface *interface, uint8_t port)
  * @param[in] state Port state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355SetPortState(NetInterface *interface, uint8_t port,
    SwitchPortState state)
 {
@@ -865,12 +865,12 @@ void lan9355SetPortState(NetInterface *interface, uint8_t port,
  * @return Port state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 SwitchPortState lan9355GetPortState(NetInterface *interface, uint8_t port)
 {
    uint32_t temp;
@@ -935,12 +935,12 @@ SwitchPortState lan9355GetPortState(NetInterface *interface, uint8_t port)
  * @param[in] agingTime Aging time, in seconds
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355SetAgingTime(NetInterface *interface, uint32_t agingTime)
 {
    uint32_t temp;
@@ -964,12 +964,12 @@ void lan9355SetAgingTime(NetInterface *interface, uint32_t agingTime)
  * @param[in] enable Enable or disable IGMP snooping
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355EnableIgmpSnooping(NetInterface *interface, bool_t enable)
 {
    uint32_t temp;
@@ -1002,12 +1002,12 @@ void lan9355EnableIgmpSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable MLD snooping
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355EnableMldSnooping(NetInterface *interface, bool_t enable)
 {
    uint32_t temp;
@@ -1040,12 +1040,12 @@ void lan9355EnableMldSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable reserved group addresses
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
 {
    uint_t i;
@@ -1088,12 +1088,12 @@ void lan9355EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355AddStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -1199,12 +1199,12 @@ error_t lan9355AddStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355DeleteStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -1255,12 +1255,12 @@ error_t lan9355DeleteStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355GetStaticFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1376,12 +1376,12 @@ error_t lan9355GetStaticFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355FlushStaticFdbTable(NetInterface *interface)
 {
    error_t error;
@@ -1417,12 +1417,12 @@ void lan9355FlushStaticFdbTable(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan9355GetDynamicFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1527,12 +1527,12 @@ error_t lan9355GetDynamicFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] port Port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
 {
    error_t error;
@@ -1598,12 +1598,12 @@ void lan9355FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
  * @param[in] forwardPorts Port map
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void lan9355SetUnknownMcastFwdPorts(NetInterface *interface,
    bool_t enable, uint32_t forwardPorts)
 {
@@ -1619,12 +1619,12 @@ void lan9355SetUnknownMcastFwdPorts(NetInterface *interface,
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data)
 {
@@ -1648,12 +1648,12 @@ void lan9355WritePhyReg(NetInterface *interface, uint8_t port,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t lan9355ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address)
 {
@@ -1680,12 +1680,12 @@ uint16_t lan9355ReadPhyReg(NetInterface *interface, uint8_t port,
  * @param[in] port Port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355DumpPhyReg(NetInterface *interface, uint8_t port)
 {
    uint8_t i;
@@ -1710,12 +1710,12 @@ void lan9355DumpPhyReg(NetInterface *interface, uint8_t port)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355WriteSysReg(NetInterface *interface, uint16_t address,
    uint32_t data)
 {
@@ -1760,12 +1760,12 @@ void lan9355WriteSysReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t lan9355ReadSysReg(NetInterface *interface, uint16_t address)
 {
    uint8_t phyAddr;
@@ -1811,12 +1811,12 @@ uint32_t lan9355ReadSysReg(NetInterface *interface, uint16_t address)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355DumpSysReg(NetInterface *interface)
 {
    uint16_t i;
@@ -1841,12 +1841,12 @@ void lan9355DumpSysReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan9355WriteSwitchReg(NetInterface *interface, uint16_t address,
    uint32_t data)
 {
@@ -1886,12 +1886,12 @@ void lan9355WriteSwitchReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t lan9355ReadSwitchReg(NetInterface *interface, uint16_t address)
 {
    uint32_t value;

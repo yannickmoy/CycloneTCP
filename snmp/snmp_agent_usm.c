@@ -73,31 +73,31 @@ const uint8_t usmStatsDecryptionErrorsObject[10] = {43, 6, 1, 6, 3, 15, 1, 1, 6,
  * @return Pointer to the newly created entry
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   requires context != \null ==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> \initialized(&context->userTable[k].status));
-   terminates \true;
-   exits \false;
-   behavior null_context:
-      assumes context == \null;
-      assigns \nothing;
-      ensures \result == \null;
-   behavior scan:
-      assumes context != \null;
-      assigns \result \from context, indirect: context, indirect: context->userTable[0 .. SNMP_AGENT_MAX_USERS-1].status;
-      ensures \result == \null || (\valid(\result) && \initialized(&\result->status));
-      ensures (\result == \null) <==> (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==>
-         context->userTable[k].status != MIB_ROW_STATUS_UNUSED && context->userTable[k].status != MIB_ROW_STATUS_NOT_READY);
-      ensures \result != \null ==> (\exists integer k; 0 <= k < SNMP_AGENT_MAX_USERS &&
-         \result == &context->userTable[k] &&
-         ((context->userTable[k].status == MIB_ROW_STATUS_UNUSED &&
-           (\forall integer j; 0 <= j < k ==> context->userTable[j].status != MIB_ROW_STATUS_UNUSED)) ||
-          (context->userTable[k].status == MIB_ROW_STATUS_NOT_READY &&
-           (\forall integer j; 0 <= j < SNMP_AGENT_MAX_USERS ==> context->userTable[j].status != MIB_ROW_STATUS_UNUSED) &&
-           (\forall integer j; 0 <= j < k ==> context->userTable[j].status != MIB_ROW_STATUS_NOT_READY))));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
 {
    uint_t i;
@@ -110,13 +110,13 @@ SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
    if(context != NULL)
    {
       //Loop through the list of users
-      /*@
-         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_USERS;
-         loop invariant no_selection: entry == \null;
-         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED;
-         loop assigns i, entry;
-         loop variant SNMP_AGENT_MAX_USERS - i;
-      */
+
+
+
+
+
+
+
       for(i = 0; i < SNMP_AGENT_MAX_USERS; i++)
       {
          //Check current status
@@ -130,19 +130,19 @@ SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
       }
 
       //Check whether the user table runs out of space
-      /*@ assert first_pass_exhausted: entry == \null ==>
-         (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED); */
+
+
       if(entry == NULL)
       {
          //Loop through the list of users
-         /*@
-            loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_USERS;
-            loop invariant no_selection: entry == \null;
-            loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->userTable[k].status != MIB_ROW_STATUS_NOT_READY;
-            loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED;
-            loop assigns i, entry;
-            loop variant SNMP_AGENT_MAX_USERS - i;
-         */
+
+
+
+
+
+
+
+
          for(i = 0; i < SNMP_AGENT_MAX_USERS; i++)
          {
             //Check current status
@@ -170,12 +170,12 @@ SnmpUserEntry *snmpCreateUserEntry(SnmpAgentContext *context)
  * @return Pointer to the matching entry
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 SnmpUserEntry *snmpFindUserEntry(SnmpAgentContext *context,
    const char_t *name, size_t length)
 {
@@ -224,12 +224,12 @@ SnmpUserEntry *snmpFindUserEntry(SnmpAgentContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpGenerateKey(SnmpAuthProtocol authProtocol, const char_t *password,
    SnmpKey *key)
 {
@@ -296,12 +296,12 @@ error_t snmpGenerateKey(SnmpAuthProtocol authProtocol, const char_t *password,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpLocalizeKey(SnmpAuthProtocol authProtocol, const uint8_t *engineId,
    size_t engineIdLen, SnmpKey *key, SnmpKey *localizedKey)
 {
@@ -348,12 +348,12 @@ error_t snmpLocalizeKey(SnmpAuthProtocol authProtocol, const uint8_t *engineId,
  * @param[in,out] key Pointer to the secret key K
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void snmpChangeKey(const HashAlgo *hashAlgo, const uint8_t *random,
    const uint8_t *delta, SnmpKey *key)
 {
@@ -383,44 +383,44 @@ void snmpChangeKey(const HashAlgo *hashAlgo, const uint8_t *random,
  * @param[in] cloneFromUser Security profile of the clone-from user
  **/
 
-/*@
-   requires \valid(user);
-   requires \valid_read(cloneFromUser);
-   requires \initialized(&cloneFromUser->mode);
-   requires \initialized(&cloneFromUser->authProtocol);
-   requires \initialized(&cloneFromUser->rawAuthKey);
-   requires \initialized(&cloneFromUser->localizedAuthKey);
-   requires \initialized(&cloneFromUser->privProtocol);
-   requires \initialized(&cloneFromUser->rawPrivKey);
-   requires \initialized(&cloneFromUser->localizedPrivKey);
-   requires &user->rawAuthKey == &cloneFromUser->rawAuthKey || \separated(&user->rawAuthKey, &cloneFromUser->rawAuthKey);
-   requires &user->localizedAuthKey == &cloneFromUser->localizedAuthKey || \separated(&user->localizedAuthKey, &cloneFromUser->localizedAuthKey);
-   requires &user->rawPrivKey == &cloneFromUser->rawPrivKey || \separated(&user->rawPrivKey, &cloneFromUser->rawPrivKey);
-   requires &user->localizedPrivKey == &cloneFromUser->localizedPrivKey || \separated(&user->localizedPrivKey, &cloneFromUser->localizedPrivKey);
-   terminates \true;
-   exits \false;
-   assigns user->mode \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   assigns user->authProtocol \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   assigns user->rawAuthKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   assigns user->localizedAuthKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   assigns user->privProtocol \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   assigns user->rawPrivKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   assigns user->localizedPrivKey \from cloneFromUser->mode, cloneFromUser->authProtocol, cloneFromUser->rawAuthKey, cloneFromUser->localizedAuthKey, cloneFromUser->privProtocol, cloneFromUser->rawPrivKey, cloneFromUser->localizedPrivKey, indirect:user, indirect:cloneFromUser;
-   ensures \initialized(&user->mode);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->mode == \old(cloneFromUser->mode);
-   ensures \initialized(&user->authProtocol);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->authProtocol == \old(cloneFromUser->authProtocol);
-   ensures \initialized(&user->rawAuthKey);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->rawAuthKey == \old(cloneFromUser->rawAuthKey);
-   ensures \initialized(&user->localizedAuthKey);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->localizedAuthKey == \old(cloneFromUser->localizedAuthKey);
-   ensures \initialized(&user->privProtocol);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->privProtocol == \old(cloneFromUser->privProtocol);
-   ensures \initialized(&user->rawPrivKey);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->rawPrivKey == \old(cloneFromUser->rawPrivKey);
-   ensures \initialized(&user->localizedPrivKey);
-   ensures (user == cloneFromUser || \separated(user, cloneFromUser)) ==> user->localizedPrivKey == \old(cloneFromUser->localizedPrivKey);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void snmpCloneSecurityParameters(SnmpUserEntry *user,
    const SnmpUserEntry *cloneFromUser)
 {
@@ -444,12 +444,12 @@ void snmpCloneSecurityParameters(SnmpUserEntry *user,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t snmpCheckSecurityParameters(const SnmpUserEntry *user,
    SnmpMessage *message, const uint8_t *engineId, size_t engineIdLen)
 {
@@ -505,12 +505,12 @@ error_t snmpCheckSecurityParameters(const SnmpUserEntry *user,
  * @param[in] context Pointer to the SNMP agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void snmpRefreshEngineTime(SnmpAgentContext *context)
 {
    systime_t delta;
@@ -548,12 +548,12 @@ void snmpRefreshEngineTime(SnmpAgentContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t snmpCheckEngineTime(SnmpAgentContext *context, SnmpMessage *message)
 {
    error_t error;
@@ -612,12 +612,12 @@ error_t snmpCheckEngineTime(SnmpAgentContext *context, SnmpMessage *message)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpAuthOutgoingMessage(const SnmpUserEntry *user, SnmpMessage *message)
 {
    const HashAlgo *hashAlgo;
@@ -662,12 +662,12 @@ error_t snmpAuthOutgoingMessage(const SnmpUserEntry *user, SnmpMessage *message)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpAuthIncomingMessage(const SnmpUserEntry *user, SnmpMessage *message)
 {
    const HashAlgo *hashAlgo;
@@ -728,12 +728,12 @@ error_t snmpAuthIncomingMessage(const SnmpUserEntry *user, SnmpMessage *message)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpEncryptData(const SnmpUserEntry *user, SnmpMessage *message,
    uint8_t *salt)
 {
@@ -892,12 +892,12 @@ error_t snmpEncryptData(const SnmpUserEntry *user, SnmpMessage *message,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpDecryptData(const SnmpUserEntry *user, SnmpMessage *message)
 {
    error_t error;
@@ -1038,12 +1038,12 @@ error_t snmpDecryptData(const SnmpUserEntry *user, SnmpMessage *message)
  * @return Pointer to the corresponding hash algorithm
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-   ensures \result == \null || \valid_read(\result);
-*/
+
+
+
+
+
+
 const HashAlgo *snmpGetHashAlgo(SnmpAuthProtocol authProtocol)
 {
    const HashAlgo *hashAlgo;
@@ -1120,13 +1120,13 @@ const HashAlgo *snmpGetHashAlgo(SnmpAuthProtocol authProtocol)
  * @return Length of the truncated MAC, in bytes
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from authProtocol;
-   ensures \result == 0 || \result == 12 || \result == 16 ||
-      \result == 24 || \result == 32 || \result == 48;
-*/
+
+
+
+
+
+
+
 size_t snmpGetMacLength(SnmpAuthProtocol authProtocol)
 {
    size_t macLen;

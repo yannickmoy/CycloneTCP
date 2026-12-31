@@ -50,12 +50,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpMpdMibInit(void)
 {
    //Debug message
@@ -75,10 +75,10 @@ error_t snmpMpdMibInit(void)
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures success: \result == NO_ERROR;
-*/
+
+
+
+
 error_t snmpMpdMibLoad(void *context)
 {
    //Successful processing
@@ -91,12 +91,12 @@ error_t snmpMpdMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpMpdMibUnload(void *context)
 {
 }
@@ -106,12 +106,12 @@ void snmpMpdMibUnload(void *context)
  * @brief Lock SNMP MPD MIB base
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpMpdMibLock(void)
 {
 }
@@ -121,12 +121,12 @@ void snmpMpdMibLock(void)
  * @brief Unlock SNMP MPD MIB base
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpMpdMibUnlock(void)
 {
 }

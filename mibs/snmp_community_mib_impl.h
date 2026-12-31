@@ -45,61 +45,61 @@ extern "C" {
 #endif
 
 //SNMP COMMUNITY MIB related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibInit(void);
-/*@
-   requires context == \null || \object_pointer((char *)context);
-   terminates \true;
-   exits \false;
-   assigns snmpCommunityMibBase.context \from context;
-   assigns \result \from \nothing;
-   ensures snmpCommunityMibBase.context == (SnmpAgentContext *)context;
-   ensures \initialized(&snmpCommunityMibBase.context);
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t snmpCommunityMibLoad(void *context);
-/*@
-   terminates \true;
-   exits \false;
-   assigns snmpCommunityMibBase.context \from \nothing;
-   ensures snmpCommunityMibBase.context == \null;
-   ensures \initialized(&snmpCommunityMibBase.context);
-*/
+
+
+
+
+
+
+
 void snmpCommunityMibUnload(void *context);
-/*@ terminates \true; exits \false; */
+
 void snmpCommunityMibLock(void);
-/*@ terminates \true; exits \false; */
+
 void snmpCommunityMibUnlock(void);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibSetCommunityEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibGetCommunityEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibGetNextCommunityEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
 

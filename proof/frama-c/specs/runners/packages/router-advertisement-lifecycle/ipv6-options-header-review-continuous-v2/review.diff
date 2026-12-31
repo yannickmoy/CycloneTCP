@@ -1,0 +1,81 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v1/review.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v2/review.py
+@@ -3,15 +3,15 @@
+ import argparse,hashlib,importlib.util,json,os
+ p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);a=p.parse_args()
+ e=a.evidence.resolve();rp=Path(__file__).resolve().parent.parent
+-cp=rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/ipv6-options-header-continuous-v1'
++cp=rp.parents[2]/'contracts/packages/router-advertisement-lifecycle/ipv6-options-header-continuous-v2'
+ h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ adapter=rp/'original-body-adapter-continuous-v4/lane_importer.py'
+ spec=importlib.util.spec_from_file_location('lane',adapter)
+ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);u=m.upstream()
+-for stage in ['frontend1','baseline-qualification1','generation1','setup1','plans1']:
++for stage in ['frontend1','baseline-qualification1','generation2','setup2','plans1']:
+  assert json.loads((e/(stage+'-full/freeze.json')).read_text())['unchanged'],stage
+  assert json.loads((e/(stage+'-full/status.json')).read_text())['exit']==0,stage
+-prepared=e/'generation1/prepared';record=json.loads((prepared/'preparation.json').read_text())
++prepared=e/'generation2/prepared';record=json.loads((prepared/'preparation.json').read_text())
+ root=Path(record['original_root']);snapshot=json.loads((root.parent/'SOURCE_SNAPSHOT.json').read_text())
+ raw_root=Path(snapshot['raw_snapshot']).parent
+ raw_manifest=json.loads(Path(snapshot['raw_snapshot']).read_text())
+@@ -31,6 +31,23 @@
+   'candidate_sha256':h(dst),'candidate_comparison':'exact_bytes' if exact else 'strict_executable_tokens',
+   'raw_to_frontend_tokens_equal':True})
+ interfaces=json.loads((cp/'interfaces.json').read_text());assert interfaces['annotation_edits']==[]
++assert json.loads((e/'setup1-full/freeze.json').read_text())['unchanged']
++assert json.loads((e/'setup1-full/status.json').read_text())['exit']==1
++assert 'assert len(definitions) == 1' in (e/'setup1/wrapper.log').read_text()
++old_cp=cp.parent/'ipv6-options-header-continuous-v1'
++for old in old_cp.glob('*.acsl.in'):assert old.read_bytes()==(cp/old.name).read_bytes(),old.name
++old_interfaces=json.loads((old_cp/'interfaces.json').read_text())
++assert interfaces['interfaces'][:3]==old_interfaces['interfaces']
++assert [x['function'] for x in interfaces['interfaces'][3:]]==['osSuspendAllTasks','osResumeAllTasks']
++assert json.loads((e/'generation1/profile.json').read_text())==json.loads((e/'generation2/profile.json').read_text())
++old_project=e/'generation1/prepared/project';changed=[]
++for old in old_project.rglob('*'):
++ if old.is_file():
++  rel=old.relative_to(old_project);new=prepared/'project'/rel;assert new.is_file()
++  if old.read_bytes()!=new.read_bytes():changed.append(str(rel))
++assert sorted(changed)==['Common/os_port_none.c','Common/os_port_none.h'],changed
++for name in ['entry.c','profile.c']:
++ assert (rp/'ipv6-options-header-preparation-continuous-v3'/name).read_bytes()==(rp/'ipv6-options-header-preparation-continuous-v4'/name).read_bytes()
+ pairs=[];expected_files={}
+ for row in interfaces['interfaces']:
+  expected=(cp/row['template']).read_text().split('  contract:\n',1)[1]
+@@ -44,11 +61,11 @@
+   sites.append({'source':rel,'raw_contract_sha256':hashlib.sha256(hits[0]['raw'].encode()).hexdigest()})
+  assert len(sites)==2
+  pairs.append({'function':row['function'],'template_sha256':h(cp/row['template']),'sites':sites})
+-assert len(pairs)==3 and len(expected_files)==4
++assert len(pairs)==5 and len(expected_files)==6
+ for rel,text in expected_files.items():assert (prepared/'project'/rel).read_text()==text,rel
+ assert {x['path'] for x in checks if x['candidate_comparison']!='exact_bytes'}==set(expected_files)
+-bindings=json.loads((e/'setup1/effective-bindings.json').read_text());assert len(bindings)==10
+-text=(e/'setup1/parse/effective.c').read_text();rows=u.extract(text)
++bindings=json.loads((e/'setup2/effective-bindings.json').read_text());assert len(bindings)==10
++text=(e/'setup2/parse/effective.c').read_text();rows=u.extract(text)
+ for fn,b in bindings.items():
+  hits=[x for x in rows if x['function']==fn];assert len(hits)==1 and hits[0]['definition']
+  assert hits[0]['body']==b['contract'] and hashlib.sha256(hits[0]['raw'].encode()).hexdigest()==b['raw_sha256'],fn
+@@ -68,9 +85,10 @@
+   assert '-load' not in args and '-save' not in args
+   arrays.append({'phase':phase,'name':row['name'],'file':str(path),'sha256':h(path)})
+ review={'reviewed':False,'accepted':False,'certified':False,'source_checks':checks,'contract_pairs':pairs,
+- 'effective_bindings':bindings,'schedule':arrays,'profile':json.loads((e/'generation1/profile.json').read_text()),
++ 'effective_bindings':bindings,'schedule':arrays,'profile':json.loads((e/'generation2/profile.json').read_text()),
+  'scope':json.loads((cp/'scope.json').read_text()),'raw_schema2_snapshot':str(raw_root/'SOURCE_SNAPSHOT.json'),
+  'raw_schema2_snapshot_sha256':h(raw_root/'SOURCE_SNAPSHOT.json'),'frontend_binding_sha256':h(e/'frontend1/result.json'),
++ 'setup_correction':{'failed_setup1':'Original-definition guard rejected missing actual noRTOS C contracts before any substantive analysis; stable capture preserved.','new_helpers':['osSuspendAllTasks','osResumeAllTasks'],'changed_project_files':changed,'primary_At_templates_unchanged':True,'independent_helpers_required':True},
+  'qualification':'Only exact function-contract replacements in disposable frontend; original bodies/body annotations unchanged. Raw schema2 production-to-frontend sidecars/tokens checked. No prior helper closure, no logger/back-end success or initialization bridge.'}
+ (e/'initial-source-review.json').write_text(json.dumps(review,indent=2)+'\n')
+ discovery={'canonical_snapshot':record['canonical_snapshot'],'canonical_differences':record['canonical_differences'],
+@@ -82,7 +100,7 @@
+ for directory in list(rp.glob('ipv6-options-header-*'))+[cp,rp/'original-body-adapter-continuous-v4',rp/'original-body-reuse-continuous-v6',rp/'sidecar-frontend-continuous-v1']:
+  for f in directory.rglob('*'):
+   if f.is_file() and '__pycache__' not in f.parts:pins[str(f)]=h(f)
+-for name in ['activation-dedup.json','canonical-discovery.json','baseline1-profile-qualification.json','frontend1-plan.json','frontend1/result.json','generation1-plan.json','setup1-plan.json','plans1-plan.json','initial-source-review.json','generation1/profile.json','generation1/prepared/preparation.json','setup1/effective-bindings.json']:
++for name in ['activation-dedup.json','canonical-discovery.json','baseline1-profile-qualification.json','frontend1-plan.json','frontend1/result.json','generation2-plan.json','setup2-plan.json','plans1-plan.json','initial-source-review.json','generation2/profile.json','generation2/prepared/preparation.json','setup2/effective-bindings.json']:
+  pins[str(e/name)]=h(e/name)
+ for f in (e/'plans1').glob('*.json'):pins[str(f)]=h(f)
+ manifest={'reviewed':False,'accepted':False,'certified':False,'worker_preflight_reviewed':True,'pins':pins,

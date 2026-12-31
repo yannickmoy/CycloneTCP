@@ -40,3 +40,90 @@ function webSocketConvertArrayToHexString:
       output[2*k+1] == (\old(input[k])%16 < 10 ? '0'+\old(input[k])%16 : 'a'+\old(input[k])%16-10);
 
 // END CONTRACT 2
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_0:
+ assert digit_table: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10); 
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_1:
+
+      loop invariant initialized_digits: \initialized(hexDigit + (0 .. 15));
+      loop invariant digit_values: \forall integer j;0<=j<16 ==> hexDigit[j]==(j<10?'0'+j:'a'+j-10);
+      loop invariant bounds: 0 <= i <= inputLen;
+      loop invariant initialized_prefix: \initialized(output + (0 .. 2 * i - 1));
+      loop invariant input_preserved: \initialized(input + (0 .. inputLen - 1));
+      loop invariant source_values: \forall integer k; 0<=k<inputLen ==> input[k]==\at(input[k],Pre);
+      loop invariant alphabet_prefix: \forall integer k;0<=k<2*i ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
+      loop invariant hex_upper: \forall integer k; 0<=k<i ==>
+         output[2*k] == (\at(input[k],Pre)/16 < 10 ? '0'+\at(input[k],Pre)/16 : 'a'+\at(input[k],Pre)/16-10);
+      loop invariant hex_lower: \forall integer k; 0<=k<i ==>
+         output[2*k+1] == (\at(input[k],Pre)%16 < 10 ? '0'+\at(input[k],Pre)%16 : 'a'+\at(input[k],Pre)%16-10);
+      loop assigns i, output[0 .. 2 * inputLen - 1];
+      loop variant inputLen - i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_2:
+ assert initialized_byte: \initialized(&input[i]);
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_3:
+ assert byte_range: 0 <= input[i] <= 255;
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_4:
+ assert shift_range: 0 <= ((int)input[i] >> 4) <= 15;
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_5:
+ assert shift_cast: (int)(((int)input[i]) >> 4) == (((int)input[i]) >> 4);
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_6:
+ assert upper_cast: (int)(((int)(((int)input[i]) >> 4)) & 0x0F) == (((int)(((int)input[i]) >> 4)) & 0x0F);
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_7:
+ assert lower_cast: (int)(((int)input[i]) & 0x0F) == (((int)input[i]) & 0x0F);
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_8:
+ assert upper_index: 0 <= (int)(((int)(((int)input[i]) >> 4)) & 0x0F) <= 15;
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_9:
+ assert lower_index: 0 <= (int)(((int)input[i]) & 0x0F) <= 15;
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_10:
+ assert upper_arithmetic: ((input[i] >> 4) & 0x0F) == input[i]/16; 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function webSocketConvertArrayToHexString:
+  at __leanin_source_site_11:
+ assert lower_arithmetic: (input[i] & 0x0F) == input[i]%16; 
+// END ANNOTATION 11

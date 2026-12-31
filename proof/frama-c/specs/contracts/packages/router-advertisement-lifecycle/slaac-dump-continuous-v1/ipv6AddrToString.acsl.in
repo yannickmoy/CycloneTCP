@@ -1,0 +1,13 @@
+function ipv6AddrToString:
+  contract:
+   requires reached_address: \valid_read(ipAddr);
+   requires reached_words: \initialized(ipAddr->w + (0 .. 7));
+   requires writable_output: str == \null || \valid(str + (0 .. 39));
+   requires input_output_separation: str == \null ||
+      \separated(ipAddr, str + (0 .. 39));
+   terminates \true;
+   exits \false;
+   // Static-buffer and sprintf effects remain unbounded in this candidate.
+   ensures result_nonnull: \result != \null;
+   ensures supplied_output: str != \null ==> \result == str;
+   // No initialized-string post is supplied as a logging-call bridge.

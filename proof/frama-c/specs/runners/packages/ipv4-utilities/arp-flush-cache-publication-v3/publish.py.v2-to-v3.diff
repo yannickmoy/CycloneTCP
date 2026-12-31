@@ -1,0 +1,18 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-publication-v2/publish.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-publication-v3/publish.py
+@@ -53,11 +53,15 @@
+  result['general_functions_proved_independent']=[]
+  result['general_functions_proved_union']=[]
+  result['proof_list_qualification']='Completed target schedules under captured imported contracts only; helper closure must be checked separately. Combined runs are finite contexts and are never general proofs.'
++ bindings={k:result['interface_revision']['helper_candidates'][k] for k in ['state_predecessor','queue_predecessor']}
++ for item in bindings.values():assert h(item['path'])==item['sha256']
++ result['replay_portability']={'historical_predecessor_bindings':bindings,'current_bound_sources_verified':True,'qualification':'Explicit evidence-path readers and map generators are reusable in the recorded source layout. Two hash-checked predecessor-template metadata paths remain absolute; arbitrary checkout relocation requires a separately recorded hash-preserving path adapter. No such adapter or relocated full replay is claimed.'}
+  save(out/'result.json',result)
+  lines=['| Final schedule | Passed/total | RTE passed/total | Completed nonempty export |','|---|---:|---:|---|']
+  lines += [f"| {name} | {r['passed']}/{r['total']} | {r['rte_passed']}/{r['rte_total']} | {r['completed']} |" for name,r in result['final_schedules'].items()]
+  text=a.scope.read_text()+'\n\n'+'\n'.join(lines)+'\n\nSchedule goal-key overlaps are reported explicitly by validation; missing exports prevent comparison for those pairs. Schedules are not added into a certificate. Full four-part goal keys, strict passed verdicts, seven-field literal CSV and all failed/empty exports remain external.\n\n'
+  text+=f"Native: {len(native['positive'])} original/candidate plain/sanitized programs, {[x['total'] for x in native['positive']]} finite cases, {len(native['controls'])} negative executions, {native['commands']} commands, {native['headers']} actual dependency sets. Exact control categories, first frames/source hashes, printed widths and numerical allocation geometry are in native-audit01/result.json. No missing access width is inferred.\n\n"
++ text+='Replay portability: '+result['replay_portability']['qualification']+'\n\n'
+  text+=f"Evidence: {e}\nResult SHA256: {h(out/'result.json')}\nAssets: {len(assets)}; raw files: {len(raw)}; closed stable captures: {len(captures)}. Captured31 policy+15feature tests passed. Worker self-review only; reviewed/accepted/certified=false.\n"
+  (out/'HANDOFF.md').write_text(text)
+  save(out/'SEAL.json',{'result_sha256':h(out/'result.json'),'handoff_sha256':h(out/'HANDOFF.md'),'assets_manifest_sha256':h(out/'assets-manifest.json'),'raw_manifest_sha256':h(out/'raw-manifest.json'),'reviewed':False,'accepted':False,'certified':False})

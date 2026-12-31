@@ -53,12 +53,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t *value, size_t length, bool_t replace)
 {
@@ -203,18 +203,18 @@ error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
  * @return Error code
  **/
 
-/*@
-   requires \valid(lldpdu);
-   requires \initialized(lldpdu);
-   requires lldpdu->length <= sizeof(lldpdu->data);
-   requires lldpdu->pos <= lldpdu->length;
-   requires \valid(value) && \valid(length);
-   requires \separated(lldpdu,value,length);
-   terminates \true;
-   exits \false;
-   assigns lldpdu->pos, *value, *length;
-   ensures \result == NO_ERROR ==> \initialized(value) && \initialized(length);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    const uint8_t **value, size_t *length)
 {
@@ -229,12 +229,12 @@ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    error = lldpGetFirstTlv(lldpdu, &tlv);
 
    //Parse the LLDP data unit
-   /*@
-      loop invariant lldpdu->pos <= lldpdu->length;
-      loop invariant \initialized(&tlv);
-      loop assigns error, k, tlv, lldpdu->pos, *value, *length;
-      loop variant lldpdu->length-lldpdu->pos;
-   */
+
+
+
+
+
+
    while(!error)
    {
       //Check TLV type
@@ -268,29 +268,29 @@ error_t lldpGetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(lldpdu);
-   requires \initialized(&lldpdu->length);
-   requires lldpdu->length <= sizeof(lldpdu->data);
-   requires \initialized(lldpdu->data+(0..0+lldpTlvReadCount(lldpdu->length,0)-1));
-   requires \valid(&lldpdu->pos);
-   requires \valid(tlv);
-   requires \separated(lldpdu,tlv);
-   terminates \true;
-   exits \false;
-   assigns tlv->pos \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
-   assigns tlv->type,tlv->length \from lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
-   assigns tlv->value \from lldpdu,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
-   assigns lldpdu->pos \from lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
-   assigns \result \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->data[0..0+lldpTlvReadCount(lldpdu->length,0)-1];
-   ensures \result==\old(lldpTlvStatus(lldpdu->data+0,lldpdu->length,0));
-   ensures \initialized(&tlv->pos) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
-   ensures tlv->pos==0;
-   ensures \result!=NO_ERROR ==> lldpdu->pos==0 && tlv->type==0 && tlv->length==0 && tlv->value==\null;
-   ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,0) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,0);
-   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+0+2 && lldpdu->pos==0+2+tlv->length && lldpdu->pos<=lldpdu->length;
-   ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
 {
    //Rewind to the beginning of the LLDPDU
@@ -308,30 +308,30 @@ error_t lldpGetFirstTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(lldpdu);
-   requires \initialized(&lldpdu->length);
-   requires lldpdu->length <= sizeof(lldpdu->data);
-   requires \initialized(&lldpdu->pos);
-   requires \initialized(lldpdu->data+(lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1));
-   requires lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos)==NO_ERROR ==> \valid(&lldpdu->pos);
-   requires \valid(tlv);
-   requires \separated(lldpdu,tlv);
-   terminates \true;
-   exits \false;
-   assigns tlv->pos \from lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
-   assigns tlv->type,tlv->length \from lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1],indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
-   assigns tlv->value \from lldpdu,lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
-   assigns (&lldpdu->pos)[0..(lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos)==NO_ERROR ? 0 : -1)] \from lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1],lldpdu->pos,indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
-   assigns \result \from indirect:lldpdu,indirect:tlv,indirect:lldpdu->length,indirect:lldpdu->pos,indirect:lldpdu->data[lldpdu->pos..lldpdu->pos+lldpTlvReadCount(lldpdu->length,lldpdu->pos)-1];
-   ensures \result==\old(lldpTlvStatus(lldpdu->data+0,lldpdu->length,lldpdu->pos));
-   ensures \initialized(&tlv->pos) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
-   ensures tlv->pos==\old(lldpdu->pos);
-   ensures \result!=NO_ERROR ==> lldpdu->pos==\old(lldpdu->pos) && tlv->type==0 && tlv->length==0 && tlv->value==\null;
-   ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,\old(lldpdu->pos)) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,\old(lldpdu->pos));
-   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+\old(lldpdu->pos)+2 && lldpdu->pos==\old(lldpdu->pos)+2+tlv->length && lldpdu->pos<=lldpdu->length;
-   ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
 {
    size_t n;
@@ -396,12 +396,12 @@ error_t lldpGetNextTlv(LldpDataUnit *lldpdu, LldpTlv *tlv)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpDeleteTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index)
 {
    error_t error;
@@ -462,24 +462,24 @@ error_t lldpDeleteTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index)
  * @return Error code
  **/
 
-/*@
-   requires length>=2 ==> \valid_read(value) && \initialized(value);
-   requires lldpMgmtReadsOid(value,length) ==>
-      \valid_read(value+(value[0]+6)) && \initialized(value+(value[0]+6));
-   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ==> \valid(mgmtAddr1);
-   requires lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ==> \valid(mgmtAddr2);
-   terminates \true;
-   exits \false;
-   assigns mgmtAddr1[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr1!=\null ? 0 : -1)] \from value,indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
-   assigns mgmtAddr2[0..(lldpMgmtStatus(value,length)==NO_ERROR && mgmtAddr2!=\null ? 0 : -1)] \from value,value[0..(length>=2 ? 0 : -1)],indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
-   assigns \result \from indirect:value,indirect:length,indirect:mgmtAddr1,indirect:mgmtAddr2,indirect:value[0..(length>=2 ? 0 : -1)],indirect:value[(length>=2 ? value[0]+6 : 0)..(lldpMgmtReadsOid(value,length) ? value[0]+6 : (length>=2 ? value[0]+5 : -1))];
-   ensures \result==\old(lldpMgmtStatus(value,length));
-   ensures \result==NO_ERROR && mgmtAddr1!=\null &&
-      (mgmtAddr2==\null || \separated(mgmtAddr1,mgmtAddr2)) ==>
-      \initialized(mgmtAddr1) && *mgmtAddr1==(LldpMgmtAddrTlv1 *)value;
-   ensures \result==NO_ERROR && mgmtAddr2!=\null ==>
-      \initialized(mgmtAddr2) && *mgmtAddr2==(LldpMgmtAddrTlv2 *)(value+\old(value[0])+1);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpDecodeMgmtAddrTlv(const uint8_t *value, size_t length,
    const LldpMgmtAddrTlv1 **mgmtAddr1, const LldpMgmtAddrTlv2 **mgmtAddr2)
 {
@@ -554,12 +554,12 @@ error_t lldpDecodeMgmtAddrTlv(const uint8_t *value, size_t length,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    uint_t index, const uint8_t *value, size_t length, bool_t replace)
 {
@@ -759,12 +759,12 @@ error_t lldpSetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns lldpdu->pos, ((char *)value)[..], ((char *)length)[..];
-*/
+
+
+
+
+
+
 error_t lldpGetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    uint_t index, const uint8_t **value, size_t *length)
 {
@@ -833,12 +833,12 @@ error_t lldpGetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpDeleteOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    uint_t index)
 {

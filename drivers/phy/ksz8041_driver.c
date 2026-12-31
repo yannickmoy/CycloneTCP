@@ -57,12 +57,12 @@ const PhyDriver ksz8041PhyDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ksz8041Init(NetInterface *interface)
 {
    //Debug message
@@ -120,12 +120,12 @@ error_t ksz8041Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func void ksz8041InitHook(NetInterface *interface)
 {
 }
@@ -136,12 +136,12 @@ __weak_func void ksz8041InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8041Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -180,38 +180,38 @@ void ksz8041Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz8041EnableIrq(NetInterface *interface)
 {
    //Enable PHY transceiver interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntEnableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->enableIrq();
    }
 }
@@ -222,38 +222,38 @@ void ksz8041EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz8041DisableIrq(NetInterface *interface)
 {
    //Disable PHY transceiver interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntDisableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->disableIrq();
    }
 }
@@ -264,12 +264,12 @@ void ksz8041DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8041EventHandler(NetInterface *interface)
 {
    uint16_t value;
@@ -350,12 +350,12 @@ void ksz8041EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8041WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -380,12 +380,12 @@ void ksz8041WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ksz8041ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -412,12 +412,12 @@ uint16_t ksz8041ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8041DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;

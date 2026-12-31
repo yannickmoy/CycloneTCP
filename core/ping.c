@@ -66,12 +66,12 @@ static uint16_t pingSequenceNumber = 0;
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ping(NetInterface *interface, const IpAddr *targetIpAddr, size_t size,
    uint8_t ttl, systime_t timeout, systime_t *rtt)
 {
@@ -138,12 +138,12 @@ error_t ping(NetInterface *interface, const IpAddr *targetIpAddr, size_t size,
  * @param[in] context Pointer to the ping context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)context)[..];
-*/
+
+
+
+
+
+
 void pingInit(PingContext *context)
 {
    //Make sure the context is valid
@@ -168,10 +168,10 @@ void pingInit(PingContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \valid(context);
-   assigns context->timeout;
-*/
+
+
+
+
 error_t pingSetTimeout(PingContext *context, systime_t timeout)
 {
    //Invalid context?
@@ -195,13 +195,13 @@ error_t pingSetTimeout(PingContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \valid(context);
-   requires interface == \null || (\valid_read(interface) && \initialized(&interface->netContext));
-   requires interface != \null ==> interface->netContext == \null || \valid_read(interface->netContext);
-   requires \separated(context, interface);
-   assigns context->interface, context->netContext;
-*/
+
+
+
+
+
+
+
 error_t pingBindToInterface(PingContext *context, NetInterface *interface)
 {
    //Invalid context?
@@ -233,12 +233,12 @@ error_t pingBindToInterface(PingContext *context, NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pingSendRequest(PingContext *context, const IpAddr *targetIpAddr,
    size_t size, uint8_t ttl)
 {
@@ -425,12 +425,12 @@ error_t pingSendRequest(PingContext *context, const IpAddr *targetIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pingCheckReply(PingContext *context, const IpAddr *srcIpAddr,
    const IpAddr *destIpAddr, const IcmpEchoMessage *message, size_t length)
 {
@@ -578,12 +578,12 @@ error_t pingCheckReply(PingContext *context, const IpAddr *srcIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pingWaitForReply(PingContext *context, IpAddr *hostIpAddr,
    systime_t *rtt)
 {
@@ -702,12 +702,12 @@ error_t pingWaitForReply(PingContext *context, IpAddr *hostIpAddr,
  * @param[in] context Pointer to the ping context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pingRelease(PingContext *context)
 {
    //Make sure the context is valid

@@ -552,3 +552,27 @@ function ipv4DumpHeader:
    assigns \nothing;
 
 // END CONTRACT 24
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv4StringToAddr:
+  at __leanin_source_site_0:
+ loop invariant 0 <= i <= 4;
+       loop invariant -1 <= value <= 255;
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant valid_read_string(str);
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \forall integer k; 0 <= k <= \at(strlen(str),Pre) ==>
+          \at(str,Pre)[k] == \at(str[k],Pre);
+       loop invariant \initialized(str + (0 .. strlen(str)));
+       loop assigns str, i, value, error, *ipAddr;
+       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv4AddrToString:
+  at __leanin_source_site_1:
+ assert \separated(&ipAddr, buffer + (0 .. 15));
+// END ANNOTATION 1

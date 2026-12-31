@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-preparation-v1/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-preparation-v2/prepare.py
+@@ -52,7 +52,7 @@
+   dependency=load(a.template.parent/'dependencies.json')
+   family=a.template.parent.parent.resolve();resolved_predecessors={}
+   for key,item in dependency['predecessors'].items():
+-   rel=Path(item['package_relative']);assert not rel.is_absolute() and '..' not in rel.parts;path=(family/rel).resolve();assert path.is_relative_to(family) and h(path)==item['sha256'];resolved_predecessors[key]={'path':str(path),'sha256':h(path)}
++   rel=Path(item['package_relative']);assert not rel.is_absolute() and '..' not in rel.parts;path=(family/rel).resolve();assert path.is_relative_to(family) and h(path)==item['sha256'];assert resolved.get(str(path))==item['sha256'],('Uncaptured predecessor',path);resolved_predecessors[key]={'path':str(path),'sha256':h(path)}
+   assert helper_templates['cache-helper.acsl.in']==Path(resolved_predecessors['cache']['path']).read_text().split('@STATE_CONTRACT@')[0]
+   for key,name in [('state','state-helper.acsl.in'),('queue','queue-helper.acsl.in')]:assert helper_templates[name]==Path(resolved_predecessors[key]['path']).read_text()
+   dependency={**dependency,'resolved_predecessors':resolved_predecessors}

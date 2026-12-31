@@ -1,0 +1,46 @@
+{
+  "status": "prepared_not_run",
+  "primaries": [
+    "ipv6/slaac_misc.c:slaacParsePrefixInfoOption:1",
+    "ipv6/slaac_misc.c:slaacParseRouterAdv:1"
+  ],
+  "source_hashes": {
+    "ipv6/slaac_misc.c": "31259f9b393774830eee57d1bc330c48ac13e0fdff80ad2b35af451cb9c9ec85",
+    "ipv6/ndp_misc.c": "b667d014589b3f4ad2291bded7ecb6fb09cda2e49cc7cb753280d9a105678482",
+    "ipv6/ipv6.c": "f46b895c2ad2173b3b75728acb3d5a903704510c2a9a38f85b7ac7a3c7bd53da",
+    "ipv6/ipv6_misc.c": "915df43823079c02bb7704dd4688ea695d343e23011b4ac913900b6a12946092",
+    "core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012"
+  },
+  "source_order": {
+    "prefix": [
+      "NULL option returns before all reads; length!=4 returns before a flag; a==0 before prefix bytes/context",
+      "ipv6CompPrefix first10bits before lifetime checks; validLifetime0 before preferredLifetime; preferred>valid before prefixLength64",
+      "accepted samples actual volatile clock before reading context interface and actual nicGetLogicalInterface",
+      "copies64-bit prefix and EUI64 into local address; lifetime scaling saturates/handles infinity",
+      "ALL matching nonlinklocal slots considered, with permanent/tentative retention and preferred/deprecated lifetime changes; no first-match assumption",
+      "when no recognized match, first invalid slot calls actual ipv6SetAddr then configUpdated TRUE without checking its return"
+    ],
+    "router": [
+      "interface pointer copied before running guard; stopped does not dereference interface or message",
+      "running uses real ipv6GetLinkLocalAddrState before subtracting sizeof header from size_t length",
+      "configUpdated FALSE is written before options pointer creation and later context/message rereads",
+      "ndpGetOption then PrefixInfo then recomputed option pointer difference and live option.length increment",
+      "automatic DNS processing precedes user callback; callback gets post-header-subtraction options length; configUpdated/context reread after callback before DumpConfig"
+    ]
+  },
+  "proposed_initial_domains": {
+    "prefix": "General guarded early returns plus explicitly bounded active permanent/tentative and lifetime-update scopes, preserving current source/helper gaps; full active setter paths remain separate if unresolved",
+    "router": "Stopped partial/read-only context and active well-bounded options/callback domains; no all-zero-input shortcut promoted as API closure"
+  },
+  "integer_and_alias_boundaries": [
+    "Router offset n is uint_t while length and pointer differences use size_t/ptrdiff_t; do not assume arbitrary full-size_t progress. This is a source review boundary, not a confirmed native defect/public reachability result.",
+    "Unsigned header subtraction must be modeled at actual width; no presumption length<header is harmless",
+    "ndpGetOption existing contract has length<=SIZE_MAX-2048 and byte-initialization requirements; fresh same-profile independent evidence required",
+    "No source-level frozen option bytes or context/interface alias-preservation assumption across real PrefixInfo/state/setter/callback operations",
+    "Context/option overlays and inactive partial fields must be admitted only where actual source reaches them; stronger candidate exclusions explicit"
+  ],
+  "schedule": "Callee/SCC-first actual source checks, modular WP then independent and separate final Eva\u2192WP, real native rejection/active update paths with abort-only excluded backends; max2 mapped substantive refinements",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

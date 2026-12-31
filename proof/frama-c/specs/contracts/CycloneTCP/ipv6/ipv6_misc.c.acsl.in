@@ -464,3 +464,389 @@ function ipv6UpdateOutStats:
 #endif
 
 // END CONTRACT 28
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv6GetAddrState:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, entry;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv6RemoveAddr:
+  at __leanin_source_site_1:
+
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipv6RemovePrefix:
+  at __leanin_source_site_2:
+
+      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
+      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
+         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
+         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
+      loop assigns i, entry, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
+      loop variant IPV6_PREFIX_LIST_SIZE - i;
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ipv6RemoveDefaultRouter:
+  at __leanin_source_site_3:
+ loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+       loop invariant \forall integer k; i <= k < IPV6_ROUTER_LIST_SIZE ==>
+          \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+          \initialized(&interface->ipv6Context.routerList[k].permanent);
+       loop invariant \forall integer k; i <= k < IPV6_ROUTER_LIST_SIZE ==>
+          interface->ipv6Context.routerList[k].lifetime != 0 ==>
+          \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
+       loop assigns i, flag, entry,
+          interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
+          interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
+       loop variant IPV6_ROUTER_LIST_SIZE - i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function ipv6RemoveDefaultRouter:
+  at __leanin_source_site_4:
+ assert compared_address_initialized:
+            \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
+         
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function ipv6FlushAddrList:
+  at __leanin_source_site_5:
+
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function ipv6FlushPrefixList:
+  at __leanin_source_site_6:
+
+      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
+      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+         \initialized(&interface->ipv6Context.prefixList[k].permanent);
+      loop assigns i, entry, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
+      loop variant IPV6_PREFIX_LIST_SIZE - i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function ipv6FlushDefaultRouterList:
+  at __leanin_source_site_7:
+
+      loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+      loop invariant \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
+         \initialized(&interface->ipv6Context.routerList[k].permanent);
+      loop assigns i, entry, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
+      loop variant IPV6_ROUTER_LIST_SIZE - i;
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function ipv6CheckDestAddr:
+  at __leanin_source_site_8:
+
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, error;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function ipv6CheckDestAddr:
+  at __leanin_source_site_9:
+
+         loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
+         loop assigns i, error;
+         loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
+      
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function ipv6SelectSourceAddr:
+  at __leanin_source_site_10:
+
+      loop invariant i <= context->numInterfaces;
+      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
+      loop invariant bestAddr == \null || \valid_read(bestInterface);
+      loop assigns i, j, currentInterface, currentAddr, bestAddr, bestInterface;
+      loop variant context->numInterfaces-i;
+   
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function ipv6SelectSourceAddr:
+  at __leanin_source_site_11:
+
+      loop invariant j <= IPV6_ADDR_LIST_SIZE;
+      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
+      loop invariant bestAddr == \null || \valid_read(bestInterface);
+      loop assigns j, currentAddr, bestAddr, bestInterface;
+      loop variant IPV6_ADDR_LIST_SIZE-j;
+   
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function ipv6IsOnLink:
+  at __leanin_source_site_12:
+
+      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
+      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
+         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
+         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
+         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
+         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
+      loop assigns i, entry;
+      loop variant IPV6_PREFIX_LIST_SIZE - i;
+   
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function ipv6IsAnycastAddr:
+  at __leanin_source_site_13:
+
+      loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
+      loop assigns i;
+      loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function ipv6IsTentativeAddr:
+  at __leanin_source_site_14:
+
+      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
+      loop assigns i, entry;
+      loop variant IPV6_ADDR_LIST_SIZE - i;
+   
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function ipv6IsLocalHostAddr:
+  at __leanin_source_site_15:
+
+         loop invariant 0 <= i <= context->numInterfaces;
+         loop assigns i, j, flag, interface, entry;
+         loop variant context->numInterfaces - i;
+      
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function ipv6IsLocalHostAddr:
+  at __leanin_source_site_16:
+
+            loop invariant 0 <= j <= IPV6_ADDR_LIST_SIZE;
+            loop assigns j, flag, entry;
+            loop variant IPV6_ADDR_LIST_SIZE - j;
+         
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function ipv6CompPrefix:
+  at __leanin_source_site_17:
+ assert prefix_shift_count: 1 <= m <= 7;
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function ipv6CompPrefix:
+  at __leanin_source_site_18:
+ assert prefix_shift_case_1: m == 1 ==>
+            (1 << m) == 2 &&
+            (((1 << m) - 1) << (8 - m)) == 128; 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function ipv6CompPrefix:
+  at __leanin_source_site_19:
+ assert prefix_shift_case_2: m == 2 ==>
+            (1 << m) == 4 &&
+            (((1 << m) - 1) << (8 - m)) == 192; 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function ipv6CompPrefix:
+  at __leanin_source_site_20:
+ assert prefix_shift_case_3: m == 3 ==>
+            (1 << m) == 8 &&
+            (((1 << m) - 1) << (8 - m)) == 224; 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function ipv6CompPrefix:
+  at __leanin_source_site_21:
+ assert prefix_shift_case_4: m == 4 ==>
+            (1 << m) == 16 &&
+            (((1 << m) - 1) << (8 - m)) == 240; 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function ipv6CompPrefix:
+  at __leanin_source_site_22:
+ assert prefix_shift_case_5: m == 5 ==>
+            (1 << m) == 32 &&
+            (((1 << m) - 1) << (8 - m)) == 248; 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function ipv6CompPrefix:
+  at __leanin_source_site_23:
+ assert prefix_shift_case_6: m == 6 ==>
+            (1 << m) == 64 &&
+            (((1 << m) - 1) << (8 - m)) == 252; 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function ipv6CompPrefix:
+  at __leanin_source_site_24:
+ assert prefix_shift_case_7: m == 7 ==>
+            (1 << m) == 128 &&
+            (((1 << m) - 1) << (8 - m)) == 254; 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function ipv6CompPrefix:
+  at __leanin_source_site_25:
+ assert prefix_power_bounds: 2 <= (1 << m) <= 128;
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function ipv6CompPrefix:
+  at __leanin_source_site_26:
+ assert prefix_mask_bounds: 0 <= (((1 << m) - 1) << (8 - m)) <= 254;
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_27:
+
+      loop invariant bounds: 0 <= i <= 16;
+      loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
+      loop assigns i;
+      loop variant 16-i;
+   
+// END ANNOTATION 27
+
+// BEGIN ANNOTATION 28
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_28:
+
+         loop invariant bit_bounds: 0 <= j <= 8;
+         loop invariant byte_index: 0 <= i < 16;
+         loop invariant different_byte: ipAddr1->b[i] != ipAddr2->b[i];
+         loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
+         loop invariant bit_prefix: \forall integer k; 0 <= k < j ==> (ipAddr1->b[i] & (1 << (7-k))) == (ipAddr2->b[i] & (1 << (7-k)));
+         loop assigns j,mask;
+         loop variant 8-j;
+      
+// END ANNOTATION 28
+
+// BEGIN ANNOTATION 29
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_29:
+ assert 0 <= 7 - j < 8;
+// END ANNOTATION 29
+
+// BEGIN ANNOTATION 30
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_30:
+ assert shift_case_0: j == 0 ==> (1 << (7 - j)) == 128;
+// END ANNOTATION 30
+
+// BEGIN ANNOTATION 31
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_31:
+ assert shift_case_1: j == 1 ==> (1 << (7 - j)) == 64;
+// END ANNOTATION 31
+
+// BEGIN ANNOTATION 32
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_32:
+ assert shift_case_2: j == 2 ==> (1 << (7 - j)) == 32;
+// END ANNOTATION 32
+
+// BEGIN ANNOTATION 33
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_33:
+ assert shift_case_3: j == 3 ==> (1 << (7 - j)) == 16;
+// END ANNOTATION 33
+
+// BEGIN ANNOTATION 34
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_34:
+ assert shift_case_4: j == 4 ==> (1 << (7 - j)) == 8;
+// END ANNOTATION 34
+
+// BEGIN ANNOTATION 35
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_35:
+ assert shift_case_5: j == 5 ==> (1 << (7 - j)) == 4;
+// END ANNOTATION 35
+
+// BEGIN ANNOTATION 36
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_36:
+ assert shift_case_6: j == 6 ==> (1 << (7 - j)) == 2;
+// END ANNOTATION 36
+
+// BEGIN ANNOTATION 37
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_37:
+ assert shift_case_7: j == 7 ==> (1 << (7 - j)) == 1;
+// END ANNOTATION 37
+
+// BEGIN ANNOTATION 38
+function ipv6GetCommonPrefixLength:
+  at __leanin_source_site_38:
+ assert 0 <= 1 << (7 - j) < 256;
+// END ANNOTATION 38
+
+// BEGIN ANNOTATION 39
+function ipv6GenerateLinkLocalAddr:
+  at __leanin_source_site_39:
+ assert \initialized(interfaceId->w + (0 .. 3));
+// END ANNOTATION 39
+
+// BEGIN ANNOTATION 40
+function ipv6GenerateLinkLocalAddr:
+  at __leanin_source_site_40:
+ assert \initialized(interfaceId->w + (0 .. 3));
+// END ANNOTATION 40
+
+// BEGIN ANNOTATION 41
+function ipv6UpdateOutStats:
+  at __leanin_source_site_41:
+
+#if (IPV6_STATS_SUPPORT == ENABLED)
+      assert context_after_multicast: interface->netContext == \at(interface->netContext, Pre);
+#endif
+   
+// END ANNOTATION 41
+
+// BEGIN ANNOTATION 42
+function ipv6UpdateOutStats:
+  at __leanin_source_site_42:
+
+#if (IPV6_STATS_SUPPORT == ENABLED)
+      assert context_after_transmits: interface->netContext == \at(interface->netContext, Pre);
+#endif
+   
+// END ANNOTATION 42

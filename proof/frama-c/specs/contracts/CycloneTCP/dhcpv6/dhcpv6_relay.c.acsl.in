@@ -88,3 +88,16 @@ function dhcpv6RelayDeinit:
 #endif
 
 // END CONTRACT 5
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dhcpv6RelayGetDefaultSettings:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= DHCPV6_RELAY_MAX_CLIENT_INTERFACES;
+      loop invariant null_prefix: \forall integer k; 0 <= k < i ==> settings->clientInterfaces[k]==\null;
+      loop invariant initialized_prefix: \initialized(&settings->clientInterfaces[0 .. i - 1]);
+      loop assigns i,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1];
+      loop variant DHCPV6_RELAY_MAX_CLIENT_INTERFACES-i;
+   
+// END ANNOTATION 0

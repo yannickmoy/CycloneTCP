@@ -1,0 +1,68 @@
+"""Captured local tests and one-shot source-bound NTP handoff, never acceptance."""
+from pathlib import Path
+import argparse,hashlib,json,os,re,subprocess
+def h(path):
+ digest=hashlib.sha256()
+ with Path(path).open('rb') as stream:
+  for chunk in iter(lambda:stream.read(1024*1024),b''):digest.update(chunk)
+ return digest.hexdigest()
+def load(path):return json.loads(Path(path).read_text())
+def save(path,data):
+ with path.open('x') as stream:json.dump(data,stream,indent=2);stream.write('\n');stream.flush();os.fsync(stream.fileno())
+def schedule_report(report):
+ return {name:{key:stage['wp'].get(key) for key in ['completed','passed','total','rte_passed','rte_total','report_present','sha256','announced','parse_error']} for name,stage in report['stages'].items() if 'wp' in stage}
+def main():
+ p=argparse.ArgumentParser();p.add_argument('mode',choices=['tests','seal']);p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--assets',type=Path,action='append',default=[]);p.add_argument('--scope',type=Path);p.add_argument('--delivery',type=Path);a=p.parse_args();e=a.evidence.resolve();out=a.out.resolve();assert not out.exists() and 'specs' not in out.parts;out.mkdir(parents=True)
+ if a.mode=='tests':
+  results=[]
+  for name,where,pattern,count in [('policy','proof/frama-c','test_proof_policy.py',31),('features','proof/frama-c/codebase','test_features.py',15)]:
+   argv=['python3','-B','-m','unittest','discover','-s',where,'-p',pattern];log=out/(name+'.log');save(out/(name+'-argv.json'),{'argv':argv,'cwd':str(a.root)})
+   with log.open('xb') as stream:result=subprocess.run(argv,cwd=a.root,stdout=stream,stderr=subprocess.STDOUT,timeout=90,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
+   save(out/(name+'-status.json'),{'returncode':result.returncode,'log_sha256':h(log)});assert result.returncode==0
+   text=log.read_text();assert re.findall(r'^Ran (\d+) tests? in .+$',text,re.M)==[str(count)] and re.search(r'^OK$',text,re.M);results.append({'name':name,'argv':argv,'count':count,'log_sha256':h(log)})
+  save(out/'result.json',{'tests':results,'scope':'First tests for this task under a contemporaneous outer runtime/source capture. No historical test capture is inferred.'});return
+
+ assert a.scope and a.delivery and a.assets and 'PENDING' not in a.scope.read_text()
+ anchors=load(e/'PREDECESSOR_ANCHORS.json')['files'];assert all(h(path)==digest for path,digest in anchors.items())
+ final=load(e/'validation01/result.json');native=load(e/'native-audit01/result.json');tests=load(e/'tests01/result.json')
+ assert len(final['stages'])==52 and [x['count'] for x in tests['tests']]==[31,15]
+ assert native['commands']==100 and len(native['positive'])==4 and len(native['controls'])==20
+ captures=[]
+ for freeze in sorted(directory/'freeze.json' for directory in e.iterdir() if directory.is_dir() and (directory/'freeze.json').is_file()):
+  directory=freeze.parent;before=directory/'inputs-before.json';after=directory/'inputs-after.json';assert before.is_file() and after.is_file()
+  b=load(before);f=load(freeze);assert b==load(after) and f.get('stable',f.get('unchanged')) is True,directory
+  status=directory/'status.json';captures.append({'path':str(directory),'count':len(b),'before_sha256':h(before),'after_sha256':h(after),'stable':True,'status':load(status) if status.exists() else None,'scope':'Exact historical capture, including failures; no retrospective scope extension or current rehash of every old runtime input.'})
+ for name in ['formal-full01','native-full01','validation-full01','native-audit-full01','reader-controls-full01','tests-full01']:
+  capture=next(x for x in captures if x['path']==str(e/name));assert capture['status'].get('returncode',capture['status'].get('exit'))==0,name
+ ready=load(e/'snapshot01/READY.json');assert ready['stable'] is True
+ assert load(e/'snapshot01/inputs-before.json')==load(e/'snapshot01/inputs-after.json')
+ assert h(e/'snapshot01/inputs-before.json')==ready['inputs_before_sha256']
+ consumption=load(e/'consumption-audit02/consumption.json')
+ source_inputs=consumption['source_inputs'];root=Path(consumption['root'])
+ for name,digest in source_inputs.items():assert h(root.parent/name)==digest,name
+ assets={str(path):h(path) for directory in a.assets for path in sorted(directory.rglob('*')) if path.is_file()}
+ raw={str(path.relative_to(e)):h(path) for path in sorted(e.rglob('*')) if path.is_file() and not path.is_relative_to(out)}
+ save(out/'assets-manifest.json',assets);save(out/'raw-manifest.json',raw)
+ reports={str(path.relative_to(e)):h(path) for path in e.rglob('result.json') if path.is_file() and not path.is_relative_to(out)}
+ result={'identities':['ntp/ntp_debug.c:ntpDumpTimestamp:1','ntp/ntp_debug.c:ntpDumpExtension:1'],'reviewed':False,'accepted':False,'certified':False,'status':'Current-source revalidation; logging/helper/frame/model and ordinary-caller obligations remain separate and unresolved where recorded.','evidence':str(e),'source_packages':[str(x) for x in a.assets],'final_schedules':schedule_report(final),'general_functions_proved_independent':[],'general_functions_proved_combined':[],'general_functions_proved_intersection':[],'general_functions_proved_union':[],'native':native,'canonical_binding':load(e/'formal-prepared01/canonical-audit.json'),'interface_revision':load(e/'formal-prepared01/interfaces.json'),'source_inputs':source_inputs,'snapshot':{'ready':ready,'ready_sha256':h(e/'snapshot01/READY.json')},'consumption':{'path':str(e/'consumption-audit02/consumption.json'),'sha256':h(e/'consumption-audit02/consumption.json'),'effective_interfaces':len(consumption['comparison_effective_contracts']),'scope':'Source-bound scalar/composite spelling equivalence only; original imported contracts unchanged. Initial strict-text and missing-scalar-witness failures preserved.'},'native_preprocessing':load(e/'native-prepared01/preprocessing.json'),'tests':tests,'capture_closures':captures,'reports':reports,'final_scope':{'path':str(a.scope),'sha256':h(a.scope)},'assets':len(assets),'raw_files':len(raw),'assets_manifest_sha256':h(out/'assets-manifest.json'),'raw_manifest_sha256':h(out/'raw-manifest.json'),'historical_task_scope':'Explicit revalidation of previously investigated functions; not a new analyzed-function count.'}
+ for name in ['wp-ntpDumpTimestamp','wp-ntpDumpExtension']:
+  w=final['stages'][name].get('wp',{})
+  if w.get('completed') and w['passed']==w['total']:
+   result['general_functions_proved_independent'].append(name.removeprefix('wp-'))
+ result['conditional_complete_target_schedules']=result['general_functions_proved_independent'][:]
+ result['general_functions_proved_independent']=[]
+ result['general_functions_proved_union']=[]
+ result['proof_list_qualification']='Completed target schedules under captured imported contracts only; helper closure must be checked separately. Combined runs are finite contexts and are never general proofs.'
+ save(out/'result.json',result)
+ lines=['| Final schedule | Passed/total | RTE passed/total | Completed nonempty export |','|---|---:|---:|---|']
+ lines += [f"| {name} | {r['passed']}/{r['total']} | {r['rte_passed']}/{r['rte_total']} | {r['completed']} |" for name,r in result['final_schedules'].items()]
+ text=a.scope.read_text()+'\n\n'+'\n'.join(lines)+'\n\nSchedules overlap and are not added into a certificate. Full four-part goal keys, strict passed verdicts, seven-field literal CSV and all failed/empty exports remain external.\n\n'
+ text+=f"Native: {len(native['positive'])} original/candidate plain/sanitized programs, {[x['total'] for x in native['positive']]} finite cases, {len(native['controls'])} negative executions, {native['commands']} commands, {native['headers']} actual dependency sets. Exact control categories, first frames/source hashes, printed widths and numerical allocation geometry are in native-audit01/result.json. No missing access width is inferred.\n\n"
+ text+=f"Evidence: {e}\nResult SHA256: {h(out/'result.json')}\nAssets: {len(assets)}; raw files: {len(raw)}; closed stable captures: {len(captures)}. Captured31 policy+15feature tests passed. Worker self-review only; reviewed/accepted/certified=false.\n"
+ (out/'HANDOFF.md').write_text(text)
+ save(out/'SEAL.json',{'result_sha256':h(out/'result.json'),'handoff_sha256':h(out/'HANDOFF.md'),'assets_manifest_sha256':h(out/'assets-manifest.json'),'raw_manifest_sha256':h(out/'raw-manifest.json'),'reviewed':False,'accepted':False,'certified':False})
+ for src,name in [('HANDOFF.md','HANDOFF_NTP_TIMESTAMP_EXTENSION_CURRENT.md'),('result.json','result-ntp-timestamp-extension-current.json')]:
+  path=a.delivery/name;assert not path.exists();path.write_bytes((out/src).read_bytes());assert h(path)==h(out/src)
+ assert all(h(path)==digest for path,digest in assets.items());assert all(h(e/path)==digest for path,digest in raw.items());assert all(h(path)==digest for path,digest in anchors.items())
+ save(out/'POSTSEAL.json',{'assets_verified':len(assets),'raw_verified':len(raw),'capture_manifests_verified':len(captures),'seal_sha256':h(out/'SEAL.json'),'historical_current_runtime_rehash':'Not claimed; exact closed captures remain source-bound.'})
+if __name__=='__main__':main()

@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-native-source-v2/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-native-source-v3/native.c
+@@ -45,7 +45,7 @@
+  if(mode==1){ipv4DumpHeader(NULL);}
+  else if(mode==2){void *p=calloc(1,1);assert(p);ipv4DumpHeader(p);free(p);}
+  else if(mode==3){void *p=calloc(1,19);assert(p);ipv4DumpHeader(p);free(p);}
+- else if(mode==4){void *p=calloc(1,20);assert(p);free(p);ipv4DumpHeader(p);}
++ else if(mode==4){void *p=calloc(1,20);assert(p);volatile uintptr_t saved=(uintptr_t)p;free(p);ipv4DumpHeader((const Ipv4Header*)saved);}
+  else if(mode==5){uint8_t b[20]={0x45,0,0,20};capture_begin();ipv4DumpHeader((Ipv4Header*)b);capture_end();assert(strstr(output,"Total Length = 5120\r\n")&&"FALSE_BYTE_ORDER");}
+  else if(mode==6){uint8_t b[20]={0x45};capture_begin();ipv4DumpHeader((Ipv4Header*)b);capture_end();assert(strstr(output,"Version = 5\r\n")&&"FALSE_BITFIELD_ORDER");}
+  else if(mode==7){uint8_t b[20]={0},before[20]={0};capture_begin();ipv4DumpHeader((Ipv4Header*)b);capture_end();assert(memcmp(b,before,20)&&"FALSE_INPUT_MUTATION");}

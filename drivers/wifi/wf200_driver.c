@@ -106,12 +106,12 @@ const NicDriver wf200ApDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t wf200Init(NetInterface *interface)
 {
    sl_status_t status;
@@ -208,12 +208,12 @@ error_t wf200Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void wf200Tick(NetInterface *interface)
 {
 }
@@ -224,12 +224,12 @@ void wf200Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void wf200EnableIrq(NetInterface *interface)
 {
 }
@@ -240,12 +240,12 @@ void wf200EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void wf200DisableIrq(NetInterface *interface)
 {
 }
@@ -256,12 +256,12 @@ void wf200DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void wf200EventHandler(NetInterface *interface)
 {
 }
@@ -277,12 +277,12 @@ void wf200EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t wf200SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -358,12 +358,12 @@ error_t wf200SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t wf200UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -438,12 +438,12 @@ error_t wf200UpdateMacAddrFilter(NetInterface *interface)
  * @brief Station connected callback
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void wf200ConnectCallback(void)
 {
    //Valid STA interface?
@@ -466,12 +466,12 @@ void wf200ConnectCallback(void)
  * @brief Station disconnected callback
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void wf200DisconnectCallback(void)
 {
    //Valid STA interface?
@@ -494,12 +494,12 @@ void wf200DisconnectCallback(void)
  * @brief Station connected callback
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void wf200StartApCallback(void)
 {
    //Valid AP interface?
@@ -522,12 +522,12 @@ void wf200StartApCallback(void)
  * @brief Station disconnected callback
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void wf200StopApCallback(void)
 {
    //Valid AP interface?
@@ -551,12 +551,12 @@ void wf200StopApCallback(void)
  * @param[in] ind Pointer to the received indication
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sl_wfx_host_received_frame_callback(sl_wfx_received_ind_t *ind)
 {
    NetInterface *interface;

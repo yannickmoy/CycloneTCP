@@ -182,3 +182,21 @@ function tftpClientRetransmitPacket:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+ logic integer tftpAckHostBlock(uint16_t raw) = (uint16_t) SWAPINT16(raw);
+ predicate tftpAckNeedsBlock{L}(TftpClientContext *c,uint16_t port,size_t length) =
+  length>=sizeof(TftpAckPacket) && (c->state==TFTP_CLIENT_STATE_WRQ || ((c->state==TFTP_CLIENT_STATE_DATA || c->state==TFTP_CLIENT_STATE_LAST_DATA) && port==c->serverTid));
+ predicate tftpAckAccepted{L}(TftpClientContext *c,uint16_t port,TftpAckPacket *packet,size_t length) =
+  tftpAckNeedsBlock(c,port,length) && tftpAckHostBlock(packet->block)==c->block;
+
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+
+ predicate tftpErrorAccepted{L}(TftpClientContext *c,uint16_t port,size_t length) =
+  length>=sizeof(TftpErrorPacket) && (!(c->state==TFTP_CLIENT_STATE_DATA || c->state==TFTP_CLIENT_STATE_ACK || c->state==TFTP_CLIENT_STATE_LAST_DATA) || port==c->serverTid);
+
+// END ANNOTATION 1

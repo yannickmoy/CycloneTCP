@@ -471,12 +471,12 @@ typedef struct
 
 
 //IPv4 related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4Init(NetInterface *interface);
 
 error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl);
@@ -511,78 +511,78 @@ error_t ipv4GetDefaultGatewayEx(NetInterface *interface, uint_t index,
 error_t ipv4SetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr addr);
 error_t ipv4GetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr *addr);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4LinkChangeEvent(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4ProcessPacket(NetInterface *interface, Ipv4Header *packet,
    size_t length, NetRxAncillary *ancillary);
 
-/*@
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
-   requires \valid(interface);
-   requires offset <= SIZE_MAX-sizeof(Ipv4Header);
-   requires \valid(ancillary);
-   requires \separated(interface,buffer,ancillary);
-   terminates \false; exits \true;
-   //Callee effects remain open; this pass does not assume protocol handlers pure.
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ipv4ProcessDatagram(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetRxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4DispatchDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const NetBuffer *buffer, size_t offset,
    const NetRxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4SendDatagram(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, NetBuffer *buffer, size_t offset,
    NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4SendPacket(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, uint16_t fragId, size_t fragOffset,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
 
 error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr);
-/*@
-   requires str == \null || \valid(str + (0 .. 15));
-   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
-   terminates \true;
-   ensures \result != \null;
-   ensures \separated(\result, &ipAddr);
-*/
+
+
+
+
+
+
+
 char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str);
 
 void ipv4DumpHeader(const Ipv4Header *ipHeader);

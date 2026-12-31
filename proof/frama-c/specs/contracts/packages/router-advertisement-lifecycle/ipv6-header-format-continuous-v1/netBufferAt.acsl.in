@@ -1,0 +1,15 @@
+function netBufferAt:
+  contract:
+   requires count_storage: \valid_read(&buffer->chunkCount);
+   requires count_initialized: \initialized(&buffer->chunkCount);
+   requires nonempty: buffer->chunkCount > 0;
+   requires first_storage: \valid_read(&buffer->chunk[0].address) && \valid_read(&buffer->chunk[0].length);
+   requires first_initialized: \initialized(&buffer->chunk[0].address) && \initialized(&buffer->chunk[0].length);
+   requires first_offset: offset < buffer->chunk[0].length;
+   requires first_extent: length <= buffer->chunk[0].length-offset;
+   requires first_payload: \valid_read((uint8_t *)buffer->chunk[0].address + (0..buffer->chunk[0].length-1));
+   terminates \true;
+   exits \false;
+   assigns \result \from buffer->chunkCount,buffer->chunk[0].address,buffer->chunk[0].length,offset,length,indirect:buffer;
+   ensures exact_first: \result == (uint8_t *)buffer->chunk[0].address+offset;
+   // No returned-local initialization bridge. Original loop and range assertion retained.

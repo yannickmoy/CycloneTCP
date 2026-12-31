@@ -1,0 +1,11 @@
+--- unexecuted-before-endian
++++ prospective-measured-endian
+@@ -1,7 +1,7 @@
+ """Prospective actual formatter/header contracts; no generation before fresh profile."""
+ from pathlib import Path
+ import argparse,json,os,hashlib
+-p=argparse.ArgumentParser();p.add_argument('--profile',type=Path,required=True);p.add_argument('--entry',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();d=json.loads(a.profile.read_text());assert d['IPV6_TRACE_LEVEL']==5 and d['IPV6_SUPPORT']==1 and d['sizeof_ipv6_header']==40 and d['sizeof_ipv6_addr']==16 and d['linux_clock'];a.out.mkdir();interfaces=[];edits=[]
++p=argparse.ArgumentParser();p.add_argument('--profile',type=Path,required=True);p.add_argument('--entry',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();d=json.loads(a.profile.read_text());assert d['IPV6_TRACE_LEVEL']==5 and d['IPV6_SUPPORT']==1 and d['sizeof_ipv6_header']==40 and d['sizeof_ipv6_addr']==16 and d['linux_clock'] and d['sizeof_size_t']==8 and d['little_endian'] and not d['cpu_big_endian_macro'];a.out.mkdir();interfaces=[];edits=[]
+ contracts={'ipv6AddrToString':r'''   requires address_storage: \valid_read(ipAddr->w + (0..7));
+    requires initialized_words: \initialized(ipAddr->w + (0..7));
+    requires output_storage: str == \null || \valid(str + (0..39));

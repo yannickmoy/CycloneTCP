@@ -1,0 +1,93 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-formal-v3/canonical_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-formal-v1/canonical_audit.py
+@@ -7,12 +7,14 @@
+ import re
+ import sys
+ 
+-TARGETS = ['ipv4DumpHeader']
+-HELPERS = ['osSuspendAllTasks', 'osResumeAllTasks', 'swapInt16', 'ipv4AddrToString', 'ipv4ProcessPacket', 'ipv4ProcessDatagram', 'ipv4SendPacket']
+-DIRECT_PROJECT_CALLEES = ["osSuspendAllTasks", "osResumeAllTasks", "swapInt16", "ipv4AddrToString"]
+-SELECTED_CALLERS = ["ipv4ProcessPacket", "ipv4ProcessDatagram", "ipv4SendPacket"]
++PRIMARY = ['icmpDumpEchoMessage','icmpDumpErrorMessage']
++HELPER_CANDIDATES = ['osSuspendAllTasks','osResumeAllTasks']
++TARGETS = PRIMARY + HELPER_CANDIDATES
++HELPERS = ['osSuspendAllTasks','osResumeAllTasks','swapInt16','icmpProcessEchoRequest','icmpSendErrorMessage']
++DIRECT_PROJECT_CALLEES = ['osSuspendAllTasks','osResumeAllTasks','swapInt16']
++SELECTED_CALLERS = ['icmpProcessEchoRequest','icmpSendErrorMessage']
+ CALLER_HELPERS = []
+-NO_INLINE_CONTRACT = {"osSuspendAllTasks", "osResumeAllTasks"}
++NO_INLINE_CONTRACT = {'osSuspendAllTasks','osResumeAllTasks'}
+ 
+ 
+ def sha(path):
+@@ -74,21 +76,19 @@
+         actual_definitions[name] = {"signature": signatures[0][0],
+                                     "normalized_source_sha256": sha(view / "imported.c"),
+                                     "catalog_contract_present": name in seen}
+-    target_signature = re.search(r"^void\s+ipv4DumpHeader\s*\([^;{}]*\)\s*\{", texts["imported"], re.M)
+-    assert target_signature
+-    start = target_signature.end() - 1
+-    depth = 0
+-    for token in m.TOKENS.finditer(texts["imported"], start):
+-        if token[0] == "{": depth += 1
+-        elif token[0] == "}":
+-            depth -= 1
+-            if depth == 0:
+-                target_body = texts["imported"][start:token.end()]
+-                break
+-    else: raise AssertionError("Missing target body end")
+-    for name in DIRECT_PROJECT_CALLEES:
+-        assert re.search(r"\b"+re.escape(name)+r"\s*\(", target_body), name
+-    assert not any(re.search(r"\b"+re.escape(name)+r"\s*\(", target_body) for name in SELECTED_CALLERS+CALLER_HELPERS)
++    for target in PRIMARY:
++        signature=re.search(r'^void\s+'+target+r'\s*\([^;{}]*\)\s*\{',texts['imported'],re.M);assert signature
++        start=signature.end()-1;depth=0
++        for token in m.TOKENS.finditer(texts['imported'],start):
++            if token[0]=='{':depth+=1
++            elif token[0]=='}':
++                depth-=1
++                if depth==0:
++                    body=texts['imported'][start:token.end()];break
++        else:raise AssertionError('Missing target body end')
++        for helper in DIRECT_PROJECT_CALLEES:assert re.search(r'\b'+helper+r'\s*\(',body),(target,helper)
++    body_audit=json.loads(Path(c['body_audit']['path']).read_text());assert sha(c['body_audit']['path'])==c['body_audit']['sha256']
++    assert set(PRIMARY+DIRECT_PROJECT_CALLEES+SELECTED_CALLERS)<=set(body_audit['selected_exact'])
+     callers = []
+     inventory_spec = importlib.util.spec_from_file_location("source_inventory", args.root / "proof/frama-c/codebase/inventory.py")
+     inventory = importlib.util.module_from_spec(inventory_spec)
+@@ -98,7 +98,7 @@
+             continue
+         text = source.read_bytes().decode("latin1")
+         definitions = inventory.definitions(text)
+-        for name in TARGETS:
++        for name in PRIMARY:
+             for occurrence in re.finditer(r"\b" + name + r"\s*\(", text):
+                 owners = [f for f in definitions if f["body_start"] < occurrence.start() < f["end"]]
+                 if not owners:
+@@ -107,16 +107,22 @@
+                 callers.append({"source": str(source), "sha256": sha(source), "callee": name,
+                                 "containing_function": owners[0]["name"],
+                                 "line": text[:occurrence.start()].count("\n") + 1,
+-                                "scope": "Source-location only; selected same-TU callers retain unresolved network/stdio dependencies; external fragment caller not scheduled"})
+-    expected = {(x, "ipv4DumpHeader") for x in SELECTED_CALLERS}
++                                "scope": "Source-location only; selected same-TU callers retain unresolved network/stdio dependencies; outer icmpProcessMessage remains source-only"})
++    expected = {('icmpProcessEchoRequest','icmpDumpEchoMessage'),('icmpSendErrorMessage','icmpDumpErrorMessage')}
+     assert expected <= {(x["containing_function"], x["callee"]) for x in callers}
++    normalized_consumers=[]
++    for function in inventory.definitions(texts['imported']):
++        body=texts['imported'][function['body_start']:function['end']]
++        for helper in HELPER_CANDIDATES:
++            if re.search(r'\b'+helper+r'\s*\(',body):normalized_consumers.append({'caller':function['name'],'callee':helper})
++    macro=args.root.parent/'Common/debug.h'
+     result = {"catalog": str(args.catalog), "catalog_sha256": sha(args.catalog), "bindings": bindings,
+-              "functions": sorted(names), "direct_project_callees": DIRECT_PROJECT_CALLEES, "selected_ordinary_callers": SELECTED_CALLERS, "caller_dependency_functions": CALLER_HELPERS, "standard_library_hypotheses": ["fprintf, sprintf and the frontend-generated variadic interfaces"], "candidate_functions": TARGETS, "candidate_sha256": sha(args.candidate),
++              "functions": sorted(names), "direct_project_callees": DIRECT_PROJECT_CALLEES, "selected_ordinary_callers": SELECTED_CALLERS, "caller_dependency_functions": CALLER_HELPERS, "standard_library_hypotheses": ["fprintf and the frontend-generated variadic interfaces"], "candidate_functions": TARGETS, "primary_functions": PRIMARY, "helper_candidate_functions": HELPER_CANDIDATES, "candidate_sha256": sha(args.candidate),
+               "consumption_sha256": sha(args.consumption), "effective_contracts": c["matched_effective_contracts"],
+               "effective_count": c["all_effective_interfaces"], "same_other_interfaces": True,
+               "typedef_comparison": audit, "actual_definitions": actual_definitions,
+               "missing_original_helper_contracts": sorted(names - seen), "ordinary_source_call_sites": callers,
+-              "scope": "Candidate publication/consumption only. Existing helper clauses and external stdio remain unresolved assumptions. External fragment caller is source-location only. Selected network callers do not establish end-to-end network behavior.",
++              "helper_candidate_consumers": {"selected_normalized_program": normalized_consumers, "macro_source": str(macro), "macro_sha256": sha(macro), "scope": "Includes actual expanded consumers in selected program. Other TRACE macro consumers outside this program require fresh profile revalidation if root publishes these scoped helper candidates; no global acceptance or exhaustive macro-user claim."}, "body_audit": c["body_audit"], "scope": "Candidate publication/consumption only. New empty noRTOS helper candidates require independent checks; existing swap/stdio clauses remain unresolved assumptions. Outer icmpProcessMessage is source-only; its isolated normalized logging block formatting difference is retained. Selected direct network callers remain incomplete scopes.",
+               "reviewed": False, "accepted": False, "certified": False}
+     args.out.parent.mkdir(parents=True, exist_ok=True)
+     args.out.write_text(json.dumps(result, indent=2) + "\n")

@@ -1,0 +1,16 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/ipv4-utilities/arp-flush-queued-v1/queue.acsl.in
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/ipv4-utilities/arp-flush-queued-v2/queue.acsl.in
+@@ -16,11 +16,11 @@
+     ensures entry->queueSize == 0;
+     behavior quiet_state:
+       assumes entry->state != ARP_STATE_INCOMPLETE;
+-      assigns entry->queueSize \from \nothing;
++      assigns entry->queueSize \from indirect:entry;
+       ensures entry->state == \old(entry->state);
+     behavior empty_pending:
+       assumes entry->state == ARP_STATE_INCOMPLETE && entry->queueSize == 0;
+-      assigns entry->queueSize \from \nothing;
++      assigns entry->queueSize \from indirect:entry;
+       ensures entry->state == \old(entry->state);
+     behavior queued:
+       assumes entry->state == ARP_STATE_INCOMPLETE && entry->queueSize > 0;

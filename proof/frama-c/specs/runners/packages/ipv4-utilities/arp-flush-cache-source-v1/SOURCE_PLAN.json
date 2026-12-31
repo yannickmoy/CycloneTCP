@@ -1,0 +1,18 @@
+{
+  "identities": [
+    "ipv4/arp_cache.c:arpFlushCache:1"
+  ],
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-flush-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.c",
+  "source_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+  "actual_body": "void arpFlushCache(NetInterface *interface)\n{\n   uint_t i;\n   ArpCacheEntry *entry;\n\n   //Loop through ARP cache entries\n   /*@\n      loop invariant 0 <= i <= ARP_CACHE_SIZE;\n#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)\n      loop assigns i, entry,\n         interface->arpCache[0 .. ARP_CACHE_SIZE-1].state,\n         interface->arpCache[0 .. ARP_CACHE_SIZE-1].timestamp,\n         interface->arpCache[0 .. ARP_CACHE_SIZE-1].queueSize,\n         { \\at(interface->arpCache[a].queue[b].buffer, Pre)->chunkCount | integer a, b;\n            0 <= a < ARP_CACHE_SIZE &&\n            \\at(interface->arpCache[a].state, Pre) == ARP_STATE_INCOMPLETE &&\n            0 <= b < \\at(interface->arpCache[a].queueSize, Pre) },\n         { *\\at(&interface->arpCache[a].queue[b].buffer->chunk[c], Pre) | integer a, b, c;\n            0 <= a < ARP_CACHE_SIZE &&\n            \\at(interface->arpCache[a].state, Pre) == ARP_STATE_INCOMPLETE &&\n            0 <= b < \\at(interface->arpCache[a].queueSize, Pre) &&\n            0 <= c < \\at(interface->arpCache[a].queue[b].buffer->chunkCount, Pre) },\n         __fc_heap_status;\n#endif\n      loop variant ARP_CACHE_SIZE - i;\n   */\n   for(i = 0; i < ARP_CACHE_SIZE; i++)\n   {\n      //Point to the current entry\n      entry = &interface->arpCache[i];\n\n      //Check the state of the ARP entry\n      if(entry->state == ARP_STATE_PERMANENT)\n      {\n         //Static ARP entries are never updated\n      }\n      else\n      {\n         //Drop packets that are waiting for address resolution\n         arpFlushQueuedPackets(interface, entry);\n\n         //Delete ARP entry\n         arpChangeState(entry, ARP_STATE_NONE);\n      }\n   }\n}",
+  "observations": [
+    "Source-only preparation, dedup required before claim. Order follows FlushQueuedPackets and ChangeState before Enable.",
+    "For each fixed-table slot, PERMANENT state skips queue and timestamp writes; every other state invokes actual FlushQueuedPackets then ChangeState(NONE).",
+    "Non-INCOMPLETE entries require no queue-buffer reads in FlushQueuedPackets but still receive queueSize0. Retain every original loop invariant/frame/variant and helper requirement as obligations.",
+    "Optional ChangeState hook executes before clock and state stores; buffer free and hook ownership/alias effects can affect later slot accesses. No callback-preservation or clock-equality bridge.",
+    "No whole-table initialization assumption for fields that actual guarded paths do not read. Shared helper/API acceptance is not transferred."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

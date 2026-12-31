@@ -225,3 +225,136 @@ function pppAllocBuffer:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 15
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function pppParseFrameHeader:
+  at __leanin_source_site_0:
+ assert ppp_header_offset: n==pppFrameHeaderOffset{Pre}(frame,length); 
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function pppParseFrameHeader:
+  at __leanin_source_site_1:
+ assert ppp_header_bounds: n==0 || n==2; 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function pppParseFrameHeader:
+  at __leanin_source_site_2:
+ assert ppp_shift: (frame[n] << 8)==256*(integer)frame[n]; 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function pppParseFrameHeader:
+  at __leanin_source_site_3:
+ assert ppp_shift_fits: (uint16_t)(frame[n]<<8)==(frame[n]<<8); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function pppParseFrameHeader:
+  at __leanin_source_site_4:
+ assert ppp_next_byte_bounds: 0<=frame[n+1]<=255; 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+
+   logic integer pppFcsFold{L}(uint8_t *data, integer n) =
+      n <= 0 ? 65535 : (uint16_t)((pppFcsFold(data,n-1) >> 8) ^
+         fcsTable[(pppFcsFold(data,n-1) & 255) ^ data[n-1]]);
+
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function pppCalcFcs:
+  at __leanin_source_site_6:
+ assert byte_xor_bound: \forall integer x,y;
+      0 <= x <= 255 && 0 <= y <= 255 ==> 0 <= (x ^ y) <= 255; 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function pppCalcFcs:
+  at __leanin_source_site_7:
+
+      loop invariant 0 <= i <= length;
+      loop invariant fcs == pppFcsFold(data,i);
+      loop assigns i, fcs;
+      loop variant length-i;
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function pppCalcFcs:
+  at __leanin_source_site_8:
+ assert byte_mask: 0 <= (fcs & 255) <= 255; 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function pppCalcFcs:
+  at __leanin_source_site_9:
+ assert index_value: 0 <= ((fcs & 255) ^ data[i]) <= 255; 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function pppCalcFcsEx:
+  at __leanin_source_site_10:
+ assert byte_xor_bound: \forall integer x,y;
+      0 <= x <= 255 && 0 <= y <= 255 ==> 0 <= (x ^ y) <= 255; 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function pppCalcFcsEx:
+  at __leanin_source_site_11:
+
+      loop invariant 0 <= i <= buffer->chunkCount;
+      loop invariant 0 <= length <= \at(length,Pre);
+      loop invariant i < buffer->chunkCount && length > 0 ==>
+         netBufferRangeInitializedTail(&buffer->chunk[i],buffer->chunkCount-i,offset,length);
+      loop assigns i,n,fcs,p,offset,length;
+      loop variant buffer->chunkCount-i;
+   
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function pppCalcFcsEx:
+  at __leanin_source_site_12:
+ assert current_slice:
+         netBufferChunkRangeInitialized(&buffer->chunk[i],offset,length); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function pppCalcFcsEx:
+  at __leanin_source_site_13:
+ assert part_readable: \valid_read(p + (0 .. n-1)); 
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function pppCalcFcsEx:
+  at __leanin_source_site_14:
+ assert part_initialized: \initialized(p + (0 .. n-1)); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function pppCalcFcsEx:
+  at __leanin_source_site_15:
+
+            loop invariant 0 <= n <= \at(n,LoopEntry);
+            loop invariant p == \at(p,LoopEntry) + (\at(n,LoopEntry)-n);
+            loop invariant \valid_read(p + (0 .. n-1));
+            loop invariant \initialized(p + (0 .. n-1));
+            loop assigns fcs,p,n;
+            loop variant n;
+         
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function pppCalcFcsEx:
+  at __leanin_source_site_16:
+ assert byte_mask: 0 <= (fcs & 255) <= 255; 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function pppCalcFcsEx:
+  at __leanin_source_site_17:
+ assert index_value: 0 <= ((fcs & 255) ^ *p) <= 255; 
+// END ANNOTATION 17

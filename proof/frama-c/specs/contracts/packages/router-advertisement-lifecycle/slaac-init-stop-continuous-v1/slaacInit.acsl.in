@@ -1,0 +1,37 @@
+function slaacInit:
+  contract:
+    requires reached_settings: context != \null && settings != \null ==> \valid_read(settings);
+    requires reached_interface: context != \null && settings != \null ==> \initialized(&settings->interface);
+    requires output_context: context != \null && settings != \null && settings->interface != \null ==> \valid(context);
+    requires containing_interface: context != \null && settings != \null && settings->interface != \null ==> \valid_read(settings->interface);
+    requires output_attachment: context != \null && settings != \null && settings->interface != \null ==> \valid(&settings->interface->slaacContext);
+    requires reached_net: context != \null && settings != \null && settings->interface != \null ==> \initialized(&settings->interface->netContext) && \valid_read(settings->interface->netContext);
+    requires reached_flags: context != \null && settings != \null && settings->interface != \null ==> \initialized(&settings->manualDnsConfig);
+    requires reached_callbacks: context != \null && settings != \null && settings->interface != \null ==> \initialized(&settings->linkChangeEvent) && \initialized(&settings->parseRouterAdvCallback);
+    requires context_settings_separation: context != \null && settings != \null && settings->interface != \null ==> \separated(context, settings);
+    requires context_interface_separation: context != \null && settings != \null && settings->interface != \null ==> \separated(context, settings->interface);
+    terminates \true;
+    exits \false;
+    behavior absent:
+      assumes context == \null || settings == \null;
+      assigns \result \from \nothing;
+      ensures error: \result == ERROR_INVALID_PARAMETER;
+    behavior missing_interface:
+      assumes context != \null && settings != \null && settings->interface == \null;
+      assigns \result \from \nothing;
+      ensures error: \result == ERROR_INVALID_PARAMETER;
+    behavior configured:
+      assumes context != \null && settings != \null && settings->interface != \null;
+      assigns *context, settings->interface->slaacContext, \result \from indirect:context, indirect:settings, settings->interface, settings->interface->netContext, settings->manualDnsConfig, settings->linkChangeEvent, settings->parseRouterAdvCallback;
+      ensures success: \result == NO_ERROR;
+      ensures attachment: \at(settings->interface,Pre)->slaacContext == context;
+      ensures interface_copy: context->interface == \at(settings->interface,Pre);
+      ensures net_copy: context->netContext == \at(settings->interface->netContext,Pre);
+      ensures flag_copy: context->manualDnsConfig == \at(settings->manualDnsConfig,Pre);
+      ensures callback_copies: context->linkChangeEvent == \at(settings->linkChangeEvent,Pre) && context->parseRouterAdvCallback == \at(settings->parseRouterAdvCallback,Pre);
+      ensures stopped: context->running == FALSE;
+      ensures config_reset: context->configUpdated == FALSE;
+      ensures initialized_config: \initialized(&context->configUpdated);
+      ensures initialized_copies: \initialized(&context->interface) && \initialized(&context->netContext) && \initialized(&context->manualDnsConfig) && \initialized(&context->linkChangeEvent) && \initialized(&context->parseRouterAdvCallback) && \initialized(&context->running);
+    complete behaviors;
+    disjoint behaviors;

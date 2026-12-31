@@ -47,12 +47,12 @@
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppUpEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -87,12 +87,12 @@ void pppUpEvent(PppContext *context, PppFsm *fsm,
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppDownEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -144,12 +144,12 @@ void pppDownEvent(PppContext *context, PppFsm *fsm,
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppOpenEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -204,12 +204,12 @@ void pppOpenEvent(PppContext *context, PppFsm *fsm,
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppCloseEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -278,12 +278,12 @@ void pppCloseEvent(PppContext *context, PppFsm *fsm,
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppTimeoutEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -362,12 +362,12 @@ void pppTimeoutEvent(PppContext *context, PppFsm *fsm,
  * @param[in] code Tells whether the configuration options are acceptable
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvConfigureReqEvent(PppContext *context, PppFsm *fsm, const PppCallbacks *callbacks,
    const PppConfigurePacket *configureReqPacket, PppCode code)
 {
@@ -557,12 +557,12 @@ void pppRcvConfigureReqEvent(PppContext *context, PppFsm *fsm, const PppCallback
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvConfigureAckEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -625,12 +625,12 @@ void pppRcvConfigureAckEvent(PppContext *context, PppFsm *fsm,
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvConfigureNakEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -693,12 +693,12 @@ void pppRcvConfigureNakEvent(PppContext *context, PppFsm *fsm,
  * @param[in] terminateReqPacket Terminate-Request packet received from the peer
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvTerminateReqEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, const PppTerminatePacket *terminateReqPacket)
 {
@@ -748,12 +748,12 @@ void pppRcvTerminateReqEvent(PppContext *context, PppFsm *fsm,
  * @param[in] callbacks FSM actions
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvTerminateAckEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks)
 {
@@ -814,12 +814,12 @@ void pppRcvTerminateAckEvent(PppContext *context, PppFsm *fsm,
  * @param[in] packet Un-interpretable packet received from the peer
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvUnknownCodeEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, const PppPacket *packet)
 {
@@ -855,12 +855,12 @@ void pppRcvUnknownCodeEvent(PppContext *context, PppFsm *fsm,
  *   is acceptable or catastrophic
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvCodeRejEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, bool_t acceptable)
 {
@@ -958,12 +958,12 @@ void pppRcvCodeRejEvent(PppContext *context, PppFsm *fsm,
  * @param[in] echoReqPacket Echo-Request packet received from the peer
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppRcvEchoReqEvent(PppContext *context, PppFsm *fsm,
    const PppCallbacks *callbacks, const PppEchoPacket *echoReqPacket)
 {
@@ -999,19 +999,19 @@ void pppRcvEchoReqEvent(PppContext *context, PppFsm *fsm,
  * @param[in] newState New PPP state to switch to
  **/
 
-/*@
-#if (PPP_TRACE_LEVEL < 4)
-   requires \valid(fsm);
-   terminates \true;
-   exits \false;
-   assigns fsm->state \from newState,indirect:fsm;
-   ensures fsm->state == newState;
-   ensures \initialized(&fsm->state);
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void pppChangeState(PppFsm *fsm, PppState newState)
 {
 #if (PPP_TRACE_LEVEL >= TRACE_LEVEL_INFO)

@@ -1,0 +1,59 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-link-generator-report-v2/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-init-stop-report-continuous-v1/audit.py
+@@ -1,9 +1,9 @@
+ """Read-only source, import, native and complete final-capture audit."""
+ import argparse,pathlib,json,hashlib,importlib.util,difflib,os
+ p=argparse.ArgumentParser();p.add_argument('--evidence',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();e=a.evidence.resolve();out=a.out.resolve();assert not out.exists() and 'specs' not in out.parts;out.mkdir();rp=pathlib.Path(__file__).resolve().parent.parent
+-sp=importlib.util.spec_from_file_location('lane',rp/'original-body-adapter-v5/lane_importer.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);u=m.upstream()
++sp=importlib.util.spec_from_file_location('lane',rp/'original-body-adapter-continuous-v1/lane_importer.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);u=m.upstream()
+ sha=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+-info=json.loads((e/'candidate3/preparation.json').read_text());root=pathlib.Path(info['original_root']);proj=pathlib.Path(info['project_root']).parent;manifest=pathlib.Path(info['interfaces']);interfaces=json.loads(manifest.read_text());texts={};source_audit=[]
++info=json.loads((e/'candidate2/preparation.json').read_text());root=pathlib.Path(info['original_root']);proj=pathlib.Path(info['project_root']).parent;manifest=pathlib.Path(info['interfaces']);interfaces=json.loads(manifest.read_text());texts={};source_audit=[]
+ for row in interfaces['interfaces']:
+  t=manifest.parent/row['template'];raw=t.read_text();prefix='function '+row['function']+':\n  contract:\n';assert raw.startswith(prefix);contract='/*@\n'+raw[len(prefix):].rstrip()+'\n*/'
+  for rel,action in row['sites'].items():
+@@ -17,18 +17,17 @@
+  source_audit.append({'source':rel,'original_sha256':sha(original),'candidate_sha256':sha(actual),'executable_tokens_equal':True,'exact_contract_reconstruction':True})
+ for row in interfaces['extra_sources']:
+  src=(manifest.parent/row['source']).resolve();assert (proj/row['destination']).read_bytes()==src.read_bytes()
+-assert sha(manifest)==info['interfaces_sha256'];assert sha(e/'candidate3/candidate-catalog/catalog.json')==info['candidate_catalog_sha256']
++assert sha(manifest)==info['interfaces_sha256'];assert sha(e/'candidate2/candidate-catalog/catalog.json')==info['candidate_catalog_sha256']
+ # Effective interfaces on original-body imported definitions, not an inline provider.
+-effective=(e/'setup3/parse/effective.c').read_text();rows=u.extract(effective);bindings={}
++effective=(e/'setup2/parse/effective.c').read_text();rows=u.extract(effective);bindings={}
+ for row in interfaces['interfaces']:
+  hit=[x for x in rows if x['function']==row['function']];assert len(hit)==1 and hit[0]['definition'];bindings[row['function']]={'raw':hit[0]['raw'],'sha256':hashlib.sha256(hit[0]['raw'].encode()).hexdigest()}
+-assert 'copied_interface' in bindings['slaacLinkChangeEvent']['raw']
+-assert 'zero_table_scope' in bindings['nicGetLogicalInterface']['raw'] and 'manual_scope' in bindings['slaacLinkChangeEvent']['raw']
+-assert 'permanent_scope' in bindings['slaacGenerateLinkLocalAddr']['raw'] and 'initialized_words' in bindings['ipv6GenerateLinkLocalAddr']['raw']
+-consumption=json.loads((e/'setup3/parse/resolved/project-consumption.json').read_text());assert consumption['body_source']=='original profile-resolved C, not a normalized-C reparse'
++assert 'context_settings_separation' in bindings['slaacInit']['raw'] and 'initialized_config' in bindings['slaacInit']['raw']
++assert 'writable_running' in bindings['slaacStop']['raw'] and 'containing_context' in bindings['netLock']['raw']
++consumption=json.loads((e/'setup2/parse/resolved/project-consumption.json').read_text());assert consumption['body_source']=='original profile-resolved C, not a normalized-C reparse'
+ # All imported successful stages retain exact original-body and unchanged inputs.
+ stages=[]
+-for phase in ['assess1','refine1','final1','controls1','callers1','ordinary1']:
++for phase in ['assess1','final1','controls1','callers1']:
+  for stage in json.loads((e/phase/'stages.json').read_text()):
+   d=e/phase/stage['name'];run=d/'run.json'
+   if run.exists():
+@@ -45,8 +44,10 @@
+ f=e/'final1-full';before=json.loads((f/'inputs-before.json').read_text());after=json.loads((f/'inputs-after.json').read_text());assert before==after
+ plugins=[x for x in before if x.endswith('.cmxs')];assert all(any(x.endswith('/core/'+name+'.cmxs') for x in plugins) for name in ['wp','eva','from']);assert any('acsl-importer' in x for x in plugins)
+ for path,digest in after.items():assert sha(path)==digest,path
+-scope=json.loads((f/'capture-scope.json').read_text());assert scope['installed_plugin_roots_all_files'] and scope['complete_runtime_roots_all_files'] and isinstance(scope['advertised_lib_exists'],bool);assert any(x.endswith('/why3/why3.cmxs') for x in plugins);assert any(x.endswith('/qed/qed.cmxs') for x in plugins)
+-assert scope['compiler_toolchain_root'] in scope['complete_runtime_roots'] and scope['python_stdlib_root'] in scope['complete_runtime_roots'];assert any(x.endswith('.pyc') and x.startswith(scope['python_stdlib_root']+'/') for x in before)
++scope=json.loads((f/'capture-scope.json').read_text());assert len(scope['share_roots'])==3 and len(scope['native_header_roots'])>=3
++assert any(x.endswith('/why3/why3.cmxs') for x in plugins) and any(x.endswith('/qed/qed.cmxs') for x in plugins)
++assert any('/gcc/' in x for x in scope['runtime_roots']) and any('python' in x for x in scope['runtime_roots'])
++assert any(x.endswith('.pyc') and 'python' in x for x in before)
+ # Native bodies/prefixes/full preprocessing are reconstructed without trusting flags.
+ n=e/'native1';identity=json.loads((n/'native-identity.json').read_text());native=[]
+ for source,functions in identity['selection'].items():
+@@ -74,5 +75,5 @@
+   assert unit_text==prefix+'\n'+'\n'.join(x[1] for x in sorted(pieces))+'\n'
+  assert u.c_tokens(pps['original'])==u.c_tokens(pps['candidate'])
+  difference=''.join(difflib.unified_diff(pps['original'].splitlines(True),pps['candidate'].splitlines(True),fromfile='original',tofile='candidate'));assert (n/(stem+'-preprocessing.diff')).read_text()==difference
+-result={'reviewed':False,'accepted':False,'certified':False,'sources':source_audit,'bindings':bindings,'consumption':consumption,'stages':stages,'native':native,'final_plugins':{x:before[x] for x in plugins},'final_capture_count':len(before),'plugin_provenance_qualification':'All current phases use prospective runtime-v4, including complete Frama/Opam/GCC/Python stdlib trees, resolved compiler children/startfiles and tool/plugin/extension ELF dependencies. Historical packages are unchanged.','final_phase_same_clauses':True,'initial_refinement_distinct':json.loads((e/'pointer-value-refinement.json').read_text()),'general_callback_and_replacement_paths_closed':False,'original_body_macro_adapter':{'private_version':'v5','tests':str(rp/'original-body-adapter-v5/test_simple_alias.py'),'proposal':str(rp/'slaac-tooling-proposal-v1/proposal.json'),'all_source_tokens_unchanged':True}}
++result={'reviewed':False,'accepted':False,'certified':False,'sources':source_audit,'bindings':bindings,'consumption':consumption,'stages':stages,'native':native,'final_plugins':{x:before[x] for x in plugins},'final_capture_count':len(before),'runtime_scope':scope,'final_phase_same_clauses':True,'preparation_history':json.loads((e/'native-fixture-correction.json').read_text()),'baseline_scope':json.loads((e/'baseline2-profile-qualification.json').read_text()),'general_API_closed':False,'original_body_macro_adapter':{'private_version':'continuous-v1','canonical_override_manifest':str(e/'candidate2/preparation.json'),'all_source_tokens_unchanged':True}}
+ (out/'audit.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print('Source/import/native/final-plugin audit passed')

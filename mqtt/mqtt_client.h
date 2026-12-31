@@ -369,342 +369,342 @@ typedef struct
 extern const MqttPublishInfo MQTT_DEFAULT_PUBLISH_INFO;
 
 //MQTT client related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientInit(MqttClientContext *context);
 void mqttClientInitCallbacks(MqttClientCallbacks *callbacks);
 
-/*@
-   requires context != \null ==> \valid(context);
-   requires context != \null ==> \valid_read(callbacks);
-   requires context != \null ==> \initialized(callbacks);
-   requires context != \null ==> (callbacks == &context->callbacks || \separated(&context->callbacks,callbacks));
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->callbacks \from *callbacks,indirect:context,indirect:callbacks;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->callbacks == \old(*callbacks);
-      ensures \initialized(&context->callbacks);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientRegisterCallbacks(MqttClientContext *context,
    const MqttClientCallbacks *callbacks);
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->settings.version \from version, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->settings.version == version;
-      ensures \initialized(&context->settings.version);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientSetVersion(MqttClientContext *context, MqttVersion version);
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->settings.transportProtocol \from transportProtocol, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->settings.transportProtocol == transportProtocol;
-      ensures \initialized(&context->settings.transportProtocol);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientSetTransportProtocol(MqttClientContext *context,
    MqttTransportProtocol transportProtocol);
 
 #if (MQTT_CLIENT_TLS_SUPPORT == ENABLED)
 
-/*@
-   requires context != \null && callback != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || callback == \null;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && callback != \null;
-      assigns context->callbacks.tlsInitCallback \from callback, indirect:context, indirect:callback;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == NO_ERROR;
-      ensures context->callbacks.tlsInitCallback == callback;
-      ensures \initialized(&context->callbacks.tlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientRegisterTlsInitCallback(MqttClientContext *context,
    MqttClientTlsInitCallback callback);
 
 #endif
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->callbacks.publishCallback \from callback, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->callbacks.publishCallback == callback;
-      ensures \initialized(&context->callbacks.publishCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientRegisterPublishCallback(MqttClientContext *context,
    MqttClientPublishCallback callback);
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->settings.timeout \from timeout, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->settings.timeout == timeout;
-      ensures \initialized(&context->settings.timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientSetTimeout(MqttClientContext *context, systime_t timeout);
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->settings.keepAlive \from keepAlive, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->settings.keepAlive == keepAlive;
-      ensures \initialized(&context->settings.keepAlive);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientSetKeepAlive(MqttClientContext *context, uint16_t keepAlive);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientSetHost(MqttClientContext *context, const char_t *host);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientSetUri(MqttClientContext *context, const char_t *uri);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientSetIdentifier(MqttClientContext *context,
    const char_t *clientId);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientSetAuthInfo(MqttClientContext *context,
    const char_t *username, const char_t *password);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientSetWillMessage(MqttClientContext *context, const char_t *topic,
    const void *message, size_t length, MqttQosLevel qos, bool_t retain);
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientBindToInterface(MqttClientContext *context,
    NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientConnect(MqttClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort, bool_t cleanSession);
 
-/*@
-   requires context != \null && packetId != 0 ==> \valid(context);
-   requires context != \null && packetId != 0 ==> \initialized(&context->packetId);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || packetId == 0;
-      assigns \result \from indirect:context, indirect:packetId;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && packetId != 0;
-      assigns context->packetId \from packetId, indirect:context,
-         indirect:packetId, indirect:context->packetId;
-      assigns \result \from indirect:context, indirect:packetId;
-      ensures \result == NO_ERROR;
-      ensures context->packetId == (packetId > 1 ? packetId - 1 : UINT16_MAX);
-      ensures \initialized(&context->packetId);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttClientSetPacketId(MqttClientContext *context, uint16_t packetId);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientPublish(MqttClientContext *context, const char_t *topic,
    const void *message, size_t length, MqttQosLevel qos, bool_t retain,
    uint16_t *packetId);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientPublishEx(MqttClientContext *context,
    MqttPublishInfo *publishInfo);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientSubscribe(MqttClientContext *context, const char_t *topic,
    MqttQosLevel qos, uint16_t *packetId);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientUnsubscribe(MqttClientContext *context, const char_t *topic,
    uint16_t *packetId);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientPing(MqttClientContext *context, systime_t *rtt);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientTask(MqttClientContext *context, systime_t timeout);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientDisconnect(MqttClientContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientClose(MqttClientContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mqttClientDeinit(MqttClientContext *context);
 
 //Deprecated functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttClientProcessEvents(MqttClientContext *context, systime_t timeout);
 
 //C++ guard

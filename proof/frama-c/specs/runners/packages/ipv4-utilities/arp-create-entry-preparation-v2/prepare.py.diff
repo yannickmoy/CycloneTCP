@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-create-entry-preparation-v1/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-create-entry-preparation-v2/prepare.py
+@@ -77,7 +77,7 @@
+      rel=Path(repo)/src.relative_to(root.parent/repo);files[str(rel)]=h(src)
+      for variant in ['reference','candidate']:
+       q=out/variant/rel;q.parent.mkdir(parents=True,exist_ok=True);q.symlink_to(src)
+-  primary_source=root/'ipv4/arp_cache.c';primary_text=primary_source.read_text();primary_sites=[x for x in m.extract(primary_text)if x['function']==TARGET and x['definition']];assert len(primary_sites)==1;primary_site=primary_sites[0];primary_raw=primary_site['raw'];primary_replacement=primary_raw[:-2]+'\n'+blocks[TARGET]+primary_raw[-2:];primary_reference=primary_text[:primary_site['start']]+primary_replacement+primary_text[primary_site['end']:]
++  primary_source=root/'ipv4/arp_cache.c';primary_text=primary_source.read_text();primary_sites=[x for x in m.extract(primary_text)if x['function']==TARGET and x['definition']];assert len(primary_sites)==1;primary_site=primary_sites[0];primary_raw=primary_site['raw'];primary_terms,primary_posts=blocks[TARGET].split('    ensures ',1);primary_posts='    ensures '+primary_posts;primary_replacement=primary_raw[:3]+'\n'+primary_terms+primary_raw[3:-2]+'\n'+primary_posts+primary_raw[-2:];primary_reference=primary_text[:primary_site['start']]+primary_replacement+primary_text[primary_site['end']:]
+   assert m.c_tokens(primary_reference)==m.c_tokens(primary_text);pq=out/'reference/CycloneTCP/ipv4/arp_cache.c'
+   source=root/'ipv4/arp_cache.c';text=source.read_text();sites=[];replacements=[(primary_site['start'],primary_site['end'],primary_replacement)]
+   for name in ['arpChangeState','arpFlushQueuedPackets']:

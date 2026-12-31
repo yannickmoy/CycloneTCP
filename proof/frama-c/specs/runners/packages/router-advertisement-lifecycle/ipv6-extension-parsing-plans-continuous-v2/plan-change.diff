@@ -1,0 +1,11 @@
+--- plans1-producer
++++ plans2-producer
+@@ -2,7 +2,7 @@
+ from pathlib import Path
+ import argparse,json,os
+ p=argparse.ArgumentParser();p.add_argument('--baseline',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();a.out.mkdir()
+-order={'netBufferAt':'helperAt','netBufferGetLength':'helperLength','swapInt16':'helperSwap','ipv6SkipExtensionHeaders':'skipActive','ipv6ParseOptions':'optionsActive'}
++order={'netBufferAt':'helperAt','netBufferGetLength':'helperLength','swapInt16':'helperSwap','swapInt32':None,'ipv6SkipExtensionHeaders':'skipActive','ipv6ParseOptions':'optionsActive'}
+ def wp(function,prop=None):
+  return ['-wp-why3-config',str(a.baseline.resolve()/'why3.conf'),'-wp','-wp-model','Typed','-wp-rte','-wp-fct',function,'-rte-initialized',function,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-report-json','report.json','-wp-session','session']+(['-wp-prop',prop] if prop else [])+['-then','-report','-report-csv','properties.csv']
+ def eva(entry,selected):

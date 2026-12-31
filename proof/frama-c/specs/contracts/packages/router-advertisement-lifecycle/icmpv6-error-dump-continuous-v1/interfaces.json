@@ -1,0 +1,56 @@
+{
+  "interfaces": [
+    {
+      "function": "icmpv6DumpDestUnreachableMessage",
+      "template": "icmpv6DumpDestUnreachableMessage.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/icmpv6.c": "remove",
+        "CycloneTCP/ipv6/icmpv6.h": "remove"
+      }
+    },
+    {
+      "function": "icmpv6DumpPacketTooBigMessage",
+      "template": "icmpv6DumpPacketTooBigMessage.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/icmpv6.c": "remove",
+        "CycloneTCP/ipv6/icmpv6.h": "remove"
+      }
+    },
+    {
+      "function": "osSuspendAllTasks",
+      "template": "osSuspendAllTasks.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "osResumeAllTasks",
+      "template": "osResumeAllTasks.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    }
+  ],
+  "annotation_edits": [
+    {
+      "path": "CycloneTCP/ipv6/icmpv6.c",
+      "before": "#endif\nvoid icmpv6DumpDestUnreachableMessage(const Icmpv6DestUnreachableMessage *message)",
+      "after": "#endif\n/*@\n   requires message_storage: \\valid_read(&message->type) && \\valid_read(&message->code) && \\valid_read(&message->checksum);\n   requires initialized_type: \\initialized(&message->type);\n   requires initialized_code: \\initialized(&message->code);\n   requires initialized_checksum: \\initialized(&message->checksum);\n   terminates \\true;\n   exits \\false;\n   // Real logging/libc effects remain unbounded; no message-preservation post.\n*/\nvoid icmpv6DumpDestUnreachableMessage(const Icmpv6DestUnreachableMessage *message)",
+      "reason": "Enabled DEBUG candidate outside unchanged disabled-trace annotation guard; all executable/preprocessor tokens retained."
+    },
+    {
+      "path": "CycloneTCP/ipv6/icmpv6.c",
+      "before": "#endif\nvoid icmpv6DumpPacketTooBigMessage(const Icmpv6PacketTooBigMessage *message)",
+      "after": "#endif\n/*@\n   requires message_storage: \\valid_read(&message->type) && \\valid_read(&message->code) && \\valid_read(&message->checksum) && \\valid_read(&message->mtu);\n   requires initialized_type: \\initialized(&message->type);\n   requires initialized_code: \\initialized(&message->code);\n   requires initialized_checksum: \\initialized(&message->checksum);\n   requires initialized_mtu: \\initialized(&message->mtu);\n   terminates \\true;\n   exits \\false;\n   // Real logging/libc effects remain unbounded; no message-preservation post.\n*/\nvoid icmpv6DumpPacketTooBigMessage(const Icmpv6PacketTooBigMessage *message)",
+      "reason": "Enabled DEBUG candidate outside unchanged disabled-trace annotation guard; all executable/preprocessor tokens retained."
+    }
+  ],
+  "extra_sources": [
+    {
+      "source": "../../../../runners/packages/router-advertisement-lifecycle/icmpv6-error-dump-preparation-continuous-v3/entry.c",
+      "destination": "CycloneTCP/proof/frama-c/codebase/contexts/icmpv6-error-dump-entry.c"
+    }
+  ]
+}

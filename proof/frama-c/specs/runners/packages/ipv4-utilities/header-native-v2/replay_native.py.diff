@@ -1,0 +1,69 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/structural-dump-native-v1/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-native-v1/replay_native.py
+@@ -10,10 +10,9 @@
+ import time
+ 
+ HERE = Path(__file__).resolve().parent
+-UNITS = ["ntp/ntp_debug.c",
+-         "../Common/os_port_none.c", "../Common/cpu_endian.c", "../Common/debug.c"]
+-POSITIVE = "POSITIVE=146 SHORT=8 MATRIX=128 MALFORMED=6 READONLY=2 CALLER=2\n"
+-FALSE = {6: "FALSE_SHORT_OUTPUT", 7: "FALSE_MALFORMED_OUTPUT", 8: "FALSE_PREFIX_EFFECT", 9: "FALSE_INPUT_MUTATION", 10: "FALSE_BYTE_ORDER"}
++UNITS = ["ipv4/ipv4.c", "../Common/os_port_none.c", "../Common/cpu_endian.c"]
++POSITIVE = "POSITIVE=779 HEADER=771 MATRIX=768 READONLY=2 UNALIGNED=1 FORMATTER=8\n"
++FALSE = {5: "FALSE_BYTE_ORDER", 6: "FALSE_BITFIELD_ORDER", 7: "FALSE_INPUT_MUTATION", 8: "FALSE_STATIC_PERSISTENCE"}
+ 
+ 
+ def sha(path):
+@@ -71,7 +70,7 @@
+                 add("ldd-" + key, ["ldd", str(binary)], "runtime")
+                 add("positive-" + key, [str(binary)], "positive")
+                 if flavor == "san":
+-                    for mode in range(1, 11):
++                    for mode in range(1, 9):
+                         add("control-" + key + "-" + str(mode), [str(binary), str(mode)], "control", mode=mode)
+             for index, source in enumerate(sources):
+                 unit = key + "-" + str(index)
+@@ -95,7 +94,7 @@
+     assert not reuse or args.prepare_only
+     if reuse:
+         assert all(r["unit"] in {"original-plain-"+str(i) for i in range(6)} for r in reuse)
+-    assert len(rows) == (80 if args.prepare_only else 100)
++    assert len(rows) == (64 if args.prepare_only else 84)
+     assert len({r["name"] for r in rows}) == len(rows)
+     if args.plan_only:
+         print(json.dumps(rows[len(reuse):], indent=2))
+@@ -160,7 +159,7 @@
+             assert text == POSITIVE
+             positive.append({"name": row["name"], **status})
+         elif role == "symbols":
+-            for symbol in ["ntpDumpNtsAeadExtension", "ntpDumpExtension", "ntpDumpExtensions", "ntpGetParamName", "debugDisplayArray", "osSuspendAllTasks", "osResumeAllTasks", "swapInt16"]:
++            for symbol in ["ipv4DumpHeader", "ipv4AddrToString", "osSuspendAllTasks", "osResumeAllTasks", "swapInt16"]:
+                 assert re.search(r"\bT\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
+             assert "__wrap_" not in text
+         elif role == "runtime":
+@@ -168,21 +167,21 @@
+             for path in paths:
+                 assert path.is_file() and captured.get(str(path)) == sha(path), ("Uncaptured ELF runtime", str(path))
+             runtime.append({"program": row["program"], "files": {str(p): sha(p) for p in sorted(paths)}})
+-    assert dependencies["before"] == dependencies["after"] and len(dependencies["before"]) == 20
++    assert dependencies["before"] == dependencies["after"] and len(dependencies["before"]) == 16
+     save(args.out / "headers.json", dependencies)
+     if args.prepare_only:
+         pairs = []
+         for flavor in ["plain", "san"]:
+-            for index in range(5):
++            for index in range(4):
+                 paths = [(args.reuse_preparation if reuse and label=="original" and flavor=="plain" and index<6 else args.out) / ("PP-"+label+"-"+flavor+"-"+str(index)+".log") for label in ["original", "candidate"]]
+                 values = [p.read_text().replace(str(root.parent), "PROJECT") for p,root in zip(paths,[args.original,args.candidate])]
+                 assert values[0] == values[1], ("Preprocessing differs", flavor, index)
+                 pairs.append({"flavor": flavor, "unit": index, "sha256": [sha(p) for p in paths], "equal_after_root_spelling_only": True})
+         save(args.out / "preprocessing.json", {"pairs": pairs, "scope": "Actual preprocessor bytes; only original/candidate project-root spellings normalized."})
+-    save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 20, "prepare_only": args.prepare_only,
++    save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 16, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Four actual source units plus fixture. No wrapped or substituted providers. Unused sections discarded by linker; general caller/logging-frame closure not claimed. Real-libc stream redirection and byte-backed casts are measured compiler/ABI observations.",
++         "scope": "Three actual source units plus fixture. No wrapped or substituted providers. Unused sections discarded by linker; general caller/logging-frame closure not claimed. Real-libc stream redirection and byte-backed casts are measured compiler/ABI observations.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

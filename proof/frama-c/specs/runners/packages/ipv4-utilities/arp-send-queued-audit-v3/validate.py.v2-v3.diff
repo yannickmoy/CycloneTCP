@@ -1,0 +1,26 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-audit-draft-v2/validate.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-audit-v3/validate.py
+@@ -29,13 +29,18 @@
+  return result
+ 
+ def recognized_target_exit(blocks):
+- # Require an explicit zero queue count in this void target's own nonbottom
+- # end-state. Caller exits, unrelated fields and absent alarms do not suffice.
++ # Narrow fixture-bound observation: an explicit standalone zero count for e
++ # or send_fixture_entry in this target's own nonbottom final-state block.
++ # Grouped/wrapped fields remain unrecognized; raw blocks are always retained.
+  for b in blocks:
+   if b.get('function')!='arpSendQueuedPackets':continue
+-  text='\n'.join(b['lines'])
+-  if 'NON TERMINATING FUNCTION' in text:continue
+-  if re.search(r'(?m:^\s*[^\n]*queueSize[^\n]*∈\s+\{0\})',text):return True
++  if any('NON TERMINATING FUNCTION' in line for line in b['lines']):continue
++  owner=None
++  for line in b['lines']:
++   root=re.match(r'^  ([A-Za-z_][A-Za-z_0-9]*)(?=[.{ ])',line)
++   if root:owner=root[1]
++   if re.fullmatch(r'\s*(?:e|send_fixture_entry)\.queueSize ∈ \{0\}\s*',line):return True
++   if owner in ['e','send_fixture_entry'] and re.fullmatch(r'\s+\.queueSize ∈ \{0\}\s*',line):return True
+  return False
+ 
+ def read_properties(path,status):

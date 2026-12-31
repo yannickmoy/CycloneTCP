@@ -185,3 +185,63 @@ function udpDumpHeader:
    assigns \nothing;
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function udpIsPortInUse:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
+      loop invariant boolean: used == FALSE || used == TRUE;
+      loop invariant initialized: \initialized(&used);
+      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < i && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port));
+      loop assigns i, used, socket, entry;
+      loop variant SOCKET_MAX_COUNT - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function udpIsPortInUse:
+  at __leanin_source_site_1:
+
+      loop invariant bounds: 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
+      loop invariant boolean: used == FALSE || used == TRUE;
+      loop invariant initialized: \initialized(&used);
+      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < i && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
+      loop assigns i, used, socket, entry;
+      loop variant UDP_CALLBACK_TABLE_SIZE - i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function udpRegisterRxCallback:
+  at __leanin_source_site_2:
+
+      loop invariant 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
+      loop invariant \initialized(&i) && \initialized(&context);
+      loop invariant context == \at(interface->netContext,Pre);
+      loop invariant \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (\forall integer j; 0 <= j < k ==> context->udpCallbackTable[j].callback != \null) ==> \initialized(&context->udpCallbackTable[k].callback);
+      loop invariant \forall integer k; 0 <= k < i ==> context->udpCallbackTable[k].callback != \null;
+      loop invariant \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE ==> context->udpCallbackTable[k].callback == \at(interface->netContext->udpCallbackTable[k].callback,Pre);
+      loop assigns i, entry, { (\at(interface->netContext,Pre))->udpCallbackTable[k].interface | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) }, { (\at(interface->netContext,Pre))->udpCallbackTable[k].port | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) }, { (\at(interface->netContext,Pre))->udpCallbackTable[k].callback | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) }, { (\at(interface->netContext,Pre))->udpCallbackTable[k].param | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) };
+      loop variant UDP_CALLBACK_TABLE_SIZE-i;
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function udpUnregisterRxCallback:
+  at __leanin_source_site_3:
+
+      loop invariant 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
+      loop invariant \initialized(&i) && \initialized(&context);
+      loop invariant context == \at(interface->netContext,Pre);
+      loop invariant \initialized(&error);
+      loop invariant error == ((\exists integer k; 0 <= k < i && \at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre)) ? NO_ERROR : ERROR_FAILURE);
+      loop invariant \forall integer k; 0 <= k < i && \at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre) ==> context->udpCallbackTable[k].callback == \null;
+      loop invariant \forall integer k; 0 <= k < i && !(\at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre)) ==> context->udpCallbackTable[k].callback == \at(interface->netContext->udpCallbackTable[k].callback,Pre);
+      loop invariant \forall integer k; i <= k < UDP_CALLBACK_TABLE_SIZE ==> context->udpCallbackTable[k].callback == \at(interface->netContext->udpCallbackTable[k].callback,Pre);
+      loop invariant \initialized(&context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback);
+      loop assigns i, entry, error, { (\at(interface->netContext,Pre))->udpCallbackTable[k].callback | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre) };
+      loop variant UDP_CALLBACK_TABLE_SIZE-i;
+   
+// END ANNOTATION 3

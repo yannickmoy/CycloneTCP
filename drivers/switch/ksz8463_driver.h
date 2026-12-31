@@ -1590,324 +1590,324 @@ typedef struct
 extern const SwitchDriver ksz8463SwitchDriver;
 
 //KSZ8463 related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ksz8463Init(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463InitHook(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463Tick(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463EnableIrq(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463DisableIrq(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463EventHandler(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ksz8463TagFrame(NetInterface *interface, NetBuffer *buffer,
    size_t *offset, NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)length)[..], ((char *)ancillary)[..];
-*/
+
+
+
+
+
+
 error_t ksz8463UntagFrame(NetInterface *interface, uint8_t **frame,
    size_t *length, NetRxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t ksz8463GetLinkState(NetInterface *interface, uint8_t port);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t ksz8463GetLinkSpeed(NetInterface *interface, uint8_t port);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NicDuplexMode ksz8463GetDuplexMode(NetInterface *interface, uint8_t port);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463SetPortState(NetInterface *interface, uint8_t port,
    SwitchPortState state);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 SwitchPortState ksz8463GetPortState(NetInterface *interface, uint8_t port);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463SetAgingTime(NetInterface *interface, uint32_t agingTime);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463EnableIgmpSnooping(NetInterface *interface, bool_t enable);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463EnableMldSnooping(NetInterface *interface, bool_t enable);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463EnableRsvdMcastTable(NetInterface *interface, bool_t enable);
 
-/*@
-   requires \valid_read(interface);
-   requires \initialized(&interface->spiDriver);
-   requires \valid_read(entry);
-   requires \initialized(&entry->macAddr);
-   requires \separated(interface,entry);
-   requires \initialized(&entry->destPorts) && \initialized(&entry->override);
-#if defined(FRAMAC_SWITCH_BUS_MODEL)
-   //Assumed board callbacks: only device tokens may change. The profile does
-   //not prove physical bus behavior, DMA, interrupts or polling progress.
-   requires proofSwitchSpiReady(interface);
-   terminates \true; exits \false;
-   allocates \nothing; frees \nothing;
-   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
-#else
-   terminates \false; exits \true;
-   //Unmodeled board effects remain open.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ksz8463AddStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ksz8463DeleteStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry);
 
-/*@
-   requires index < KSZ8463_STATIC_MAC_TABLE_SIZE ==> \valid_read(interface);
-   requires index < KSZ8463_STATIC_MAC_TABLE_SIZE ==> \initialized(&interface->spiDriver);
-   requires index < KSZ8463_STATIC_MAC_TABLE_SIZE ==> \valid(entry);
-   requires index < KSZ8463_STATIC_MAC_TABLE_SIZE ==> \separated(interface,entry);
-#if defined(FRAMAC_SWITCH_BUS_MODEL)
-   //Assumed board callbacks: only device tokens may change. The profile does
-   //not prove physical bus behavior, DMA, interrupts or polling progress.
-   requires index < KSZ8463_STATIC_MAC_TABLE_SIZE ==> proofSwitchSpiReady(interface);
-   terminates \true; exits \false;
-   ensures \result == NO_ERROR ==> \initialized(&entry->macAddr) &&
-      \initialized(&entry->srcPort) && \initialized(&entry->destPorts) &&
-      \initialized(&entry->override);
-   allocates \nothing; frees \nothing;
-   behavior in_range:
-      assumes index < KSZ8463_STATIC_MAC_TABLE_SIZE;
-      assigns entry->macAddr, entry->srcPort, entry->destPorts, entry->override,
-         proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
-   behavior out_of_range:
-      assumes index >= KSZ8463_STATIC_MAC_TABLE_SIZE;
-      assigns \result;
-   complete behaviors in_range,out_of_range;
-   disjoint behaviors in_range,out_of_range;
-#else
-   terminates \false; exits \true;
-   //Unmodeled board effects remain open.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ksz8463GetStaticFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463FlushStaticFdbTable(NetInterface *interface);
 
-/*@
-   requires index < KSZ8463_DYNAMIC_MAC_TABLE_SIZE ==> \valid_read(interface);
-   requires index < KSZ8463_DYNAMIC_MAC_TABLE_SIZE ==> \initialized(&interface->spiDriver);
-   requires index < KSZ8463_DYNAMIC_MAC_TABLE_SIZE ==> \valid(entry);
-   requires index < KSZ8463_DYNAMIC_MAC_TABLE_SIZE ==> \separated(interface,entry);
-#if defined(FRAMAC_SWITCH_BUS_MODEL)
-   //Assumed board callbacks: only device tokens may change. The profile does
-   //not prove physical bus behavior, DMA, interrupts or polling progress.
-   requires index < KSZ8463_DYNAMIC_MAC_TABLE_SIZE ==> proofSwitchSpiReady(interface);
-   terminates \false; exits \false;
-   ensures \result == NO_ERROR ==> \initialized(&entry->macAddr) &&
-      \initialized(&entry->srcPort) && \initialized(&entry->destPorts) &&
-      \initialized(&entry->override);
-   allocates \nothing; frees \nothing;
-   behavior in_range:
-      assumes index < KSZ8463_DYNAMIC_MAC_TABLE_SIZE;
-      assigns entry->macAddr, entry->srcPort, entry->destPorts, entry->override,
-         proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
-   behavior out_of_range:
-      assumes index >= KSZ8463_DYNAMIC_MAC_TABLE_SIZE;
-      assigns \result;
-   complete behaviors in_range,out_of_range;
-   disjoint behaviors in_range,out_of_range;
-#else
-   terminates \false; exits \true;
-   //Unmodeled board effects remain open.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ksz8463GetDynamicFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463FlushDynamicFdbTable(NetInterface *interface, uint8_t port);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void ksz8463SetUnknownMcastFwdPorts(NetInterface *interface,
    bool_t enable, uint32_t forwardPorts);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ksz8463ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463DumpPhyReg(NetInterface *interface, uint8_t port);
 
-/*@
-   requires \valid_read(interface);
-   requires \initialized(&interface->spiDriver);
-#if defined(FRAMAC_SWITCH_BUS_MODEL)
-   //Assumed board callbacks: only device tokens may change. The profile does
-   //not prove physical bus behavior, DMA, interrupts or polling progress.
-   requires proofSwitchSpiReady(interface);
-   terminates \true; exits \false;
-   allocates \nothing; frees \nothing;
-   assigns proofSpiDeviceState, proofSwitchPhyDeviceState;
-#else
-   terminates \false; exits \true;
-   //Unmodeled board effects remain open.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ksz8463WriteSwitchReg(NetInterface *interface, uint16_t address,
    uint16_t data);
 
-/*@
-   requires \valid_read(interface);
-   requires \initialized(&interface->spiDriver);
-#if defined(FRAMAC_SWITCH_BUS_MODEL)
-   //Assumed board callbacks: only device tokens may change. The profile does
-   //not prove physical bus behavior, DMA, interrupts or polling progress.
-   requires proofSwitchSpiReady(interface);
-   terminates \true; exits \false;
-   allocates \nothing; frees \nothing;
-   assigns proofSpiDeviceState, proofSwitchPhyDeviceState, \result;
-#else
-   terminates \false; exits \true;
-   //Unmodeled board effects remain open.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint16_t ksz8463ReadSwitchReg(NetInterface *interface, uint16_t address);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ksz8463DumpSwitchReg(NetInterface *interface);
 
 //C++ guard

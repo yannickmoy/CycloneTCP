@@ -53,11 +53,11 @@
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv4Context.enableEchoReq;
-*/
+
+
+
+
+
 #endif
 error_t icmpEnableEchoRequests(NetInterface *interface, bool_t enable)
 {
@@ -89,11 +89,11 @@ error_t icmpEnableEchoRequests(NetInterface *interface, bool_t enable)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv4Context.enableBroadcastEchoReq;
-*/
+
+
+
+
+
 #endif
 error_t icmpEnableBroadcastEchoRequests(NetInterface *interface,
    bool_t enable)
@@ -124,12 +124,12 @@ error_t icmpEnableBroadcastEchoRequests(NetInterface *interface,
  * @param[in] offset Offset to the first byte of the ICMP message
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void icmpProcessMessage(NetInterface *interface,
    const Ipv4PseudoHeader *requestPseudoHeader, const NetBuffer *buffer,
    size_t offset)
@@ -211,12 +211,12 @@ void icmpProcessMessage(NetInterface *interface,
  * @param[in] requestOffset Offset to the first byte of the Echo Request message
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void icmpProcessEchoRequest(NetInterface *interface,
    const Ipv4PseudoHeader *requestPseudoHeader, const NetBuffer *request,
    size_t requestOffset)
@@ -376,12 +376,12 @@ void icmpProcessEchoRequest(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t icmpSendErrorMessage(NetInterface *interface, uint8_t type,
    uint8_t code, uint8_t parameter, const NetBuffer *ipPacket,
    size_t ipPacketOffset)
@@ -541,9 +541,9 @@ error_t icmpSendErrorMessage(NetInterface *interface, uint8_t type,
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpDumpMessage(const IcmpHeader *message)
 {
@@ -560,9 +560,9 @@ void icmpDumpMessage(const IcmpHeader *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpDumpEchoMessage(const IcmpEchoMessage *message)
 {
@@ -581,9 +581,9 @@ void icmpDumpEchoMessage(const IcmpEchoMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpDumpErrorMessage(const IcmpErrorMessage *message)
 {

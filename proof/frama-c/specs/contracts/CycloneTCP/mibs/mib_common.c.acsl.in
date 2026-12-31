@@ -507,3 +507,54 @@ function mibTestAndIncSpinLock:
       *spinLock == (\old(*spinLock) < 0 || \old(*spinLock) == INT32_MAX ? 0 : \old(*spinLock) + 1);
 
 // END CONTRACT 24
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function mibEncodeOctetString:
+  at __leanin_source_site_0:
+
+      loop invariant 0<=i<=dataLen;
+      loop assigns i,error,pos[0..(dataLen>0 ? 0 : -1)],
+         oid[0..(dataLen>0 ? (integer)maxOidLen : 0)-1];
+      loop variant dataLen-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function mibDecodeOctetString:
+  at __leanin_source_site_1:
+
+      loop invariant implied && \at(*pos,Pre)>=oidLen ==> i==0 && *pos==\at(*pos,Pre);
+      loop invariant i <= maxDataLen;
+      loop invariant !implied ==> \initialized(&n);
+      loop invariant !implied ==> i <= n;
+      loop assigns i, error, value, *pos,
+         data[0..(maxDataLen < (integer)UINT_MAX+1 ? maxDataLen : (integer)UINT_MAX+1)-1];
+      loop variant (!implied ? (integer)n : (integer)maxDataLen)+1-i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function mibEncodeObjectIdentifier:
+  at __leanin_source_site_2:
+
+            loop invariant 1<=objectIdPos<=objectIdLen;
+            loop invariant \initialized(&objectIdPos);
+            loop assigns n,objectIdPos,error,value;
+            loop variant objectIdLen-objectIdPos;
+         
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function mibDecodeObjectIdentifier:
+  at __leanin_source_site_3:
+
+      loop invariant !implied ==> \initialized(&n);
+      loop invariant !implied ==> i<=n;
+      loop invariant implied && oidLen==0 ==> i==0;
+      loop invariant \initialized(objectIdLen);
+      loop assigns i,error,value,*pos,*objectIdLen,
+         objectId[0..(integer)maxObjectIdLen-1];
+      loop variant (!implied ? (integer)n : 0)-i;
+   
+// END ANNOTATION 3

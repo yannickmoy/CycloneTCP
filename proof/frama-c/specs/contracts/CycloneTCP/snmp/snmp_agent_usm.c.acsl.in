@@ -202,3 +202,36 @@ function snmpGetMacLength:
       \result == 24 || \result == 32 || \result == 48;
 
 // END CONTRACT 14
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function snmpCreateUserEntry:
+  at __leanin_source_site_0:
+
+         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_USERS;
+         loop invariant no_selection: entry == \null;
+         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED;
+         loop assigns i, entry;
+         loop variant SNMP_AGENT_MAX_USERS - i;
+      
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function snmpCreateUserEntry:
+  at __leanin_source_site_1:
+ assert first_pass_exhausted: entry == \null ==>
+         (\forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function snmpCreateUserEntry:
+  at __leanin_source_site_2:
+
+            loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_USERS;
+            loop invariant no_selection: entry == \null;
+            loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->userTable[k].status != MIB_ROW_STATUS_NOT_READY;
+            loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_MAX_USERS ==> context->userTable[k].status != MIB_ROW_STATUS_UNUSED;
+            loop assigns i, entry;
+            loop variant SNMP_AGENT_MAX_USERS - i;
+         
+// END ANNOTATION 2

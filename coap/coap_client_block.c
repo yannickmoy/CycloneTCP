@@ -50,26 +50,26 @@
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires request == \null || \valid(request);
-   requires request != \null ==> \initialized(&request->context);
-   requires request != \null ==> \valid(request->context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes request == \null;
-      assigns \result \from indirect:request;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes request != \null;
-      assigns request->txBlockSzx \from indirect:blockSize, indirect:request;
-      assigns \result \from indirect:request;
-      ensures \result == NO_ERROR;
-      ensures request->txBlockSzx == ((blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) < (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16) ? (blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) : (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16));
-      ensures \initialized(&request->txBlockSzx);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientSetTxBlockSize(CoapClientRequest *request, uint_t blockSize)
 {
@@ -134,26 +134,26 @@ error_t coapClientSetTxBlockSize(CoapClientRequest *request, uint_t blockSize)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires request == \null || \valid(request);
-   requires request != \null ==> \initialized(&request->context);
-   requires request != \null ==> \valid(request->context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes request == \null;
-      assigns \result \from indirect:request;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes request != \null;
-      assigns request->rxBlockSzx \from indirect:blockSize, indirect:request;
-      assigns \result \from indirect:request;
-      ensures \result == NO_ERROR;
-      ensures request->rxBlockSzx == ((blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) < (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16) ? (blockSize == 16 ? COAP_BLOCK_SIZE_16 : blockSize == 32 ? COAP_BLOCK_SIZE_32 : blockSize == 64 ? COAP_BLOCK_SIZE_64 : blockSize == 128 ? COAP_BLOCK_SIZE_128 : blockSize == 256 ? COAP_BLOCK_SIZE_256 : blockSize == 512 ? COAP_BLOCK_SIZE_512 : COAP_BLOCK_SIZE_1024) : (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16));
-      ensures \initialized(&request->rxBlockSzx);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t coapClientSetRxBlockSize(CoapClientRequest *request, uint_t blockSize)
 {
@@ -220,12 +220,12 @@ error_t coapClientSetRxBlockSize(CoapClientRequest *request, uint_t blockSize)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapClientWriteBody(CoapClientRequest *request,
    const void *data, size_t length, size_t *written, bool_t last)
 {
@@ -473,12 +473,12 @@ error_t coapClientWriteBody(CoapClientRequest *request,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapClientReadBody(CoapClientRequest *request, void *data,
    size_t size, size_t *received)
 {
@@ -687,12 +687,12 @@ error_t coapClientReadBody(CoapClientRequest *request, void *data,
  * @return Block size
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == (COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+1024 ? COAP_BLOCK_SIZE_1024 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+512 ? COAP_BLOCK_SIZE_512 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+256 ? COAP_BLOCK_SIZE_256 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+128 ? COAP_BLOCK_SIZE_128 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+64 ? COAP_BLOCK_SIZE_64 : COAP_MAX_MSG_SIZE >= COAP_HEADER_SIZE+32 ? COAP_BLOCK_SIZE_32 : COAP_BLOCK_SIZE_16);
-*/
+
+
+
+
+
+
 CoapBlockSize coapClientGetMaxBlockSize(void)
 {
    CoapBlockSize blockSize;

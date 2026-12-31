@@ -1,0 +1,24 @@
+{
+  "status": "Source-only reserved successor preparation; no activation, analysis or proof claim",
+  "identity": "ipv4/arp.c:arpEnable:1",
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/header/snapshot01/project/CycloneTCP/ipv4/arp.c",
+  "source_sha256": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+  "actual_definition": "error_t arpEnable(NetInterface *interface, bool_t enable)\n{\n   //Check parameters\n   if(interface == NULL)\n   {\n      return ERROR_INVALID_PARAMETER;\n   }\n\n   //Get exclusive access\n   netLock(interface->netContext);\n\n   //Enable or disable ARP protocol\n   interface->enableArp = enable;\n\n   //If ARP is disabled then flush dynamic entries from the ARP cache\n   if(!enable)\n   {\n      arpFlushCache(interface);\n   }\n\n   //Expose preservation of the lock context across the flag/cache updates.\n   //@ assert net_context_initialized: \\initialized(&interface->netContext);\n   //@ assert net_context_preserved: interface->netContext == \\at(interface->netContext, Pre);\n   //Release exclusive access\n   netUnlock(interface->netContext);\n\n   //Successful processing\n   return NO_ERROR;\n}",
+  "direct_callees": [
+    "netLock",
+    "arpFlushCache",
+    "netUnlock"
+  ],
+  "requirements": [
+    "Fresh queue/history/cross-lane dedup before activation; existing annotations are candidates, not certificates.",
+    "NULL interface returns before any context read. Nonzero enable assigns its actual bool_t value, not normalized TRUE.",
+    "Actual lock reads interface->netContext before flag update; unlock rereads after optional flush. Preserve aliases and asserted context preservation as real obligations.",
+    "Disable flushes dynamic entries with actual state/hook/clock/queue/free effects; permanent entries and empty queues remain distinct. No successful free/provider or initialized-pointer bridge.",
+    "No-RTOS, allocator, platform macros and ARP_CHANGE_STATE_HOOK must be measured and captured. Existing broad function contract has conditional From/frame clauses and no general termination/exit proof.",
+    "Actual helpers and ordinary callers require independent or explicitly conditional evidence; no prior allocation/flush/lock certificate transfer.",
+    "Only functional C return/state/frame/dependency/memory verification; no address authenticity or network-security claim."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

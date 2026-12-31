@@ -163,104 +163,104 @@ typedef struct
 
 
 //HTTP related functions
-/*@
-   requires \valid_read(s+(0 .. length-1));
-   requires \initialized(s+(0 .. length-1));
-   terminates \true;
-   exits \false;
-   assigns \result \from s[0 .. length-1], charset, indirect:s, indirect:length, indirect:charset, indirect:s[0 .. length-1];
-   ensures \result==NO_ERROR || \result==ERROR_INVALID_SYNTAX;
-   ensures length==0 ==> \result==NO_ERROR;
-   ensures (charset & HTTP_CHARSET_OCTET)!=0 ==> \result==NO_ERROR;
-   ensures length>0 && charset==0 ==> \result==ERROR_INVALID_SYNTAX;
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t httpCheckCharset(const char_t *s, size_t length, uint_t charset);
 
-/*@
-   requires position_pointer: pos == \null || \object_pointer(pos);
-   requires parameter_pointer: param == \null || \object_pointer(param);
-   requires position: pos != \null ==> \valid(pos) && \initialized(pos);
-   requires parameter: param != \null ==> \valid(param);
-   requires string: pos != \null && param != \null ==>
-      0 <= strlen(*pos) < PTRDIFF_MAX &&
-      \valid_read(*pos + (0 .. strlen(*pos))) &&
-      \initialized(*pos + (0 .. strlen(*pos)));
-   requires separation: pos != \null && param != \null ==>
-      \separated(pos, param, *pos + (..));
-   behavior invalid:
-      assumes pos == \null || param == \null;
-      assigns \nothing;
-      ensures status: \result == ERROR_INVALID_PARAMETER;
-   behavior parse:
-      assumes pos != \null && param != \null;
-      assigns *pos, *param;
-      ensures position_bounds: \old(*pos) <= *pos <=
-         \old(*pos) + strlen(\old(*pos));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpParseParam(const char_t **pos, HttpParam *param);
-/*@
-   requires parameter: \valid_read(param) && \initialized(param);
-   requires string: valid_read_string(name) && strlen(name) < SIZE_MAX &&
-      \initialized(name + (0 .. strlen(name)));
-   requires name_pointer: param->name == \null || \object_pointer(param->name);
-   requires name_bytes: param->name != \null ==>
-      valid_read_nstring(param->name, param->nameLen);
-   assigns \nothing;
-   ensures boolean: \result == FALSE || \result == TRUE;
-*/
+
+
+
+
+
+
+
+
+
+
 bool_t httpCompareParamName(const HttpParam *param, const char_t *name);
-/*@
-   requires parameter: \valid_read(param) && \initialized(param);
-   requires string: valid_read_string(value) && strlen(value) < SIZE_MAX &&
-      \initialized(value + (0 .. strlen(value)));
-   requires value_pointer: param->value == \null || \object_pointer(param->value);
-   requires value_bytes: param->value != \null ==>
-      valid_read_nstring(param->value, param->valueLen);
-   assigns \nothing;
-   ensures boolean: \result == FALSE || \result == TRUE;
-*/
+
+
+
+
+
+
+
+
+
+
 bool_t httpCompareParamValue(const HttpParam *param, const char_t *value);
 
-/*@
-   requires parameter: \valid_read(param) && \initialized(param);
-   requires capacity: maxLen < SIZE_MAX;
-   requires output: \valid(value + (0 .. maxLen));
-   requires source_pointer: \object_pointer(param->value);
-   requires source: \valid_read(param->value +
-      (0 .. \min(param->valueLen, maxLen) - 1));
-   requires initialized: \initialized(param->value +
-      (0 .. \min(param->valueLen, maxLen) - 1));
-   requires separation: \separated(param, value + (0 .. maxLen));
-   requires nonoverlap: \separated(value + (0 .. maxLen),
-      param->value + (0 .. \min(param->valueLen, maxLen) - 1));
-   assigns value[0 .. \min(param->valueLen, maxLen)];
-   ensures terminated: value[\min(param->valueLen, maxLen)] == '\0';
-   ensures status: \result == (param->valueLen <= maxLen ?
-      NO_ERROR : ERROR_BUFFER_OVERFLOW);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpCopyParamValue(const HttpParam *param, char_t *value,
    size_t maxLen);
 
-/*@
-   logic integer httpHexDigit(integer n) = n<10 ? '0'+n : 'a'+n-10;
-   predicate httpIsHexDigit(integer c) = ('0'<=c<='9') || ('a'<=c<='f');
-*/
 
-/*@
-   requires inputLen <= (SIZE_MAX-1)/2;
-   requires \valid_read(input+(0 .. inputLen-1));
-   requires \initialized(input+(0 .. inputLen-1));
-   requires \valid(output+(0 .. 2*inputLen));
-   terminates \true;
-   exits \false;
-   assigns output[0 .. 2*inputLen] \from input[0 .. inputLen-1],indirect:input[0 .. inputLen-1],indirect:input,indirect:inputLen,indirect:output;
-   ensures output[2*inputLen]=='\0';
-   ensures \initialized(output+(0 .. 2*inputLen));
-   ensures \forall integer k;0<=k<2*inputLen ==> httpIsHexDigit(output[k]);
-   ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void httpEncodeHexString(const uint8_t *input, size_t inputLen, char_t *output);
 
 //C++ guard

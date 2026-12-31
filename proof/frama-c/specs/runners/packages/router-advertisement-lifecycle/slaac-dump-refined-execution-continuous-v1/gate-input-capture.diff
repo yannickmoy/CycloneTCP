@@ -1,0 +1,14 @@
+--- preflight-draft
++++ execute.py
+@@ -5,9 +5,9 @@
+ q=json.loads((e/'baseline1-profile-qualification.json').read_text());assert q['all_source_snapshot_files_currently_equal'] and q['all_other_outer_inputs_equal']
+ for path,digest in q['profile_pins'].items():assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest,path
+ roots=[here,rp/'slaac-dump-setup-continuous-v1',rp/'slaac-dump-preparation-continuous-v1',formal,rp/'slaac-dump-formal-continuous-v1',rp/'original-body-adapter-continuous-v3',rp/'original-body-reuse-continuous-v6',baseline]
+-configs=[baseline/'ipv6__slaac_misc.c/config/net_config.h',baseline/'why3.conf']
++configs=[baseline/'ipv6__slaac_misc.c/config/net_config.h',baseline/'why3.conf',e/'baseline1-profile-qualification.json']
+ if name=='generation2':
+- roots += [rp/'slaac-dump-loop-refinement-continuous-v1',cp.parent/'slaac-dump-continuous-v1'];configs += [e/'assess1-full/freeze.json',e/'generation1/profile.json']
++ roots += [rp/'slaac-dump-loop-refinement-continuous-v1',cp.parent/'slaac-dump-continuous-v1'];configs += [e/'assess1-full/freeze.json',e/'assess1/stages.json',e/'generation1/profile.json']
+  command=['python3','-B',str(here/'generate.py'),'--root',str(root),'--evidence',str(e),'--initial',str(cp.parent/'slaac-dump-continuous-v1'),'--contracts',str(cp),'--out',str(e/name)]
+ elif name=='setup3':
+  assert json.loads((e/'generation2-full/freeze.json').read_text())['unchanged'];roots += [prepared,cp]

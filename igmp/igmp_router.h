@@ -145,78 +145,78 @@ struct _IgmpRouterContext
 
 
 //IGMP router related functions
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->version, settings->numGroups, settings->groups, settings->addMcastRouteCallback, settings->deleteMcastRouteCallback \from indirect:settings;
-   ensures settings->interface==\null;
-   ensures \initialized(&settings->interface);
-   ensures settings->version==IGMP_VERSION_2;
-   ensures \initialized(&settings->version);
-   ensures settings->numGroups==0;
-   ensures \initialized(&settings->numGroups);
-   ensures settings->groups==\null;
-   ensures \initialized(&settings->groups);
-   ensures settings->addMcastRouteCallback==\null;
-   ensures \initialized(&settings->addMcastRouteCallback);
-   ensures settings->deleteMcastRouteCallback==\null;
-   ensures \initialized(&settings->deleteMcastRouteCallback);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void igmpRouterGetDefaultSettings(IgmpRouterSettings *settings);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t igmpRouterInit(IgmpRouterContext *context,
    const IgmpRouterSettings *settings);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t igmpRouterStart(IgmpRouterContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t igmpRouterStop(IgmpRouterContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterTick(IgmpRouterContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterFsm(IgmpRouterContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterGroupFsm(IgmpRouterContext *context, IgmpRouterGroup *group);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterDeinit(IgmpRouterContext *context);
 
 //C++ guard

@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/router-advertisement-lifecycle/slaac-router-prefix-continuous-v2/slaacParseRouterAdv.acsl.in
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/router-advertisement-lifecycle/slaac-router-prefix-continuous-v3/slaacParseRouterAdv.acsl.in
+@@ -8,8 +8,8 @@
+    requires active_length: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> sizeof(NdpRouterAdvMessage) <= length <= 4294967295;
+    requires active_message: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> \valid_read(message) && \valid_read((uint8_t *)message + (0 .. length-1));
+    requires active_options: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> \initialized((uint8_t *)message + (sizeof(NdpRouterAdvMessage) .. length-1));
+-   terminates \true;
+-   exits \false;
++   terminates context->running == 0 || context->interface == \null || context->interface->ipv6Context.addrList[0].state != IPV6_ADDR_STATE_PREFERRED;
++   exits !\old(context->running == 0 || context->interface == \null || context->interface->ipv6Context.addrList[0].state != IPV6_ADDR_STATE_PREFERRED);
+    // No general bounded frame, callback-preservation or post-helper progress claim.
+    behavior stopped:
+       assumes context->running == 0;

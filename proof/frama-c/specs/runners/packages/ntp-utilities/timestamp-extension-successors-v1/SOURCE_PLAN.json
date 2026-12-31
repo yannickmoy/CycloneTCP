@@ -1,0 +1,56 @@
+{
+  "snapshot": "/home/moy/framac-proof-evidence/ntp-utilities-20261230/timestamp-extension/snapshot01/project/CycloneTCP",
+  "targets": [
+    {
+      "identity": "ntp/ntp_debug.c:ntpDumpNtsAeadExtension:1",
+      "source_sha256": "630bbb346e596b88b6dcff5ac1231011f0ad9891a5a2acc051b593fcd278e91c",
+      "phase": "source-only successor preparation",
+      "actual_order": [
+        "length<8 returns before pointer access",
+        "read nonceLength then ciphertextLength with actual swapInt16",
+        "integer total8+nonce+cipher bounded by131078 on measured size_t64",
+        "malformed total returns before logging/array calls",
+        "log nonce then ciphertext; helper calls can affect alias-reread/frame obligations"
+      ],
+      "scope": "Structural debug formatting/memory/termination only; no cryptographic primitive operation or security/hardness claim",
+      "helpers": [
+        "swapInt16",
+        "debugDisplayArray",
+        "osSuspendAllTasks",
+        "osResumeAllTasks",
+        "fprintf"
+      ]
+    },
+    {
+      "identity": "ipv4/ipv4.c:ipv4DumpHeader:1",
+      "source_sha256": "71333bbab50783da456a5ce322b5a809a8595ab4e93e301f0ccf3bbf3f0b8a4f",
+      "phase": "source-only successor preparation",
+      "actual_order": [
+        "function exists when IPv4 enabled",
+        "trace-off profile compiles no field reads; must measure enabled trace separately",
+        "trace-on has no NULL/length guard",
+        "logs bitfields and fixed20-byte header fields; no option traversal",
+        "actual ipv4AddrToString uses static16-byte buffer and sprintf",
+        "source-address log occurs before destination field is read; no preservation bridge"
+      ],
+      "helpers": [
+        "swapInt16",
+        "ipv4AddrToString",
+        "osSuspendAllTasks",
+        "osResumeAllTasks",
+        "fprintf",
+        "sprintf"
+      ],
+      "scope": "Actual enabled-trace field formatting and caller requirements; helper static-buffer/string/library boundaries remain explicit"
+    }
+  ],
+  "next_after_these": [
+    "ipv4/icmp.c:icmpDumpEchoMessage:1",
+    "ipv4/icmp.c:icmpDumpErrorMessage:1"
+  ],
+  "require_fresh_claim_dedup": true,
+  "require_fresh_profile_capture": true,
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

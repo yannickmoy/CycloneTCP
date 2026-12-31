@@ -80,12 +80,12 @@ USBD_ClassTypeDef usbdRndisClass =
  * @return Status code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t usbdRndisInit(USBD_HandleTypeDef *pdev, uint8_t cfgidx)
 {
    //Check current speed
@@ -145,12 +145,12 @@ uint8_t usbdRndisInit(USBD_HandleTypeDef *pdev, uint8_t cfgidx)
  * @return Status code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t usbdRndisDeInit(USBD_HandleTypeDef *pdev, uint8_t cfgidx)
 {
    //Close DATA IN endpoint
@@ -178,12 +178,12 @@ uint8_t usbdRndisDeInit(USBD_HandleTypeDef *pdev, uint8_t cfgidx)
  * @return Status code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t usbdRndisSetup(USBD_HandleTypeDef *pdev, USBD_SetupReqTypedef *req)
 {
    //Debug message
@@ -281,12 +281,12 @@ uint8_t usbdRndisSetup(USBD_HandleTypeDef *pdev, USBD_SetupReqTypedef *req)
  * @return Status code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t usbdRndisEp0RxReady(USBD_HandleTypeDef *pdev)
 {
    //Debug message
@@ -313,12 +313,12 @@ uint8_t usbdRndisEp0RxReady(USBD_HandleTypeDef *pdev)
  * @return Status code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t usbdRndisDataIn(USBD_HandleTypeDef *pdev, uint8_t epnum)
 {
    //DATA IN endpoint?
@@ -366,12 +366,12 @@ uint8_t usbdRndisDataIn(USBD_HandleTypeDef *pdev, uint8_t epnum)
  * @return Status code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t usbdRndisDataOut(USBD_HandleTypeDef *pdev, uint8_t epnum)
 {
    size_t length;
@@ -465,12 +465,12 @@ uint8_t usbdRndisDataOut(USBD_HandleTypeDef *pdev, uint8_t epnum)
  * @return Pointer to the descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)length)[..];
-*/
+
+
+
+
+
+
 uint8_t *usbdRndisGetHighSpeedConfigDesc(uint16_t *length)
 {
    //Not implemented
@@ -485,12 +485,12 @@ uint8_t *usbdRndisGetHighSpeedConfigDesc(uint16_t *length)
  * @return Pointer to the descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)length)[..];
-*/
+
+
+
+
+
+
 uint8_t *usbdRndisGetFullSpeedConfigDesc(uint16_t *length)
 {
    //Not implemented
@@ -505,12 +505,12 @@ uint8_t *usbdRndisGetFullSpeedConfigDesc(uint16_t *length)
  * @return Pointer to the descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)length)[..];
-*/
+
+
+
+
+
+
 uint8_t *usbdRndisGetOtherSpeedConfigDesc(uint16_t *length)
 {
    //Not implemented
@@ -525,12 +525,12 @@ uint8_t *usbdRndisGetOtherSpeedConfigDesc(uint16_t *length)
  * @return Pointer to the descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns ((char *)length)[..];
-*/
+
+
+
+
+
+
 uint8_t *usbdRndisGetDeviceQualifierDesc(uint16_t *length)
 {
    //Not implemented

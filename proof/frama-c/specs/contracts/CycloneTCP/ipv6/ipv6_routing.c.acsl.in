@@ -82,3 +82,35 @@ function ipv6ForwardPacket:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 5
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv6InitRouting:
+  at __leanin_source_site_0:
+ loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
+       loop assigns i, context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+       loop variant IPV6_ROUTING_TABLE_SIZE - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv6AddRoute:
+  at __leanin_source_site_1:
+ loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
+       loop invariant firstFreeEntry == \null ||
+          (\exists integer k; 0 <= k < i && firstFreeEntry == &context->ipv6RoutingTable[k]);
+       loop assigns i, entry, firstFreeEntry;
+       loop variant IPV6_ROUTING_TABLE_SIZE - i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipv6DeleteAllRoutes:
+  at __leanin_source_site_2:
+
+         loop invariant 0 <= i <= IPV6_ROUTING_TABLE_SIZE;
+         loop invariant \initialized(context->ipv6RoutingTable + (0 .. i - 1));
+         loop assigns i, context->ipv6RoutingTable[0 .. IPV6_ROUTING_TABLE_SIZE - 1];
+         loop variant IPV6_ROUTING_TABLE_SIZE - i;
+      
+// END ANNOTATION 2

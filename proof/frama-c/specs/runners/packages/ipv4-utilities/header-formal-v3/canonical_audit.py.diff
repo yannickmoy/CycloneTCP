@@ -1,0 +1,51 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/structural-dump-formal-v1/canonical_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-formal-v1/canonical_audit.py
+@@ -7,12 +7,12 @@
+ import re
+ import sys
+ 
+-TARGETS = ['ntpDumpNtsAeadExtension']
+-HELPERS = ['osSuspendAllTasks', 'osResumeAllTasks', 'swapInt16', 'ntpGetParamName', 'debugDisplayArray', 'ntpDumpExtension', 'ntpDumpExtensions']
+-DIRECT_PROJECT_CALLEES = ["osSuspendAllTasks", "osResumeAllTasks", "swapInt16", "debugDisplayArray"]
+-SELECTED_CALLERS = ["ntpDumpExtension", "ntpDumpExtensions"]
+-CALLER_HELPERS = ["ntpGetParamName"]
+-NO_INLINE_CONTRACT = {"osSuspendAllTasks", "osResumeAllTasks", "debugDisplayArray"}
++TARGETS = ['ipv4DumpHeader']
++HELPERS = ['osSuspendAllTasks', 'osResumeAllTasks', 'swapInt16', 'ipv4AddrToString', 'ipv4ProcessPacket', 'ipv4ProcessDatagram', 'ipv4SendPacket']
++DIRECT_PROJECT_CALLEES = ["osSuspendAllTasks", "osResumeAllTasks", "swapInt16", "ipv4AddrToString"]
++SELECTED_CALLERS = ["ipv4ProcessPacket", "ipv4ProcessDatagram", "ipv4SendPacket"]
++CALLER_HELPERS = []
++NO_INLINE_CONTRACT = {"osSuspendAllTasks", "osResumeAllTasks"}
+ 
+ 
+ def sha(path):
+@@ -74,7 +74,7 @@
+         actual_definitions[name] = {"signature": signatures[0][0],
+                                     "normalized_source_sha256": sha(view / "imported.c"),
+                                     "catalog_contract_present": name in seen}
+-    target_signature = re.search(r"^void\s+ntpDumpNtsAeadExtension\s*\([^;{}]*\)\s*\{", texts["imported"], re.M)
++    target_signature = re.search(r"^void\s+ipv4DumpHeader\s*\([^;{}]*\)\s*\{", texts["imported"], re.M)
+     assert target_signature
+     start = target_signature.end() - 1
+     depth = 0
+@@ -107,16 +107,16 @@
+                 callers.append({"source": str(source), "sha256": sha(source), "callee": name,
+                                 "containing_function": owners[0]["name"],
+                                 "line": text[:occurrence.start()].count("\n") + 1,
+-                                "scope": "source-location-only; NTS caller chain not analyzed" if source.parts[-2] == "nts" else "NTP actual body or external source-only caller; selected four-unit closure explicit"})
+-    expected = {("ntpDumpExtension", "ntpDumpNtsAeadExtension")}
++                                "scope": "Source-location only; selected same-TU callers retain unresolved network/stdio dependencies; external fragment caller not scheduled"})
++    expected = {(x, "ipv4DumpHeader") for x in SELECTED_CALLERS}
+     assert expected <= {(x["containing_function"], x["callee"]) for x in callers}
+     result = {"catalog": str(args.catalog), "catalog_sha256": sha(args.catalog), "bindings": bindings,
+-              "functions": sorted(names), "direct_project_callees": DIRECT_PROJECT_CALLEES, "selected_ordinary_callers": SELECTED_CALLERS, "caller_dependency_functions": CALLER_HELPERS, "standard_library_hypotheses": ["fprintf and the frontend-generated variadic interfaces"], "candidate_functions": TARGETS, "candidate_sha256": sha(args.candidate),
++              "functions": sorted(names), "direct_project_callees": DIRECT_PROJECT_CALLEES, "selected_ordinary_callers": SELECTED_CALLERS, "caller_dependency_functions": CALLER_HELPERS, "standard_library_hypotheses": ["fprintf, sprintf and the frontend-generated variadic interfaces"], "candidate_functions": TARGETS, "candidate_sha256": sha(args.candidate),
+               "consumption_sha256": sha(args.consumption), "effective_contracts": c["matched_effective_contracts"],
+               "effective_count": c["all_effective_interfaces"], "same_other_interfaces": True,
+               "typedef_comparison": audit, "actual_definitions": actual_definitions,
+               "missing_original_helper_contracts": sorted(names - seen), "ordinary_source_call_sites": callers,
+-              "scope": "Candidate publication/consumption only. Existing helper clauses and external stdio remain unresolved assumptions. Source-location-only NTS sites establish no cryptographic or caller-chain claim.",
++              "scope": "Candidate publication/consumption only. Existing helper clauses and external stdio remain unresolved assumptions. External fragment caller is source-location only. Selected network callers do not establish end-to-end network behavior.",
+               "reviewed": False, "accepted": False, "certified": False}
+     args.out.parent.mkdir(parents=True, exist_ok=True)
+     args.out.write_text(json.dumps(result, indent=2) + "\n")

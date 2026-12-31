@@ -194,3 +194,36 @@ function snmpTranslateStatusCode:
    disjoint behaviors;
 
 // END CONTRACT 8
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function snmpCreateCommunityEntry:
+  at __leanin_source_site_0:
+
+         loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_COMMUNITIES;
+         loop invariant no_selection: entry == \null;
+         loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED;
+         loop assigns i, entry;
+         loop variant SNMP_AGENT_MAX_COMMUNITIES - i;
+      
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function snmpCreateCommunityEntry:
+  at __leanin_source_site_1:
+ assert first_pass_exhausted: entry == \null ==>
+         (\forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function snmpCreateCommunityEntry:
+  at __leanin_source_site_2:
+
+            loop invariant scan_bounds: 0 <= i <= SNMP_AGENT_MAX_COMMUNITIES;
+            loop invariant no_selection: entry == \null;
+            loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> context->communityTable[k].status != MIB_ROW_STATUS_NOT_READY;
+            loop invariant no_unused: \forall integer k; 0 <= k < SNMP_AGENT_MAX_COMMUNITIES ==> context->communityTable[k].status != MIB_ROW_STATUS_UNUSED;
+            loop assigns i, entry;
+            loop variant SNMP_AGENT_MAX_COMMUNITIES - i;
+         
+// END ANNOTATION 2

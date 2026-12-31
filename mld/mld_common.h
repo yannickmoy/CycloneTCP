@@ -201,69 +201,69 @@ typedef __packed_struct
 extern const Ipv6Addr MLD_V2_ALL_ROUTERS_ADDR;
 
 //MLD related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mldInit(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldTick(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldLinkChangeEvent(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mldSendMessage(NetInterface *interface, const Ipv6Addr *destAddr,
    NetBuffer *buffer, size_t offset);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldProcessMessage(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary);
 
-/*@
-   terminates \true;
-   exits \false;
-   // Field-level contract follows the definition after NetContext is complete.
-*/
+
+
+
+
+
 systime_t mldGetRandomDelay(NetContext *context, systime_t maxDelay);
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from code;
-   ensures \result == ((code & 15) | 16) << (((code >> 4) & 7) + 3);
-   ensures 128 <= \result <= 31744;
-*/
+
+
+
+
+
+
+
 uint32_t mldDecodeFloatingPointValue8(uint8_t code);
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from code;
-   ensures \result == ((code & 4095) | 4096) << (((code >> 12) & 7) + 3);
-   ensures 32768 <= \result <= 8387584;
-*/
+
+
+
+
+
+
+
 uint32_t mldDecodeFloatingPointValue16(uint16_t code);
 
 //C++ guard

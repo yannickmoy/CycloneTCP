@@ -1,0 +1,25 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v3/review.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v4/review.py
+@@ -17,7 +17,11 @@
+ assert not (e/'calibration1/parse/analysis.argv.json').exists()
+ assert json.loads((e/'calibration2/native-v2-status.json').read_text())=={'exit':0}
+ native1=rp/'ipv6-options-header-native-continuous-v1';native2=rp/'ipv6-options-header-native-continuous-v2'
+-old_native=(native1/'native.c').read_text();new_native=old_native.replace('uint8_t *bytes=calloc(64,1);assert(bytes);','uint8_t *bytes=calloc(128,1);assert(bytes);').replace('NetBuffer *p=descriptor(1);uint8_t bytes[64]={0};','NetBuffer *p=descriptor(1);uint8_t bytes[128]={0};')
++old_native=(native1/'native.c').read_text()
++active_start=old_native.index('static void active(void)');alias_start=old_native.index('static void aliases(void)');helper_start=old_native.index('static void helpers(void)')
++active=old_native[active_start:alias_start];alias=old_native[alias_start:helper_start]
++assert active.count('calloc(64,1)')==1 and alias.count('bytes[64]')==1
++new_native=old_native[:active_start]+active.replace('calloc(64,1)','calloc(128,1)')+alias.replace('bytes[64]','bytes[128]')+old_native[helper_start:]
+ assert (native2/'native.c').read_text()==new_native and new_native!=old_native
+ import difflib
+ for name in ['native.c','native_replay.py']:
+@@ -26,6 +30,9 @@
+ old_argv=json.loads((e/'setup2/native-argv.json').read_text());new_argv=json.loads((e/'calibration2/native-v2-argv.json').read_text())
+ assert old_argv[:-1]==new_argv[:-1] and old_argv[-1]==str(native1/'native.c') and new_argv[-1]==str(native2/'native.c')
+ 
++assert json.loads((e/'review1-full/freeze.json').read_text())['unchanged']
++assert json.loads((e/'review1-full/status.json').read_text())['exit']==1
++assert "assert (native2/'native.c').read_text()==new_native" in (e/'review1-full/command.log').read_text()
+ prepared=e/'generation2/prepared';record=json.loads((prepared/'preparation.json').read_text())
+ root=Path(record['original_root']);snapshot=json.loads((root.parent/'SOURCE_SNAPSHOT.json').read_text())
+ raw_root=Path(snapshot['raw_snapshot']).parent

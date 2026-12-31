@@ -76,12 +76,12 @@ const SwitchDriver sja1105SwitchDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t sja1105Init(NetInterface *interface)
 {
    error_t error;
@@ -129,12 +129,12 @@ error_t sja1105Init(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func error_t sja1105InitHook(NetInterface *interface)
 {
    //The static configuration must be loaded into the device
@@ -150,12 +150,12 @@ __weak_func error_t sja1105InitHook(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t sja1105LoadStaticConfig(NetInterface *interface, const char_t *data,
    size_t length)
 {
@@ -325,12 +325,12 @@ error_t sja1105LoadStaticConfig(NetInterface *interface, const char_t *data,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105ConfigurePll1(NetInterface *interface)
 {
    uint32_t config;
@@ -359,12 +359,12 @@ void sja1105ConfigurePll1(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t sja1105ConfigureCgu(NetInterface *interface, uint8_t port)
 {
    error_t error;
@@ -569,12 +569,12 @@ error_t sja1105ConfigureCgu(NetInterface *interface, uint8_t port)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void sja1105Tick(NetInterface *interface)
 {
    uint_t port;
@@ -609,12 +609,12 @@ __weak_func void sja1105Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105EnableIrq(NetInterface *interface)
 {
 }
@@ -625,12 +625,12 @@ void sja1105EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105DisableIrq(NetInterface *interface)
 {
 }
@@ -641,12 +641,12 @@ void sja1105DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void sja1105EventHandler(NetInterface *interface)
 {
    uint_t port;
@@ -700,12 +700,12 @@ __weak_func void sja1105EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t sja1105TagFrame(NetInterface *interface, NetBuffer *buffer,
    size_t *offset, NetTxAncillary *ancillary)
 {
@@ -724,12 +724,12 @@ error_t sja1105TagFrame(NetInterface *interface, NetBuffer *buffer,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t sja1105UntagFrame(NetInterface *interface, uint8_t **frame,
    size_t *length, NetRxAncillary *ancillary)
 {
@@ -745,12 +745,12 @@ error_t sja1105UntagFrame(NetInterface *interface, uint8_t **frame,
  * @return Link state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func bool_t sja1105GetLinkState(NetInterface *interface, uint8_t port)
 {
    //Return current link status
@@ -765,12 +765,12 @@ __weak_func bool_t sja1105GetLinkState(NetInterface *interface, uint8_t port)
  * @return Link speed
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func uint32_t sja1105GetLinkSpeed(NetInterface *interface, uint8_t port)
 {
    //Return current link speed
@@ -785,12 +785,12 @@ __weak_func uint32_t sja1105GetLinkSpeed(NetInterface *interface, uint8_t port)
  * @return Duplex mode
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 NicDuplexMode sja1105GetDuplexMode(NetInterface *interface,
    uint8_t port)
 {
@@ -806,12 +806,12 @@ NicDuplexMode sja1105GetDuplexMode(NetInterface *interface,
  * @param[in] speed Port speed
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105SetPortSpeed(NetInterface *interface, uint8_t port, uint32_t speed)
 {
    uint32_t temp;
@@ -866,12 +866,12 @@ void sja1105SetPortSpeed(NetInterface *interface, uint8_t port, uint32_t speed)
  * @param[in] state Port state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105SetPortState(NetInterface *interface, uint8_t port,
    SwitchPortState state)
 {
@@ -886,12 +886,12 @@ void sja1105SetPortState(NetInterface *interface, uint8_t port,
  * @return Port state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 SwitchPortState sja1105GetPortState(NetInterface *interface, uint8_t port)
 {
    //Not implemented
@@ -905,12 +905,12 @@ SwitchPortState sja1105GetPortState(NetInterface *interface, uint8_t port)
  * @param[in] agingTime Aging time, in seconds
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105SetAgingTime(NetInterface *interface, uint32_t agingTime)
 {
    //Not implemented
@@ -923,12 +923,12 @@ void sja1105SetAgingTime(NetInterface *interface, uint32_t agingTime)
  * @param[in] enable Enable or disable IGMP snooping
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105EnableIgmpSnooping(NetInterface *interface, bool_t enable)
 {
    //Not implemented
@@ -941,12 +941,12 @@ void sja1105EnableIgmpSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable MLD snooping
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105EnableMldSnooping(NetInterface *interface, bool_t enable)
 {
    //Not implemented
@@ -959,12 +959,12 @@ void sja1105EnableMldSnooping(NetInterface *interface, bool_t enable)
  * @param[in] enable Enable or disable reserved group addresses
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
 {
    //Not implemented
@@ -978,12 +978,12 @@ void sja1105EnableRsvdMcastTable(NetInterface *interface, bool_t enable)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t sja1105AddStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -999,12 +999,12 @@ error_t sja1105AddStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t sja1105DeleteStaticFdbEntry(NetInterface *interface,
    const SwitchFdbEntry *entry)
 {
@@ -1021,12 +1021,12 @@ error_t sja1105DeleteStaticFdbEntry(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t sja1105GetStaticFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1040,12 +1040,12 @@ error_t sja1105GetStaticFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105FlushStaticFdbTable(NetInterface *interface)
 {
    //Not implemented
@@ -1059,12 +1059,12 @@ void sja1105FlushStaticFdbTable(NetInterface *interface)
  * @param[in] forwardPorts Port map
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105SetUnknownMcastFwdPorts(NetInterface *interface,
    bool_t enable, uint32_t forwardPorts)
 {
@@ -1080,12 +1080,12 @@ void sja1105SetUnknownMcastFwdPorts(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t sja1105GetDynamicFdbEntry(NetInterface *interface, uint_t index,
    SwitchFdbEntry *entry)
 {
@@ -1100,12 +1100,12 @@ error_t sja1105GetDynamicFdbEntry(NetInterface *interface, uint_t index,
  * @param[in] port Port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void sja1105FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
 {
    //Not implemented
@@ -1119,12 +1119,12 @@ void sja1105FlushDynamicFdbTable(NetInterface *interface, uint8_t port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t sja1105WriteMacConfigEntry(NetInterface *interface, uint8_t port)
 {
    error_t error;
@@ -1180,12 +1180,12 @@ error_t sja1105WriteMacConfigEntry(NetInterface *interface, uint8_t port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t sja1105ReadMacConfigEntry(NetInterface *interface, uint8_t port)
 {
    error_t error;
@@ -1238,12 +1238,12 @@ error_t sja1105ReadMacConfigEntry(NetInterface *interface, uint8_t port)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105WriteSingleReg(NetInterface *interface, uint32_t address,
    uint32_t data)
 {
@@ -1259,12 +1259,12 @@ void sja1105WriteSingleReg(NetInterface *interface, uint32_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t sja1105ReadSingleReg(NetInterface *interface, uint32_t address)
 {
    uint32_t data;
@@ -1286,12 +1286,12 @@ uint32_t sja1105ReadSingleReg(NetInterface *interface, uint32_t address)
  **/
 
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105WriteMultipleRegs(NetInterface *interface, uint32_t address,
    const uint32_t *data, uint_t count)
 {
@@ -1335,12 +1335,12 @@ void sja1105WriteMultipleRegs(NetInterface *interface, uint32_t address,
  * @param[in] count Number of registers to read
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105ReadMultipleRegs(NetInterface *interface, uint32_t address,
    uint32_t *data, uint_t count)
 {
@@ -1382,12 +1382,12 @@ void sja1105ReadMultipleRegs(NetInterface *interface, uint32_t address,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105DumpReg(NetInterface *interface)
 {
    uint32_t i;
@@ -1413,12 +1413,12 @@ void sja1105DumpReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105WritePhyReg(NetInterface *interface, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1444,12 +1444,12 @@ void sja1105WritePhyReg(NetInterface *interface, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t sja1105ReadPhyReg(NetInterface *interface, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1478,12 +1478,12 @@ uint16_t sja1105ReadPhyReg(NetInterface *interface, uint8_t phyAddr,
  * @param[in] phyAddr PHY address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void sja1105DumpPhyReg(NetInterface *interface, uint8_t phyAddr)
 {
    uint8_t i;

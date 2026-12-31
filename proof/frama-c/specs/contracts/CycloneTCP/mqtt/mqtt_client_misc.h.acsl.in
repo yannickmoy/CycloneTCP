@@ -357,3 +357,15 @@ function mqttClientCheckTimeout:
 #endif
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   logic integer mqttProofHeaderWidth(integer n) = n<128?1:n<16384?2:n<2097152?3:4;
+   logic integer mqttProofHeaderFactor(integer i) = i<=0?1:i==1?128:i==2?16384:i==3?2097152:268435456;
+   logic integer mqttProofHeaderFlags(integer type,integer dup,integer qos,integer retain) =
+      ((type&15)<<4)|((dup&1)<<3)|((qos&3)<<1)|(retain&1);
+   logic integer mqttProofHeaderLengthByte(integer n,integer k,integer i) =
+      (n/mqttProofHeaderFactor(i))%128+(i+1<k?128:0);
+
+// END ANNOTATION 0

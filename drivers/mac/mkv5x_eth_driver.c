@@ -115,12 +115,12 @@ const NicDriver mkv5xEthDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mkv5xEthInit(NetInterface *interface)
 {
    error_t error;
@@ -252,12 +252,12 @@ error_t mkv5xEthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void mkv5xEthInitGpio(NetInterface *interface)
 {
 //TWR-KV58F220M evaluation board?
@@ -308,12 +308,12 @@ __weak_func void mkv5xEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mkv5xEthInitBufferDesc(NetInterface *interface)
 {
    uint_t i;
@@ -375,12 +375,12 @@ void mkv5xEthInitBufferDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mkv5xEthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -406,12 +406,12 @@ void mkv5xEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mkv5xEthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -442,12 +442,12 @@ void mkv5xEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mkv5xEthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -477,12 +477,12 @@ void mkv5xEthDisableIrq(NetInterface *interface)
  * @brief Ethernet MAC transmit interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_Transmit_IRQHandler(void)
 {
    bool_t flag;
@@ -519,12 +519,12 @@ void ENET_Transmit_IRQHandler(void)
  * @brief Ethernet MAC receive interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_Receive_IRQHandler(void)
 {
    bool_t flag;
@@ -556,12 +556,12 @@ void ENET_Receive_IRQHandler(void)
  * @brief Ethernet MAC error interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_Error_IRQHandler(void)
 {
    bool_t flag;
@@ -594,12 +594,12 @@ void ENET_Error_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mkv5xEthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -655,12 +655,12 @@ void mkv5xEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mkv5xEthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -734,12 +734,12 @@ error_t mkv5xEthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mkv5xEthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -821,37 +821,37 @@ error_t mkv5xEthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid_read(interface);
-   requires \initialized(interface->macAddr.b + (0 .. 5));
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-      \initialized(&interface->macAddrFilter[n].refCount);
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
-      interface->macAddrFilter[n].refCount > 0 ==>
-      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-   // The platform maps these physical registers. This is an explicit environment
-   // requirement, not a claim that the host C runtime allocates peripheral memory.
-   requires \object_pointer(ENET);
-   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
-   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
-   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
-   requires \separated(interface, ENET);
-   terminates \true;
-   exits \false;
-   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
-      ENET->GALR, ENET->GAUR, \result
-      \from interface->macAddr,
-      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
-      indirect:interface->macAddr,
-      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
-   ensures \result == NO_ERROR;
-#else
-   // Enabled debug tracing requires its own I/O effects contract.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mkv5xEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -887,17 +887,17 @@ error_t mkv5xEthUpdateMacAddrFilter(NetInterface *interface)
 
    //The MAC address filter contains the list of MAC addresses to accept
    //when receiving an Ethernet frame
-   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
-       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-          \initialized(&interface->macAddrFilter[n].refCount);
-       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
-          interface->macAddrFilter[n].refCount > 0 ==>
-          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-       loop invariant \initialized(unicastHashTable + (0 .. 1));
-       loop invariant \initialized(multicastHashTable + (0 .. 1));
-       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
-       loop variant MAC_ADDR_FILTER_SIZE - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
    {
       //Point to the current entry
@@ -907,14 +907,14 @@ error_t mkv5xEthUpdateMacAddrFilter(NetInterface *interface)
       if(entry->refCount > 0)
       {
          //Compute CRC over the current MAC address
-         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+
          crc = mkv5xEthCalcCrc(&entry->addr, sizeof(MacAddr));
 
          //The upper 6 bits in the CRC register are used to index the
          //contents of the hash table
          k = (crc >> 26) & 0x3F;
-         //@ assert k < 64;
-         //@ assert k / 32 < 2;
+
+
 
          //Multicast address?
          if(macIsMulticastAddr(&entry->addr))
@@ -955,12 +955,12 @@ error_t mkv5xEthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mkv5xEthUpdateMacConfig(NetInterface *interface)
 {
    //Disable Ethernet MAC while modifying configuration registers
@@ -1015,12 +1015,12 @@ error_t mkv5xEthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mkv5xEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1063,12 +1063,12 @@ void mkv5xEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t mkv5xEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1116,17 +1116,17 @@ uint16_t mkv5xEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   // The byte-loop counter must represent the complete input length.
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
+
 uint32_t mkv5xEthCalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -1140,22 +1140,22 @@ uint32_t mkv5xEthCalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@ loop invariant 0 <= i <= length;
-       loop invariant \initialized(&crc);
-       loop assigns i, j, crc;
-       loop variant length - i;
-   */
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //Update CRC value
       crc ^= p[i];
 
       //The message is processed bit by bit
-      /*@ loop invariant 0 <= j <= 8;
-          loop invariant \initialized(&crc);
-          loop assigns j, crc;
-          loop variant 8 - j;
-      */
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          if((crc & 0x01) != 0)

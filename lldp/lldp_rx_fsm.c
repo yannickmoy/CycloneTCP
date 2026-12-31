@@ -61,34 +61,34 @@ const LldpParamName lldpRxStates[] =
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-#if LLDP_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid(port);
-   requires \initialized(&port->context);
-   requires port->context == \null || \object_pointer(port->context);
-   requires \initialized(&port->rxState);
-   requires \initialized(&port->portEnabled);
-   requires port->portEnabled != 0 ==> \valid(&port->context->busy);
-   terminates \true;
-   exits \false;
-   ensures port->rxState == LLDP_STATE_LLDP_WAIT_PORT_OPERATIONAL;
-   ensures \initialized(&port->rxState);
-   behavior inactive:
-      assumes port->portEnabled == 0;
-      assigns port->rxState \from indirect:port,indirect:port->portEnabled;
-   behavior active:
-      assumes port->portEnabled != 0;
-      assigns port->rxState \from indirect:port,indirect:port->portEnabled;
-      assigns port->context->busy \from port->context->busy,indirect:port,indirect:port->context,indirect:port->portEnabled;
-      ensures \at(port->context,Pre)->busy == TRUE;
-      ensures \initialized(&\at(port->context,Pre)->busy);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpInitRxFsm(LldpPortEntry *port)
 {
    //Enter initial state
@@ -101,12 +101,12 @@ void lldpInitRxFsm(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpRxFsm(LldpPortEntry *port)
 {
    LldpAgentContext *context;
@@ -245,12 +245,12 @@ void lldpRxFsm(LldpPortEntry *port)
  * @param[in] newState New state to switch to
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpChangeRxState(LldpPortEntry *port, LldpRxState newState)
 {
    LldpAgentContext *context;

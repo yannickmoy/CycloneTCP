@@ -1,0 +1,41 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-audit-draft-v1/native_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-audit-draft-v2/native_audit.py
+@@ -7,14 +7,14 @@
+  p=argparse.ArgumentParser();p.add_argument('--map',type=Path,required=True);p.add_argument('--native',type=Path,required=True);p.add_argument('--capture',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();mapping=load(a.map);argv=mapping['inner_argv'];driver=Path(argv[2]);spec=importlib.util.spec_from_file_location('bound_native_driver',driver);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+  def opt(name):return Path(argv[argv.index(name)+1])
+  ns=argparse.Namespace(original=opt('--original'),candidate=opt('--candidate'),native_command=opt('--native-command'),fixture=opt('--fixture'),out=opt('--out'),prepare_only=False);assert ns.out==a.native
+- planned=m.plan(ns);assert len(planned)==88 and mapping['planned_commands']==planned==load(a.native/'schedule.json')
++ planned=m.plan(ns);assert len(planned)==104 and mapping['planned_commands']==planned==load(a.native/'schedule.json')
+  assert load(a.capture/'status.json')['exit']==0 and load(a.capture/'freeze.json')['unchanged'] is True
+  captured=load(a.capture/'inputs-before.json');assert captured==load(a.capture/'inputs-after.json')
+  headers=load(a.native/'headers.json');assert headers['before']==headers['after'] and len(headers['before'])==16
+  prepared=load(opt('--headers'));assert prepared==headers
+  for dependencies in headers['before'].values():
+   for path,digest in dependencies.items():assert captured.get(path)==digest and h(path)==digest
+- results=load(a.native/'result.json');assert results['commands']==88 and results['reused_commands']==0
++ results=load(a.native/'result.json');assert results['commands']==104 and results['reused_commands']==0
+  positives=[];controls=[];runtime=[];raw_status=[];roles=collections.Counter();fixture=ns.fixture.read_text();source_inputs={}
+  for root in [ns.original,ns.candidate]:
+   for name in m.UNITS:
+@@ -59,13 +59,18 @@
+     for path in paths:assert captured.get(str(path))==h(path)
+     runtime.append({'name':name,'actual_elf_dependencies':{str(x):h(x)for x in sorted(paths)},'scope':'Actual ldd and before/after content binding; symbol/library names alone are not runtime behavioral identity.'})
+    elif row['role']=='symbols':
+-    for symbol in ['arpFlushQueuedPackets','arpFlushCache','arpChangeState','netBufferFree','netBufferSetLength','memPoolFree','netBufferAlloc','__wrap_free']:assert re.search(r'\bT\s+'+symbol+r'$',text,re.M)
++    for symbol in ['arpFlushQueuedPackets','arpFlushCache','netBufferFree','netBufferSetLength','netBufferAlloc','__wrap_free']:assert re.search(r'\bT\s+'+symbol+r'$',text,re.M)
+     for symbol in ['osFreeMem','osAllocMem','osGetSystemTime']:assert re.search(r'\b[WT]\s+'+symbol+r'$',text,re.M)
+     assert re.findall(r'\b[WT]\s+(__wrap_\w+)$',text,re.M)==['__wrap_free']
++   elif row['role']=='object-symbols':
++    selected={0:['arpFlushQueuedPackets','arpFlushCache','arpChangeState'],1:['netBufferAlloc','netBufferFree','netBufferSetLength','memPoolAlloc','memPoolFree'],2:['osAllocMem','osFreeMem','osGetSystemTime']}[row['index']]
++    for symbol in selected:assert re.search(r'\b[WT]\s+'+symbol+r'$',text,re.M)
++   elif row['role']=='disassembly':
++    for symbol in ['arpFlushQueuedPackets','arpFlushCache','netBufferFree','netBufferSetLength','__wrap_free']:assert '<'+symbol+'>:'in text
+    elif row['role']=='dynamic':
+     assert re.search(r'\bU\s+free(?:@|$)',text,re.M)and re.search(r'\bU\s+malloc(?:@|$)',text,re.M)
+  assert len(positives)==4 and len(controls)==20 and len(runtime)==4
+  a.out.mkdir(parents=True)
+- result={'map_sha256':h(a.map),'driver':str(driver),'driver_sha256':h(driver),'fixture':str(ns.fixture),'fixture_sha256':h(ns.fixture),'commands':88,'roles':dict(roles),'headers':16,'positive':positives,'controls':controls,'runtime':runtime,'source_inputs':source_inputs,'statuses':raw_status,'capture':{'path':str(a.capture),'count':len(captured),'before_sha256':h(a.capture/'inputs-before.json'),'after_sha256':h(a.capture/'inputs-after.json')},'scope':'Actual ARP queue/free/allocator/noRTOS sources with one exact-type delegating libc free observer, always forwarding. No invented provider return/allocation initialization. Exact three source units and fixture; unused sections discarded. Four finite actual FlushCache caller scenarios per view, no ordinary API ownership or clock-equality theorem. Native poisoned-unused metadata is distinct from Eva uninitialized storage. Integer snapshots saved while live avoid post-free pointer reads in observation. No diagnostic exceptions beyond inherited unused-parameter allowance. ABI-specific entry/unused-interface casts and invalid lifetime witnesses remain finite observations; no function/caller/From closure follows','reviewed':False,'accepted':False,'certified':False}
+- (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'commands':88,'programs':4,'cases_each':102,'controls':20,'headers':16}))
++ result={'map_sha256':h(a.map),'driver':str(driver),'driver_sha256':h(driver),'fixture':str(ns.fixture),'fixture_sha256':h(ns.fixture),'commands':104,'roles':dict(roles),'headers':16,'positive':positives,'controls':controls,'runtime':runtime,'source_inputs':source_inputs,'statuses':raw_status,'capture':{'path':str(a.capture),'count':len(captured),'before_sha256':h(a.capture/'inputs-before.json'),'after_sha256':h(a.capture/'inputs-after.json')},'scope':'Actual ARP queue/free/allocator/noRTOS sources with one exact-type delegating libc free observer, always forwarding. No invented provider return/allocation initialization. Object symbols bind compiled helpers; optimized same-TU helpers need not retain standalone linked symbols or calls, and all four disassemblies are preserved. Failed native01 has ten successful build/symbol commands and zero program cases. Exact three source units and fixture; unused sections discarded. Four finite actual FlushCache caller scenarios per view, no ordinary API ownership or clock-equality theorem. Native poisoned-unused metadata is distinct from Eva uninitialized storage. Integer snapshots saved while live avoid post-free pointer reads in observation. No diagnostic exceptions beyond inherited unused-parameter allowance. ABI-specific entry/unused-interface casts and invalid lifetime witnesses remain finite observations; no function/caller/From closure follows','reviewed':False,'accepted':False,'certified':False}
++ (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'commands':104,'programs':4,'cases_each':102,'controls':20,'headers':16}))
+ if __name__=='__main__':main()

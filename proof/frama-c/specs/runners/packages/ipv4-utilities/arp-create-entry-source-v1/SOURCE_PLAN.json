@@ -1,0 +1,19 @@
+{
+  "identity": "ipv4/arp_cache.c:arpCreateEntry:1",
+  "status": "Source-only later reserved successor; no activation or proof",
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-change-state/snapshot01/project/CycloneTCP/ipv4/arp_cache.c",
+  "source_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+  "actual_body": "ArpCacheEntry *arpCreateEntry(NetInterface *interface)\n{\n   uint_t i;\n   systime_t time;\n   ArpCacheEntry *entry;\n   ArpCacheEntry *oldestEntry;\n\n   //Get current time\n   time = osGetSystemTime();\n\n   //Keep track of the oldest entry\n   oldestEntry = NULL;\n\n   //Loop through ARP cache entries\n   for(i = 0; i < ARP_CACHE_SIZE; i++)\n   {\n      //Point to the current entry\n      entry = &interface->arpCache[i];\n\n      //Check the state of the ARP entry\n      if(entry->state == ARP_STATE_NONE)\n      {\n         //Initialize ARP entry\n         osMemset(entry, 0, sizeof(ArpCacheEntry));\n\n         //Return a pointer to the ARP entry\n         return entry;\n      }\n      else if(entry->state == ARP_STATE_PERMANENT)\n      {\n         //Static ARP entries are never updated\n      }\n      else\n      {\n         //Keep track of the oldest entry in the table\n         if(oldestEntry == NULL)\n         {\n            oldestEntry = entry;\n         }\n         else if(entry->state == ARP_STATE_STALE &&\n            oldestEntry->state != ARP_STATE_STALE)\n         {\n            oldestEntry = entry;\n         }\n         else if(entry->state != ARP_STATE_STALE &&\n            oldestEntry->state == ARP_STATE_STALE)\n         {\n         }\n         else if((time - entry->timestamp) > (time - oldestEntry->timestamp))\n         {\n            oldestEntry = entry;\n         }\n         else\n         {\n         }\n      }\n   }\n\n   //Any entry available in the ARP cache?\n   if(oldestEntry != NULL)\n   {\n      //Drop any pending packets\n      arpFlushQueuedPackets(interface, oldestEntry);\n      //The oldest entry is removed whenever the table runs out of space\n      arpChangeState(oldestEntry, ARP_STATE_NONE);\n      //Initialize ARP entry\n      osMemset(oldestEntry, 0, sizeof(ArpCacheEntry));\n   }\n\n   //Return a pointer to the ARP entry\n   return oldestEntry;\n}",
+  "observations": [
+    "Actual clock call occurs before any interface/table read, even when all slots permanent or first slot empty. No NULL early-return promise.",
+    "Returns an existing borrowed cache slot, not heap allocation. First NONE slot is memset then returned immediately; later states/metadata remain unused.",
+    "All PERMANENT returns NULL. Nonpermanent candidates prefer STALE over other states, then strictly greater unsigned elapsed time; ties retain earlier slot. Timestamp reads occur only after earlier state-priority tests do not decide.",
+    "Eviction invokes actual queue cleanup, then ChangeState(NONE), then memset whole entry. Lifetime/aliases across queue buffers and cache storage remain obligations; no allocation-success or helper-return provider.",
+    "memset establishes zero bytes natively but pointer initialization/model properties require explicit checking; no initialized-pointer bridge. Preserve C/H terminates-false/exits-true until independently checked refinement.",
+    "Current ChangeState initialized-timestamp post is open; finite6/6 combined runs and helper2/2 are separate observations, not general API closure. No old result transfer.",
+    "Fresh main/history/cross-lane dedup and source/model/profile capture required before claiming; investigate only functional selection/memory/frame/dependency, no authenticity/security claims."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

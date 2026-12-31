@@ -1,0 +1,10 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/structural-dump-audit-v1/preflight.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/structural-dump-audit-v2/preflight.py
+@@ -24,6 +24,7 @@
+ cases=[('completed',0,False,[goal],'1',True),('timeout-partial',-15,True,'MALFORMED','1',False),('failed-nonempty',1,False,[goal],'1',False),('empty',0,False,[],'0',False)]
+ for name,rc,timeout,data,count,want in cases:
+  d=a.out/name;d.mkdir();(d/'proof.log').write_text('[wp] '+count+' goal scheduled\n');(d/'report.json').write_text(data if isinstance(data,str) else json.dumps(data));result=wp(d,{'returncode':rc,'timeout':timeout},argv);record(name,want,result['completed']);record(name+'-diagnostic',not want,result['diagnostic_only'])
++d=a.out/'empty-without-announcement';d.mkdir();(d/'proof.log').write_text('[wp] No proof obligations\n');(d/'report.json').write_text('[]');r=wp(d,{'returncode':0,'timeout':False},argv);record('empty-without-numeric-announcement',False,r['completed'])
+ for name,data,count in [('verdict-disagreement',[{**goal,'passed':False}],'1'),('duplicate',[goal,goal],'2'),('count-disagreement',[goal],'2')]:
+  d=a.out/name;d.mkdir();(d/'proof.log').write_text('[wp] '+count+' goals scheduled\n');(d/'report.json').write_text(json.dumps(data));record(name,True,rejects(lambda:wp(d,{'returncode':0,'timeout':False},argv)))
+ for name,lines,want in [('structural-exit',['  nonceLen ∈ {0}'],True),('structural-no-effects',['  NO EFFECTS'],True),('structural-stream',['  S___fc_stderr[0..1] ∈ [--..--]'],True),('structural-stream-bottom',['  S___fc_stderr[0..1] ∈ ⊥'],False),('structural-stream-bottom-spaces',['  S___fc_stderr[0..1] ∈   ⊥'],False),('nontermination',['NON TERMINATING FUNCTION','  nonceLen ∈ {31}'],False),('bottom',['  nonceLen ∈ ⊥'],False),('unrecognized',['  unrelated ∈ {1}'],False),('empty',[],False)]:

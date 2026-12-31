@@ -51,19 +51,19 @@
  * @param[in] newState New state to switch to
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns context->state \from newState,indirect:context;
-   assigns context->timestamp \from systemTicks,indirect:context;
-   ensures context->state == newState;
-   ensures \initialized(&context->state);
-   ensures \initialized(&context->timestamp);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void httpClientChangeState(HttpClientContext *context,
    HttpClientState newState)
 {
@@ -81,19 +81,19 @@ void httpClientChangeState(HttpClientContext *context,
  * @param[in] newState New state to switch to
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns context->requestState \from newState,indirect:context;
-   assigns context->timestamp \from systemTicks,indirect:context;
-   ensures context->requestState == newState;
-   ensures \initialized(&context->requestState);
-   ensures \initialized(&context->timestamp);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void httpClientChangeRequestState(HttpClientContext *context,
    HttpRequestState newState)
 {
@@ -111,12 +111,12 @@ void httpClientChangeRequestState(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientFormatRequestHeader(HttpClientContext *context)
 {
    size_t n;
@@ -183,12 +183,12 @@ error_t httpClientFormatRequestHeader(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientFormatChunkSize(HttpClientContext *context, size_t length)
 {
    size_t n = 0;
@@ -246,12 +246,12 @@ error_t httpClientFormatChunkSize(HttpClientContext *context, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientParseStatusLine(HttpClientContext *context, char_t *line,
    size_t length)
 {
@@ -346,12 +346,12 @@ error_t httpClientParseStatusLine(HttpClientContext *context, char_t *line,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientParseHeaderField(HttpClientContext *context, char_t *line,
    size_t length)
 {
@@ -490,12 +490,12 @@ error_t httpClientParseHeaderField(HttpClientContext *context, char_t *line,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientParseConnectionField(HttpClientContext *context,
    const char_t *value)
 {
@@ -549,12 +549,12 @@ error_t httpClientParseConnectionField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns context->bodyLen, context->chunkedEncoding;
-*/
+
+
+
+
+
+
 error_t httpClientParseTransferEncodingField(HttpClientContext *context,
    const char_t *value)
 {
@@ -585,12 +585,12 @@ error_t httpClientParseTransferEncodingField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientParseContentLengthField(HttpClientContext *context,
    const char_t *value)
 {
@@ -624,12 +624,12 @@ error_t httpClientParseContentLengthField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientParseChunkSize(HttpClientContext *context, char_t *line,
    size_t length)
 {
@@ -679,25 +679,25 @@ error_t httpClientParseChunkSize(HttpClientContext *context, char_t *line,
  * @return Error code
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-#if (NET_RTOS_SUPPORT == DISABLED)
-   requires \valid_read(context);
-   requires \initialized(&context->timestamp);
-   requires \initialized(&context->timeout);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
-   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_TIMEOUT;
-#endif
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientCheckTimeout(HttpClientContext *context)
 {
 #if (NET_RTOS_SUPPORT == DISABLED)

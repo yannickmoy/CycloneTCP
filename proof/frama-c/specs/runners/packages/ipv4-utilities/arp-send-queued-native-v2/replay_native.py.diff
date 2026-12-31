@@ -1,0 +1,33 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-v1/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-v2/replay_native.py
+@@ -95,10 +95,10 @@
+     args = parser.parse_args()
+     args.fixture = args.fixture.resolve()
+     rows = plan(args)
+-    reuse = rows[:9] if args.reuse_preparation else []
++    reuse = rows[:30] if args.reuse_preparation else []
+     assert not reuse or args.prepare_only
+     if reuse:
+-        assert all(r["unit"] in {"original-plain-"+str(i) for i in range(3)} for r in reuse)
++        assert all(r["unit"] in {"original-plain-"+str(i) for i in range(10)} for r in reuse)
+     assert len(rows) == (180 if args.prepare_only else 228)
+     assert len({r["name"] for r in rows}) == len(rows)
+     if args.plan_only:
+@@ -110,7 +110,7 @@
+     save(args.out / "schedule.json", rows[len(reuse):])
+     if reuse:
+         old_rows=json.loads((args.reuse_preparation/"schedule.json").read_text())
+-        assert old_rows[:9]==reuse
++        assert old_rows[:30]==reuse
+         save(args.out/"reused-schedule.json",reuse)
+     captured = json.loads(args.runtime_before.read_text())
+     old_headers = json.loads(args.headers.read_text())["before"] if args.headers else None
+@@ -189,7 +189,7 @@
+         pairs = []
+         for flavor in ["plain", "san"]:
+             for index in range(11):
+-                paths = [(args.reuse_preparation if reuse and label=="original" and flavor=="plain" and index<3 else args.out) / ("PP-"+label+"-"+flavor+"-"+str(index)+".log") for label in ["original", "candidate"]]
++                paths = [(args.reuse_preparation if reuse and label=="original" and flavor=="plain" and index<10 else args.out) / ("PP-"+label+"-"+flavor+"-"+str(index)+".log") for label in ["original", "candidate"]]
+                 values = [p.read_text().replace(str(root.parent), "PROJECT") for p,root in zip(paths,[args.original,args.candidate])]
+                 assert values[0] == values[1], ("Preprocessing differs", flavor, index)
+                 pairs.append({"flavor": flavor, "unit": index, "sha256": [sha(p) for p in paths], "equal_after_root_spelling_only": True})

@@ -1,0 +1,50 @@
+{
+  "identity": "ipv4/arp.c:arpAddStaticEntry:1",
+  "status": "Prospective source-only plan; no new primary claim, analysis or native program execution. Fresh dedup and predecessor seal required.",
+  "source_bindings": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp.c": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp.h": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/core/net.c": "7636892028b7b433be6462f8f39d5f564334bdbcdbf7a4685a122d09598e6ad8",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/core/net_mem.c": "ee9931d057078535fb74e1bde1dbe03894105683c337ad28f6aa44d523034473",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/core/ethernet.c": "83f141515c0eff98b5b41c5c8a7c0804dd61e3af84b9aabcd3b5a97f42dcb5bf",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012"
+  },
+  "predecessor_plan": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-source-v2/SOURCE_PLAN.json",
+    "sha256": "72fe0527c4d375dac5f22de4ff653c659e9b0fc38d14a5556c0244379e839e66"
+  },
+  "guard_correction_candidate": {
+    "old_C_requires": [
+      "interface == \\null || \\valid(interface)",
+      "interface == \\null || \\initialized(&interface->netContext)",
+      "interface == \\null || \\valid(interface->netContext)"
+    ],
+    "proposed_guard_only_delta": "Add macAddr == \\null disjunct to each of the three existing C requirements, preserving all other clauses and the public H. Explicitly broadens domain for the actual early return; cannot be achieved by additive strengthening. Materialize only with exact source-bound replacement and matched effective interface audit. Original-domain diagnostics remain separate.",
+    "reason": "Actual first if tests only pointer equality, then returns ERROR_INVALID_PARAMETER before any interface/context/cache/MAC dereference. NULL MAC permits partial/read-only interface storage without reading it. No arbitrary invalid-pointer formation theorem."
+  },
+  "finite_native_plan": [
+    "NULL interface with unused MAC; NULL MAC with unused/read-only/partial interface; actual noRTOS lock bodies, no fabricated returns.",
+    "Existing first matching entry: all measured states, duplicates, first-match precedence, empty/pending INCOMPLETE; actual Send before final MAC recopy and state update.",
+    "New first-empty, active-slot eviction, and all-PERMANENT actual NULL Create result. All-PERMANENT returns ERROR_OUT_OF_RESOURCES without reading MAC. Original Create is a borrowed cache-slot selector, not heap allocation.",
+    "MAC source legitimately aliases a selected cache-entry macAddr field. Capture actual clear-before-reread results separately from source-preservation claims. No generic cast/provenance theorem.",
+    "Readonly MAC, source bytes, clock samples and cache field writes observed before release; exact-type observers always delegate; final context reread at unlock retained.",
+    "Pending packet cases use actual allocation/free and actual Ethernet error paths. A reached/direct abort-only NIC callback bounds excluded backend; no network-success provider."
+  ],
+  "negative_control_plan": [
+    "NULL/undersized/freed interface on reached non-NULL MAC path; missing initialization via Eva, not native poisoning.",
+    "Readonly cache update; NULL/malformed MAC only when reached assignment requires storage; duplicate/borrowed queued buffer lifetime observations.",
+    "False return-set/error/frame/clock/cache-state assertions with explicit intended failure location.",
+    "Alias controls distinguish valid typed cache-field aliases from off-lifetime storage or ABI-specific casts; no production defect inference from invalid inputs."
+  ],
+  "formal_plan": [
+    "Actual original interfaces retained as baseline and compared explicitly to any candidate guard correction; target independent+finite combined on final frozen source.",
+    "Leaves Find/Change/Flush/Create/Send and real allocator/endian/stats/NIC bodies remain separate helper obligations. Do not silently import prior scoped strengthened contracts as accepted.",
+    "Sparse early error contexts, full-table resource error, first-match existing and actual new-slot paths, ordinary source callers from fresh census.",
+    "False-post, missing guarded requirements and any explicit separation controls; goal identities, seven-field literal reports, From dependencies and pruning recorded."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

@@ -141,3 +141,39 @@ function coapGetOptionParameters:
    ensures \result != \null ==> \initialized(&\result->number);
 
 // END CONTRACT 10
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function coapParseOptions:
+  at __leanin_source_site_0:
+
+      loop invariant length <= \at(length,Pre);
+      loop invariant *consumed + length == \at(length,Pre);
+      loop invariant p == \at(p,Pre) + *consumed;
+      loop invariant \initialized(consumed) && \initialized(&option.number);
+      loop invariant \valid_read(p + (0 .. length-1));
+      loop invariant \initialized(p + (0 .. length-1));
+      loop assigns p, length, error, n, option, *consumed;
+      loop variant length;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function coapParseOption:
+  at __leanin_source_site_1:
+ assert option_header_initialized:
+      \initialized((const uint8_t *)header + (0 .. sizeof(CoapOptionHeader)-1));
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function coapGetOptionParameters:
+  at __leanin_source_site_2:
+
+      loop invariant 0 <= i <= (sizeof(coapOptionList)/sizeof(coapOptionList[0]));
+      loop invariant optionParams == \null;
+      loop invariant \forall integer j; 0 <= j < i ==> coapOptionList[j].number != optionNum;
+      loop assigns i, optionParams;
+      loop variant (sizeof(coapOptionList)/sizeof(coapOptionList[0]))-i;
+   
+// END ANNOTATION 2

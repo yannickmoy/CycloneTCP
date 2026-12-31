@@ -1,0 +1,16 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v5/execute_post.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v6/execute_post.py
+@@ -6,9 +6,11 @@
+  d=e/(name+'-full');assert json.loads((d/'freeze.json').read_text())['unchanged'] and json.loads((d/'status.json').read_text())['exit']==0,name
+ assert json.loads((e/'native1-full/freeze.json').read_text())['unchanged'] and json.loads((e/'native1-full/status.json').read_text())['exit']==1
+ assert json.loads((e/'native2-full/freeze.json').read_text())['unchanged'] and json.loads((e/'native2-full/status.json').read_text())['exit']==1
++assert json.loads((e/'audit1-full/freeze.json').read_text())['unchanged'] and json.loads((e/'audit1-full/status.json').read_text())['exit']==1
++for n in ['tests1','reader1','nativecheck1']:assert json.loads((e/(n+'-full/freeze.json')).read_text())['unchanged'] and json.loads((e/(n+'-full/status.json')).read_text())['exit']==0
+ for step in a.steps.split(','):
+- assert step in ['tests1','reader1','nativecheck1','audit1']
+- script={'tests1':'run_tests.py','reader1':'read_reports.py','nativecheck1':'check_native.py','audit1':'audit.py'}[step];inner=['python3','-B',str(here/script),'--out',str(e/step)]
++ assert step=='audit2'
++ script={'tests1':'run_tests.py','reader1':'read_reports.py','nativecheck1':'check_native.py','audit2':'audit.py'}[step];inner=['python3','-B',str(here/script),'--out',str(e/step)]
+  if step!='tests1':inner+=['--evidence',str(e)];inner=['python3','-B',str(here/'capture_post.py'),'--evidence',str(e),'--out',str(e/(step+'-raw')),'--',*inner]
+  cmd=['python3','-B',str(rp/'continuous-runtime-v3/capture.py'),'--root',str(root),'--out',str(e/(step+'-full')),'--input-root',str(here),'--input-root',str(rp/'original-body-adapter-continuous-v3'),'--input-root',str(e/'generation2/prepared'),'--input-root',str(e/'baseline1/run'),'--config',str(e/'baseline1/run/why3.conf'),'--config',str(e/'baseline1/run/ipv6__slaac_misc.c/config/net_config.h'),'--',*inner]
+  plan=e/(step+'-plan.json');assert not plan.exists() and not (e/(step+'-full')).exists();plan.write_text(json.dumps({'argv':cmd,'cwd':str(root)},indent=2)+'\n');os.sync()

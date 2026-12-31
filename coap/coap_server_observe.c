@@ -49,12 +49,12 @@
  * @param[in] context Pointer to the CoAP server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void coapServerProcessObserveEvents(CoapServerContext *context)
 {
    uint_t i;
@@ -154,12 +154,12 @@ void coapServerProcessObserveEvents(CoapServerContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerProcessRegistrationRequest(CoapServerContext *context)
 {
    error_t error;
@@ -286,12 +286,12 @@ error_t coapServerProcessRegistrationRequest(CoapServerContext *context)
  * @param[in] observer Pointer to the registered observer
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void coapServerRestoreRegistrationRequest(CoapServerContext *context,
    CoapObserver *observer)
 {
@@ -336,12 +336,12 @@ void coapServerRestoreRegistrationRequest(CoapServerContext *context,
  * @param[in] observer Pointer to the registered observer
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void coapServerInitNotificationResponse(CoapServerContext *context,
    CoapObserver *observer)
 {
@@ -389,12 +389,12 @@ void coapServerInitNotificationResponse(CoapServerContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerSendNotificationResponse(CoapServerContext *context,
    CoapObserver *observer)
 {
@@ -544,12 +544,12 @@ error_t coapServerSendNotificationResponse(CoapServerContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerProcessAck(CoapServerContext *context)
 {
    error_t error;
@@ -643,12 +643,12 @@ error_t coapServerProcessAck(CoapServerContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerProcessReset(CoapServerContext *context)
 {
    error_t error;
@@ -719,34 +719,34 @@ error_t coapServerProcessReset(CoapServerContext *context)
  * @return Pointer to the matching resource
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \initialized(&context->numResources);
-   requires context->numResources > 0 ==> \initialized(&context->resources);
-   requires context->numResources > 0 ==>
-      \valid_read(context->resources + (0 .. context->numResources-1));
-   requires \forall integer k; 0 <= k < context->numResources ==>
-      \initialized(&context->resources[k].uri[0]);
-   requires \forall integer k; 0 <= k < context->numResources && context->resources[k].uri[0] != 0 ==>
-      valid_read_string(&context->resources[k].uri[0]) &&
-      \initialized(&context->resources[k].uri[0] + (0 .. strlen(&context->resources[k].uri[0])));
-   requires (\exists integer k; 0 <= k < context->numResources && context->resources[k].uri[0] != 0) ==>
-      valid_read_string(uri) && \initialized(uri + (0 .. strlen(uri)));
-   terminates \true;
-   exits \false;
-   assigns \result \from context->resources, indirect:context,
-      indirect:context->resources, indirect:context->numResources,
-      indirect:context->resources[0 .. context->numResources-1].uri[0 .. COAP_SERVER_MAX_URI_LEN],
-      indirect:uri,
-      indirect:uri[0 .. ((\exists integer k; 0 <= k < context->numResources && context->resources[k].uri[0] != 0) ? strlen(uri) : -1)];
-   ensures \result == \null <==>
-      (\forall integer k; 0 <= k < context->numResources ==>
-         context->resources[k].uri[0] == 0 || strcmp(&context->resources[k].uri[0],uri) != 0);
-   ensures \result != \null ==> \exists integer k; 0 <= k < context->numResources &&
-      \result == context->resources+k && context->resources[k].uri[0] != 0 &&
-      strcmp(&context->resources[k].uri[0],uri) == 0 &&
-      (\forall integer j; 0 <= j < k ==> context->resources[j].uri[0] == 0 || strcmp(&context->resources[j].uri[0],uri) != 0);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 CoapResource *coapServerFindResource(CoapServerContext *context,
    const char_t *uri)
 {
@@ -757,14 +757,14 @@ CoapResource *coapServerFindResource(CoapServerContext *context,
    resource = NULL;
 
    //Loop through the list of resources
-   /*@
-      loop invariant 0 <= i <= context->numResources;
-      loop invariant resource == \null;
-      loop invariant \forall integer j; 0 <= j < i ==>
-         context->resources[j].uri[0] == 0 || strcmp(&context->resources[j].uri[0],uri) != 0;
-      loop assigns i, resource;
-      loop variant context->numResources-i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < context->numResources; i++)
    {
       //Valid entry?
@@ -793,19 +793,19 @@ CoapResource *coapServerFindResource(CoapServerContext *context,
  * @return Pointer to the newly created entry
  **/
 
-/*@
-   //Bounded-scan candidate; conditional copy safety and write effects remain unresolved.
-   requires \valid_read(&context->numObservers);
-   requires \initialized(&context->numObservers);
-#if defined(_OS_PORT_NONE_H)
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 CoapObserver *coapServerCreateObserver(CoapServerContext *context,
    const uint8_t *token, size_t tokenLen, CoapResource *resource)
 {
@@ -820,12 +820,12 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
    observer = NULL;
 
    //Loop through the list of registered observers
-   /*@
-      loop invariant observer_index: 0<=i<=context->numObservers;
-      loop invariant no_slot_yet: observer==\null;
-      //No bounded loop frame claimed while conditional copy effects are unresolved.
-      loop variant context->numObservers-i;
-   */
+
+
+
+
+
+
    for(i = 0; i < context->numObservers; i++)
    {
       //Check whether the entry is available
@@ -887,17 +887,17 @@ CoapObserver *coapServerCreateObserver(CoapServerContext *context,
  * @return Pointer to the matching entry
  **/
 
-/*@
-   //Bounded read-only scan candidate; conditional endpoint/token validity remains unresolved.
-   requires \valid_read(&context->numObservers);
-   requires \initialized(&context->numObservers);
-   terminates \true;
-   exits \false;
-   assigns \result;
-   ensures context->numObservers==0 ==> \result==\null;
-   ensures \result==\null || (\exists integer k;0<=k<context->numObservers &&
-      \result==context->observers+k);
-*/
+
+
+
+
+
+
+
+
+
+
+
 CoapObserver *coapServerFindObserver(CoapServerContext *context,
    const uint8_t *token, size_t tokenLen)
 {
@@ -905,12 +905,12 @@ CoapObserver *coapServerFindObserver(CoapServerContext *context,
    CoapObserver *observer;
 
    //Loop through the list of registered observers
-   /*@
-      loop invariant observer_index: 0<=i<=context->numObservers;
-      loop invariant previous_slot: 0<i ==> observer==context->observers+(i-1);
-      loop assigns i,observer;
-      loop variant context->numObservers-i;
-   */
+
+
+
+
+
+
    for(i = 0; i < context->numObservers; i++)
    {
       //Point to the current entry
@@ -945,33 +945,33 @@ CoapObserver *coapServerFindObserver(CoapServerContext *context,
  * @param[in] observer Pointer to the entry to be removed
  **/
 
-/*@
-#if (COAP_TRACE_LEVEL < 4)
-   requires \valid_read(&observer->state);
-   requires \initialized(&observer->state);
-   requires observer->state!=COAP_OBSERVER_STATE_UNREGISTERED ==>
-      \valid((char *)observer+(0..sizeof(*observer)-1));
-   terminates \true;
-   exits \false;
-   ensures observer->state==COAP_OBSERVER_STATE_UNREGISTERED;
-   ensures \initialized(&observer->state);
-   behavior inactive:
-      assumes observer->state==COAP_OBSERVER_STATE_UNREGISTERED;
-      assigns \nothing;
-   behavior active:
-      assumes observer->state!=COAP_OBSERVER_STATE_UNREGISTERED;
-      assigns ((char *)observer)[0..sizeof(*observer)-1]
-         \from indirect:observer,indirect:observer->state;
-      ensures \initialized((char *)observer+(0..sizeof(*observer)-1));
-      ensures \forall integer k;0<=k<sizeof(*observer) ==> ((char *)observer)[k]==0;
-   complete behaviors;
-   disjoint behaviors;
-#else
-   //Enabled INFO tracing has additional external stream effects.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void coapServerDeleteObserver(CoapObserver *observer)
 {
    //Check the state of the observer

@@ -1,0 +1,165 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-formal-v1/canonical_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-formal-v1/canonical_audit.py
+@@ -1,132 +1,31 @@
+-"""Bind target/helper catalog sites, actual declarations and affected source callers."""
+ from pathlib import Path
+-import argparse
+-import hashlib
+-import importlib.util
+-import json
+-import re
+-import sys
+-
+-PRIMARY = ['icmpDumpEchoMessage','icmpDumpErrorMessage']
+-HELPER_CANDIDATES = ['osSuspendAllTasks','osResumeAllTasks']
+-TARGETS = PRIMARY + HELPER_CANDIDATES
+-HELPERS = ['osSuspendAllTasks','osResumeAllTasks','swapInt16','icmpProcessEchoRequest','icmpSendErrorMessage']
+-DIRECT_PROJECT_CALLEES = ['osSuspendAllTasks','osResumeAllTasks','swapInt16']
+-SELECTED_CALLERS = ['icmpProcessEchoRequest','icmpSendErrorMessage']
+-CALLER_HELPERS = []
+-NO_INLINE_CONTRACT = {'osSuspendAllTasks','osResumeAllTasks'}
+-
+-
+-def sha(path):
+-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+-
+-
+-def main():
+-    parser = argparse.ArgumentParser()
+-    for name in ["root", "catalog", "consumption", "candidate", "out", "comparison_tools"]:
+-        parser.add_argument("--" + name.replace("_", "-"), type=Path, required=True)
+-    args = parser.parse_args()
+-    assert not args.out.exists()
+-    sys.path.insert(0, str(args.comparison_tools))
+-    names = set(TARGETS + HELPERS)
+-    catalog = json.loads(args.catalog.read_text())
+-    bindings, seen = [], set()
+-    for entry in catalog["entries"]:
+-        sites = [s for s in entry["contracts"] if s["function"] in names]
+-        if not sites:
+-            continue
+-        source = args.root.parent / entry["repository"] / entry["source"]
+-        template = args.catalog.parent / entry["template"]
+-        assert sha(source) == entry["source_sha256"] and sha(template) == entry["template_sha256"]
+-        text = source.read_text()
+-        raw = []
+-        for site in sites:
+-            clause = text[site["start"]:site["end"]]
+-            assert hashlib.sha256(clause.encode()).hexdigest() == site["raw_sha256"]
+-            seen.add(site["function"])
+-            raw.append({"site": site, "raw_contract": clause})
+-        bindings.append({"source": str(source), "source_sha256": sha(source),
+-                         "template": str(template), "template_sha256": sha(template), "contracts": raw})
+-    assert names - seen <= NO_INLINE_CONTRACT, (names - seen)
+-    c = json.loads(args.consumption.read_text())
+-    assert c["candidate_functions"] == TARGETS
+-    assert sha(c["sidecar"]) == sha(args.candidate) == c["sidecar_sha256"]
+-    for group, dependencies in c["dependencies"].items():
+-        for path, digest in dependencies.items():
+-            assert sha(path) == digest, (group, path)
+-    tools = args.root / "proof/frama-c/specs/tools"
+-    sys.path.insert(0, str(tools))
+-    spec = importlib.util.spec_from_file_location("checked_importer", tools / "import_contracts.py")
+-    m = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(m)
+-    view = Path(c.get("normalization", c["view"]))
+-    texts = {label: (view / (label + ".c")).read_text() for label in ["reference", "bare", "imported"]}
+-    parsed = {label: {r["function"]: re.sub(r"\s+", " ", r["body"]).strip()
+-                     for r in m.extract(text)} for label, text in texts.items()}
+-    audit = {"scope": "Exact effective contract text comparison; no typedef projection."}
+-    projected = dict(parsed["imported"])
+-    assert projected == parsed["reference"]
+-    assert {k: v for k, v in projected.items() if k not in TARGETS} == parsed["bare"]
+-    assert len(projected) == c["all_effective_interfaces"]
+-    assert {k: parsed["imported"][k] for k in TARGETS} == c["matched_effective_contracts"]
+-    actual_definitions = {}
+-    for name in names:
+-        signatures = list(re.finditer(r"^[^;{}\n]+\b" + name + r"\s*\([^;{}]*\)\s*\{", texts["imported"], re.M))
+-        assert len(signatures) == 1, (name, "Actual selected body missing or ambiguous")
+-        actual_definitions[name] = {"signature": signatures[0][0],
+-                                    "normalized_source_sha256": sha(view / "imported.c"),
+-                                    "catalog_contract_present": name in seen}
+-    for target in PRIMARY:
+-        signature=re.search(r'^void\s+'+target+r'\s*\([^;{}]*\)\s*\{',texts['imported'],re.M);assert signature
+-        start=signature.end()-1;depth=0
+-        for token in m.TOKENS.finditer(texts['imported'],start):
+-            if token[0]=='{':depth+=1
+-            elif token[0]=='}':
+-                depth-=1
+-                if depth==0:
+-                    body=texts['imported'][start:token.end()];break
+-        else:raise AssertionError('Missing target body end')
+-        for helper in DIRECT_PROJECT_CALLEES:assert re.search(r'\b'+helper+r'\s*\(',body),(target,helper)
+-    body_audit=json.loads(Path(c['body_audit']['path']).read_text());assert sha(c['body_audit']['path'])==c['body_audit']['sha256']
+-    assert set(PRIMARY+DIRECT_PROJECT_CALLEES+SELECTED_CALLERS)<=set(body_audit['selected_exact'])
+-    callers = []
+-    inventory_spec = importlib.util.spec_from_file_location("source_inventory", args.root / "proof/frama-c/codebase/inventory.py")
+-    inventory = importlib.util.module_from_spec(inventory_spec)
+-    inventory_spec.loader.exec_module(inventory)
+-    for source in args.root.rglob("*.c"):
+-        if "proof" in source.parts or "fixes" in source.parts:
+-            continue
+-        text = source.read_bytes().decode("latin1")
+-        definitions = inventory.definitions(text)
+-        for name in PRIMARY:
+-            for occurrence in re.finditer(r"\b" + name + r"\s*\(", text):
+-                owners = [f for f in definitions if f["body_start"] < occurrence.start() < f["end"]]
+-                if not owners:
+-                    continue
+-                assert len(owners) == 1
+-                callers.append({"source": str(source), "sha256": sha(source), "callee": name,
+-                                "containing_function": owners[0]["name"],
+-                                "line": text[:occurrence.start()].count("\n") + 1,
+-                                "scope": "Source-location only; selected same-TU callers retain unresolved network/stdio dependencies; outer icmpProcessMessage remains source-only"})
+-    expected = {('icmpProcessEchoRequest','icmpDumpEchoMessage'),('icmpSendErrorMessage','icmpDumpErrorMessage')}
+-    assert expected <= {(x["containing_function"], x["callee"]) for x in callers}
+-    normalized_consumers=[]
+-    for function in inventory.definitions(texts['imported']):
+-        body=texts['imported'][function['body_start']:function['end']]
+-        for helper in HELPER_CANDIDATES:
+-            if re.search(r'\b'+helper+r'\s*\(',body):normalized_consumers.append({'caller':function['name'],'callee':helper})
+-    macro=args.root.parent/'Common/debug.h'
+-    result = {"catalog": str(args.catalog), "catalog_sha256": sha(args.catalog), "bindings": bindings,
+-              "functions": sorted(names), "direct_project_callees": DIRECT_PROJECT_CALLEES, "selected_ordinary_callers": SELECTED_CALLERS, "caller_dependency_functions": CALLER_HELPERS, "standard_library_hypotheses": ["fprintf and the frontend-generated variadic interfaces"], "candidate_functions": TARGETS, "primary_functions": PRIMARY, "helper_candidate_functions": HELPER_CANDIDATES, "candidate_sha256": sha(args.candidate),
+-              "consumption_sha256": sha(args.consumption), "effective_contracts": c["matched_effective_contracts"],
+-              "effective_count": c["all_effective_interfaces"], "same_other_interfaces": True,
+-              "typedef_comparison": audit, "actual_definitions": actual_definitions,
+-              "missing_original_helper_contracts": sorted(names - seen), "ordinary_source_call_sites": callers,
+-              "helper_candidate_consumers": {"selected_normalized_program": normalized_consumers, "macro_source": str(macro), "macro_sha256": sha(macro), "scope": "Includes actual expanded consumers in selected program. Other TRACE macro consumers outside this program require fresh profile revalidation if root publishes these scoped helper candidates; no global acceptance or exhaustive macro-user claim."}, "body_audit": c["body_audit"], "scope": "Candidate publication/consumption only. New empty noRTOS helper candidates require independent checks; existing swap/stdio clauses remain unresolved assumptions. Outer icmpProcessMessage is source-only; its isolated normalized logging block formatting difference is retained. Selected direct network callers remain incomplete scopes.",
+-              "reviewed": False, "accepted": False, "certified": False}
+-    args.out.parent.mkdir(parents=True, exist_ok=True)
+-    args.out.write_text(json.dumps(result, indent=2) + "\n")
+-
+-
+-if __name__ == "__main__":
+-    main()
++import argparse,json,hashlib,importlib.util,sys,re
++p=argparse.ArgumentParser()
++for n in ['root','catalog','consumption','candidate','out','comparison_tools']:p.add_argument('--'+n.replace('_','-'),type=Path,required=True)
++a=p.parse_args();assert not a.out.exists();h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();c=json.loads(a.consumption.read_text());catalog=json.loads(a.catalog.read_text());target='arpFlushQueuedPackets';helpers=['netBufferFree','netBufferSetLength','memPoolFree','osFreeMem','netBufferAlloc','memPoolAlloc','osAllocMem','arpChangeState','osGetSystemTime'];callers=['arpFlushCache','arpCreateEntry'];names={target,*helpers,*callers};bindings=[];seen=set()
++for e in catalog['entries']:
++ sites=[s for s in e['contracts']if s['function']in names]
++ if not sites:continue
++ source=a.root.parent/e['repository']/e['source'];template=a.catalog.parent/e['template'];assert h(source)==e['source_sha256']and h(template)==e['template_sha256'];text=source.read_text();raw=[]
++ for site in sites:
++  clause=text[site['start']:site['end']];assert hashlib.sha256(clause.encode()).hexdigest()==site['raw_sha256'];seen.add(site['function']);raw.append({'site':site,'raw_contract':clause})
++ bindings.append({'source':str(source),'source_sha256':h(source),'template':str(template),'template_sha256':h(template),'contracts':raw})
++assert target in seen and h(a.candidate)==c['sidecar_sha256'] and c['candidate_functions']==[target]
++for group,dependencies in c['dependencies'].items():
++ for f,d in dependencies.items():assert h(f)==d
++sys.path.insert(0,str(a.root/'proof/frama-c/specs/tools'));spec=importlib.util.spec_from_file_location('checked_importer',a.root/'proof/frama-c/specs/tools/import_contracts.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);spec=importlib.util.spec_from_file_location('inventory',a.root/'proof/frama-c/codebase/inventory.py');inv=importlib.util.module_from_spec(spec);spec.loader.exec_module(inv)
++v=Path(c['view']);parsed={}
++for label in ['bare','reference','imported']:
++ text=(v/(label+'.c')).read_text();rows=m.extract(text);assert len(rows)==len({x['function']for x in rows});parsed[label]={x['function']:re.sub(r'\s+',' ',x['body']).strip()for x in rows}
++assert parsed['imported']==parsed['reference']==c['comparison_effective_contracts'];assert {k:v for k,v in parsed['bare'].items()if k!=target}=={k:v for k,v in parsed['imported'].items()if k!=target};assert parsed['bare'][target]!=parsed['imported'][target]
++text=(v/'imported.c').read_text();defs=inv.definitions(text);assert names<={f['name']for f in defs};actual={f['name']:m.c_tokens(text[f['body_start']:f['end']])for f in defs if f['name']in names};assert 'netBufferFree(entry->queue[i].buffer)'in actual[target]
++call_sites=[]
++for src in a.root.rglob('*.c'):
++ if 'proof'in src.parts or 'fixes'in src.parts:continue
++ text=src.read_bytes().decode('latin1');defs=inv.definitions(text)
++ for match in re.finditer(r'\b'+target+r'\s*\(',text):
++  owner=[f for f in defs if f['body_start']<match.start()<f['end']]
++  if owner:
++   assert len(owner)==1;call_sites.append({'source':str(src),'sha256':h(src),'caller':owner[0]['name'],'line':text[:match.start()].count('\n')+1,'callee':target})
++assert set(callers)<={x['caller']for x in call_sites};ba=json.loads(Path(c['body_audit']['path']).read_text());assert h(c['body_audit']['path'])==c['body_audit']['sha256']and set(names)<=set(ba['selected_source_bound'])
++r={'catalog':str(a.catalog),'catalog_sha256':h(a.catalog),'bindings':bindings,'candidate_sha256':h(a.candidate),'candidate_functions':[target],'missing_catalog_function_contracts':sorted(names-seen),'actual_body_tokens':actual,'effective_contracts':{n:parsed['imported'].get(n)for n in names},'all_interfaces':len(parsed['imported']),'ordinary_source_call_sites':call_sites,'selected_ordinary_callers':callers,'direct_project_callees':['netBufferFree'],'helper_closure':helpers,'standard_library_hypotheses':['malloc','free','memcpy','memset and existing string models where reached'],'body_audit':c['body_audit'],'scope':'Additive candidate resolution/publication/consumption only; original C/H/loop clauses retained. No helper accepted or strengthened. Ownership/lifetime and ordinary callers remain obligations; normalized loop block print differences retained explicitly.','reviewed':False,'accepted':False,'certified':False};a.out.write_text(json.dumps(r,indent=2)+'\n')

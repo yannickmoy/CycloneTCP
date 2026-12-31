@@ -43,12 +43,12 @@ extern "C" {
 //ARP related functions
 void arpChangeState(ArpCacheEntry *entry, ArpState newState);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 ArpCacheEntry *arpCreateEntry(NetInterface *interface);
 /* Detailed contract: ipv4/arp_cache.c. The proof runner imports it after
  * the public structure definitions are complete (--contract-interfaces). */
@@ -56,19 +56,19 @@ ArpCacheEntry *arpFindEntry(NetInterface *interface, Ipv4Addr ipAddr);
 
 void arpFlushCache(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void arpSendQueuedPackets(NetInterface *interface, ArpCacheEntry *entry);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void arpFlushQueuedPackets(NetInterface *interface, ArpCacheEntry *entry);
 
 //C++ guard

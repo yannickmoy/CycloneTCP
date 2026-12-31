@@ -1,0 +1,31 @@
+"""Fresh reserved-pool dedup and source-bound claim; mutates only this lane state."""
+from pathlib import Path
+import argparse,datetime,hashlib,json,os
+p=argparse.ArgumentParser();p.add_argument('--main',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);p.add_argument('--predecessor',type=Path,required=True);a=p.parse_args();main=a.main.resolve();e=a.evidence.resolve();root=e/'snapshot01/project/CycloneTCP';code=main/'proof/frama-c/codebase';identity='ipv4/ipv4.c:ipv4DumpHeader:1'
+def load(path):return json.loads(Path(path).read_text())
+def h(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def save(path,data):
+ with path.open('x')as f:json.dump(data,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+assert not(e/'ACTIVATION01.json').exists();ready=load(e/'snapshot01/READY.json');assert ready['stable'] and Path(ready['project_root'])==root
+pred=load(a.predecessor/'SEAL.json');assert h(a.predecessor/'result.json')==pred['result_sha256'] and h(a.predecessor/'HANDOFF.md')==pred['handoff_sha256'];post=load(a.predecessor/'POSTSEAL.json');assert post['seal_sha256']==h(a.predecessor/'SEAL.json')
+dispatch=load(code/'continuous-dispatch-20261230.json');lane=dispatch['lanes']['sntp'];assert identity in lane['reserved_identities'];queue=load(code/'eva-first-investigation-queue.json');items=[x for x in queue['items']if x['identity']==identity];assert len(items)==1 and not items[0].get('accepted') and not items[0].get('reviewed');history=load(code/'investigations/index.json');matches=[x for x in history['packages']if identity in x['identities']];assert not matches,('Already registered primary; refresh dispatch and choose another',matches)
+states={}
+for path in(code/'continuous-dispatch-state').glob('*.json'):
+ state=load(path);states[str(path)]={'sha256':h(path),'active_pool':state.get('active_pool',[])}
+ if path.name!='sntp.json':assert identity not in state.get('active_pool',[]),'Cross-lane primary conflict'
+statepath=code/'continuous-dispatch-state/sntp.json';state=load(statepath);assert state['active_pool']==['ntp/ntp_debug.c:ntpDumpNtsAeadExtension:1']
+# Recheck actual production source plus installed private frontend/catalog binding,
+# without equating unrelated changing registry/history metadata with proof inputs.
+before=load(e/'snapshot01/inputs-before.json');source_bindings={}
+for path,digest in before.items():
+ q=Path(path);rel=q.relative_to(main.parent)
+ production=q.suffix in ['.c','.h'] and 'proof' not in rel.parts and 'fixes' not in rel.parts
+ critical=str(rel)in ['CycloneTCP/proof/frama-c/specs/tools/runtime_inputs.py','CycloneTCP/proof/frama-c/specs/tools/import_contracts.py','CycloneTCP/proof/frama-c/specs/contracts/catalog.json']
+ if production or critical:
+  assert h(q)==digest==h(root.parent/rel),('Snapshot stale; preserve it and create a fresh source copy',path);source_bindings[path]=digest
+now=datetime.datetime.now(datetime.timezone.utc).isoformat();record={'identity':identity,'time_utc':now,'predecessor':{'publication':str(a.predecessor),'result_sha256':pred['result_sha256'],'handoff_sha256':pred['handoff_sha256'],'seal_sha256':h(a.predecessor/'SEAL.json')},'dispatch':{'path':str(code/'continuous-dispatch-20261230.json'),'sha256':h(code/'continuous-dispatch-20261230.json')},'queue':{'sha256':h(code/'eva-first-investigation-queue.json'),'item':items[0]},'registered_history':matches,'index_sha256':h(code/'investigations/index.json'),'cross_lane_states':states,'current_main_source_recheck':source_bindings,'scope':'New enabled-profile investigation of reserved unreviewed body; raw trace-off baseline statuses are not enabled-body closure. No shared source/catalog/central queue mutation.','reviewed':False,'accepted':False,'certified':False}
+save(e/'ACTIVATION01.json',record)
+entry={'identities':['ntp/ntp_debug.c:ntpDumpNtsAeadExtension:1'],'result':str(a.predecessor/'result.json'),'result_sha256':pred['result_sha256'],'handoff':str(a.predecessor/'HANDOFF.md'),'handoff_sha256':pred['handoff_sha256'],'seal':str(a.predecessor/'SEAL.json'),'seal_sha256':h(a.predecessor/'SEAL.json'),'reviewed':False,'accepted':False,'certified':False};assert not any(x['result']==entry['result']for x in state['completed']);state['completed'].append(entry);state.update(active_pool=[identity],phase='Fresh queue/history/source claim passed; original diagnostic baseline starting',evidence=str(e),updated_utc=now,next_pools=[['ipv4/icmp.c:icmpDumpEchoMessage:1','ipv4/icmp.c:icmpDumpErrorMessage:1'],['ipv4/arp.c:arpEnable:1']],scope=record['scope'],activation={'path':str(e/'ACTIVATION01.json'),'sha256':h(e/'ACTIVATION01.json')},candidate=str(main/'proof/frama-c/specs/contracts/packages/ipv4-utilities/header-v1/dump.acsl.in'),prepared_successor_snapshot=str(e/'snapshot01/READY.json'))
+for key in ['current_map','successor_source_plan']:state.pop(key,None)
+with statepath.open('w')as f:json.dump(state,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+print(json.dumps({'identity':identity,'activation_sha256':h(e/'ACTIVATION01.json'),'source_bindings':len(source_bindings)}))

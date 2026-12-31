@@ -1,0 +1,73 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-native-v2/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-native-v1/replay_native.py
+@@ -1,4 +1,4 @@
+-"""Strict original/candidate state transition using actual sources and delegated actual clock."""
++"""Strict original/candidate AddStatic behavior with actual cache/buffer/network/clock bodies."""
+ from pathlib import Path
+ import argparse
+ import hashlib
+@@ -11,8 +11,8 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ UNITS = ['ipv4/arp_cache.c', 'core/net_mem.c', '../Common/os_port_none.c', 'ipv4/arp.c', 'core/net.c', 'ipv4/ipv4_misc.c', 'core/ethernet.c', 'core/ethernet_misc.c', 'core/nic.c', '../Common/cpu_endian.c']
+-POSITIVE = "POSITIVE=701 QUIET=29 MATRIX=672\n"
+-FALSE = {12: 'FALSE_QUEUE_NONEMPTY', 13: 'FALSE_NIC_SUCCESS', 14: 'FALSE_NO_IP_STATS', 15: 'FALSE_NO_HEADER', 16: 'FALSE_NO_FREE'}
++POSITIVE = "POSITIVE=287 QUIET=7 EXISTING=216 CREATE=64\n"
++FALSE = {9: 'FALSE_ALIAS_SOURCE_PRESERVED', 10: 'FALSE_PENDING_NOT_FREED', 11: 'FALSE_FAILURE_NO_CLOCK', 12: 'FALSE_NOT_PERMANENT', 13: 'FALSE_NULL_SUCCESS'}
+ 
+ 
+ 
+@@ -75,7 +75,7 @@
+                 add("ldd-" + key, ["ldd", str(binary)], "runtime")
+                 add("positive-" + key, [str(binary)], "positive")
+                 if flavor == "san":
+-                    for mode in range(1, 17):
++                    for mode in range(1, 14):
+                         add("control-" + key + "-" + str(mode), [str(binary), str(mode)], "control", mode=mode)
+             for index, source in enumerate(sources):
+                 unit_options=options
+@@ -99,7 +99,7 @@
+     assert not reuse or args.prepare_only
+     if reuse:
+         assert all(r["unit"] in {"original-plain-"+str(i) for i in range(10)} for r in reuse)
+-    assert len(rows) == (180 if args.prepare_only else 228)
++    assert len(rows) == (180 if args.prepare_only else 222)
+     assert len({r["name"] for r in rows}) == len(rows)
+     if args.plan_only:
+         print(json.dumps(rows[len(reuse):], indent=2))
+@@ -141,7 +141,7 @@
+             assert result.returncode not in (0,99) and "CONTROL_RETURNED" not in text
+             if row["mode"] in FALSE:
+                 assert FALSE[row["mode"]] in text and "Assertion" in text
+-            elif row["mode"] in (8,9):
++            elif row["mode"] in (7,8):
+                 assert "ABORT_NIC_DISABLE_IRQ" in text
+             else:
+                 assert "ERROR: AddressSanitizer:" in text or "runtime error:" in text
+@@ -166,7 +166,7 @@
+             assert text == POSITIVE
+             positive.append({"name": row["name"], **status})
+         elif role == "symbols":
+-            for symbol in ["arpSendQueuedPackets","netBufferFree","netBufferAlloc","ethSendFrame","ipv4UpdateOutStats","osGetSystemTime","nicSendPacket","__wrap_osGetSystemTime","__wrap_netBufferFree","__wrap_ethSendFrame","__wrap_ipv4UpdateOutStats"]:
++            for symbol in ["arpAddStaticEntry","arpCreateEntry","arpFindEntry","arpChangeState","arpSendQueuedPackets","netBufferFree","netBufferAlloc","ethSendFrame","ipv4UpdateOutStats","osGetSystemTime","nicSendPacket","__wrap_osGetSystemTime","__wrap_netBufferFree","__wrap_ethSendFrame","__wrap_ipv4UpdateOutStats"]:
+                 assert re.search(r"\b[WT]\s+"+symbol+r"$",text,re.M),(row["name"],symbol)
+             wrappers=re.findall(r"\b[WT]\s+(__wrap_\w+)$",text,re.M)
+             assert set(wrappers)=={"__wrap_osGetSystemTime","__wrap_netBufferFree","__wrap_ethSendFrame","__wrap_ipv4UpdateOutStats"},wrappers
+@@ -174,7 +174,7 @@
+             selected={0:["arpSendQueuedPackets"],1:["netBufferAlloc","netBufferFree","netBufferGetLength","netBufferAt"],2:["osAllocMem","osFreeMem","osGetSystemTime","osWaitForEvent"],3:["arpAddStaticEntry","arpProcessReply"],4:["netLock","netUnlock"],5:["ipv4UpdateOutStats","ipv4IsBroadcastAddr"],6:["ethSendFrame"],7:["ethEncodeVlanTag","ethUpdateOutStats"],8:["nicSendPacket","nicGetSwitchPort","nicGetVlanId","nicGetVmanId","nicGetPhysicalInterface"],9:["swapInt16"]}[row["index"]]
+             for symbol in selected:assert re.search(r"\b[WT]\s+"+symbol+r"$",text,re.M),(row["name"],symbol)
+         elif role == "disassembly":
+-            for symbol in ["arpSendQueuedPackets","netBufferFree","ethSendFrame","ipv4UpdateOutStats","nicSendPacket","__wrap_osGetSystemTime","__wrap_netBufferFree","__wrap_ethSendFrame","__wrap_ipv4UpdateOutStats"]:assert "<"+symbol+">:"in text,(row["name"],symbol)
++            for symbol in ["arpAddStaticEntry","arpCreateEntry","arpFindEntry","arpChangeState","arpSendQueuedPackets","netBufferFree","ethSendFrame","ipv4UpdateOutStats","nicSendPacket","__wrap_osGetSystemTime","__wrap_netBufferFree","__wrap_ethSendFrame","__wrap_ipv4UpdateOutStats"]:assert "<"+symbol+">:"in text,(row["name"],symbol)
+         elif role == "dynamic":
+             assert re.search(r"\bU\s+free(?:@|$)",text,re.M)
+             assert re.search(r"\bU\s+malloc(?:@|$)",text,re.M)
+@@ -197,7 +197,7 @@
+     save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 44, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Ten actual source units plus fixture. Strict unused-parameter allowance only; actualM/ELF coverage and original/candidate preprocessing identities. Four exact-type observers always delegate to actual clock, IPv4 stats, Ethernet send and buffer free. No successful network provider: positive full headers reach actual NULL-NIC ERROR_INVALID_INTERFACE, while short/tag errors preserve real earlier writes and stats. All packet inputs use real netBufferAlloc, finite resource observations only. Integer addresses recorded before free; no post-lifetime pointer-value comparison. Callback disableIrq boundary aborts and has a direct abort control. No actual ordinary-caller native claim. Inactive/empty NULL-interface paths retain unused fields. Invalid pending storage/count/lifetime are not excluded by global candidate requirements. No entropy/randomness/security claim from clock or NIC source observation.",
++         "scope": "Ten actual source units plus fixture. Strict unused-parameter allowance only; actualM/ELF and original/candidate preprocessing identities. Four exact-type always-delegating observers call actual clock, IPv4 stats, Ethernet send and buffer free. Finite existing states, first-free/all-permanent/eviction borrowed cache slots, typed MAC aliases, readonly MAC and sparse NULL-input early paths. Actual NULL-NIC send error is ignored by AddStatic; no network-success provider or delivery claim. Cache-full error is not heap allocation failure. Real allocator supplies finite pending packets; integer addresses saved before free. Abort-only NIC callback has reached/direct controls. No ordinary caller native theorem; invalid-memory controls are not all excluded by the guarded candidate. Finite clock values do not prove general callback/clock preservation; no randomness/security claim.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

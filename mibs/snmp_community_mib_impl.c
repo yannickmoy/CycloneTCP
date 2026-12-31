@@ -57,12 +57,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibInit(void)
 {
    //Debug message
@@ -82,20 +82,20 @@ error_t snmpCommunityMibInit(void)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \object_pointer((char *)context);
-   terminates \true;
-   exits \false;
-   assigns snmpCommunityMibBase.context \from context;
-   assigns \result \from \nothing;
-   ensures snmpCommunityMibBase.context == (SnmpAgentContext *)context;
-   ensures \initialized(&snmpCommunityMibBase.context);
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t snmpCommunityMibLoad(void *context)
 {
    //Register SNMP agent context
-   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+
    snmpCommunityMibBase.context = context;
 
    //Successful processing
@@ -108,13 +108,13 @@ error_t snmpCommunityMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns snmpCommunityMibBase.context \from \nothing;
-   ensures snmpCommunityMibBase.context == \null;
-   ensures \initialized(&snmpCommunityMibBase.context);
-*/
+
+
+
+
+
+
+
 void snmpCommunityMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -126,13 +126,13 @@ void snmpCommunityMibUnload(void *context)
  * @brief Lock SNMP COMMUNITY MIB base
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns ((char *)&snmpCommunityMibBase.tempCommunity)[0..sizeof(snmpCommunityMibBase.tempCommunity)-1] \from \nothing;
-   ensures \initialized((char *)&snmpCommunityMibBase.tempCommunity+(0..sizeof(snmpCommunityMibBase.tempCommunity)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpCommunityMibBase.tempCommunity) ==> ((char *)&snmpCommunityMibBase.tempCommunity)[k]==0;
-*/
+
+
+
+
+
+
+
 void snmpCommunityMibLock(void)
 {
    //Clear temporary community
@@ -144,13 +144,13 @@ void snmpCommunityMibLock(void)
  * @brief Unlock SNMP COMMUNITY MIB base
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns ((char *)&snmpCommunityMibBase.tempCommunity)[0..sizeof(snmpCommunityMibBase.tempCommunity)-1] \from \nothing;
-   ensures \initialized((char *)&snmpCommunityMibBase.tempCommunity+(0..sizeof(snmpCommunityMibBase.tempCommunity)-1));
-   ensures \forall integer k; 0<=k<sizeof(snmpCommunityMibBase.tempCommunity) ==> ((char *)&snmpCommunityMibBase.tempCommunity)[k]==0;
-*/
+
+
+
+
+
+
+
 void snmpCommunityMibUnlock(void)
 {
    //Clear temporary user
@@ -170,12 +170,12 @@ void snmpCommunityMibUnlock(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibSetCommunityEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit)
 {
@@ -447,12 +447,12 @@ error_t snmpCommunityMibSetCommunityEntry(const MibObject *object, const uint8_t
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibGetCommunityEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -616,12 +616,12 @@ error_t snmpCommunityMibGetCommunityEntry(const MibObject *object, const uint8_t
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpCommunityMibGetNextCommunityEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen)
 {

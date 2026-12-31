@@ -1,0 +1,8 @@
+from pathlib import Path
+import argparse,hashlib,json,importlib.util,os
+p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;wrapper=here.parents[1]/'ntp-utilities/runtime-v5/capture.py';root=e/'snapshot01/project/CycloneTCP';consumption=e/'consumption01/consumption.json';full=e/'domain-pilot-full01';phase=e/'domain-pilot01';spec=importlib.util.spec_from_file_location('pilot',here/'replay.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);rows=m.schedule(consumption,phase);inner=['python3','-B',str(here/'replay.py'),'--consumption',str(consumption),'--out',str(phase)];inputs=[here,wrapper.parent,e/'prepared01',e/'consumption01',e/'baseline01',here.parents[3]/'contracts/packages/ipv4-utilities/arp-add-static-entry-v1'];argv=['python3','-B',str(wrapper),'--root',str(root),'--out',str(full)]
+for x in inputs:argv+=['--input-root',str(x)]
+argv+=['--config',str(a.out.resolve()),'--why3-config',str(e/'baseline01/run/why3.conf'),'--',*inner];h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();pins={str(p):h(p)for d in inputs for p in d.rglob('*')if p.is_file()}
+for p in here.glob('*.py'):compile(p.read_text(),str(p),'exec')
+with a.out.open('x')as f:json.dump({'argv':argv,'inner_argv':inner,'planned':rows,'pins':pins,'scope':'Two zero-goal parses and ten actual-body initial early-domain contexts at90s. No unproved helper contracts imported from prior alternatives; no WP or native schedule in this pilot.'},f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+print(json.dumps({'map':str(a.out),'sha256':h(a.out),'stages':len(rows),'pins':len(pins)}))

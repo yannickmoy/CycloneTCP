@@ -1,0 +1,11 @@
+--- v1/snapshot.py
++++ v2/snapshot.py
+@@ -22,7 +22,7 @@
+     elif any(x.startswith('parallel') or x in ['codebase-results','archive'] for x in relative.parts):continue
+     if source.suffix not in ['.c','.h','.py','.patch','.json','.acsl','.in','.txt','.md'] and n not in ['Makefile']:continue
+     if source.stat().st_size>4*1024*1024:skipped.append(str(source));continue
+-   elif not is_source and not (repo=='CycloneTCP' and relative.parts[0]=='fixes' and source.suffix=='.patch'):continue
++   elif not is_source and not (repo=='CycloneTCP' and relative.parts[0]=='fixes' and source.suffix=='.patch') and relative.as_posix() not in ['LICENSE','README.md']:continue
+    h=sha(source);dest=out/repo/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest);assert sha(source)==sha(dest)==h
+    copied[str(dest.relative_to(out))]={'source':str(source),'sha256':h}
+ # Preserve fixed upstream object access for automatic baseline source checks only.

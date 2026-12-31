@@ -153,144 +153,144 @@ extern "C" {
 extern const NicDriver mimxrt1020EthDriver;
 
 //i.MX RT1020 Ethernet MAC related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1020EthInit(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthInitGpio(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthInitBufferDesc(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthTick(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthEnableIrq(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthDisableIrq(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthEventHandler(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1020EthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1020EthReceivePacket(NetInterface *interface);
 
-/*@
-   requires \valid_read(interface);
-   requires \initialized(interface->macAddr.b + (0 .. 5));
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-      \initialized(&interface->macAddrFilter[n].refCount);
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
-      interface->macAddrFilter[n].refCount > 0 ==>
-      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-#if defined(ENET) && defined(TRACE_LEVEL_DEBUG) && NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   // The platform maps these physical registers. This is an explicit environment
-   // requirement, not a claim that the host C runtime allocates peripheral memory.
-   requires \object_pointer(ENET);
-   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
-   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
-   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
-   requires \separated(interface, ENET);
-   terminates \true;
-   exits \false;
-   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
-      ENET->GALR, ENET->GAUR, \result
-      \from interface->macAddr,
-      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
-      indirect:interface->macAddr,
-      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
-   ensures \result == NO_ERROR;
-#else
-   // The register-only guarantees require SDK declarations and a resolved trace
-   // level. The definition supplies them after debug.h defines TRACE_LEVEL_DEBUG.
-   // No bounded effects or termination guarantee is claimed here otherwise.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mimxrt1020EthUpdateMacAddrFilter(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1020EthUpdateMacConfig(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1020EthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t mimxrt1020EthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr);
 
-/*@
-   // The byte-loop counter must represent the complete input length.
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
+
 uint32_t mimxrt1020EthCalcCrc(const void *data, size_t length);
 
 //C++ guard

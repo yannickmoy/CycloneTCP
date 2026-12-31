@@ -272,3 +272,108 @@ function natDumpPacket:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 14
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function natTick:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= \at(context->numSessions,Pre);
+      loop invariant context->numSessions == \at(context->numSessions,Pre);
+      loop invariant \initialized(&context->numSessions);
+      loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
+      loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
+      loop invariant \forall integer j; 0 <= j < \at(context->numSessions,Pre) ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
+      loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == \at(context->sessions[j].protocol,Pre) || \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
+      loop invariant \forall integer j; i <= j < \at(context->numSessions,Pre) ==> \at(context->sessions,Pre)[j].protocol == \at(context->sessions[j].protocol,Pre);
+      loop assigns i, session, \at(context->sessions,Pre)[0 .. (i < \at(context->numSessions,Pre) ? i : \at(context->numSessions,Pre))-1].protocol;
+      loop variant \at(context->numSessions,Pre) - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function natIsPrivateInterface:
+  at __leanin_source_site_1:
+
+         loop invariant bounds: 0 <= i <= context->numPrivateInterfaces;
+         loop invariant capacity: i <= NAT_MAX_PRIVATE_INTERFACES;
+         loop invariant not_found: res == FALSE;
+         loop invariant prefix: \forall integer k; 0 <= k < i ==> context->privateInterfaces[k] != interface;
+         loop assigns i,res;
+         loop variant context->numPrivateInterfaces-i;
+      
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function natIsPrivateInterface:
+  at __leanin_source_site_2:
+ assert readable_slot: i < NAT_MAX_PRIVATE_INTERFACES; 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function natMatchPortForwardingRule:
+  at __leanin_source_site_3:
+
+         loop invariant 0 <= i <= context->numPortForwardingRules;
+         loop invariant \forall integer j; 0 <= j < i ==> !proofNatInboundRuleMatch(context->portForwardingRules+j, packet);
+         loop assigns i, rule;
+         loop variant context->numPortForwardingRules - i;
+      
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function natMatchPortForwardingRule:
+  at __leanin_source_site_4:
+
+         loop invariant 0 <= i <= context->numPortForwardingRules;
+         loop invariant \forall integer j; 0 <= j < i ==> !proofNatOutboundRuleMatch(context->portForwardingRules+j, packet);
+         loop assigns i, rule;
+         loop variant context->numPortForwardingRules - i;
+      
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function natMatchSession:
+  at __leanin_source_site_5:
+
+         loop invariant 0 <= i <= context->numSessions;
+         loop invariant \forall integer j; 0 <= j < i ==> !proofNatInboundSessionMatch(context->sessions+j, packet);
+         loop assigns i, session;
+         loop variant context->numSessions - i;
+      
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function natMatchSession:
+  at __leanin_source_site_6:
+
+         loop invariant 0 <= i <= context->numSessions;
+         loop invariant \forall integer j; 0 <= j < i ==> !proofNatOutboundSessionMatch(context->sessions+j, packet);
+         loop assigns i, session;
+         loop variant context->numSessions - i;
+      
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function natCreateSession:
+  at __leanin_source_site_7:
+
+      loop invariant 0 <= i <= context->numSessions;
+      loop invariant \forall integer j; 0 <= j < i ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE;
+      loop assigns i, session;
+      loop variant context->numSessions - i;
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function natCreateSession:
+  at __leanin_source_site_8:
+
+      loop invariant 0 <= i <= context->numSessions;
+      loop invariant (i == 0) <==> oldestSession == \null;
+      loop invariant i > 0 ==> (\exists integer j; 0 <= j < i && oldestSession == context->sessions+j);
+      loop invariant \forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE;
+      loop assigns i, session, oldestSession;
+      loop variant context->numSessions - i;
+   
+// END ANNOTATION 8

@@ -762,3 +762,114 @@ function snmpDecodeUnsignedInt64:
    ensures initialized_result: \result == NO_ERROR ==> \initialized(value);
 
 // END CONTRACT 20
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function snmpEncodeInt32:
+  at __leanin_source_site_0:
+
+      loop invariant scan_bounds: 0 <= i <= 3;
+      loop invariant source_initialized: \initialized(src + (0 .. 3));
+      loop assigns i;
+      loop variant 3 - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function snmpEncodeInt32:
+  at __leanin_source_site_1:
+
+      loop invariant source_bounds: 0 <= i <= 4;
+      loop invariant output_bounds: 0 <= j <= i;
+      loop invariant encoded_length: 1 <= j + 4 - i <= 4;
+      loop invariant source_initialized: \initialized(src + (0 .. 3));
+      loop invariant output_initialized: \initialized(dest + (0 .. j-1));
+      loop assigns i, j, dest[0 .. 3];
+      loop variant 4 - i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function snmpEncodeUnsignedInt32:
+  at __leanin_source_site_2:
+
+      loop invariant scan_bounds: 0 <= i <= 3;
+      loop invariant source_initialized: \initialized(src + (0 .. 3));
+      loop assigns i;
+      loop variant 3 - i;
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function snmpEncodeUnsignedInt32:
+  at __leanin_source_site_3:
+
+      loop invariant copy_bounds: 0 <= i <= 4;
+      loop invariant output_bounds: 0 <= j <= i+1;
+      loop invariant output_progress: j + 4 - i >= 1;
+      loop invariant source_initialized: \initialized(src + (0 .. 3));
+      loop invariant prefix_initialized: \initialized(dest + (0 .. j-1));
+      loop assigns i, j, dest[0 .. 4];
+      loop variant 4 - i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function snmpEncodeUnsignedInt64:
+  at __leanin_source_site_4:
+
+      loop invariant scan_bounds: 0 <= i <= 7;
+      loop invariant source_initialized: \initialized(src + (0 .. 7));
+      loop assigns i;
+      loop variant 7 - i;
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function snmpEncodeUnsignedInt64:
+  at __leanin_source_site_5:
+
+      loop invariant copy_bounds: 0 <= i <= 8;
+      loop invariant output_bounds: 0 <= j <= i+1;
+      loop invariant output_progress: j + 8 - i >= 1;
+      loop invariant source_initialized: \initialized(src + (0 .. 7));
+      loop invariant prefix_initialized: \initialized(dest + (0 .. j-1));
+      loop assigns i, j, dest[0 .. 8];
+      loop variant 8 - i;
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function snmpDecodeInt32:
+  at __leanin_source_site_6:
+
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized_input: \initialized(src + (0 .. length - 1));
+      loop assigns i, bits;
+      loop variant length - i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function snmpDecodeUnsignedInt32:
+  at __leanin_source_site_7:
+
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized_value: \initialized(value);
+      loop invariant initialized_source: \initialized(src + (0 .. length - 1));
+      loop assigns i, *value;
+      loop variant length - i;
+   
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function snmpDecodeUnsignedInt64:
+  at __leanin_source_site_8:
+
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant initialized_value: \initialized(value);
+      loop invariant initialized_source: \initialized(src + (0 .. length - 1));
+      loop assigns i, *value;
+      loop variant length - i;
+   
+// END ANNOTATION 8

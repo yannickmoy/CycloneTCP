@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v1/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v2/audit.py
+@@ -34,7 +34,8 @@
+  for name,digest in revision['unchanged_templates'].items():assert sha(old/name)==sha(new/name)==digest
+  binding=json.loads((e/'preflight3/binding.json').read_text());assert binding['setup_tokens_equal_calibration'] and len(binding['contracts'])==9
+  tests=json.loads((e/'tests1/tests-status.json').read_text());assert len(tests)==3 and all(x['exit']==0 for x in tests)
+- native=json.loads((e/'nativecheck1/native.json').read_text());reports=json.loads((e/'reader1/reports.json').read_text());assert all(x is False for x in [native['reviewed'],native['accepted'],native['certified'],reports['reviewed'],reports['accepted'],reports['certified']])
+- out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':revision,'effective_bindings_sha256':sha(e/'preflight3/binding.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; its own closure must be checked separately. No proof acceptance and no retrospective enlargement of baseline capture scope.'}
++ reader_tests=json.loads((e/'reader-tests2/tests-status.json').read_text());assert len(reader_tests)==1 and reader_tests[0]['exit']==0
++ native=json.loads((e/'nativecheck1/native.json').read_text());reports=json.loads((e/'reader2/reports.json').read_text());assert all(x is False for x in [native['reviewed'],native['accepted'],native['certified'],reports['reviewed'],reports['accepted'],reports['certified']])
++ out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':revision,'effective_bindings_sha256':sha(e/'preflight3/binding.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader2/reports.json'),'tests':tests,'reader_correction_tests':reader_tests,'qualification':'This audit capture closes after this report; its own closure must be checked separately. No proof acceptance and no retrospective enlargement of baseline capture scope.'}
+  (a.out/'audit.json').write_text(json.dumps(out,indent=2)+'\n');os.sync();print('Source/input audit passed',len(expected))
+ if __name__=='__main__':main()

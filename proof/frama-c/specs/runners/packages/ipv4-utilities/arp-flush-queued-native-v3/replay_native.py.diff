@@ -1,0 +1,52 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-native-v2/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-native-v3/replay_native.py
+@@ -63,10 +63,12 @@
+                     obj = args.out / (unit + ".o")
+                     objects.append(str(obj))
+                     add("compile-" + unit, ["gcc", *unit_options, "-c", source, "-o", str(obj)], "compile", unit=unit)
++                    if index<3:add("object-symbols-"+unit,["nm","--defined-only",str(obj)],"object-symbols",unit=unit,index=index)
+             if not args.prepare_only:
+                 binary = args.out / key
+                 add("link-" + key, ["gcc", *options, *objects, "-Wl,--gc-sections", "-Wl,--wrap=free", "-o", str(binary)], "link")
+                 add("symbols-" + key, ["nm", "--defined-only", str(binary)], "symbols")
++                add("disassembly-"+key,["objdump","-d",str(binary)],"disassembly")
+                 add("dynamic-" + key, ["nm", "-D", str(binary)], "dynamic")
+                 add("ldd-" + key, ["ldd", str(binary)], "runtime")
+                 add("positive-" + key, [str(binary)], "positive")
+@@ -95,7 +97,7 @@
+     assert not reuse or args.prepare_only
+     if reuse:
+         assert all(r["unit"] in {"original-plain-"+str(i) for i in range(3)} for r in reuse)
+-    assert len(rows) == (64 if args.prepare_only else 88)
++    assert len(rows) == (64 if args.prepare_only else 104)
+     assert len({r["name"] for r in rows}) == len(rows)
+     if args.plan_only:
+         print(json.dumps(rows[len(reuse):], indent=2))
+@@ -160,12 +162,17 @@
+             assert text == POSITIVE
+             positive.append({"name": row["name"], **status})
+         elif role == "symbols":
+-            for symbol in ["arpFlushQueuedPackets", "arpFlushCache", "arpChangeState", "netBufferFree", "netBufferSetLength", "memPoolFree", "netBufferAlloc", "__wrap_free"]:
++            for symbol in ["arpFlushQueuedPackets", "arpFlushCache", "netBufferFree", "netBufferSetLength", "netBufferAlloc", "__wrap_free"]:
+                 assert re.search(r"\bT\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
+             for symbol in ["osFreeMem", "osAllocMem", "osGetSystemTime"]:
+                 assert re.search(r"\b[WT]\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
+             wrappers=re.findall(r"\b[WT]\s+(__wrap_\w+)$",text,re.M)
+             assert wrappers==["__wrap_free"],wrappers
++        elif role == "object-symbols":
++            selected={0:["arpFlushQueuedPackets","arpFlushCache","arpChangeState"],1:["netBufferAlloc","netBufferFree","netBufferSetLength","memPoolAlloc","memPoolFree"],2:["osAllocMem","osFreeMem","osGetSystemTime"]}[row["index"]]
++            for symbol in selected:assert re.search(r"\b[WT]\s+"+symbol+r"$",text,re.M),(row["name"],symbol)
++        elif role == "disassembly":
++            for symbol in ["arpFlushQueuedPackets","arpFlushCache","netBufferFree","netBufferSetLength","__wrap_free"]:assert "<"+symbol+">:"in text,(row["name"],symbol)
+         elif role == "dynamic":
+             assert re.search(r"\bU\s+free(?:@|$)",text,re.M)
+             assert re.search(r"\bU\s+malloc(?:@|$)",text,re.M)
+@@ -188,7 +195,7 @@
+     save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 16, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Three actual source units plus fixture; strict diagnostics with unused-parameter allowance only. One exact-type delegating libc free observer, always forwarding to real free. Actual selected FlushCache caller included, no network-provider substitutions. Saved pre-free integer addresses and sparse native poison observations remain finite ABI scopes; no ownership, allocation-success or model closure theorem.",
++         "scope": "Three actual source units plus fixture; strict diagnostics with unused-parameter allowance only. One exact-type delegating libc free observer, always forwarding to real free. Actual compiled helper definitions are bound at object level; same-TU optimized helpers may be inlined and their standalone sections discarded, with linked disassembly retained. No requirement or claim that each helper remains a runtime call/symbol. Actual selected FlushCache caller included, no network-provider substitutions. Saved pre-free integer addresses and sparse native poison observations remain finite ABI scopes; no ownership, allocation-success or model closure theorem.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

@@ -1,0 +1,70 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-native-v1/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-create-entry-native-v1/replay_native.py
+@@ -11,8 +11,8 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ UNITS = ["ipv4/arp_cache.c", "core/net_mem.c", "../Common/os_port_none.c", "ipv4/arp.c", "core/net.c"]
+-POSITIVE = "POSITIVE=348 MASKS=256 HOMOGENEOUS=32 PENDING=48 ALL_PENDING=1 ENABLE=5 ABSENT=5 READONLY_CONTEXT=1\n"
+-FALSE = {8:"FALSE_PERMANENT_REMOVED",9:"FALSE_DYNAMIC_UNCHANGED",10:"FALSE_QUIET_QUEUE_FREED",11:"FALSE_PERMANENT_CLOCK",12:"FALSE_ENABLE_NORMALIZED"}
++POSITIVE = "POSITIVE=1646 FIRST=32 PERMANENT=4 MASKS=1024 HOMOGENEOUS=24 TIES=448 WRAP=64 PENDING=48 ALL_PENDING=1 READONLY=1\n"
++FALSE = {8:"FALSE_SECOND_EMPTY",9:"FALSE_PERMANENT_AVAILABLE",10:"FALSE_AGE_BEATS_STALE",11:"FALSE_LATER_TIE",12:"FALSE_CLOCK_PRESERVED_AFTER_CLEAR",13:"FALSE_EMPTY_SKIPS_CLOCK",14:"FALSE_LATER_QUEUE_FREED"}
+ 
+ 
+ def sha(path):
+@@ -67,14 +67,14 @@
+                     if index<5:add("object-symbols-"+unit,["nm","--defined-only",str(obj)],"object-symbols",unit=unit,index=index)
+             if not args.prepare_only:
+                 binary = args.out / key
+-                add("link-" + key, ["gcc", *options, *objects, "-Wl,--gc-sections", "-Wl,--wrap=osGetSystemTime", "-Wl,--wrap=osFreeMem", "-Wl,--wrap=netLock", "-Wl,--wrap=netUnlock", "-o", str(binary)], "link")
++                add("link-" + key, ["gcc", *options, *objects, "-Wl,--gc-sections", "-Wl,--wrap=osGetSystemTime", "-Wl,--wrap=osFreeMem", "-o", str(binary)], "link")
+                 add("symbols-" + key, ["nm", "--defined-only", str(binary)], "symbols")
+                 add("disassembly-"+key,["objdump","-d",str(binary)],"disassembly")
+                 add("dynamic-" + key, ["nm", "-D", str(binary)], "dynamic")
+                 add("ldd-" + key, ["ldd", str(binary)], "runtime")
+                 add("positive-" + key, [str(binary)], "positive")
+                 if flavor == "san":
+-                    for mode in range(1, 13):
++                    for mode in range(1, 15):
+                         add("control-" + key + "-" + str(mode), [str(binary), str(mode)], "control", mode=mode)
+             for index, source in enumerate(sources):
+                 unit_options=options
+@@ -98,7 +98,7 @@
+     assert not reuse or args.prepare_only
+     if reuse:
+         assert all(r["unit"] in {"original-plain-"+str(i) for i in range(3)} for r in reuse)
+-    assert len(rows) == (100 if args.prepare_only else 140)
++    assert len(rows) == (100 if args.prepare_only else 144)
+     assert len({r["name"] for r in rows}) == len(rows)
+     if args.plan_only:
+         print(json.dumps(rows[len(reuse):], indent=2))
+@@ -163,17 +163,17 @@
+             assert text == POSITIVE
+             positive.append({"name": row["name"], **status})
+         elif role == "symbols":
+-            for symbol in ["arpFlushCache", "arpEnable", "netBufferFree", "netBufferAlloc", "netLock", "netUnlock", "__wrap_osGetSystemTime", "__wrap_osFreeMem", "__wrap_netLock", "__wrap_netUnlock"]:
++            for symbol in ["arpCreateEntry", "netBufferFree", "netBufferAlloc", "__wrap_osGetSystemTime", "__wrap_osFreeMem"]:
+                 assert re.search(r"\bT\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
+             for symbol in ["osFreeMem", "osGetSystemTime"]:
+                 assert re.search(r"\b[WT]\s+" + symbol + r"$", text, re.M), (row["name"], symbol)
+             wrappers=re.findall(r"\b[WT]\s+(__wrap_\w+)$",text,re.M)
+-            assert set(wrappers)=={"__wrap_osGetSystemTime","__wrap_osFreeMem","__wrap_netLock","__wrap_netUnlock"},wrappers
++            assert set(wrappers)=={"__wrap_osGetSystemTime","__wrap_osFreeMem"},wrappers
+         elif role == "object-symbols":
+-            selected={0:["arpFlushQueuedPackets","arpFlushCache","arpChangeState"],1:["netBufferAlloc","netBufferFree","netBufferSetLength","memPoolAlloc","memPoolFree"],2:["osAllocMem","osFreeMem","osGetSystemTime","osAcquireMutex","osReleaseMutex"],3:["arpEnable"],4:["netLock","netUnlock"]}[row["index"]]
++            selected={0:["arpCreateEntry","arpFlushQueuedPackets","arpFlushCache","arpChangeState"],1:["netBufferAlloc","netBufferFree","netBufferSetLength","memPoolAlloc","memPoolFree"],2:["osAllocMem","osFreeMem","osGetSystemTime","osAcquireMutex","osReleaseMutex"],3:["arpEnable"],4:["netLock","netUnlock"]}[row["index"]]
+             for symbol in selected:assert re.search(r"\b[WT]\s+"+symbol+r"$",text,re.M),(row["name"],symbol)
+         elif role == "disassembly":
+-            for symbol in ["arpFlushCache","arpEnable","netBufferFree","__wrap_osGetSystemTime","__wrap_osFreeMem","__wrap_netLock","__wrap_netUnlock"]:assert "<"+symbol+">:"in text,(row["name"],symbol)
++            for symbol in ["arpCreateEntry","netBufferFree","__wrap_osGetSystemTime","__wrap_osFreeMem"]:assert "<"+symbol+">:"in text,(row["name"],symbol)
+         elif role == "dynamic":
+             assert re.search(r"\bU\s+free(?:@|$)",text,re.M)
+             assert re.search(r"\bU\s+malloc(?:@|$)",text,re.M)
+@@ -196,7 +196,7 @@
+     save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 24, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Five actual source units plus fixture; strict diagnostics with unused-parameter allowance only. Four exact-type observers always delegate to actual clock, free, lock and unlock bodies. Clock records the actual returned sample, reached state/count and preceding free sequence; free records integer addresses before delegation; no post-lifetime pointer value comparison. Actual compiled helper definitions are bound at object level; same-TU optimized helpers may be inlined and their standalone sections discarded, with linked disassembly retained. No requirement or claim that each helper remains a runtime call/symbol. Primary arpEnable is invoked in every scenario. No located ordinary production caller is covered by this constructed API harness. Readonly context observation exceeds the inherited writable-context domain; no network-provider substitutions. Allocated pending buffers use actual netBufferAlloc; finite successful allocations are not allocator guarantees. Duplicate/borrowed-buffer controls expose open cleanup ownership obligations, not an enforced global target exclusion. Sparse native poison and invalid-storage controls remain finite ABI scopes; no volatile-clock equality, ownership or model closure theorem.",
++         "scope": "Five actual source units plus fixture; strict diagnostics with unused-parameter allowance only. Two exact-type observers always delegate to actual clock/free bodies. Clock records the actual returned samples and advances the actual volatile counter after the first positive-case sample to test later reads; it never replaces the clock return. This explicit environmental mutation is a finite noRTOS fixture, not a pure-observer or universal-clock theorem. Free records integer addresses before delegation; no post-lifetime pointer-value comparison. Every positive scenario invokes primary arpCreateEntry directly. Independent two-pass state-priority/unsigned-age oracle checks existing borrowed-slot selection, strict tie order, whole selected-slot byte clearing and untouched object bytes. Actual netBufferAlloc supplies pending packets; finite successes are not resource guarantees. Other compiled ARP callers are not exercised by these target API cases. Readonly all-permanent input remains within global candidate readability, while readonly first-empty control violates its guarded destination requirement. Duplicate/borrowed buffers and excess queue count remain admitted by incomplete global target requirements, with cleanup obligations open. Native poisoned storage is not Eva-uninitialized memory, pointer-initialization proof or general ownership/lifetime closure.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

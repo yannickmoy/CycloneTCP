@@ -1,0 +1,53 @@
+--- v2/replay.py
++++ v3/replay.py
+@@ -117,6 +117,18 @@
+     return paths
+ 
+ 
++def manifest_digest(path, value, stem):
++    if stem == 'inputs':
++        digest = value
++    else:
++        assert stem == 'analysis-inputs' and isinstance(value, dict)
++        assert set(value) == {'sha256', 'resolved_path'}
++        assert str(Path(path).resolve()) == value['resolved_path'], path
++        digest = value['sha256']
++    assert isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
++    return digest
++
++
+ def inspect_setup(setup, captured):
+     run = json.loads((setup / 'run.json').read_text())
+     assert run['mode'] == 'catalog-checked-integrated'
+@@ -128,7 +140,8 @@
+         before = json.loads((setup / (stem + '-before.json')).read_text())
+         after = json.loads((setup / (stem + '-after.json')).read_text())
+         assert before == after, stem
+-        for path, digest in before.items():
++        for path, value in before.items():
++            digest = manifest_digest(path, value, stem)
+             assert sha(path) == digest, path
+             resolved = str(Path(path).resolve())
+             assert captured.get(resolved) == digest, ('Outer capture omitted setup input', path)
+--- v2/test_replay.py
++++ v3/test_replay.py
+@@ -95,6 +95,19 @@
+             with self.assertRaises(AssertionError):
+                 replay.checked_original_sources([str(link)], setup, pins)
+ 
++    def test_actual_two_input_manifest_schemas(self):
++        with tempfile.TemporaryDirectory() as t:
++            p = Path(t) / 'source.c'
++            p.write_text('void target(void) {}\n')
++            digest = replay.sha(p)
++            self.assertEqual(replay.manifest_digest(p, digest, 'inputs'), digest)
++            row = {'sha256': digest, 'resolved_path': str(p.resolve())}
++            self.assertEqual(replay.manifest_digest(p, row, 'analysis-inputs'), digest)
++            for broken in [digest, dict(row, extra='unknown'),
++                           dict(row, resolved_path='/different/source.c')]:
++                with self.subTest(broken=broken), self.assertRaises(AssertionError):
++                    replay.manifest_digest(p, broken, 'analysis-inputs')
++
+     def test_wrong_setup_mode_rejected_before_launch(self):
+         with tempfile.TemporaryDirectory() as t:
+             p = Path(t)

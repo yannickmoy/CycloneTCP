@@ -47,12 +47,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientOpenConnection(TftpClientContext *context)
 {
    error_t error;
@@ -100,12 +100,12 @@ error_t tftpClientOpenConnection(TftpClientContext *context)
  * @param[in] context Pointer to the TFTP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tftpClientCloseConnection(TftpClientContext *context)
 {
    //Sanity check
@@ -124,12 +124,12 @@ void tftpClientCloseConnection(TftpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientProcessEvents(TftpClientContext *context)
 {
    error_t error;
@@ -204,12 +204,12 @@ error_t tftpClientProcessEvents(TftpClientContext *context)
  * @param[in] srcPort Source port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tftpClientProcessPacket(TftpClientContext *context,
    const IpAddr *srcIpAddr, uint16_t srcPort)
 {
@@ -267,12 +267,12 @@ void tftpClientProcessPacket(TftpClientContext *context,
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tftpClientProcessDataPacket(TftpClientContext *context,
    uint16_t srcPort, const TftpDataPacket *dataPacket, size_t length)
 {
@@ -344,42 +344,42 @@ void tftpClientProcessDataPacket(TftpClientContext *context,
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-#if !defined(_CPU_BIG_ENDIAN) && !defined(TFTP_TRACE_LEVEL)
- requires length>=sizeof(TftpAckPacket) ==> \valid_read(&context->state);
- requires length>=sizeof(TftpAckPacket) ==> \initialized(&context->state);
- requires length>=sizeof(TftpAckPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \valid_read(&context->serverTid);
- requires length>=sizeof(TftpAckPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \initialized(&context->serverTid);
- requires tftpAckNeedsBlock(context,srcPort,length) ==> \valid_read(&context->block) && \valid_read(&ackPacket->block);
- requires tftpAckNeedsBlock(context,srcPort,length) ==> \initialized(&context->block) && \initialized(&ackPacket->block);
- requires tftpAckAccepted(context,srcPort,ackPacket,length) ==> \valid(&context->state) && \valid(&context->outDataLen);
- requires tftpAckAccepted(context,srcPort,ackPacket,length) && context->state==TFTP_CLIENT_STATE_WRQ ==> \valid(&context->serverTid);
- terminates \true;
- exits \false;
- behavior ignored:
-  assumes !tftpAckAccepted(context,srcPort,ackPacket,length);
-  assigns \nothing;
- behavior wrq:
-  assumes tftpAckAccepted(context,srcPort,ackPacket,length) && context->state==TFTP_CLIENT_STATE_WRQ;
-  assigns context->state,context->outDataLen \from indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
-  assigns context->serverTid \from srcPort,indirect:context,indirect:context->state,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
-  ensures context->state==TFTP_CLIENT_STATE_ACK && context->outDataLen==0 && context->serverTid==srcPort;
-  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);
- behavior data:
-  assumes tftpAckAccepted(context,srcPort,ackPacket,length) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_LAST_DATA);
-  assigns context->state \from context->state,indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
-  assigns context->outDataLen \from indirect:context,indirect:context->state,indirect:context->serverTid,indirect:srcPort,indirect:context->block,indirect:ackPacket,indirect:ackPacket->block,indirect:length;
-  ensures context->state==(\old(context->state)==TFTP_CLIENT_STATE_DATA?TFTP_CLIENT_STATE_ACK:TFTP_CLIENT_STATE_COMPLETE) && context->outDataLen==0;
-  ensures context->serverTid==\old(context->serverTid);
-  ensures \initialized(&context->state) && \initialized(&context->outDataLen) && \initialized(&context->serverTid);
- complete behaviors;
- disjoint behaviors;
-#else
- terminates \false;
- exits \true;
- //Other byte-order or explicitly configured tracing profiles remain unproved.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void tftpClientProcessAckPacket(TftpClientContext *context,
    uint16_t srcPort, const TftpAckPacket *ackPacket, size_t length)
 {
@@ -468,34 +468,34 @@ void tftpClientProcessAckPacket(TftpClientContext *context,
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-#if !defined(TFTP_TRACE_LEVEL)
- requires length>=sizeof(TftpErrorPacket) ==> \valid_read(&context->state);
- requires length>=sizeof(TftpErrorPacket) ==> \initialized(&context->state);
- requires length>=sizeof(TftpErrorPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \valid_read(&context->serverTid);
- requires length>=sizeof(TftpErrorPacket) && (context->state==TFTP_CLIENT_STATE_DATA || context->state==TFTP_CLIENT_STATE_ACK || context->state==TFTP_CLIENT_STATE_LAST_DATA) ==> \initialized(&context->serverTid);
- requires tftpErrorAccepted(context,srcPort,length) ==> \valid(&context->state);
- requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \object_pointer(&errorPacket->opcode);
- requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \valid_read(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);
- requires tftpErrorAccepted(context,srcPort,length) && length>sizeof(TftpErrorPacket)+1 ==> \initialized(&errorPacket->errorMsg[length-sizeof(TftpErrorPacket)-1]);
- terminates \true;
- exits \false;
- behavior ignored:
-  assumes !tftpErrorAccepted(context,srcPort,length);
-  assigns \nothing;
- behavior accepted:
-  assumes tftpErrorAccepted(context,srcPort,length);
-  assigns context->state \from indirect:context,indirect:length,indirect:context->state,indirect:context->serverTid,indirect:srcPort;
-  ensures context->state==TFTP_CLIENT_STATE_ERROR;
-  ensures \initialized(&context->state);
- complete behaviors;
- disjoint behaviors;
-#else
- terminates \false;
- exits \true;
- //Explicit tracing profiles remain unproved.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void tftpClientProcessErrorPacket(TftpClientContext *context,
    uint16_t srcPort, const TftpErrorPacket *errorPacket, size_t length)
 {
@@ -549,12 +549,12 @@ void tftpClientProcessErrorPacket(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientSendRrqPacket(TftpClientContext *context,
    const char_t *filename, const char_t *mode)
 {
@@ -613,12 +613,12 @@ error_t tftpClientSendRrqPacket(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientSendWrqPacket(TftpClientContext *context,
    const char_t *filename, const char_t *mode)
 {
@@ -675,12 +675,12 @@ error_t tftpClientSendWrqPacket(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientSendDataPacket(TftpClientContext *context)
 {
    error_t error;
@@ -721,12 +721,12 @@ error_t tftpClientSendDataPacket(TftpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientSendAckPacket(TftpClientContext *context)
 {
    error_t error;
@@ -769,12 +769,12 @@ error_t tftpClientSendAckPacket(TftpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientSendErrorPacket(TftpClientContext *context,
    uint16_t errorCode, const char_t *errorMsg)
 {
@@ -826,12 +826,12 @@ error_t tftpClientSendErrorPacket(TftpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tftpClientRetransmitPacket(TftpClientContext *context)
 {
    error_t error;

@@ -1,0 +1,1 @@
+Source-only prospective tool diagnostic. Do not execute while another analyzer schedule is active. Four15-second Eva invocations compare default and initial-state message-filtered positive/false contexts. Same bodies, RTE, properties, alarms and final states required. No model, source or semantic flag change. All current NTP commands remain immutable.

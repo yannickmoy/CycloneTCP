@@ -1,0 +1,51 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-publication-v1/publish.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-publication-v1/publish.py
+@@ -1,4 +1,4 @@
+-"""Captured local tests and one-shot source-bound IPv4 header handoff, never acceptance."""
++"""Captured local tests and one-shot source-bound ICMP logger pair handoff, never acceptance."""
+ from pathlib import Path
+ import argparse,hashlib,json,os,re,subprocess
+ def h(path):
+@@ -25,27 +25,27 @@
+  assert a.scope and a.delivery and a.assets and 'PENDING' not in a.scope.read_text()
+  anchors=load(e/'PREDECESSOR_ANCHORS.json')['files'];assert all(h(path)==digest for path,digest in anchors.items())
+  final=load(e/'validation01/result.json');native=load(e/'native-audit01/result.json');tests=load(e/'tests01/result.json')
+- assert len(final['stages'])==26 and [x['count'] for x in tests['tests']]==[31,15]
+- assert native['commands']==84 and len(native['positive'])==4 and len(native['controls'])==16
++ assert len(final['stages'])==39 and [x['count'] for x in tests['tests']]==[31,15]
++ assert native['commands']==88 and len(native['positive'])==4 and len(native['controls'])==20
+  captures=[]
+  for freeze in sorted(directory/'freeze.json' for directory in e.iterdir() if directory.is_dir() and (directory/'freeze.json').is_file()):
+   directory=freeze.parent;before=directory/'inputs-before.json';after=directory/'inputs-after.json';assert before.is_file() and after.is_file()
+   b=load(before);f=load(freeze);assert b==load(after) and f.get('stable',f.get('unchanged')) is True,directory
+   status=directory/'status.json';captures.append({'path':str(directory),'count':len(b),'before_sha256':h(before),'after_sha256':h(after),'stable':True,'status':load(status) if status.exists() else None,'scope':'Exact historical capture, including failures; no retrospective scope extension or current rehash of every old runtime input.'})
+- for name in ['formal-full01','native-full02','validation-full01','native-audit-full01','reader-controls-full01','tests-full01']:
++ for name in ['formal-full01','native-full01','validation-full01','native-audit-full01','reader-controls-full01','tests-full01']:
+   capture=next(x for x in captures if x['path']==str(e/name));assert capture['status'].get('returncode',capture['status'].get('exit'))==0,name
+  ready=load(e/'snapshot01/READY.json');assert ready['stable'] is True
+  assert load(e/'snapshot01/inputs-before.json')==load(e/'snapshot01/inputs-after.json')
+  assert h(e/'snapshot01/inputs-before.json')==ready['inputs_before_sha256']
+- consumption=load(e/'prepared01/consumption.json')
++ consumption=load(e/'consumption01/consumption.json')
+  source_inputs=consumption['source_inputs'];root=Path(consumption['root'])
+  for name,digest in source_inputs.items():assert h(root.parent/name)==digest,name
+  assets={str(path):h(path) for directory in a.assets for path in sorted(directory.rglob('*')) if path.is_file()}
+  raw={str(path.relative_to(e)):h(path) for path in sorted(e.rglob('*')) if path.is_file() and not path.is_relative_to(out)}
+  save(out/'assets-manifest.json',assets);save(out/'raw-manifest.json',raw)
+  reports={str(path.relative_to(e)):h(path) for path in e.rglob('result.json') if path.is_file() and not path.is_relative_to(out)}
+- result={'identities':['ipv4/ipv4.c:ipv4DumpHeader:1'],'reviewed':False,'accepted':False,'certified':False,'status':'Enabled-profile current-source investigation; logging/helper/frame/model and ordinary-caller obligations remain separate and unresolved where recorded.','evidence':str(e),'source_packages':[str(x) for x in a.assets],'final_schedules':schedule_report(final),'general_functions_proved_independent':[],'general_functions_proved_combined':[],'general_functions_proved_intersection':[],'general_functions_proved_union':[],'native':native,'canonical_binding':load(e/'formal-readiness01/canonical-audit.json'),'interface_revision':load(e/'formal-readiness01/interfaces.json'),'source_inputs':source_inputs,'snapshot':{'ready':ready,'ready_sha256':h(e/'snapshot01/READY.json')},'consumption':{'path':str(e/'prepared01/consumption.json'),'sha256':h(e/'prepared01/consumption.json'),'effective_interfaces':len(consumption['comparison_effective_contracts']),'scope':'Exact text equality of458 default-print consumed effective interfaces under DEBUG. Original ambient baseline is return-only; readiness retains two fixture diagnostics before successful setup. Candidate/helper/source unchanged across fixture corrections.'},'native_preprocessing':{'original_fixture_preprocessing':load(e/'native-prepared03/preprocessing.json'),'final_fixture_preparation':load(e/'native-fixture-prepared04/result.json'),'scope':'Production-unit preprocessing identity from original/native-source-v2 setup; final control4-only fixture uses fresh v3 compilation/PP and new actualM source paths. Native execution rediscovers all16 sets.'},'tests':tests,'capture_closures':captures,'reports':reports,'final_scope':{'path':str(a.scope),'sha256':h(a.scope)},'assets':len(assets),'raw_files':len(raw),'assets_manifest_sha256':h(out/'assets-manifest.json'),'raw_manifest_sha256':h(out/'raw-manifest.json'),'historical_task_scope':'Reserved unreviewed enabled body; historical ambient trace-off raw statuses are not enabled-body closure.'}
+- for name in ['wp-ipv4DumpHeader']:
++ result={'identities':['ipv4/icmp.c:icmpDumpEchoMessage:1','ipv4/icmp.c:icmpDumpErrorMessage:1'],'reviewed':False,'accepted':False,'certified':False,'status':'Enabled-profile current-source investigation; logging/helper/frame/model and ordinary-caller obligations remain separate and unresolved where recorded.','evidence':str(e),'source_packages':[str(x) for x in a.assets],'final_schedules':schedule_report(final),'general_functions_proved_independent':[],'general_functions_proved_combined':[],'general_functions_proved_intersection':[],'general_functions_proved_union':[],'native':native,'canonical_binding':load(e/'formal-readiness01/canonical-audit.json'),'interface_revision':load(e/'formal-readiness01/interfaces.json'),'source_inputs':source_inputs,'snapshot':{'ready':ready,'ready_sha256':h(e/'snapshot01/READY.json')},'consumption':{'path':str(e/'consumption01/consumption.json'),'sha256':h(e/'consumption01/consumption.json'),'effective_interfaces':len(consumption['comparison_effective_contracts']),'scope':'Exact equality of379 consumed effective interfaces under DEBUG. Original ambient baseline is return-only. Initial preparation literal-path failure and subsequent read-only logical-path audit are separate. New noRTOS helper candidates are independently checked; other interfaces/source remain unchanged.'},'native_preprocessing':{'original_candidate':load(e/'native-prepared02/preprocessing.json'),'scope':'All16 actual-M sets and8 original/candidate PP pairs freshly checked under exact four-diagnostic single-object policy; fixture unchanged. Initial unsuppressed compiler failure preserved.'},'tests':tests,'capture_closures':captures,'reports':reports,'final_scope':{'path':str(a.scope),'sha256':h(a.scope)},'assets':len(assets),'raw_files':len(raw),'assets_manifest_sha256':h(out/'assets-manifest.json'),'raw_manifest_sha256':h(out/'raw-manifest.json'),'historical_task_scope':'Reserved unreviewed enabled body; historical ambient trace-off raw statuses are not enabled-body closure.'}
++ for name in ['wp-icmpDumpEchoMessage','wp-icmpDumpErrorMessage']:
+   w=final['stages'][name].get('wp',{})
+   if w.get('completed') and w['passed']==w['total']:
+    result['general_functions_proved_independent'].append(name.removeprefix('wp-'))
+@@ -61,7 +61,7 @@
+  text+=f"Evidence: {e}\nResult SHA256: {h(out/'result.json')}\nAssets: {len(assets)}; raw files: {len(raw)}; closed stable captures: {len(captures)}. Captured31 policy+15feature tests passed. Worker self-review only; reviewed/accepted/certified=false.\n"
+  (out/'HANDOFF.md').write_text(text)
+  save(out/'SEAL.json',{'result_sha256':h(out/'result.json'),'handoff_sha256':h(out/'HANDOFF.md'),'assets_manifest_sha256':h(out/'assets-manifest.json'),'raw_manifest_sha256':h(out/'raw-manifest.json'),'reviewed':False,'accepted':False,'certified':False})
+- for src,name in [('HANDOFF.md','HANDOFF_IPV4_HEADER_DUMP_CURRENT.md'),('result.json','result-ipv4-header-dump-current.json')]:
++ for src,name in [('HANDOFF.md','HANDOFF_ICMP_DUMPS_CURRENT.md'),('result.json','result-icmp-dumps-current.json')]:
+   path=a.delivery/name;assert not path.exists();path.write_bytes((out/src).read_bytes());assert h(path)==h(out/src)
+  assert all(h(path)==digest for path,digest in assets.items());assert all(h(e/path)==digest for path,digest in raw.items());assert all(h(path)==digest for path,digest in anchors.items())
+  save(out/'POSTSEAL.json',{'assets_verified':len(assets),'raw_verified':len(raw),'capture_manifests_verified':len(captures),'seal_sha256':h(out/'SEAL.json'),'historical_current_runtime_rehash':'Not claimed; exact closed captures remain source-bound.'})

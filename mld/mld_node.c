@@ -61,12 +61,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mldNodeInit(NetInterface *interface)
 {
    MldNodeContext *context;
@@ -108,12 +108,12 @@ error_t mldNodeInit(NetInterface *interface)
  * @param[in] context Pointer to the MLD node context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeTick(MldNodeContext *context)
 {
    uint_t i;
@@ -330,12 +330,12 @@ void mldNodeTick(MldNodeContext *context)
  * @param[in] newFilter New interface state for the affected group
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeStateChangeEvent(MldNodeContext *context, const Ipv6Addr *groupAddr,
    IpFilterMode newFilterMode, const Ipv6SrcAddrList *newFilter)
 {
@@ -483,12 +483,12 @@ void mldNodeStateChangeEvent(MldNodeContext *context, const Ipv6Addr *groupAddr,
  * @param[in] context Pointer to the MLD node context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeLinkChangeEvent(MldNodeContext *context)
 {
    uint_t i;

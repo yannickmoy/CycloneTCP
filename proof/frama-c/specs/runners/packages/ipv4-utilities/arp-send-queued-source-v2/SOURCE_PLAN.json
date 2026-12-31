@@ -1,0 +1,33 @@
+{
+  "identity": "ipv4/arp_cache.c:arpSendQueuedPackets:1",
+  "status": "Prepared source-only successor; not claimed or analyzed",
+  "source_hashes": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/ethernet.c": "83f141515c0eff98b5b41c5c8a7c0804dd61e3af84b9aabcd3b5a97f42dcb5bf",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/ethernet.h": "9190e8e416b011e690024a176e0485b603920273a4809153b7cceeef9a9708bc",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/nic.h": "241ed208d8e1c6320e319e52ed6b3e26fafc97376eb11713c00189d21c4246f5",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/ipv4_misc.c": "995e70147e644ee7e5f1825679e29283be58b53b02b115cff09909b594d9d445",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/ipv4_misc.h": "5b9e1fdb2ff91c767b546a7e6996ed98783313ade0730c31c12d51572709d21a"
+  },
+  "ready": {
+    "path": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/READY.json",
+    "sha256": "d04eaddbe7b840ef5c15191ac1d559a74d07bbe3e3845d326379779ee95a2118"
+  },
+  "prior_plan": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-send-queued-source-v1/SOURCE_PLAN.json",
+    "sha256": "722987b0da3cca8d1919b58b192ae66c87ca9cb59c3d004bca4c1d8e048056d7"
+  },
+  "source_observations": [
+    "Quiet states read only entry.state and write entry.queueSize=0; interface, existing count and packet fields remain unused. Incomplete with count0 similarly avoids interface and packet storage.",
+    "Live queueSize is reread every loop guard; item.buffer and offset precede unsigned length subtraction, actual IPv4 statistics run before Ethernet. After Ethernet/callbacks, item.buffer is reread for free; no frozen-queue or preservation assumption.",
+    "Actual ethSendFrame has an offset<sizeof(EthHeader) error path AFTER optional switch/VLAN/VMAN and ancillary source-MAC operations. A real short-offset fixture can complete target cleanup despite the ignored Ethernet error, without a successful network provider. Native scope must bind exact enabled features and actual helper bodies.",
+    "Full Ethernet/NIC paths require actual statistics, address selection, packet formatting and callback/driver boundaries. Abort-only exclusions, if needed, require direct controls; never replace backend success. No packet-delivery claim.",
+    "Next source set must include actual ipv4UpdateOutStats where exercised, correcting the predecessor Create caller-selection gap prospectively rather than extending old capture scope. Existing stats preconditions are strong and must remain visible alongside guarded finite actual-body contexts.",
+    "Normal-return queue-zero post differs from general safety, termination, arbitrary callback mutation, helper contract/ownership closure, and statistical meanings of an unsigned underflowed length."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

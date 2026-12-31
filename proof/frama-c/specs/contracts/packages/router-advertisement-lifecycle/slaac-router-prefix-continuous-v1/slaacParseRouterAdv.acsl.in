@@ -1,0 +1,21 @@
+function slaacParseRouterAdv:
+  contract:
+   requires context_storage: \valid_read(context);
+   requires context_fields: \initialized(&context->interface) && \initialized(&context->running);
+   requires state_storage: context->running != 0 && context->interface != \null ==> \valid_read(context->interface) && \initialized(&context->interface->ipv6Context.addrList[0].state);
+   requires active_context: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> \valid(context) && \valid(context->interface);
+   requires active_context_fields: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> \initialized(&context->manualDnsConfig) && \initialized(&context->parseRouterAdvCallback);
+   requires active_length: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> sizeof(NdpRouterAdvMessage) <= length <= 4294967295;
+   requires active_message: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> \valid_read(message) && \valid_read((uint8_t *)message + (0 .. length-1));
+   requires active_options: context->running != 0 && context->interface != \null && context->interface->ipv6Context.addrList[0].state == IPV6_ADDR_STATE_PREFERRED ==> \initialized((uint8_t *)message + (sizeof(NdpRouterAdvMessage) .. length-1));
+   terminates \true;
+   exits \false;
+   // No general bounded frame, callback-preservation or post-helper progress claim.
+   behavior stopped:
+      assumes context->running == 0;
+      assigns \nothing;
+   behavior no_preferred_address:
+      assumes context->running != 0;
+      assumes context->interface == \null || context->interface->ipv6Context.addrList[0].state != IPV6_ADDR_STATE_PREFERRED;
+      assigns \nothing;
+

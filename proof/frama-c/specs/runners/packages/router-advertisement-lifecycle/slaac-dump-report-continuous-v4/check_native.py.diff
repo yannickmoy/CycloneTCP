@@ -1,0 +1,29 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v3/check_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v4/check_native.py
+@@ -3,10 +3,15 @@
+ import argparse,json,hashlib,ipaddress,re,os
+ sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ def validate(e):
+- n=e/'native1';identity=json.loads((n/'native-identity.json').read_text());stages=json.loads((n/'stages.json').read_text());assert len(stages)==68 and len({s['name'] for s in stages})==68
++ n=e/'native2';identity=json.loads((n/'native-identity.json').read_text());stages=json.loads((n/'combined-stages.json').read_text());original=json.loads((e/'native1/stages.json').read_text());current=json.loads((n/'stages.json').read_text());assert len(original)==34 and len(current)==34
++ assert stages==[dict(x,origin='native1/original-reused') for x in original]+[dict(x,origin='native2/candidate-executed') for x in current]
++ lineage=json.loads((n/'recovery-lineage.json').read_text());assert lineage['original_not_reexecuted'] is True and lineage['original_executions_reused']==34 and lineage['candidate_executions_new']==34
++ for link,target in lineage['links'].items():assert Path(link).is_symlink() and os.readlink(link)==target and Path(link).resolve()==Path(target).resolve()
++ assert json.loads((e/'native2-source-checks/0-status.json').read_text())=={'exit':0};assert 'Ran 4 tests' in (e/'native2-source-checks/0.log').read_text()
++ assert len(stages)==68 and len({s['name'] for s in stages})==68
+  assert len(identity['definitions'])==10 and sum(map(len,identity['selection'].values()))==5
+  profile=json.loads((e/'generation1/profile.json').read_text());sizes=profile['measured_sizes'];assert [sizes[k] for k in ['IPV6_ADDR_LIST_SIZE','IPV6_PREFIX_LIST_SIZE','IPV6_ROUTER_LIST_SIZE','IPV6_DNS_SERVER_LIST_SIZE']]==[3,2,2,2]
+- capture=json.loads((e/'native1-full/inputs-before.json').read_text());assert capture==json.loads((e/'native1-full/inputs-after.json').read_text())
++ capture=json.loads((e/'native2-full/inputs-before.json').read_text());assert capture==json.loads((e/'native2-full/inputs-after.json').read_text())
+  raw=[];whole=[]
+  for s in stages:
+   d=n/s['name'];rc=json.loads((d/'status.json').read_text())['exit'];assert rc==s['exit'];argv=json.loads((d/'argv.json').read_text());assert isinstance(argv,list) and argv and all(isinstance(x,str) for x in argv)
+@@ -43,7 +48,7 @@
+   receipt=json.loads((n/(view+'-native-runtime.json')).read_text());assert receipt['binary_sha256']==sha(n/(view+'-native'))
+   assert observed=={x['path'] for x in receipt['dependencies']}
+   for row in receipt['dependencies']:assert capture[row['path']]==row['sha256']==sha(row['path'])
+- return {'reviewed':False,'accepted':False,'certified':False,'raw_commands':raw,'positive_modes':positives,'primary_calls_per_view':9,'direct_formatter_calls_per_view':20,'false_aborts_per_view':2,'selected_definitions_per_view':5,'whole_TU_strict':whole,'native_profile':profile,'qualification':'Finite Linux/GCC/UBSan observations with actual libc and noRTOS; eight mutable field-initialized primary calls plus one fully statically initialized readonly call. No universal frame/alias/init theorem or ordinary caller execution. Definition and full preprocessing identity independently reconstructed in source audit.'}
++ return {'reviewed':False,'accepted':False,'certified':False,'raw_commands':raw,'recovery_lineage':lineage,'actual_new_executions':34,'historical_original_executions':34,'positive_modes':positives,'primary_calls_per_view':9,'direct_formatter_calls_per_view':20,'false_aborts_per_view':2,'selected_definitions_per_view':5,'whole_TU_strict':whole,'native_profile':profile,'qualification':'Finite Linux/GCC/UBSan observations with actual libc and noRTOS; eight mutable field-initialized primary calls plus one fully statically initialized readonly call. No universal frame/alias/init theorem or ordinary caller execution. Definition and full preprocessing identity independently reconstructed in source audit.'}
+ def main():
+  p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();r=validate(a.evidence.resolve());a.out.mkdir();(a.out/'native.json').write_text(json.dumps(r,indent=2)+'\n');os.sync();print('Native 68 commands; 9 primary + 20 direct helper calls/view; 2 aborts/view')
+ if __name__=='__main__':main()

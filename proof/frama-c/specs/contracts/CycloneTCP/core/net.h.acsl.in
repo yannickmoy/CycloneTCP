@@ -828,3 +828,58 @@ function netTask:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 35
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+#if (ETH_VIRTUAL_IF_SUPPORT == ENABLED || ETH_VLAN_SUPPORT == ENABLED || ETH_PORT_TAGGING_SUPPORT == ENABLED)
+   // Reflexive reachability through any finite number of parent links.
+   // This definition permits cycles; traversal is bounded by numInterfaces.
+   // Keep reachability structural: validity and pointer safety are separate
+   // requirements, so allocating unrelated locals does not change this relation.
+   inductive nicParentReachable{L}(NetInterface *root, NetInterface *node) {
+      case nic_parent_self{L}:
+         \forall NetInterface *root; nicParentReachable(root, root);
+      case nic_parent_step{L}:
+         \forall NetInterface *root, *node;
+            nicParentReachable(root, node) && node->parent != \null ==>
+            nicParentReachable(root, node->parent);
+   }
+
+   predicate nicParentChain{L}(NetInterface *root, NetInterface *pool,
+      integer count) =
+      \forall NetInterface *node; nicParentReachable(root, node) ==>
+         (\exists integer k; 0 <= k < count && node == pool + k);
+
+   // Allocation-dependent pointer checks are kept outside the structural
+   // predicate. Pool validity and initialization are required separately.
+   predicate nicParentPointersSafe{L}(NetInterface *root) =
+      \forall NetInterface *node; nicParentReachable(root, node) ==>
+         ((node->parent == \null || \object_pointer(node->parent)) &&
+          (node->nicDriver == \null || \object_pointer(node->nicDriver)));
+#endif
+
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+
+#if (ETH_VLAN_SUPPORT == ENABLED)
+   predicate nicLogicalZero{L}(NetInterface *node) =
+      \forall integer k; 0<=k<6 ==> node->macAddr.b[k]==0;
+#endif
+
+   // Exact number of parent steps taken while addresses remain unspecified.
+   // This relation permits cycles and does not assume storage validity.
+   inductive nicLogicalReached{L}(NetInterface *root, NetInterface *node, integer steps) {
+      case nic_logical_self{L}:
+         \forall NetInterface *root; nicLogicalReached(root,root,0);
+#if (ETH_VLAN_SUPPORT == ENABLED)
+      case nic_logical_step{L}:
+         \forall NetInterface *root,*node; \forall integer steps;
+            steps>=0 && nicLogicalReached(root,node,steps) &&
+            nicLogicalZero(node) && node->parent!=\null ==>
+            nicLogicalReached(root,node->parent,steps+1);
+#endif
+   }
+
+// END ANNOTATION 1

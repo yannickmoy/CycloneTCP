@@ -1,0 +1,19 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-native-v2/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-native-v3/replay_native.py
+@@ -59,6 +59,7 @@
+                 if args.prepare_only:
+                     add("strict-" + unit, ["gcc", *unit_options, "-fsyntax-only", source], "strict", unit=unit)
+                     add("PP-" + unit, ["gcc", *unit_options, "-E", "-P", source], "preprocessing", unit=unit)
++                    if index==3:add("codegen-"+unit,["gcc",*unit_options,"-c",source,"-o",str(args.out/(unit+".prepare.o"))],"compile",unit=unit)
+                 else:
+                     obj = args.out / (unit + ".o")
+                     objects.append(str(obj))
+@@ -97,7 +98,7 @@
+     assert not reuse or args.prepare_only
+     if reuse:
+         assert all(r["unit"] in {"original-plain-"+str(i) for i in range(3)} for r in reuse)
+-    assert len(rows) == (64 if args.prepare_only else 100)
++    assert len(rows) == (68 if args.prepare_only else 100)
+     assert len({r["name"] for r in rows}) == len(rows)
+     if args.plan_only:
+         print(json.dumps(rows[len(reuse):], indent=2))

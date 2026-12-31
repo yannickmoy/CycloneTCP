@@ -1,0 +1,11 @@
+--- unexecuted-before-endian
++++ prospective-measured-endian
+@@ -28,6 +28,8 @@
+   for(size_t k=0;k<sizeof(cases)/sizeof(cases[0]);k++) {
+    Ipv6Addr address; unsigned char guarded[48]; memset(guarded,0xa5,sizeof(guarded));
+    for(size_t i=0;i<8;i++) address.w[i]=HTONS(cases[k].words[i]);
++   /* One asymmetric case is written as literal network bytes independently of HTONS. */
++   if(k==7) for(size_t i=0;i<8;i++) { address.b[2*i]=(uint8_t)(cases[k].words[i]>>8); address.b[2*i+1]=(uint8_t)cases[k].words[i]; }
+    Ipv6Addr before=address; char *out=(char*)guarded+4;
+    assert(ipv6AddrToString(&address,out)==out); assert(strcmp(out,cases[k].text)==0);
+    for(size_t i=0;i<4;i++) assert(guarded[i]==0xa5 && guarded[44+i]==0xa5);

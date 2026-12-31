@@ -1,0 +1,56 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-audit-v1/native_audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-audit-v1/native_audit.py
+@@ -7,14 +7,14 @@
+  p=argparse.ArgumentParser();p.add_argument('--map',type=Path,required=True);p.add_argument('--native',type=Path,required=True);p.add_argument('--capture',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();mapping=load(a.map);argv=mapping['inner_argv'];driver=Path(argv[2]);spec=importlib.util.spec_from_file_location('bound_native_driver',driver);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+  def opt(name):return Path(argv[argv.index(name)+1])
+  ns=argparse.Namespace(original=opt('--original'),candidate=opt('--candidate'),native_command=opt('--native-command'),fixture=opt('--fixture'),out=opt('--out'),prepare_only=False);assert ns.out==a.native
+- planned=m.plan(ns);assert len(planned)==84 and mapping['planned_commands']==planned==load(a.native/'schedule.json')
++ planned=m.plan(ns);assert len(planned)==88 and mapping['planned_commands']==planned==load(a.native/'schedule.json')
+  assert load(a.capture/'status.json')['exit']==0 and load(a.capture/'freeze.json')['unchanged'] is True
+  captured=load(a.capture/'inputs-before.json');assert captured==load(a.capture/'inputs-after.json')
+  headers=load(a.native/'headers.json');assert headers['before']==headers['after'] and len(headers['before'])==16
+  prepared=load(opt('--headers'));assert prepared==headers
+  for dependencies in headers['before'].values():
+   for path,digest in dependencies.items():assert captured.get(path)==digest and h(path)==digest
+- results=load(a.native/'result.json');assert results['commands']==84 and results['reused_commands']==0
++ results=load(a.native/'result.json');assert results['commands']==88 and results['reused_commands']==0
+  positives=[];controls=[];runtime=[];raw_status=[];roles=collections.Counter();fixture=ns.fixture.read_text();source_inputs={}
+  for root in [ns.original,ns.candidate]:
+   for name in m.UNITS:
+@@ -45,27 +45,27 @@
+     lineno=int(found[2]);lines=path.read_text(errors='replace').splitlines();assert 1<=lineno<=len(lines)
+     assert captured.get(str(path))==h(path),(name,path)
+     frames.append({'raw':line,'source':str(path),'sha256':h(path),'line':lineno,'column':int(found[3])if found[3] else None,'source_line':lines[lineno-1]})
+-   first=next((x for x in frames if '/ipv4/ipv4.c' in x['source'] or x['source']==str(ns.fixture.resolve())),None);assert first,(name,'No source-bound actual target/formatter/fixture fault frame')
+-   controls.append({'name':name,'mode':mode,'category':category,'returncode':status['returncode'],'log_sha256':h(log),'reported_accesses':accesses,'allocation_geometry':regions,'frames':frames,'first_target_or_fixture_frame':first,'scope':'Local deliberately invalid-memory or false-observer control. Allocation-success, caller ownership/lifetime and general logging alias validity are not supplied by the candidate. A temporal fault stays invalid even when spatial bounds fit. Missing printed widths are not inferred.'})
++   first=next((x for x in frames if '/ipv4/icmp.c' in x['source'] or x['source']==str(ns.fixture.resolve())),None);assert first,(name,'No source-bound actual target/formatter/fixture fault frame')
++   controls.append({'name':name,'mode':mode,'category':category,'returncode':status['returncode'],'log_sha256':h(log),'reported_accesses':accesses,'allocation_geometry':regions,'frames':frames,'first_target_or_fixture_frame':first,'scope':'Local deliberately invalid-memory or false-observer control. Storage-invalid controls violate the prefix readability/lifetime requirements; false output controls are separate. Candidate requirements do not prove ordinary caller ownership/lifetime or general logging alias validity. A temporal fault stays invalid even when spatial bounds fit. Missing printed widths are not inferred.'})
+   else:
+    assert status['returncode']==0,name
+    if row['role'] in ['compile','link']:
+     if row.get('unit','').endswith('-0'):
+-     expected=(driver.parent/'allowed-ipv4-warnings.txt').read_text();project=ns.original.parent if row['program'].startswith('original-')else ns.candidate.parent
++     expected=(driver.parent/'allowed-icmp-warnings.txt').read_text();project=ns.original.parent if row['program'].startswith('original-')else ns.candidate.parent
+      assert text.replace(str(project),'PROJECT')==expected,name
+     else:assert not text.strip(),name
+    if row['role']=='positive':
+-    assert text==m.POSITIVE;fields={k:int(v)for k,v in re.findall(r'(\w+)=(\d+)',text)};assert fields['POSITIVE']==fields['HEADER']+fields['FORMATTER']==779 and fields['HEADER']==fields['MATRIX']+fields['READONLY']+fields['UNALIGNED']==771
+-    positives.append({'name':name,'cases':fields,'total':779,'log_sha256':h(log)})
++    assert text==m.POSITIVE;fields={k:int(v)for k,v in re.findall(r'(\w+)=(\d+)',text)};assert fields['POSITIVE']==fields['MATRIX']+fields['READONLY']+fields['UNALIGNED']+fields['TYPED']==1542 and fields=={'POSITIVE':1542,'MATRIX':1536,'READONLY':2,'UNALIGNED':2,'TYPED':2}
++    positives.append({'name':name,'cases':fields,'total':1542,'log_sha256':h(log)})
+    elif row['role']=='runtime':
+     paths={Path(x).resolve() for x in re.findall(r'(?:=>\s*)?(/\S+)',text)};assert paths
+     for path in paths:assert captured.get(str(path))==h(path)
+     runtime.append({'name':name,'actual_elf_dependencies':{str(x):h(x)for x in sorted(paths)},'scope':'Actual ldd and before/after content binding; symbol/library names alone are not runtime behavioral identity.'})
+    elif row['role']=='symbols':
+-    for symbol in ['ipv4DumpHeader','ipv4AddrToString','osSuspendAllTasks','osResumeAllTasks','swapInt16']:assert re.search(r'\bT\s+'+symbol+r'$',text,re.M)
++    for symbol in ['icmpDumpEchoMessage','icmpDumpErrorMessage','osSuspendAllTasks','osResumeAllTasks','swapInt16']:assert re.search(r'\bT\s+'+symbol+r'$',text,re.M)
+     assert '__wrap_'not in text
+- assert len(positives)==4 and len(controls)==16 and len(runtime)==4
++ assert len(positives)==4 and len(controls)==20 and len(runtime)==4
+  a.out.mkdir(parents=True)
+- result={'map_sha256':h(a.map),'driver':str(driver),'driver_sha256':h(driver),'fixture':str(ns.fixture),'fixture_sha256':h(ns.fixture),'commands':84,'roles':dict(roles),'headers':16,'positive':positives,'controls':controls,'runtime':runtime,'source_inputs':source_inputs,'statuses':raw_status,'capture':{'path':str(a.capture),'count':len(captured),'before_sha256':h(a.capture/'inputs-before.json'),'after_sha256':h(a.capture/'inputs-after.json')},'scope':'Real no-RTOS/endian/IPv4 formatter/libc bodies; no wrappers, successful substitutes or network providers. Three source units and one fixture, unused sections discarded. Header logging only, no network caller execution. Five exact unrelated PRIuSIZE warnings retained; other diagnostics rejected. ABI-specific stderr redirection, packed and byte-backed accesses remain finite observations. No general function/caller/From theorem follows.','reviewed':False,'accepted':False,'certified':False}
+- (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'commands':84,'programs':4,'cases_each':779,'controls':16,'headers':16}))
++ result={'map_sha256':h(a.map),'driver':str(driver),'driver_sha256':h(driver),'fixture':str(ns.fixture),'fixture_sha256':h(ns.fixture),'commands':88,'roles':dict(roles),'headers':16,'positive':positives,'controls':controls,'runtime':runtime,'source_inputs':source_inputs,'statuses':raw_status,'capture':{'path':str(a.capture),'count':len(captured),'before_sha256':h(a.capture/'inputs-before.json'),'after_sha256':h(a.capture/'inputs-after.json')},'scope':'Real no-RTOS/endian/ICMP logger/libc bodies; no wrappers, successful substitutes or network providers. Three source units and one fixture, unused sections discarded. ICMP logging only, no network caller execution. Four exact unrelated PRIuSIZE warnings retained; other diagnostics rejected. ABI-specific stderr redirection, packed and byte-backed accesses remain finite observations. No general function/caller/From theorem follows.','reviewed':False,'accepted':False,'certified':False}
++ (a.out/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'commands':88,'programs':4,'cases_each':1542,'controls':20,'headers':16}))
+ if __name__=='__main__':main()

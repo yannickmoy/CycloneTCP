@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v3/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-audit-recovery-continuous-v1/audit2.py
+@@ -25,7 +25,7 @@
+   prepared=e/generation/'prepared';record=json.loads((prepared/'preparation.json').read_text());tokens=[]
+   for rel,row in record['copied_sources'].items():
+    src=Path(row['source']);dst=prepared/'project'/rel;assert sha(src)==row['sha256'];
+-   assert u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),(generation,rel)
++   if src.read_bytes()!=dst.read_bytes():assert u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),(generation,rel)
+    tokens.append({'path':rel,'original':row['sha256'],'candidate':sha(dst),'comparison':'exact byte identity' if src.read_bytes()==dst.read_bytes() else 'strict UTF-8 token identity'})
+    current=main/rel.removeprefix('CycloneTCP/') if rel.startswith('CycloneTCP/') else main.parent/rel
+    if current.is_file() and sha(current)!=row['sha256']:main_diff.append({'generation':generation,'path':rel,'frozen':row['sha256'],'current_main':sha(current)})

@@ -1,0 +1,19 @@
+// Guard correction: NULL MAC exits before any interface/context access.
+// Exactly three old C-only requirements are replaced in the candidate view; public H unchanged.
+function arpAddStaticEntry:
+  contract:
+    requires interface == \null || macAddr == \null || \valid(interface);
+    requires interface == \null || macAddr == \null || \initialized(&interface->netContext);
+    requires interface == \null || macAddr == \null || \valid(interface->netContext);
+    ensures result_set: \result == NO_ERROR || \result == ERROR_INVALID_PARAMETER || \result == ERROR_OUT_OF_RESOURCES;
+    behavior invalid:
+      assumes interface == \null || macAddr == \null;
+      assigns \result \from indirect:interface,indirect:macAddr;
+      ensures invalid_result: \result == ERROR_INVALID_PARAMETER;
+    behavior ordinary:
+      assumes interface != \null && macAddr != \null;
+    complete behaviors invalid,ordinary;
+    disjoint behaviors invalid,ordinary;
+
+@CANONICAL_CLOCK@
+@CANONICAL_MUTEX@

@@ -52,23 +52,23 @@
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
-   assigns settings->netContext, settings->interface, settings->port \from indirect:settings;
-   ensures settings->task.stackSize==ECHO_SERVER_STACK_SIZE;
-   ensures \initialized(&settings->task.stackSize);
-   ensures settings->task.priority==ECHO_SERVER_PRIORITY;
-   ensures \initialized(&settings->task.priority);
-   ensures settings->netContext==\null;
-   ensures \initialized(&settings->netContext);
-   ensures settings->interface==\null;
-   ensures \initialized(&settings->interface);
-   ensures settings->port==ECHO_PORT;
-   ensures \initialized(&settings->port);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 void echoServerGetDefaultSettings(EchoServerSettings *settings)
 {
@@ -94,12 +94,12 @@ void echoServerGetDefaultSettings(EchoServerSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t echoServerInit(EchoServerContext *context,
    const EchoServerSettings *settings)
 {
@@ -167,12 +167,12 @@ error_t echoServerInit(EchoServerContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t echoServerStart(EchoServerContext *context)
 {
    error_t error;
@@ -323,12 +323,12 @@ error_t echoServerStart(EchoServerContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t echoServerStop(EchoServerContext *context)
 {
 #if (ECHO_SERVER_TCP_SUPPORT == ENABLED)
@@ -390,12 +390,12 @@ error_t echoServerStop(EchoServerContext *context)
  * @param[in] context Pointer to the Echo server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void echoServerTask(EchoServerContext *context)
 {
    error_t error;
@@ -529,26 +529,26 @@ void echoServerTask(EchoServerContext *context)
  * @param[in] context Pointer to the Echo server context
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context==\null;
-      assigns \nothing;
-   behavior present:
-      assumes context!=\null;
-      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
-      ensures \initialized((char *)context+(0..sizeof(*context)-1));
-      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void echoServerDeinit(EchoServerContext *context)
 {
    //Make sure the Echo server context is valid

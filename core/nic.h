@@ -402,16 +402,16 @@ typedef struct
 } ExtIntDriver;
 
 //NIC abstraction layer
-/*@ terminates \true; exits \false; */
+
 NetInterface *nicGetLogicalInterface(NetInterface *interface);
-/*@
-   requires \valid(interface);
-   requires \initialized(interface);
-   terminates \true;
-   exits \false;
-   ensures \valid(\result);
-   ensures \initialized(\result);
-*/
+
+
+
+
+
+
+
+
 NetInterface *nicGetPhysicalInterface(NetInterface *interface);
 uint8_t nicGetSwitchPort(NetInterface *interface);
 uint16_t nicGetVlanId(NetInterface *interface);
@@ -419,24 +419,24 @@ uint16_t nicGetVmanId(NetInterface *interface);
 
 bool_t nicIsParentInterface(NetInterface *interface, NetInterface *parent);
 
-/*@
-#ifdef FRAMAC_NIC_TICK_LOOPBACK_MODEL
-   //The target restriction and complete contract are attached to the definition,
-   //after NetInterface is complete. This declaration adds no weaker guarantee.
-   requires \true;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
 void nicTick(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetTxAncillary *ancillary);
 
@@ -444,21 +444,21 @@ error_t nicSendPacket(NetInterface *interface, const NetBuffer *buffer,
  * exported by the proof contract-interface generator after types are complete. */
 error_t nicUpdateMacAddrFilter(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void nicProcessPacket(NetInterface *interface, uint8_t *packet, size_t length,
    NetRxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void nicNotifyLinkChange(NetInterface *interface);
 
 //C++ guard

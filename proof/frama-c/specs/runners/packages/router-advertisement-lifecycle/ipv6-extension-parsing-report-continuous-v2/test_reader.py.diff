@@ -1,0 +1,23 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v3/test_reader.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v1/test_reader.py
+@@ -39,10 +39,10 @@
+  def test_nonzero_exit_is_not_complete(self):self.put('analysis.status.json',{'returncode':4});r=json.loads((self.d/'reuse-run.json').read_text());r['analysis']={'returncode':4};self.put('reuse-run.json',r);self.assertEqual(self.read()['wp']['classification'],'diagnostic_partial')
+ class ControlTests(unittest.TestCase):
+  def setUp(self):
+-  self.tmp=tempfile.TemporaryDirectory();self.e=Path(self.tmp.name);self.d=self.e/'controls1'/'false-eva-falseHop';self.d.mkdir(parents=True)
+-  self.row={'function':'falseHop','property kind':'postcondition','property':'false_control: \u22a5','status':'Invalid or unreachable','file':'project.acsl','line':'44'}
++  self.tmp=tempfile.TemporaryDirectory();self.e=Path(self.tmp.name);self.d=self.e/'controls1'/'false-eva-falseSkip';self.d.mkdir(parents=True)
++  self.row={'function':'falseSkip','property kind':'postcondition','property':'false_control: \u22a5','status':'Invalid or unreachable','file':'project.acsl','line':'44'}
+   self.stage={'name':self.d.name,'analysis_log_sha256':'test','analysis_status':{'returncode':0},'reports':{'eva-properties.csv':{'selected_rows':[self.row]}}}
+-  self.good='[eva:alarm] '+str(self.e/'setup1/parse/resolved/project.acsl')+':44: Warning: \n function falseHop: postcondition false_control got status invalid.\n[eva:final-states] Values at end of function falseHop:\n result=0\n'
++  self.good='[eva:alarm] '+str(self.e/'setup3/parse/resolved/project.acsl')+':44: Warning: \n function falseSkip: postcondition false_control got status invalid.\n[eva:final-states] Values at end of function falseSkip:\n result=0\n'
+   (self.d/'analysis.log').write_text(self.good)
+  def tearDown(self):self.tmp.cleanup()
+  def read(self):return control(self.e,'controls1',self.stage)
+@@ -56,5 +56,5 @@
+  def test_unknown_false_ineffective(self):self.row['status']='Unknown';self.assertFalse(self.read()['effective'])
+  def test_missing_csv_false_ineffective(self):self.stage['reports']={};self.assertFalse(self.read()['effective'])
+  def test_unrelated_open_wp_not_false(self):
+-  self.stage['name']='false-wp-falseHop';self.stage['wp']={'classification':'completed_nonempty','keys':[['x','','other','falseHop']],'open':[{'goal':'x','property':'other'}]};d=self.e/'controls1'/self.stage['name'];d.mkdir();(d/'analysis.log').write_text('');self.assertFalse(self.read()['effective'])
++  self.stage['name']='false-wp-falseSkip';self.stage['wp']={'classification':'completed_nonempty','keys':[['x','','other','falseSkip']],'open':[{'goal':'x','property':'other'}]};d=self.e/'controls1'/self.stage['name'];d.mkdir();(d/'analysis.log').write_text('');self.assertFalse(self.read()['effective'])
+ if __name__=='__main__':unittest.main()

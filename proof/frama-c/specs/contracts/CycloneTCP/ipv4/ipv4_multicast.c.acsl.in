@@ -384,3 +384,174 @@ function ipv4CompareSrcAddrLists:
 #endif
 
 // END CONTRACT 14
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv4MulticastFilter:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop assigns i, entry, error;
+      loop variant IPV4_MULTICAST_FILTER_SIZE - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv4MulticastFilter:
+  at __leanin_source_site_1:
+
+               loop invariant 0 <= j <= entry->srcFilter.numSources;
+               loop assigns j, error;
+               loop variant entry->srcFilter.numSources - j;
+            
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipv4MulticastFilter:
+  at __leanin_source_site_2:
+
+               loop invariant 0 <= j <= entry->srcFilter.numSources;
+               loop assigns j, error;
+               loop variant entry->srcFilter.numSources - j;
+            
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ipv4DeriveInterfaceState:
+  at __leanin_source_site_3:
+ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function ipv4DeriveInterfaceState:
+  at __leanin_source_site_4:
+ loop invariant 0 <= i <= entry->srcFilter.numSources;
+          loop variant entry->srcFilter.numSources - i;
+      
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function ipv4DeriveInterfaceState:
+  at __leanin_source_site_5:
+ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function ipv4DeriveInterfaceState:
+  at __leanin_source_site_6:
+ loop invariant 0 <= i <= group->numSources;
+          loop variant group->numSources - i;
+      
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function ipv4DeriveInterfaceState:
+  at __leanin_source_site_7:
+ loop invariant 0 <= i <= entry->srcFilter.numSources;
+          loop variant entry->srcFilter.numSources - i;
+      
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function ipv4CreateMulticastFilterEntry:
+  at __leanin_source_site_8:
+
+      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant no_selection: entry == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> interface->ipv4Context.multicastFilter[k].addr != IPV4_UNSPECIFIED_ADDR;
+      loop invariant original_addresses: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> interface->ipv4Context.multicastFilter[k].addr == \at(interface->ipv4Context.multicastFilter[k].addr,Pre);
+      loop invariant initialized_addresses: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&interface->ipv4Context.multicastFilter[k].addr);
+      for full: loop assigns i, entry;
+      for available: loop assigns i, entry, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].addr, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].anySourceRefCount, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].macFilterConfigured, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilterMode, interface->ipv4Context.multicastFilter[0 .. IPV4_MULTICAST_FILTER_SIZE-1].srcFilter.numSources;
+      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+   
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function ipv4FindMulticastFilterEntry:
+  at __leanin_source_site_9:
+
+      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant no_selection: entry == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
+         interface->ipv4Context.multicastFilter[k].addr != multicastAddr;
+      loop assigns i, entry;
+      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+   
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function ipv4RemoveSrcAddr:
+  at __leanin_source_site_10:
+
+      loop invariant bounds: 0 <= i <= list->numSources;
+      loop invariant count: list->numSources == \at(list->numSources,Pre);
+      loop invariant initialized_count: \initialized(&list->numSources);
+      loop invariant unchanged: \forall integer k; 0 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
+      loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+      loop invariant earlier: \forall integer k; 0 <= k < i ==> list->sources[k] != srcAddr;
+      for absent: loop assigns i, j;
+      for remove: loop assigns i, j, list->numSources, list->sources[0 .. \at(list->numSources,Pre)-1];
+      loop variant list->numSources-i;
+   
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function ipv4RemoveSrcAddr:
+  at __leanin_source_site_11:
+
+            loop invariant bounds: i+1 <= j <= list->numSources;
+            loop invariant count: list->numSources == \at(list->numSources,Pre);
+            loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+            loop invariant first_match: \forall integer k; k == i ==> \at(list->sources[k],Pre) == srcAddr;
+            loop invariant earlier: \forall integer k; 0 <= k < i ==> \at(list->sources[k],Pre) != srcAddr && list->sources[k] == \at(list->sources[k],Pre);
+            loop invariant shifted: \forall integer k; i <= k < j-1 ==> list->sources[k] == \at(list->sources[k+1],Pre);
+            loop invariant trailing: \forall integer k; j-1 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
+            loop assigns j, list->sources[0 .. \at(list->numSources,Pre)-1];
+            loop variant list->numSources-j;
+         
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function ipv4FindSrcAddr:
+  at __leanin_source_site_12:
+
+      loop invariant bounds: 0 <= i <= list->numSources;
+      loop invariant not_found: index == -1;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> list->sources[k] != srcAddr;
+      loop assigns i, index;
+      loop variant list->numSources - i;
+   
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function ipv4CompareSrcAddrLists:
+  at __leanin_source_site_13:
+
+         loop invariant bounds: 0 <= i <= list1->numSources;
+         loop invariant boolean: res == TRUE || res == FALSE;
+         loop invariant matched_prefix: res == TRUE ==>
+            (\forall integer k; 0 <= k < i ==>
+               (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
+         loop invariant last_missing: res == FALSE ==> 1 <= i &&
+            (\forall integer j; 0 <= j < list2->numSources ==> list1->sources[i-1] != list2->sources[j]);
+         loop invariant failure_final: res == FALSE ==>
+            !(\forall integer k; 0 <= k < list1->numSources ==>
+               (\exists integer j; 0 <= j < list2->numSources && list1->sources[k] == list2->sources[j]));
+         loop invariant missing_witness: res == FALSE ==>
+            (\exists integer k; 0 <= k < i &&
+               (\forall integer j; 0 <= j < list2->numSources ==> list1->sources[k] != list2->sources[j]));
+         loop assigns i, res;
+         loop variant list1->numSources-i;
+      
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function ipv4CompareSrcAddrLists:
+  at __leanin_source_site_14:
+ assert completed_search: res == TRUE ==> i == list1->numSources; 
+// END ANNOTATION 14

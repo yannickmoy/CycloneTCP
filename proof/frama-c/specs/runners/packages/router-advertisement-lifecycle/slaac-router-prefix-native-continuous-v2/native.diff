@@ -1,0 +1,21 @@
+--- 
++++ 
+@@ -10,7 +10,8 @@
+ #include <stdlib.h>
+ #include <string.h>
+ _Static_assert(IPV6_ADDR_LIST_SIZE==3,"measured address slots");
+-_Static_assert(ETH_VLAN_SUPPORT==DISABLED,"actual no-parent logical interface branch");
++_Static_assert(ETH_VLAN_SUPPORT==ENABLED,"measured VLAN-enabled logical interface branch");
++static NetContext logicalContext;
+ static unsigned callbacks;
+ static void observe(SlaacContext *c,NdpRouterAdvMessage *m,size_t n) {
+  assert(c && m && n==0);callbacks++;c->manualDnsConfig=TRUE;
+@@ -20,7 +21,7 @@
+  (void)i;(void)k;(void)a;(void)s;(void)v;(void)p;(void)permanent;fputs("EXCLUDED_SETADDR\n",stderr);abort();
+ }
+ static void init(SlaacContext *c,NetInterface *i,NdpPrefixInfoOption *o) {
+- memset(c,0,sizeof(*c));memset(i,0,sizeof(*i));memset(o,0,sizeof(*o));c->interface=i;
++ memset(c,0,sizeof(*c));memset(i,0,sizeof(*i));memset(o,0,sizeof(*o));c->interface=i;i->netContext=&logicalContext;logicalContext.numInterfaces=0;
+  o->length=4;o->a=1;o->prefixLength=64;o->prefix.b[0]=0x20;o->prefix.b[1]=0x01;o->prefix.b[2]=0x0d;o->prefix.b[3]=0xb8;
+  o->validLifetime=htonl(600);o->preferredLifetime=htonl(300);
+  for(unsigned k=1;k<IPV6_ADDR_LIST_SIZE;k++) {memcpy(i->ipv6Context.addrList[k].addr.b,o->prefix.b,8);i->ipv6Context.addrList[k].permanent=TRUE;i->ipv6Context.addrList[k].preferredLifetime=71+k;i->ipv6Context.addrList[k].validLifetime=97+k;}

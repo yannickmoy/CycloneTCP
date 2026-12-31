@@ -1,0 +1,18 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-preparation-v1/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-replay-v1/prepare.py
+@@ -132,14 +132,7 @@
+    for name in HELPER_CANDIDATES:assert body_tokens[label][name]==m.c_tokens('{ return; }'),('Unexpected normalized OS body',label,name)
+   assert all(h(a.out/'candidate'/path)==digest for path,digest in files.items()),'Candidate original C/H source changed'
+   assert effective['reference']==effective['imported'] and not effective['bare']
+-  def norm(d,v):return sorted(str(Path(p)).replace(str(a.out/v),'PRIVATE') for p in d)
+-  assert norm(deps['reference'],'reference')==norm(deps['bare'],'candidate')==norm(deps['imported'],'candidate')
+-  # Check full helper effective contracts too; only the selected candidate interface differ in the bare view.
+-  allrows={x:{r['function']:re.sub(r'\s+',' ',r['body']).strip() for r in m.extract((a.out/(x+'.c')).read_text())} for x in ['reference','bare','imported']}
+-  assert allrows['reference']==allrows['imported']
+-  assert {k:v for k,v in allrows['bare'].items() if k not in TARGETS}=={k:v for k,v in allrows['reference'].items() if k not in TARGETS}
+-  save(a.out/'consumption.json',{'source_inputs':files,'changes':changes,'matched_effective_contracts':effective['imported'],'comparison_effective_contracts':allrows['reference'],'all_effective_interfaces':len(allrows['imported']),'unchanged_interfaces_equal':True,'candidate_functions':TARGETS,'primary_functions':PRIMARY,'helper_candidate_functions':HELPER_CANDIDATES,'frontend':flags(a.out/'candidate'),'sources':[str(a.out/'candidate/CycloneTCP'/u) for u in UNITS],'cwd':str(a.out/'candidate/CycloneTCP'),'sidecar':str(a.out/'contracts.acsl'),'sidecar_sha256':h(a.out/'contracts.acsl'),'dependencies':deps,'root':str(a.root),'view':str(a.out),'original':str(a.out/'reference/CycloneTCP'),'reviewed':False,'accepted':False,'certified':False})
+-  print(json.dumps({'interfaces':len(allrows['imported']),'units':len(UNITS),'scope':'Enabled ICMP logger pair;3 actual units, two new empty noRTOS candidate interfaces, original endian/library/ordinary-caller boundaries retained. No inherited helper acceptance.'}))
++  print(json.dumps({'prepared':str(a.out),'next':'Run consume.py under a fresh capture that includes the generated view; no old failure output required.'}))
+  finally:
+   if native_headers:
+    native_after={name:h(name) for name in native_headers};save(a.out/'native-profile-headers-after.json',native_after);assert native_headers==native_after,'Native consumed profile headers changed'

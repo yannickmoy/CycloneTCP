@@ -1,0 +1,19 @@
+function slaacDumpConfig:
+  contract:
+   requires reached_context: \valid_read(context);
+   requires reached_interface_pointer: \initialized(&context->interface);
+   requires reached_interface: \valid_read(context->interface);
+   requires reached_addresses: \forall integer i; 0 <= i < 3 ==>
+      \initialized(context->interface->ipv6Context.addrList[i].addr.w + (0 .. 7));
+   requires reached_prefixes: \forall integer i; 0 <= i < 2 ==>
+      \initialized(context->interface->ipv6Context.prefixList[i].prefix.w + (0 .. 7));
+   requires reached_prefix_lengths: \forall integer i; 0 <= i < 2 ==>
+      \initialized(&context->interface->ipv6Context.prefixList[i].prefixLen);
+   requires reached_routers: \forall integer i; 0 <= i < 2 ==>
+      \initialized(context->interface->ipv6Context.routerList[i].addr.w + (0 .. 7));
+   requires reached_dns: \forall integer i; 0 <= i < 2 ==>
+      \initialized(context->interface->ipv6Context.dnsServerList[i].w + (0 .. 7));
+   requires reached_mtu: \initialized(&context->interface->ipv6Context.linkMtu);
+   terminates \true;
+   exits \false;
+   // Actual logging/static-buffer effects are not hidden by a bounded frame.

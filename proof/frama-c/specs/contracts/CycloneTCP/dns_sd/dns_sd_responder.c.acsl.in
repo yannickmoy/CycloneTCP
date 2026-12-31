@@ -150,3 +150,28 @@ function dnsSdResponderDeinit:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 9
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dnsSdResponderStartProbing:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= context->numServices;
+      loop invariant reset_prefix: \forall integer k; 0 <= k < i ==> context->services[k].state == MDNS_STATE_INIT;
+      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==> \initialized(&context->services[k].state);
+      loop assigns i,\at(context->services,Pre)[0 .. \at(context->numServices,Pre)-1].state;
+      loop variant context->numServices-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function dnsSdResponderLinkChangeEvent:
+  at __leanin_source_site_1:
+
+      loop invariant bounds: 0 <= i <= context->numServices;
+      loop invariant reset_prefix: \forall integer k; 0 <= k < i ==> context->services[k].state == MDNS_STATE_INIT;
+      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==> \initialized(&context->services[k].state);
+      loop assigns i,\at(context->services,Pre)[0 .. \at(context->numServices,Pre)-1].state;
+      loop variant context->numServices-i;
+   
+// END ANNOTATION 1

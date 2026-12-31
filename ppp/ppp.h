@@ -492,178 +492,178 @@ struct _PppContext
 
 
 //PPP related functions
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->mru, settings->accm, settings->authProtocol, settings->randCallback, settings->authCallback \from indirect:settings;
-   ensures settings->interface == \null;
-   ensures \initialized(&settings->interface);
-   ensures settings->mru == PPP_DEFAULT_MRU;
-   ensures \initialized(&settings->mru);
-   ensures settings->accm == PPP_DEFAULT_ACCM;
-   ensures \initialized(&settings->accm);
-   ensures settings->authProtocol == (PPP_AUTH_PROTOCOL_PAP | PPP_AUTH_PROTOCOL_CHAP_MD5);
-   ensures \initialized(&settings->authProtocol);
-   ensures settings->randCallback == \null;
-   ensures \initialized(&settings->randCallback);
-   ensures settings->authCallback == \null;
-   ensures \initialized(&settings->authCallback);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void pppGetDefaultSettings(PppSettings *settings);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppInit(PppContext *context, const PppSettings *settings);
 
 error_t pppSetTimeout(NetInterface *interface, systime_t timeout);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSetAuthInfo(NetInterface *interface, const char_t *username,
    const char_t *password);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t pppCheckPassword(NetInterface *interface, const char_t *password);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendAtCommand(NetInterface *interface, const char_t *data);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppReceiveAtCommand(NetInterface *interface, char_t *data, size_t size);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppConnect(NetInterface *interface);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppClose(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppTick(NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
    NetRxAncillary *ancillary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
    uint16_t protocol);
 
-/*@
- logic integer pppFrameHeaderOffset{L}(uint8_t *f,integer length) =
-   length>=2 && f[0]==255 && f[1]==3 ? 2 : 0;
- logic integer pppFrameHeaderSize{L}(uint8_t *f,integer length) =
-   length<pppFrameHeaderOffset(f,length)+1 ? 0 :
-   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? pppFrameHeaderOffset(f,length)+1 :
-   length>=pppFrameHeaderOffset(f,length)+2 ? pppFrameHeaderOffset(f,length)+2 : 0;
- logic integer pppFrameHeaderValue{L}(uint8_t *f,integer length) =
-   pppFrameHeaderSize(f,length)==0 ? 0 :
-   (f[pppFrameHeaderOffset(f,length)] & 1)!=0 ? f[pppFrameHeaderOffset(f,length)] :
-   ((f[pppFrameHeaderOffset(f,length)] << 8) | f[pppFrameHeaderOffset(f,length)+1]);
- logic integer pppFrameHeaderReadCount{L}(uint8_t *f,integer length) =
-   length==0 ? 0 : length==1 ? 1 :
-   f[0]==255 ? (f[1]==3 ? (length==2 ? 2 :
-      (length>=4 && (f[2]&1)==0 ? 4 : 3)) : 2) :
-   (f[0]&1)==0 ? 2 : 1;
-*/
 
-/*@
-   requires length>0 ==> \valid_read(frame);
-   requires length>0 ==> \initialized(frame);
-   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
-   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
-   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
-   terminates \true;
-   exits \false;
-   ensures 0<=\result<=4 && \result<=length;
-   ensures \result==\old(pppFrameHeaderSize(frame,length));
-   behavior incomplete:
-      assumes pppFrameHeaderSize(frame,length)==0;
-      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
-      ensures \result==0;
-   behavior parsed:
-      assumes pppFrameHeaderSize(frame,length)>0;
-      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
-      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
-      ensures \result>0;
-      ensures \initialized(protocol);
-      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol);
 
 uint16_t pppCalcFcs(const uint8_t *data, size_t length);
-/*@
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires length > 0 ==> netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length));
-   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].address));
-   requires length > 0 ==> netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires length > 0 ==> netBufferRangeInitializedTail(&buffer->chunk[0],buffer->chunkCount,offset,length);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-   ensures \at(length,Pre) == 0 || buffer->chunkCount == 0 ==> \result == 0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NetBuffer *pppAllocBuffer(size_t length, size_t *offset);
 
 //C++ guard

@@ -1,0 +1,10 @@
+function ipv6AddrToString:
+  contract:
+   requires address_storage: \valid_read(ipAddr->w + (0..7));
+   requires initialized_words: \initialized(ipAddr->w + (0..7));
+   requires output_storage: str == \null || \valid(str + (0..39));
+   terminates \true;
+   exits \false;
+   ensures selected_output: \old(str) != \null ==> \result == \old(str);
+   ensures nonnull_output: \result != \null;
+   // Actual sprintf/static-buffer effects unbounded. No initialized-string post.

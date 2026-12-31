@@ -1,0 +1,16 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v4/capture_post.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v5/capture_post.py
+@@ -2,11 +2,11 @@
+ import argparse,pathlib,json,hashlib,subprocess,os
+ p=argparse.ArgumentParser();p.add_argument('--evidence',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args();e=a.evidence.resolve();out=a.out.resolve();assert not out.exists();out.mkdir();cmd=a.command[1:] if a.command[:1]==['--'] else a.command;assert cmd
+ # Outputs are fresh sibling directories; no historical raw input is mutated.
+-roots=[e/x for x in ['assess1','final1','controls1','callers1','native1','native2','native2-source-checks','setup2','setup3','preflight1','preflight3','calibration1','calibration3']]
++roots=[e/x for x in ['assess1','final1','controls1','callers1','native1','native2','native2-source-checks','native3','native3-source-checks','setup2','setup3','preflight1','preflight3','calibration1','calibration3']]
+ paths=set()
+ for root in roots:
+  for f in root.rglob('*'):
+-  if f.is_file() and (root.name in ['native1','native2'] or f.suffix in {'.json','.csv','.log','.diff','.i','.c','.acsl'}) and not any(x in f.parts for x in ['source-view','session']):paths.add(f)
++  if f.is_file() and (root.name in ['native1','native2','native3'] or f.suffix in {'.json','.csv','.log','.diff','.i','.c','.acsl'}) and not any(x in f.parts for x in ['source-view','session']):paths.add(f)
+ for d in e.glob('*-full'):
+  for n in ['freeze.json','inputs-before.json','inputs-after.json','status.json','capture-scope.json']:
+   if (d/n).is_file():paths.add(d/n)

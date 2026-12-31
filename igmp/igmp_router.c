@@ -55,24 +55,24 @@
  * @param[out] settings Structure that contains IGMP router settings
  **/
 
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->version, settings->numGroups, settings->groups, settings->addMcastRouteCallback, settings->deleteMcastRouteCallback \from indirect:settings;
-   ensures settings->interface==\null;
-   ensures \initialized(&settings->interface);
-   ensures settings->version==IGMP_VERSION_2;
-   ensures \initialized(&settings->version);
-   ensures settings->numGroups==0;
-   ensures \initialized(&settings->numGroups);
-   ensures settings->groups==\null;
-   ensures \initialized(&settings->groups);
-   ensures settings->addMcastRouteCallback==\null;
-   ensures \initialized(&settings->addMcastRouteCallback);
-   ensures settings->deleteMcastRouteCallback==\null;
-   ensures \initialized(&settings->deleteMcastRouteCallback);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void igmpRouterGetDefaultSettings(IgmpRouterSettings *settings)
 {
    //Primary interface on an attached network
@@ -102,12 +102,12 @@ void igmpRouterGetDefaultSettings(IgmpRouterSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t igmpRouterInit(IgmpRouterContext *context,
    const IgmpRouterSettings *settings)
 {
@@ -183,12 +183,12 @@ error_t igmpRouterInit(IgmpRouterContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t igmpRouterStart(IgmpRouterContext *context)
 {
    //Make sure the IGMP router context is valid
@@ -225,12 +225,12 @@ error_t igmpRouterStart(IgmpRouterContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t igmpRouterStop(IgmpRouterContext *context)
 {
    //Make sure the IGMP router context is valid
@@ -270,12 +270,12 @@ error_t igmpRouterStop(IgmpRouterContext *context)
  * @param[in] context Pointer to the IGMP router context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterTick(IgmpRouterContext *context)
 {
    uint_t i;
@@ -301,12 +301,12 @@ void igmpRouterTick(IgmpRouterContext *context)
  * @param[in] context Pointer to the IGMP router context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterFsm(IgmpRouterContext *context)
 {
    //Check router state
@@ -378,12 +378,12 @@ void igmpRouterFsm(IgmpRouterContext *context)
  * @param[in] group Multicast group
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterGroupFsm(IgmpRouterContext *context, IgmpRouterGroup *group)
 {
    //A router may be in one of four possible states with respect to any single
@@ -464,12 +464,12 @@ void igmpRouterGroupFsm(IgmpRouterContext *context, IgmpRouterGroup *group)
  * @param[in] context Pointer to the IGMP router context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void igmpRouterDeinit(IgmpRouterContext *context)
 {
    NetInterface *interface;

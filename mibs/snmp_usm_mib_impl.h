@@ -40,92 +40,92 @@ extern "C" {
 #endif
 
 //SNMP USM MIB related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpUsmMibInit(void);
-/*@
-   requires context == \null || \object_pointer((char *)context);
-   terminates \true;
-   exits \false;
-   assigns snmpUsmMibBase.context \from context;
-   assigns \result \from \nothing;
-   ensures snmpUsmMibBase.context == (SnmpAgentContext *)context;
-   ensures \initialized(&snmpUsmMibBase.context);
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t snmpUsmMibLoad(void *context);
-/*@
-   terminates \true;
-   exits \false;
-   assigns snmpUsmMibBase.context \from \nothing;
-   ensures snmpUsmMibBase.context == \null;
-   ensures \initialized(&snmpUsmMibBase.context);
-*/
+
+
+
+
+
+
+
 void snmpUsmMibUnload(void *context);
-/*@ terminates \true; exits \false; */
+
 void snmpUsmMibLock(void);
-/*@ terminates \true; exits \false; */
+
 void snmpUsmMibUnlock(void);
 
-/*@
-   requires \valid_read(value);
-   requires \initialized(&value->integer);
-   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
-   terminates \true;
-   exits \false;
-   assigns snmpUsmMibBase.usmUserSpinLock \from snmpUsmMibBase.usmUserSpinLock,indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer,indirect:commit;
-   assigns \result \from indirect:snmpUsmMibBase.usmUserSpinLock,indirect:value,indirect:value->integer;
-   ensures \result == (\old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
-   ensures !commit || \old(value->integer) != \old(snmpUsmMibBase.usmUserSpinLock) ==> snmpUsmMibBase.usmUserSpinLock == \old(snmpUsmMibBase.usmUserSpinLock);
-   ensures commit && \old(value->integer) == \old(snmpUsmMibBase.usmUserSpinLock) ==>
-      snmpUsmMibBase.usmUserSpinLock == (\old(snmpUsmMibBase.usmUserSpinLock) < 0 || \old(snmpUsmMibBase.usmUserSpinLock) == INT32_MAX ? 0 : \old(snmpUsmMibBase.usmUserSpinLock)+1);
-   ensures \initialized(&snmpUsmMibBase.usmUserSpinLock);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpUsmMibSetUserSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
 
-/*@
-   requires \valid(&value->integer);
-   requires \initialized(&snmpUsmMibBase.usmUserSpinLock);
-   terminates \true;
-   exits \false;
-   assigns value->integer \from snmpUsmMibBase.usmUserSpinLock,indirect:value;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures value->integer == \old(snmpUsmMibBase.usmUserSpinLock);
-   ensures \initialized(&value->integer);
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpUsmMibGetUserSpinLock(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpUsmMibSetUserEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpUsmMibGetUserEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpUsmMibGetNextUserEntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
 

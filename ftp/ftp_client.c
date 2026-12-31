@@ -57,12 +57,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientInit(FtpClientContext *context)
 {
 #if (FTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -110,24 +110,24 @@ error_t ftpClientInit(FtpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context != \null && callback != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || callback == \null;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && callback != \null;
-      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == NO_ERROR;
-      ensures context->tlsInitCallback == callback;
-      ensures \initialized(&context->tlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
    FtpClientTlsInitCallback callback)
 {
@@ -154,24 +154,24 @@ error_t ftpClientRegisterTlsInitCallback(FtpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->timeout \from timeout, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-      ensures \initialized(&context->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout)
 {
    //Make sure the FTP client context is valid
@@ -195,24 +195,24 @@ error_t ftpClientSetTimeout(FtpClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ftpClientBindToInterface(FtpClientContext *context,
    NetInterface *interface)
 {
@@ -239,12 +239,12 @@ error_t ftpClientBindToInterface(FtpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientConnect(FtpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort, uint_t mode)
 {
@@ -452,12 +452,12 @@ error_t ftpClientConnect(FtpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientLogin(FtpClientContext *context, const char_t *username,
    const char_t *password)
 {
@@ -475,12 +475,12 @@ error_t ftpClientLogin(FtpClientContext *context, const char_t *username,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientLoginEx(FtpClientContext *context, const char_t *username,
    const char_t *password, const char_t *account)
 {
@@ -633,12 +633,12 @@ error_t ftpClientLoginEx(FtpClientContext *context, const char_t *username,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientGetWorkingDir(FtpClientContext *context, char_t *path,
    size_t maxLen)
 {
@@ -721,12 +721,12 @@ error_t ftpClientGetWorkingDir(FtpClientContext *context, char_t *path,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientChangeWorkingDir(FtpClientContext *context,
    const char_t *path)
 {
@@ -803,12 +803,12 @@ error_t ftpClientChangeWorkingDir(FtpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientChangeToParentDir(FtpClientContext *context)
 {
    error_t error;
@@ -885,12 +885,12 @@ error_t ftpClientChangeToParentDir(FtpClientContext *context)
  * @return Directory handle
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientOpenDir(FtpClientContext *context, const char_t *path)
 {
    error_t error;
@@ -1023,12 +1023,12 @@ error_t ftpClientOpenDir(FtpClientContext *context, const char_t *path)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientReadDir(FtpClientContext *context, FtpDirEntry *dirEntry)
 {
    error_t error;
@@ -1126,12 +1126,12 @@ error_t ftpClientReadDir(FtpClientContext *context, FtpDirEntry *dirEntry)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientCloseDir(FtpClientContext *context)
 {
    //Make sure the FTP client context is valid
@@ -1152,12 +1152,12 @@ error_t ftpClientCloseDir(FtpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientCreateDir(FtpClientContext *context, const char_t *path)
 {
    error_t error;
@@ -1234,12 +1234,12 @@ error_t ftpClientCreateDir(FtpClientContext *context, const char_t *path)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientDeleteDir(FtpClientContext *context, const char_t *path)
 {
    error_t error;
@@ -1317,12 +1317,12 @@ error_t ftpClientDeleteDir(FtpClientContext *context, const char_t *path)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientOpenFile(FtpClientContext *context, const char_t *path,
    uint_t mode)
 {
@@ -1483,12 +1483,12 @@ error_t ftpClientOpenFile(FtpClientContext *context, const char_t *path,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientWriteFile(FtpClientContext *context, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -1562,12 +1562,12 @@ error_t ftpClientWriteFile(FtpClientContext *context, const void *data,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientReadFile(FtpClientContext *context, void *data, size_t size,
    size_t *received, uint_t flags)
 {
@@ -1619,12 +1619,12 @@ error_t ftpClientReadFile(FtpClientContext *context, void *data, size_t size,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientCloseFile(FtpClientContext *context)
 {
    //Make sure the FTP client context is valid
@@ -1646,12 +1646,12 @@ error_t ftpClientCloseFile(FtpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientRenameFile(FtpClientContext *context, const char_t *oldPath,
    const char_t *newPath)
 {
@@ -1759,12 +1759,12 @@ error_t ftpClientRenameFile(FtpClientContext *context, const char_t *oldPath,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientDeleteFile(FtpClientContext *context, const char_t *path)
 {
    error_t error;
@@ -1840,22 +1840,22 @@ error_t ftpClientDeleteFile(FtpClientContext *context, const char_t *path)
  * @return FTP reply code
  **/
 
-/*@
-   requires context == \null || \valid_read(context);
-   requires context != \null ==> \initialized(&context->replyCode);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == 0;
-   behavior present:
-      assumes context != \null;
-      assigns \result \from context->replyCode, indirect:context;
-      ensures \result == context->replyCode;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint_t ftpClientGetReplyCode(FtpClientContext *context)
 {
    uint_t replyCode;
@@ -1883,12 +1883,12 @@ uint_t ftpClientGetReplyCode(FtpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientDisconnect(FtpClientContext *context)
 {
    error_t error;
@@ -1980,12 +1980,12 @@ error_t ftpClientDisconnect(FtpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientClose(FtpClientContext *context)
 {
    //Make sure the FTP client context is valid
@@ -2011,12 +2011,12 @@ error_t ftpClientClose(FtpClientContext *context)
  * @param[in] context Pointer to the FTP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpClientDeinit(FtpClientContext *context)
 {
    //Make sure the FTP client context is valid

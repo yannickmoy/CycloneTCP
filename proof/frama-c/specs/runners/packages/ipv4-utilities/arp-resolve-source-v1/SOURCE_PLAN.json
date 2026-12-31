@@ -1,0 +1,31 @@
+{
+  "identity": "ipv4/arp.c:arpResolve:1",
+  "status": "Second successor after current AddStatic and reserved RemoveStatic; source-only, unclaimed/unexecuted. Fresh queue/history/cross-lane/source dedup required.",
+  "source_bindings": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp.c": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp.h": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/ipv4/ipv4_misc.c": "995e70147e644ee7e5f1825679e29283be58b53b02b115cff09909b594d9d445",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/core/ethernet.c": "83f141515c0eff98b5b41c5c8a7c0804dd61e3af84b9aabcd3b5a97f42dcb5bf",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-add-static-entry/snapshot01/project/CycloneTCP/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012"
+  },
+  "actual_order": [
+    "FindEntry is called first; no initial NULL-interface guard. Existing cache first-match and reached-prefix state/IP requirements remain caller obligations.",
+    "A matching INCOMPLETE entry returns ERROR_IN_PROGRESS without reading/writing MAC output. Other matching states copy entry MAC to output; STALE then sets delay timeout and calls actual ChangeState(DELAY).",
+    "On no match, enableArp is read. Disabled returns ERROR_INVALID_ADDRESS with MAC output unused. Enabled calls actual borrowed-slot Create; no available slot returns ERROR_OUT_OF_RESOURCES with MAC unused.",
+    "New slot receives IP, zero retransmits/count, then actual SendRequest whose return is ignored; timeout is set and ChangeState(INCOMPLETE) called; returns ERROR_IN_PROGRESS. MAC output remains unused.",
+    "Actual clock/queue cleanup/allocation/network-helper operations and their order remain; ERROR_IN_PROGRESS is not request delivery."
+  ],
+  "guard_and_alias_boundaries": [
+    "Do not require writable/initialized MAC output on INCOMPLETE, disabled, unavailable-slot or new-slot paths merely to close other paths.",
+    "Matching STALE output copy precedes timeout/state/timestamp updates; preserve legitimate self/other cache-MAC aliases without assuming source preservation. Cast-based overlap with unlike fields is ABI/provenance-qualified only.",
+    "No whole-table or whole-record initialization if Find stops early. Output-source MAC bytes are reached only for matching non-INCOMPLETE entries.",
+    "Create may clear/evict actual cache slots and free queued storage; do not model it as heap provider or inherit accepted general cleanup/ownership contracts.",
+    "No clock-sample equality or callback preservation bridge. Real SendRequest with abort-only excluded backend if required; no fabricated successful/failure provider."
+  ],
+  "prospective_contract": "Begin with normal-return finite error-set claim and exact canonical current helper contracts. Any guarded memory/frame requirements must come from reached accesses; retain full general independent/combined attempts and genuine actual callers.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

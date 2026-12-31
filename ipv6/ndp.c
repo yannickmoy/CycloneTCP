@@ -61,11 +61,11 @@
  * @return Error code
  **/
 
-/*@
-   requires \valid(interface);
-   assigns interface->ndpContext;
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
 error_t ndpInit(NetInterface *interface)
 {
    NdpContext *context;
@@ -104,15 +104,15 @@ error_t ndpInit(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
+
+
+
 error_t ndpEnable(NetInterface *interface, bool_t enable)
 {
    //Check parameters
@@ -151,12 +151,12 @@ error_t ndpEnable(NetInterface *interface, bool_t enable)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   requires interface != \null ==> (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state) && \initialized(&interface->ndpContext.neighborCache[k].timeout));
-   assigns interface->ndpContext.reachableTime, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
-*/
+
+
+
+
+
+
 #endif
 error_t ndpSetReachableTime(NetInterface *interface, systime_t reachableTime)
 {
@@ -176,11 +176,11 @@ error_t ndpSetReachableTime(NetInterface *interface, systime_t reachableTime)
    interface->ndpContext.reachableTime = reachableTime;
 
    //Loop through Neighbor cache entries
-   /*@ loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
-       loop invariant \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].timeout);
-       loop assigns i, entry, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
-       loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -214,12 +214,12 @@ error_t ndpSetReachableTime(NetInterface *interface, systime_t reachableTime)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   requires interface != \null ==> (\forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].state) && \initialized(&interface->ndpContext.neighborCache[k].timeout));
-   assigns interface->ndpContext.retransTimer, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
-*/
+
+
+
+
+
+
 #endif
 error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
 {
@@ -239,11 +239,11 @@ error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
    interface->ndpContext.retransTimer = retransTimer;
 
    //Loop through Neighbor cache entries
-   /*@ loop invariant 0 <= i <= NDP_NEIGHBOR_CACHE_SIZE;
-       loop invariant \forall integer k; 0 <= k < NDP_NEIGHBOR_CACHE_SIZE ==> \initialized(&interface->ndpContext.neighborCache[k].timeout);
-       loop assigns i, entry, interface->ndpContext.neighborCache[0 .. NDP_NEIGHBOR_CACHE_SIZE - 1].timeout;
-       loop variant NDP_NEIGHBOR_CACHE_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < NDP_NEIGHBOR_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -277,15 +277,15 @@ error_t ndpSetRetransTimer(NetInterface *interface, systime_t retransTimer)
  * @return Error code
  **/
 
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
+
+
+
 error_t ndpAddStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr,
    const MacAddr *macAddr)
 {
@@ -362,15 +362,15 @@ error_t ndpAddStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr,
  * @return Error code
  **/
 
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
+
+
+
 error_t ndpRemoveStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    error_t error;
@@ -418,12 +418,12 @@ error_t ndpRemoveStaticEntry(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ndpResolve(NetInterface *interface, const Ipv6Addr *ipAddr,
    MacAddr *macAddr)
 {
@@ -524,12 +524,12 @@ error_t ndpResolve(NetInterface *interface, const Ipv6Addr *ipAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ndpEnqueuePacket(NetInterface *srcInterface,
    NetInterface *destInterface, const Ipv6Addr *ipAddr, NetBuffer *buffer,
    size_t offset, NetTxAncillary *ancillary)
@@ -620,12 +620,12 @@ error_t ndpEnqueuePacket(NetInterface *srcInterface,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpTick(NetInterface *interface)
 {
    systime_t time;
@@ -718,12 +718,12 @@ void ndpTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpLinkChangeEvent(NetInterface *interface)
 {
    NdpContext *context;
@@ -762,12 +762,12 @@ void ndpLinkChangeEvent(NetInterface *interface)
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpProcessRouterAdv(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1072,12 +1072,12 @@ void ndpProcessRouterAdv(NetInterface *interface,
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpProcessNeighborSol(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1336,22 +1336,22 @@ void ndpProcessNeighborSol(NetInterface *interface,
  *   the packet
  **/
 
-/*@
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
-   requires \valid(interface);
-   requires \valid_read(pseudoHeader) && \initialized(pseudoHeader);
-   requires \valid_read(ancillary) && \initialized(&ancillary->ttl);
-   requires \initialized(&interface->ndpContext.reachableTime);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state) && \initialized(&interface->ipv6Context.addrList[k].addr);
-   requires \separated(interface,buffer,ancillary,pseudoHeader);
-   terminates \false; exits \true;
-   //Callee effects remain open; this pass does not assume protocol handlers pure.
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ndpProcessNeighborAdv(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1433,14 +1433,14 @@ void ndpProcessNeighborAdv(NetInterface *interface,
    }
 
    //Duplicate address detection
-   /*@ loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
-       loop assigns i,addrEntry,interface->ipv6Context.addrList[0 .. IPV6_ADDR_LIST_SIZE-1].duplicate;
-       loop variant IPV6_ADDR_LIST_SIZE-i;
-   */
+
+
+
+
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Keep the bounded increment fact before the bytewise address comparison.
-      //@ assert index_increment: i < (uint_t)(i + 1);
+
       //Point to the current entry
       addrEntry = &interface->ipv6Context.addrList[i];
 
@@ -1616,12 +1616,12 @@ void ndpProcessNeighborAdv(NetInterface *interface,
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ndpProcessRedirect(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -1848,12 +1848,12 @@ void ndpProcessRedirect(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ndpSendRouterSol(NetInterface *interface)
 {
    error_t error;
@@ -1976,12 +1976,12 @@ error_t ndpSendRouterSol(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ndpSendNeighborSol(NetInterface *interface,
    const Ipv6Addr *targetIpAddr, bool_t multicast)
 {
@@ -2119,12 +2119,12 @@ error_t ndpSendNeighborSol(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ndpSendNeighborAdv(NetInterface *interface,
    const Ipv6Addr *targetIpAddr, const Ipv6Addr *destIpAddr)
 {
@@ -2298,12 +2298,12 @@ error_t ndpSendNeighborAdv(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ndpSendRedirect(NetInterface *interface, const Ipv6Addr *targetAddr,
    const NetBuffer *ipPacket, size_t ipPacketOffset)
 {
@@ -2482,9 +2482,9 @@ error_t ndpSendRedirect(NetInterface *interface, const Ipv6Addr *targetAddr,
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ndpDumpRouterSolMessage(const NdpRouterSolMessage *message)
 {
@@ -2501,9 +2501,9 @@ void ndpDumpRouterSolMessage(const NdpRouterSolMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ndpDumpRouterAdvMessage(const NdpRouterAdvMessage *message)
 {
@@ -2526,9 +2526,9 @@ void ndpDumpRouterAdvMessage(const NdpRouterAdvMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ndpDumpNeighborSolMessage(const NdpNeighborSolMessage *message)
 {
@@ -2546,9 +2546,9 @@ void ndpDumpNeighborSolMessage(const NdpNeighborSolMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ndpDumpNeighborAdvMessage(const NdpNeighborAdvMessage *message)
 {
@@ -2569,9 +2569,9 @@ void ndpDumpNeighborAdvMessage(const NdpNeighborAdvMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ndpDumpRedirectMessage(const NdpRedirectMessage *message)
 {

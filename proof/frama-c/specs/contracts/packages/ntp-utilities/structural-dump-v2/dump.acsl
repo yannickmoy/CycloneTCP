@@ -1,0 +1,21 @@
+function ntpDumpNtsAeadExtension:
+  contract:
+ requires length >= 8 ==> \object_pointer(extension);
+ requires length >= 8 ==> \valid_read(&extension->nonceLength);
+ requires length >= 8 ==> \valid_read(&extension->ciphertextLength);
+ requires length >= 8 ==> \initialized(&extension->nonceLength);
+ requires length >= 8 ==> \initialized(&extension->ciphertextLength);
+ requires length >= 8 && length >= 8 + ((integer)extension->nonceLength % 256)*256 + (integer)extension->nonceLength/256 + ((integer)extension->ciphertextLength % 256)*256 + (integer)extension->ciphertextLength/256 ==> \valid_read(((unsigned char const *)extension)+(8 .. 7 + ((integer)extension->nonceLength % 256)*256 + (integer)extension->nonceLength/256 + ((integer)extension->ciphertextLength % 256)*256 + (integer)extension->ciphertextLength/256));
+ requires length >= 8 && length >= 8 + ((integer)extension->nonceLength % 256)*256 + (integer)extension->nonceLength/256 + ((integer)extension->ciphertextLength % 256)*256 + (integer)extension->ciphertextLength/256 ==> \initialized(((unsigned char const *)extension)+(8 .. 7 + ((integer)extension->nonceLength % 256)*256 + (integer)extension->nonceLength/256 + ((integer)extension->ciphertextLength % 256)*256 + (integer)extension->ciphertextLength/256));
+ terminates \true;
+ exits \false;
+ behavior short:
+  assumes length < 8;
+  assigns \nothing;
+ behavior malformed:
+  assumes length >= 8 && length < 8 + ((integer)extension->nonceLength % 256)*256 + (integer)extension->nonceLength/256 + ((integer)extension->ciphertextLength % 256)*256 + (integer)extension->ciphertextLength/256;
+  assigns \nothing;
+ behavior active:
+  assumes length >= 8 && length >= 8 + ((integer)extension->nonceLength % 256)*256 + (integer)extension->nonceLength/256 + ((integer)extension->ciphertextLength % 256)*256 + (integer)extension->ciphertextLength/256;
+ complete behaviors;
+ disjoint behaviors;

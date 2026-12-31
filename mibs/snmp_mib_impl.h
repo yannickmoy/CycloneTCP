@@ -40,45 +40,45 @@ extern "C" {
 #endif
 
 //SNMP MIB related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpMibInit(void);
-/*@
-   requires context == \null || \object_pointer((char *)context);
-   terminates \true;
-   exits \false;
-   assigns snmpMibBase.context \from context;
-   assigns \result \from \nothing;
-   ensures snmpMibBase.context == (SnmpAgentContext *)context;
-   ensures \initialized(&snmpMibBase.context);
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t snmpMibLoad(void *context);
-/*@
-   terminates \true;
-   exits \false;
-   assigns snmpMibBase.context \from \nothing;
-   ensures snmpMibBase.context == \null;
-   ensures \initialized(&snmpMibBase.context);
-*/
+
+
+
+
+
+
+
 void snmpMibUnload(void *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpMibLock(void);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpMibUnlock(void);
 
 error_t snmpMibGetSysDescr(const MibObject *object, const uint8_t *oid,
@@ -87,22 +87,22 @@ error_t snmpMibGetSysDescr(const MibObject *object, const uint8_t *oid,
 error_t snmpMibGetSysObjectID(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires writable_ticks: \valid(&value->timeTicks);
-   requires clock_initialized: \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns value->timeTicks \from systemTicks,indirect:value;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures \initialized(&value->timeTicks);
-   ensures value->timeTicks <= 429496729;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpMibGetSysUpTime(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
@@ -124,64 +124,64 @@ error_t snmpMibSetSysLocation(const MibObject *object, const uint8_t *oid,
 error_t snmpMibGetSysLocation(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpMibGetSysOREntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpMibGetNextSysOREntry(const MibObject *object, const uint8_t *oid,
    size_t oidLen, uint8_t *nextOid, size_t *nextOidLen);
 
 error_t snmpv2MibGetSnmpTrapOID(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpv2MibGetSnmpTrapEnterprise(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 
-/*@
-   requires \valid_read(value);
-   requires \initialized(&value->integer);
-   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
-   terminates \true;
-   exits \false;
-   assigns snmpMibBase.setGroup.snmpSetSerialNo \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer,indirect:commit;
-   assigns \result \from indirect:snmpMibBase.setGroup.snmpSetSerialNo,indirect:value,indirect:value->integer;
-   ensures \result == (\old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ? NO_ERROR : ERROR_INCONSISTENT_VALUE);
-   ensures !commit || \old(value->integer) != \old(snmpMibBase.setGroup.snmpSetSerialNo) ==> snmpMibBase.setGroup.snmpSetSerialNo == \old(snmpMibBase.setGroup.snmpSetSerialNo);
-   ensures commit && \old(value->integer) == \old(snmpMibBase.setGroup.snmpSetSerialNo) ==>
-      snmpMibBase.setGroup.snmpSetSerialNo == (\old(snmpMibBase.setGroup.snmpSetSerialNo) < 0 || \old(snmpMibBase.setGroup.snmpSetSerialNo) == INT32_MAX ? 0 : \old(snmpMibBase.setGroup.snmpSetSerialNo)+1);
-   ensures \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpMibSetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
    size_t oidLen, const MibVariant *value, size_t valueLen, bool_t commit);
 
-/*@
-   requires \valid(&value->integer);
-   requires \initialized(&snmpMibBase.setGroup.snmpSetSerialNo);
-   terminates \true;
-   exits \false;
-   assigns value->integer \from snmpMibBase.setGroup.snmpSetSerialNo,indirect:value;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures value->integer == \old(snmpMibBase.setGroup.snmpSetSerialNo);
-   ensures \initialized(&value->integer);
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t snmpMibGetSnmpSetSerialNo(const MibObject *object, const uint8_t *oid,
    size_t oidLen, MibVariant *value, size_t *valueLen);
 

@@ -93,12 +93,12 @@ const char_t *const mqttSnReturnCodeLabel[] =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpMessage(const uint8_t *message, size_t length)
 {
 #if (MQTT_SN_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)
@@ -369,12 +369,12 @@ error_t mqttSnDumpMessage(const uint8_t *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpAdvertise(const MqttSnAdvertise *message,
    size_t length)
 {
@@ -400,12 +400,12 @@ error_t mqttSnDumpAdvertise(const MqttSnAdvertise *message,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpSearchGw(const MqttSnSearchGw *message, size_t length)
 {
    //Malformed message?
@@ -429,12 +429,12 @@ error_t mqttSnDumpSearchGw(const MqttSnSearchGw *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpGwInfo(const MqttSnGwInfo *message, size_t length)
 {
    //Malformed message?
@@ -462,12 +462,12 @@ error_t mqttSnDumpGwInfo(const MqttSnGwInfo *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpConnect(const MqttSnConnect *message, size_t length)
 {
    //Malformed message?
@@ -494,12 +494,12 @@ error_t mqttSnDumpConnect(const MqttSnConnect *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpConnAck(const MqttSnConnAck *message, size_t length)
 {
    //Malformed message?
@@ -524,12 +524,12 @@ error_t mqttSnDumpConnAck(const MqttSnConnAck *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t mqttSnDumpWillTopicReq(const MqttSnWillTopicReq *message, size_t length)
 {
    //The WILLTOPICREQ message has only a header and no variable part
@@ -544,12 +544,12 @@ error_t mqttSnDumpWillTopicReq(const MqttSnWillTopicReq *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpWillTopic(const MqttSnWillTopic *message, size_t length)
 {
    //Malformed message?
@@ -574,12 +574,12 @@ error_t mqttSnDumpWillTopic(const MqttSnWillTopic *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t mqttSnDumpWillMsgReq(const MqttSnWillMsgReq *message, size_t length)
 {
    //The WILLMSGREQ message has only a header and no variable part
@@ -594,19 +594,19 @@ error_t mqttSnDumpWillMsgReq(const MqttSnWillMsgReq *message, size_t length)
  * @return Error code
  **/
 
-/*@
-#if (MQTT_SN_TRACE_LEVEL < 5)
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result==NO_ERROR;
 
-#else
-   //Logging effects and backend termination require a separate proof.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnDumpWillMsg(const MqttSnWillMsg *message, size_t length)
 {
    //Dump WILLMSG message
@@ -625,12 +625,12 @@ error_t mqttSnDumpWillMsg(const MqttSnWillMsg *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpRegister(const MqttSnRegister *message, size_t length)
 {
    //Malformed message?
@@ -656,12 +656,12 @@ error_t mqttSnDumpRegister(const MqttSnRegister *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpRegAck(const MqttSnRegAck *message, size_t length)
 {
    //Malformed message?
@@ -688,12 +688,12 @@ error_t mqttSnDumpRegAck(const MqttSnRegAck *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpPublish(const MqttSnPublish *message, size_t length)
 {
    //Malformed message?
@@ -749,12 +749,12 @@ error_t mqttSnDumpPublish(const MqttSnPublish *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpPubAck(const MqttSnPubAck *message, size_t length)
 {
    //Malformed message?
@@ -781,12 +781,12 @@ error_t mqttSnDumpPubAck(const MqttSnPubAck *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpPubRec(const MqttSnPubRec *message, size_t length)
 {
    //Malformed message?
@@ -810,12 +810,12 @@ error_t mqttSnDumpPubRec(const MqttSnPubRec *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpPubRel(const MqttSnPubRel *message, size_t length)
 {
    //Malformed message?
@@ -839,12 +839,12 @@ error_t mqttSnDumpPubRel(const MqttSnPubRel *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpPubComp(const MqttSnPubComp *message, size_t length)
 {
    //Malformed message?
@@ -868,12 +868,12 @@ error_t mqttSnDumpPubComp(const MqttSnPubComp *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpSubscribe(const MqttSnSubscribe *message, size_t length)
 {
    //Malformed message?
@@ -920,12 +920,12 @@ error_t mqttSnDumpSubscribe(const MqttSnSubscribe *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpSubAck(const MqttSnSubAck *message, size_t length)
 {
    //Malformed message?
@@ -953,12 +953,12 @@ error_t mqttSnDumpSubAck(const MqttSnSubAck *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpUnsubscribe(const MqttSnUnsubscribe *message, size_t length)
 {
    //Malformed message?
@@ -1005,12 +1005,12 @@ error_t mqttSnDumpUnsubscribe(const MqttSnUnsubscribe *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpUnsubAck(const MqttSnUnsubAck *message, size_t length)
 {
    //Malformed message?
@@ -1034,19 +1034,19 @@ error_t mqttSnDumpUnsubAck(const MqttSnUnsubAck *message, size_t length)
  * @return Error code
  **/
 
-/*@
-#if (MQTT_SN_TRACE_LEVEL < 5)
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result==NO_ERROR;
 
-#else
-   //Logging effects and backend termination require a separate proof.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length)
 {
    //Dump PINGREQ message
@@ -1065,12 +1065,12 @@ error_t mqttSnDumpPingReq(const MqttSnPingReq *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t mqttSnDumpPingResp(const MqttSnPingResp *message, size_t length)
 {
    //The PINGRESP message has only a header and no variable part
@@ -1085,12 +1085,12 @@ error_t mqttSnDumpPingResp(const MqttSnPingResp *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpDisconnect(const MqttSnDisconnect *message, size_t length)
 {
    //Malformed message?
@@ -1114,12 +1114,12 @@ error_t mqttSnDumpDisconnect(const MqttSnDisconnect *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpWillTopicUpd(const MqttSnWillTopicUpd *message, size_t length)
 {
    //Malformed message?
@@ -1144,12 +1144,12 @@ error_t mqttSnDumpWillTopicUpd(const MqttSnWillTopicUpd *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpWillTopicResp(const MqttSnWillTopicResp *message, size_t length)
 {
    //Malformed message?
@@ -1174,19 +1174,19 @@ error_t mqttSnDumpWillTopicResp(const MqttSnWillTopicResp *message, size_t lengt
  * @return Error code
  **/
 
-/*@
-#if (MQTT_SN_TRACE_LEVEL < 5)
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result==NO_ERROR;
 
-#else
-   //Logging effects and backend termination require a separate proof.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnDumpWillMsgUpd(const MqttSnWillMsgUpd *message, size_t length)
 {
    //Dump WILLMSGUPD message
@@ -1205,12 +1205,12 @@ error_t mqttSnDumpWillMsgUpd(const MqttSnWillMsgUpd *message, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnDumpWillMsgResp(const MqttSnWillMsgResp *message, size_t length)
 {
    //Malformed message?
@@ -1233,12 +1233,12 @@ error_t mqttSnDumpWillMsgResp(const MqttSnWillMsgResp *message, size_t length)
  * @param[in] flags Value of the flags
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mqttSnDumpFlags(MqttSnFlags flags)
 {
    //Check whether any flag is set
@@ -1330,16 +1330,16 @@ void mqttSnDumpFlags(MqttSnFlags flags)
  * @return Message name (NULL-terminated string)
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from mqttSnMsgTypeLabel[0 .. 30-1], indirect:msgType;
-   ensures 0 <= strlen(\result) <= 13;
-   ensures \valid_read(\result+(0 .. strlen(\result)));
-   ensures \initialized(\result+(0 .. strlen(\result)));
-   ensures msgType < 30 ==> \result==mqttSnMsgTypeLabel[msgType];
-   ensures msgType >= 30 ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
-*/
+
+
+
+
+
+
+
+
+
+
 const char_t *mqttSnGetMessageName(uint16_t msgType)
 {
    //Default description
@@ -1363,16 +1363,16 @@ const char_t *mqttSnGetMessageName(uint16_t msgType)
  * @return Description of the return code (NULL-terminated string)
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from mqttSnReturnCodeLabel[0 .. 4-1], indirect:returnCode;
-   ensures 0 <= strlen(\result) <= 26;
-   ensures \valid_read(\result+(0 .. strlen(\result)));
-   ensures \initialized(\result+(0 .. strlen(\result)));
-   ensures returnCode < 4 ==> \result==mqttSnReturnCodeLabel[returnCode];
-   ensures returnCode >= 4 ==> (\result[0]==85 && \result[1]==110 && \result[2]==107 && \result[3]==110 && \result[4]==111 && \result[5]==119 && \result[6]==110 && \result[7]==0);
-*/
+
+
+
+
+
+
+
+
+
+
 const char_t *mqttSnGetReturnCodeDesc(uint16_t returnCode)
 {
    //Default description

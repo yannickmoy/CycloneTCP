@@ -54,12 +54,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapStartAuth(PppContext *context)
 {
    //Debug message
@@ -94,25 +94,25 @@ error_t chapStartAuth(PppContext *context)
  * @return Error code
  **/
 
-/*@
-#if (PPP_TRACE_LEVEL < 4)
-   requires \valid(&context->chapFsm.localState);
-   requires \valid(&context->chapFsm.peerState);
-   terminates \true;
-   exits \false;
-   assigns context->chapFsm.localState, context->chapFsm.peerState \from indirect:context;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures context->chapFsm.localState == CHAP_STATE_0_INITIAL;
-   ensures context->chapFsm.peerState == CHAP_STATE_0_INITIAL;
-   ensures \initialized(&context->chapFsm.localState);
-   ensures \initialized(&context->chapFsm.peerState);
-#else
-   //Logging-enabled behavior requires a separate effect model.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t chapAbortAuth(PppContext *context)
 {
    //Debug message
@@ -132,12 +132,12 @@ error_t chapAbortAuth(PppContext *context)
  * @param[in] context PPP context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void chapTick(PppContext *context)
 {
    //Check whether the restart timer is running
@@ -177,12 +177,12 @@ void chapTick(PppContext *context)
  * @param[in] length Length of the packet, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void chapProcessPacket(PppContext *context,
    const PppPacket *packet, size_t length)
 {
@@ -259,12 +259,12 @@ void chapProcessPacket(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapProcessChallenge(PppContext *context,
    const ChapChallengePacket *challengePacket, size_t length)
 {
@@ -327,12 +327,12 @@ error_t chapProcessChallenge(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapProcessResponse(PppContext *context,
    const ChapResponsePacket *responsePacket, size_t length)
 {
@@ -458,12 +458,12 @@ error_t chapProcessResponse(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapProcessSuccess(PppContext *context,
    const ChapSuccessPacket *successPacket, size_t length)
 {
@@ -534,12 +534,12 @@ error_t chapProcessSuccess(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapProcessFailure(PppContext *context,
    const ChapFailurePacket *failurePacket, size_t length)
 {
@@ -588,12 +588,12 @@ error_t chapProcessFailure(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapSendChallenge(PppContext *context)
 {
    error_t error;
@@ -681,12 +681,12 @@ error_t chapSendChallenge(PppContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapSendResponse(PppContext *context, const uint8_t *value)
 {
    error_t error;
@@ -747,12 +747,12 @@ error_t chapSendResponse(PppContext *context, const uint8_t *value)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapSendSuccess(PppContext *context)
 {
    error_t error;
@@ -802,12 +802,12 @@ error_t chapSendSuccess(PppContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapSendFailure(PppContext *context)
 {
    error_t error;
@@ -858,12 +858,12 @@ error_t chapSendFailure(PppContext *context)
  * @return TRUE if the password is valid, else FALSE
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t chapCheckPassword(PppContext *context, const char_t *password)
 {
    size_t n;

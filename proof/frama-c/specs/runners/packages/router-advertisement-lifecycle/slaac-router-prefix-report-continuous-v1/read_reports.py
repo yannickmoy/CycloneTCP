@@ -1,0 +1,36 @@
+"""Read exact source-bound reports without synthesizing proof schedules."""
+from pathlib import Path
+import argparse,json,re,os,collections
+from raw_reader import read_stage,sha
+
+def first_alarm(log):
+ m=re.search(r'\[eva:alarm\]([\s\S]*?)(?=\n\[|\Z)',log)
+ return m.group(0) if m else ''
+def target_exit(log,name):
+ m=re.search(r'\[eva:final-states\][ \t]*(?:\n[ \t]*)?Values at end of function '+re.escape(name)+r':',log)
+ b=re.split(r'\n\[',log[m.end():],maxsplit=1)[0] if m else ''
+ return bool(m) and not re.search(r'BOTTOM|bottom|⊥|UNREACHABLE|unreachable|NON TERMINATING FUNCTION',b),b
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();a.out.mkdir()
+ expected={'assess1':18,'early1':8,'callers1':2,'final2':18,'controls2':16,'callers2':2}
+ result={'reviewed':False,'accepted':False,'certified':False,'phases':{},'controls':[],'no_aggregate_proof_claim':True}
+ for phase,n in expected.items():
+  freeze=json.loads((e/(phase+'-full/freeze.json')).read_text());assert freeze['unchanged'];rows=json.loads((e/phase/'stages.json').read_text());assert len(rows)==n and len({r['name'] for r in rows})==n,(phase,len(rows));assert all(r['wrapper_exit']==0 for r in rows)
+  result['phases'][phase]=[read_stage(e/phase/r['name'],r) for r in rows]
+ labels={'negativePrefixStorage':'option_storage','negativePrefixLength':'length_read','negativePrefixFullOption':'full_option_after_length','negativePrefixContext':'reached_context','negativeRouterContext':'context_storage','negativeRouterRunning':'context_fields','negativeRouterLength':'active_length','negativeRouterMessage':'active_message'}
+ for s in result['phases']['controls2']:
+  name=s['name'];d=e/'controls2'/name;log=(d/'analysis.log').read_text(errors='replace');first=first_alarm(log);rows=s['reports'].get('eva-properties.csv',{}).get('selected_rows',[])
+  if name in labels:
+   label=labels[name];intended=[r for r in rows if r['function']==name and label+':' in r['property']];bad=[r for r in intended if r['status']=='Invalid or unreachable'];effective=s['analysis_status']=={'returncode':0} and bool(bad) and label in first
+   result['controls'].append({'name':name,'label':label,'effective':effective,'intended_rows':intended,'first_alarm':first,'log_sha256':s['analysis_log_sha256'],'qualification':'Reached candidate requirement rejection only. Full-option initialization is intentionally stronger than actual a=0 early-path reads; it is not a storage-defect witness.' if name=='negativePrefixFullOption' else 'Intended first alarm required. Earlier alarms, Unknown or missing CSV remain ineffective.'})
+  elif name.startswith('wp-'):
+   goals=[k for k in s['wp']['keys'] if 'false_control' in k[0] or 'false_control' in k[2]];opened=[g for g in s['wp']['open'] if 'false_control' in g['goal'] or 'false_control' in g['property']];result['controls'].append({'name':name,'effective':s['wp']['classification']=='completed_nonempty' and bool(goals) and len(opened)==len(goals),'named_false_goals':goals,'named_open_goals':opened,'qualification':'Modular false-post rejection; actual-body reachability is checked separately by Eva/native.'})
+  elif name.startswith('eva-'):
+   fn=name[4:];bad=[r for r in rows if r['function']==fn and r['property kind']=='postcondition' and 'false_control' in r['property'] and r['status']=='Invalid or unreachable'];reachable,block=target_exit(log,fn);result['controls'].append({'name':name,'effective':s['analysis_status']=={'returncode':0} and bool(bad) and 'false_control' in first and reachable,'intended_rows':bad,'first_alarm':first,'own_final_state':block,'nonbottom_target_exit':reachable,'qualification':'No transfer from another control or native profile; earlier alarms prevent efficacy.'})
+  else:raise AssertionError(name)
+ result['summary']={phase:{'completed_nonempty':sum(s['wp']['classification']=='completed_nonempty' for s in stages),'empty':sum(s['wp']['classification']=='empty_not_certificate' for s in stages),'missing_requested':sum(s['wp']['classification']=='missing_export' for s in stages),'csv_files':sum(len(s['reports']) for s in stages),'literal_rows':sum(r['literal_rows'] for s in stages for r in s['reports'].values())} for phase,stages in result['phases'].items()}
+ result['control_summary']={'effective':sum(c['effective'] for c in result['controls']),'ineffective':sum(not c['effective'] for c in result['controls'])}
+ result['final_primary_modes']={name:{mode:next(s for s in result['phases']['final2'] if s['name']==mode+'-'+name)['wp'] for mode in ['context','independent']} for name in ['slaacParsePrefixInfoOption','slaacParseRouterAdv']}
+ (a.out/'reports.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print(json.dumps({'summary':result['summary'],'controls':result['control_summary']},indent=2))
+if __name__=='__main__':main()

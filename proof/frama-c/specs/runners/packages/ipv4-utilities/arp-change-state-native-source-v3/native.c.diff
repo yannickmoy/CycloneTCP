@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-native-source-v2/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-change-state-native-source-v3/native.c
+@@ -57,7 +57,7 @@
+  if(mode==1){arpChangeState(NULL,ARP_STATE_NONE);}
+  else if(mode==2){void *p=calloc(1,1);assert(p);arpChangeState((ArpCacheEntry*)p,ARP_STATE_NONE);}
+  else if(mode==3){long raw=sysconf(_SC_PAGESIZE);assert(raw>0);size_t page=(size_t)raw;void *p=mmap(NULL,page,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);assert(p!=MAP_FAILED);assert(mprotect(p,page,PROT_READ)==0);arpChangeState((ArpCacheEntry*)p,ARP_STATE_NONE);}
+- else if(mode==4){void *p=malloc(sizeof(ArpCacheEntry));assert(p);uintptr_t saved=(uintptr_t)p;free(p);arpChangeState((ArpCacheEntry*)saved,ARP_STATE_NONE);}
++ else if(mode==4){void *p=malloc(sizeof(ArpCacheEntry));assert(p);volatile uintptr_t saved=(uintptr_t)p;free(p);arpChangeState((ArpCacheEntry*)saved,ARP_STATE_NONE);}
+  else if(mode==5){ArpCacheEntry e;e.state=ARP_STATE_NONE;arpChangeState(&e,ARP_STATE_REACHABLE);assert(e.state==ARP_STATE_NONE && "FALSE_STATE_UNCHANGED");}
+  else if(mode==6){ArpCacheEntry e;e.state=ARP_STATE_NONE;e.timestamp=42;arpChangeState(&e,ARP_STATE_NONE);assert(e.timestamp==42 && "FALSE_SAME_STATE_NO_REFRESH");}
+  else if(mode==7){ArpCacheEntry e;arpChangeState(&e,ARP_STATE_NONE);assert(e.timestamp!=sampled && "FALSE_TIMESTAMP");}

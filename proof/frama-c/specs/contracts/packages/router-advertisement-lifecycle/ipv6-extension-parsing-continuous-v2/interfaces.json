@@ -1,0 +1,56 @@
+{
+  "interfaces": [
+    {
+      "function": "netBufferAt",
+      "template": "netBufferAt.acsl.in",
+      "sites": {
+        "CycloneTCP/core/net_mem.c": "replace",
+        "CycloneTCP/core/net_mem.h": "replace"
+      }
+    },
+    {
+      "function": "netBufferGetLength",
+      "template": "netBufferGetLength.acsl.in",
+      "sites": {
+        "CycloneTCP/core/net_mem.c": "replace",
+        "CycloneTCP/core/net_mem.h": "replace"
+      }
+    },
+    {
+      "function": "ipv6SkipExtensionHeaders",
+      "template": "ipv6SkipExtensionHeaders.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/ipv6.c": "replace",
+        "CycloneTCP/ipv6/ipv6.h": "replace"
+      }
+    },
+    {
+      "function": "ipv6ParseOptions",
+      "template": "ipv6ParseOptions.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/ipv6.c": "replace",
+        "CycloneTCP/ipv6/ipv6.h": "remove"
+      }
+    }
+  ],
+  "annotation_edits": [
+    {
+      "path": "CycloneTCP/ipv6/ipv6.c",
+      "before": "   //Loop through extension headers\n   while(type == IPV6_HOP_BY_HOP_OPT_HEADER",
+      "after": "   //Loop through extension headers\n   /*@\n      loop invariant n_lower: 40 <= n;\n      loop invariant n_upper: n <= 67583;\n      loop invariant start_bound: ipPacketOffset <= 65535;\n      loop assigns n,type,extHeader,fragHeader;\n      loop variant 67583-n;\n   */\n   while(type == IPV6_HOP_BY_HOP_OPT_HEADER",
+      "reason": "Fresh requested bounded-progress obligations; no helper-return or initialized-local bridge."
+    },
+    {
+      "path": "CycloneTCP/ipv6/ipv6.c",
+      "before": "   //Parse options\n   for(i = 0; i < optionsLen; )",
+      "after": "   //Parse options\n   /*@\n      loop invariant index_bound: 0 <= i <= optionsLen+257;\n      loop invariant options_bound: optionsLen <= 65535;\n      loop variant optionsLen+257-i;\n      // Guarded ancillary loop frame remains an explicit missing specification.\n   */\n   for(i = 0; i < optionsLen; )",
+      "reason": "Fresh requested bounded-progress obligations; no helper-return or initialized-local bridge."
+    }
+  ],
+  "extra_sources": [
+    {
+      "source": "../../../../runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-preparation-continuous-v3/entry.c",
+      "destination": "CycloneTCP/proof/frama-c/codebase/contexts/ipv6-extension-parsing-entry.c"
+    }
+  ]
+}

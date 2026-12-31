@@ -1,0 +1,23 @@
+// Source-only prospective candidate; measured profile and consumption not yet checked.
+function arpSendQueuedPackets:
+  contract:
+    requires \valid_read(&entry->state);
+    requires \initialized(&entry->state);
+    requires \valid(&entry->queueSize);
+    requires entry->state == ARP_STATE_INCOMPLETE ==> \initialized(&entry->queueSize);
+    ensures empty_queue: entry->queueSize == 0;
+    ensures queue_initialized: \initialized(&entry->queueSize);
+    behavior inactive:
+      assumes entry->state != ARP_STATE_INCOMPLETE;
+      assigns entry->queueSize \from indirect:entry,indirect:entry->state;
+      ensures state_preserved: entry->state == \old(entry->state);
+    behavior empty:
+      assumes entry->state == ARP_STATE_INCOMPLETE;
+      assumes entry->queueSize == 0;
+      assigns entry->queueSize \from indirect:entry,indirect:entry->state,indirect:entry->queueSize;
+      ensures state_preserved: entry->state == \old(entry->state);
+    behavior pending:
+      assumes entry->state == ARP_STATE_INCOMPLETE;
+      assumes entry->queueSize > 0;
+    complete behaviors inactive,empty,pending;
+    disjoint behaviors inactive,empty,pending;

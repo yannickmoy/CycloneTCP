@@ -51,12 +51,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpMibInit(void)
 {
    //Debug message
@@ -74,19 +74,19 @@ error_t lldpMibInit(void)
  * @brief Lock LLDP MIB base
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \initialized(&lldpMibBase.lldpAgentContext);
-   requires \valid_read(lldpMibBase.lldpAgentContext);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-#else
-   //Other RTOS backends require their actual mutex effects and termination.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpMibLock(void)
 {
    //Acquire exclusive access to the LLDP agent context
@@ -98,19 +98,19 @@ void lldpMibLock(void)
  * @brief Unlock LLDP MIB base
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \initialized(&lldpMibBase.lldpAgentContext);
-   requires \valid_read(lldpMibBase.lldpAgentContext);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-#else
-   //Other RTOS backends require their actual mutex effects and termination.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpMibUnlock(void)
 {
    //Release exclusive access to the LLDP agent context
@@ -124,11 +124,11 @@ void lldpMibUnlock(void)
  * @return Error code
  **/
 
-/*@
-   assigns lldpMibBase.lldpAgentContext;
-   ensures stored: lldpMibBase.lldpAgentContext == context;
-   ensures success: \result == NO_ERROR;
-*/
+
+
+
+
+
 error_t lldpMibSetLldpAgentContext(LldpAgentContext *context)
 {
    //Attach LLDP agent context

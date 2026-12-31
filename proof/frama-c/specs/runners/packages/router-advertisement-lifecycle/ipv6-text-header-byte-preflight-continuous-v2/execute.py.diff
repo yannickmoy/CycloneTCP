@@ -1,0 +1,32 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-byte-refinement-continuous-v1/execute.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-byte-preflight-continuous-v2/execute.py
+@@ -1,4 +1,4 @@
+-"""One fixed-byte follow-up stage per closed full capture; no retries."""
++"""Read-only preflight controller for the canonical printed-byte matcher."""
+ from pathlib import Path
+ import argparse
+ import hashlib
+@@ -20,6 +20,7 @@
+ for path, digest in initial['pins'].items():
+     assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
+ name = a.stage
++assert name == 'byte-preflight1', 'This corrected controller is read-only preflight only'
+ order = ['byte-generation1', 'byte-setup1', 'byte-plans1', 'byte-preflight1',
+          'byte-assess1', 'byte-final1', 'byte-controls1', 'byte-callers1']
+ assert name in order
+@@ -29,13 +30,13 @@
+     assert json.loads((e / (previous + '-full/status.json')).read_text())['exit'] == 0, previous
+ assert not (e / name).exists() and not (e / (name + '-full')).exists()
+ formal = rp / 'ipv6-text-header-formal-continuous-v2'
+-roots = [here, formal, rp / 'original-body-adapter-continuous-v3',
++roots = [here, rp / 'ipv6-text-header-byte-refinement-continuous-v1', formal, rp / 'original-body-adapter-continuous-v3',
+          rp / 'original-body-reuse-continuous-v6', rp / 'ipv6-text-header-native-continuous-v1',
+          rp / 'ipv6-text-header-preparation-continuous-v2',
+          cp / 'ipv6-text-header-continuous-v1', e / 'generation1', e / 'setup2',
+          e / 'plans1', e / 'final1', baseline]
+ configs = [Path(path) for path in initial['pins']]
+-configs += [e / 'initial-review-map.json', e / 'byte-refinement-plan.json',
++configs += [e / 'initial-review-map.json', e / 'byte-refinement-plan.json', e / 'byte-preflight-reader-correction-plan.json',
+             baseline / 'why3.conf', baseline / 'ipv6__ipv6.c/config/net_config.h',
+             root.parent / 'SOURCE_SNAPSHOT.json']
+ for previous in required:

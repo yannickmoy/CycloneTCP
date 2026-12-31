@@ -72,3 +72,33 @@ function lldpDeleteOrgDefTlv:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 5
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   logic integer lldpTlvReadCount(integer length, integer pos) =
+      pos < length && pos + 2 <= length ? 2 : 0;
+   logic integer lldpTlvWireLength{L}(uint8_t *data, integer pos) =
+      256 * (data[pos] & 1) + data[pos + 1];
+   logic integer lldpTlvWireType{L}(uint8_t *data, integer pos) = data[pos] >> 1;
+   logic integer lldpTlvStatus{L}(uint8_t *data, integer length, integer pos) =
+      pos >= length ? ERROR_END_OF_STREAM :
+      pos + 2 > length ? ERROR_INVALID_SYNTAX :
+      lldpTlvWireLength(data,pos) > length - pos - 2 ? ERROR_INVALID_SYNTAX :
+      lldpTlvWireType(data,pos) == 0 ? ERROR_END_OF_STREAM : NO_ERROR;
+
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+
+   predicate lldpMgmtReadsOid{L}(uint8_t *value, integer length) =
+      length >= 2 && 1 <= value[0] <= LLDP_MAX_MGMT_ADDR_LEN &&
+      length >= value[0] + 7;
+   logic integer lldpMgmtStatus{L}(uint8_t *value, integer length) =
+      length < 2 ? ERROR_INVALID_SYNTAX :
+      value[0] < 1 || value[0] > LLDP_MAX_MGMT_ADDR_LEN ? ERROR_INVALID_SYNTAX :
+      length < value[0] + 7 ? ERROR_INVALID_SYNTAX :
+      value[value[0]+6] > LLDP_MAX_OID_LEN ? ERROR_INVALID_SYNTAX :
+      length < value[0] + 7 + value[value[0]+6] ? ERROR_INVALID_SYNTAX : NO_ERROR;
+
+// END ANNOTATION 1

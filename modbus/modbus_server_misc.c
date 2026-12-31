@@ -48,12 +48,12 @@
  * @param[in] context Pointer to the Modbus/TCP server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void modbusServerTick(ModbusServerContext *context)
 {
    uint_t i;
@@ -106,12 +106,12 @@ void modbusServerTick(ModbusServerContext *context)
  * @param[in] eventDesc Socket events to be registered
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void modbusServerRegisterConnectionEvents(ModbusClientConnection *connection,
    SocketEventDesc *eventDesc)
 {
@@ -183,12 +183,12 @@ void modbusServerRegisterConnectionEvents(ModbusClientConnection *connection,
  * @param[in] connection Pointer to the client connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void modbusServerProcessConnectionEvents(ModbusClientConnection *connection)
 {
    error_t error;
@@ -373,12 +373,12 @@ void modbusServerProcessConnectionEvents(ModbusClientConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerParseMbapHeader(ModbusClientConnection *connection)
 {
    size_t n;
@@ -451,16 +451,16 @@ error_t modbusServerParseMbapHeader(ModbusClientConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Finite formatter; any enabled logging backend is required to terminate.
-   terminates \true;
-#if !defined(MODBUS_TRACE_LEVEL) || (MODBUS_TRACE_LEVEL < 5)
-   exits \false;
-#else
-   exits \true;
-#endif
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
+
+
+
+
 error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
    size_t length)
 {
@@ -514,15 +514,15 @@ error_t modbusServerFormatMbapHeader(ModbusClientConnection *connection,
  * @return Pointer to the request PDU
  **/
 
-/*@
-   requires readable_connection: \valid_read(connection);
-   requires initialized_length: \initialized(&connection->requestAduLen);
-   requires writable_length: \valid(length);
-   requires separate_length: \separated(length, connection);
-   assigns *length;
-   ensures pointer: \result == connection->requestAdu + sizeof(ModbusHeader);
-   ensures length_value: *length == (connection->requestAduLen >= sizeof(ModbusHeader) ? connection->requestAduLen - sizeof(ModbusHeader) : 0);
-*/
+
+
+
+
+
+
+
+
+
 void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
    size_t *length)
 {
@@ -552,17 +552,17 @@ void *modbusServerGetRequestPdu(ModbusClientConnection *connection,
  * @return Pointer to the response PDU
  **/
 
-/*@
-   requires \valid_read(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1));
-   terminates \true;
-   exits \false;
-   assigns \result \from connection;
-   ensures \result == connection->responseAdu + sizeof(ModbusHeader);
-   ensures \result != \null;
-   ensures \valid_read((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
-   ensures \valid{Pre}(connection->responseAdu + (0 .. MODBUS_MAX_ADU_SIZE-1)) ==>
-      \valid((uint8_t *)\result + (0 .. MODBUS_MAX_ADU_SIZE-sizeof(ModbusHeader)-1));
-*/
+
+
+
+
+
+
+
+
+
+
+
 void *modbusServerGetResponsePdu(ModbusClientConnection *connection)
 {
    //Point to the response PDU
@@ -575,12 +575,12 @@ void *modbusServerGetResponsePdu(ModbusClientConnection *connection)
  * @param[in] connection Pointer to the client connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void modbusServerLock(ModbusClientConnection *connection)
 {
    ModbusServerContext *context;
@@ -602,12 +602,12 @@ void modbusServerLock(ModbusClientConnection *connection)
  * @param[in] connection Pointer to the client connection
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void modbusServerUnlock(ModbusClientConnection *connection)
 {
    ModbusServerContext *context;
@@ -632,12 +632,12 @@ void modbusServerUnlock(ModbusClientConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerReadCoil(ModbusClientConnection *connection,
    uint16_t address, bool_t *state)
 {
@@ -672,12 +672,12 @@ error_t modbusServerReadCoil(ModbusClientConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerReadDiscreteInput(ModbusClientConnection *connection,
    uint16_t address, bool_t *state)
 {
@@ -719,12 +719,12 @@ error_t modbusServerReadDiscreteInput(ModbusClientConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerWriteCoil(ModbusClientConnection *connection,
    uint16_t address, bool_t state, bool_t commit)
 {
@@ -759,12 +759,12 @@ error_t modbusServerWriteCoil(ModbusClientConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerReadHoldingReg(ModbusClientConnection *connection,
    uint16_t address, uint16_t *value)
 {
@@ -804,12 +804,12 @@ error_t modbusServerReadHoldingReg(ModbusClientConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerReadInputReg(ModbusClientConnection *connection,
    uint16_t address, uint16_t *value)
 {
@@ -851,12 +851,12 @@ error_t modbusServerReadInputReg(ModbusClientConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusServerWriteReg(ModbusClientConnection *connection,
    uint16_t address, uint16_t value, bool_t commit)
 {
@@ -889,18 +889,18 @@ error_t modbusServerWriteReg(ModbusClientConnection *connection,
  * @return Exception code
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:status;
-   ensures translation: \result ==
-      (status == ERROR_INVALID_FUNCTION_CODE ? MODBUS_EXCEPTION_ILLEGAL_FUNCTION :
-       status == ERROR_INVALID_ADDRESS ? MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS :
-       status == ERROR_INVALID_VALUE ? MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE :
-       status == ERROR_DEVICE_BUSY ? MODBUS_EXCEPTION_SLAVE_DEVICE_BUSY :
-       MODBUS_EXCEPTION_SLAVE_DEVICE_FAILURE);
-   ensures \result == 1 || \result == 2 || \result == 3 || \result == 4 || \result == 6;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 ModbusExceptionCode modbusServerTranslateExceptionCode(error_t status)
 {
    ModbusExceptionCode exceptionCode;

@@ -1,0 +1,46 @@
+--- v3/replay.py
++++ v4/replay.py
+@@ -22,16 +22,17 @@
+     '-wp-no-init-summarize-array', '-wp-literals', '-wp-split', '-wp-no-pruning',
+     '-eva', '-no-lib-entry', '-lib-entry', '-eva-no-skip-stdlib-specs',
+     '-eva-no-remove-redundant-alarms', '-eva-no-show-progress', '-deps',
+-    '-indirect-deps', '-report', '-print', '-no-unicode',
++    '-show-indirect-deps', '-from-verify-assigns', '-rte', '-no-rte',
++    '-report', '-print', '-no-unicode',
+ }
+ VALUE = {
+-    '-wp-why3-config', '-wp-fct', '-rte-initialized', '-wp-model', '-wp-cache',
++    '-wp-why3-config', '-wp-fct', '-rte-initialized', '-rte-select', '-wp-model', '-wp-cache',
+     '-wp-par', '-wp-timeout', '-wp-prover', '-wp-report-json', '-wp-session',
+     '-wp-out', '-wp-prop', '-main', '-eva-precision', '-eva-context-depth',
+     '-eva-context-width', '-from-verbose', '-report-csv', '-ocode', '-eva-msg-key',
+ }
+ OUTPUT = {'-wp-report-json', '-wp-session', '-wp-out', '-report-csv', '-ocode'}
+-SELECT = {'-wp-fct', '-rte-initialized', '-main'}
++SELECT = {'-wp-fct', '-rte-initialized', '-rte-select', '-main'}
+ 
+ 
+ def sha(path):
+--- v3/test_replay.py
++++ v4/test_replay.py
+@@ -108,6 +108,20 @@
+                 with self.subTest(broken=broken), self.assertRaises(AssertionError):
+                     replay.manifest_digest(p, broken, 'analysis-inputs')
+ 
++    def test_actual_rte_eva_from_stage_flags(self):
++        args = ['-main', 'entry', '-no-lib-entry', '-warn-invalid-pointer',
++                '-rte', '-rte-select', 'target,entry', '-rte-initialized', 'target,entry',
++                '-then', '-no-rte', '-eva', '-eva-precision', '4',
++                '-eva-context-depth', '1', '-eva-context-width', '1',
++                '-eva-no-skip-stdlib-specs', '-eva-no-remove-redundant-alarms',
++                '-deps', '-show-indirect-deps', '-from-verify-assigns']
++        result, _ = self.checked(args)
++        self.assertEqual(result, args)
++        with self.assertRaises(AssertionError):
++            self.checked(['-rte-select', 'missing'])
++        with self.assertRaises(AssertionError):
++            self.checked(['-indirect-deps'])
++
+     def test_wrong_setup_mode_rejected_before_launch(self):
+         with tempfile.TemporaryDirectory() as t:
+             p = Path(t)

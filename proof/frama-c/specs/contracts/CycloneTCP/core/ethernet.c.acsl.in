@@ -260,3 +260,208 @@ function eui64AddrToString:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 15
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ethAcceptMacAddr:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+      loop invariant interface->nicDriver == \at(interface->nicDriver, Pre);
+      loop invariant firstFreeEntry == \null ||
+         (\exists integer k; 0 <= k < i && firstFreeEntry == &interface->macAddrFilter[k]);
+      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE ==>
+         \initialized(&interface->macAddrFilter[k].refCount);
+      loop invariant \forall integer k; 0 <= k < MAC_ADDR_FILTER_SIZE &&
+         interface->macAddrFilter[k].refCount > 0 ==>
+         \initialized(interface->macAddrFilter[k].addr.b + (0 .. 5));
+      loop assigns i, entry, firstFreeEntry,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount;
+      loop variant MAC_ADDR_FILTER_SIZE - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ethAcceptMacAddr:
+  at __leanin_source_site_1:
+ assert \valid(firstFreeEntry);
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ethAcceptMacAddr:
+  at __leanin_source_site_2:
+ assert driver_preserved: interface->nicDriver == \at(interface->nicDriver, Pre);
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ethDropMacAddr:
+  at __leanin_source_site_3:
+
+      loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
+      for no_driver: loop assigns i, entry,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].refCount,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].deleteFlag,
+         interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1].addr;
+      loop variant MAC_ADDR_FILTER_SIZE - i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function macStringToAddr:
+  at __leanin_source_site_4:
+ loop invariant 0 <= i <= 6;
+       loop invariant -1 <= value <= 255;
+       loop invariant \initialized(macAddr->b + (0 .. i - 1));
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
+       loop assigns str, i, value, error, macAddr->b[0 .. 5];
+       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function macStringToAddr:
+  at __leanin_source_site_5:
+ assert ('0' <= *str <= '9') || ('A' <= *str <= 'F') ||
+                     ('a' <= *str <= 'f'); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function macStringToAddr:
+  at __leanin_source_site_6:
+ assert \initialized(&macAddr->b[i - 1]);
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function macStringToAddr:
+  at __leanin_source_site_7:
+ assert \initialized(macAddr->b + (0 .. i - 1));
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function macStringToAddr:
+  at __leanin_source_site_8:
+ assert -1 <= value <= 255;
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function macStringToAddr:
+  at __leanin_source_site_9:
+ assert *str != 0;
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function macAddrToEui64:
+  at __leanin_source_site_10:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function macAddrToEui64:
+  at __leanin_source_site_11:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function macAddrToEui64:
+  at __leanin_source_site_12:
+ assert \initialized(macAddr->b + (0 .. 5));
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function macAddrToEui64:
+  at __leanin_source_site_13:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function macAddrToEui64:
+  at __leanin_source_site_14:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function macAddrToEui64:
+  at __leanin_source_site_15:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function macAddrToEui64:
+  at __leanin_source_site_16:
+ assert \initialized(macAddr->b + (0 .. 5));
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function macAddrToEui64:
+  at __leanin_source_site_17:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function macAddrToEui64:
+  at __leanin_source_site_18:
+ assert \initialized(macAddr->b + (0 .. 5));
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function macAddrToEui64:
+  at __leanin_source_site_19:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function macAddrToEui64:
+  at __leanin_source_site_20:
+ assert \initialized(&interfaceId->b[0]);
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function eui64StringToAddr:
+  at __leanin_source_site_21:
+ loop invariant 0 <= i <= 8;
+       loop invariant -1 <= value <= 255;
+       loop invariant \initialized(eui64->b + (0 .. i - 1));
+       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
+       loop invariant str == \at(str,Pre) + (str - \at(str,Pre));
+       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
+       loop invariant \at(str,Pre)[\at(strlen(str),Pre)] == 0;
+       loop assigns str, i, value, error, eui64->b[0 .. 7];
+       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
+   
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function eui64StringToAddr:
+  at __leanin_source_site_22:
+ assert ('0' <= *str <= '9') || ('A' <= *str <= 'F') ||
+                     ('a' <= *str <= 'f'); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function eui64StringToAddr:
+  at __leanin_source_site_23:
+ assert \initialized(&eui64->b[i - 1]);
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function eui64StringToAddr:
+  at __leanin_source_site_24:
+ assert \initialized(eui64->b + (0 .. i - 1));
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function eui64StringToAddr:
+  at __leanin_source_site_25:
+ assert -1 <= value <= 255;
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function eui64StringToAddr:
+  at __leanin_source_site_26:
+ assert *str != 0;
+// END ANNOTATION 26

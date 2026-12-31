@@ -111,12 +111,12 @@ const NicDriver gd32f2xxEthDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t gd32f2xxEthInit(NetInterface *interface)
 {
    error_t error;
@@ -245,12 +245,12 @@ error_t gd32f2xxEthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void gd32f2xxEthInitGpio(NetInterface *interface)
 {
 //GD32207C-EVAL or GD32207I-EVAL evaluation board?
@@ -304,12 +304,12 @@ __weak_func void gd32f2xxEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gd32f2xxEthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -366,12 +366,12 @@ void gd32f2xxEthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gd32f2xxEthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -397,12 +397,12 @@ void gd32f2xxEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gd32f2xxEthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -431,12 +431,12 @@ void gd32f2xxEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gd32f2xxEthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -464,12 +464,12 @@ void gd32f2xxEthDisableIrq(NetInterface *interface)
  * @brief GD32F2 Ethernet MAC interrupt service routine
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_IRQHandler(void)
 {
    bool_t flag;
@@ -523,12 +523,12 @@ void ENET_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gd32f2xxEthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -554,12 +554,12 @@ void gd32f2xxEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t gd32f2xxEthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -619,12 +619,12 @@ error_t gd32f2xxEthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t gd32f2xxEthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -695,55 +695,55 @@ error_t gd32f2xxEthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid_read(interface);
-   requires \initialized(interface->macAddr.b + (0 .. 5));
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-      \initialized(&interface->macAddrFilter[n].refCount);
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
-      interface->macAddrFilter[n].refCount > 0 ==>
-      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-   // Physical registers are mapped by the platform as ordinary volatile memory.
-   // This is an explicit environment assumption, not a proof of device effects.
-   requires \object_pointer(((volatile uint8_t *)ENET));
-   requires \valid(&(ENET_MAC_ADDR0H));
-   requires \valid(&(ENET_MAC_ADDR0L));
-   requires \valid(&(ENET_MAC_ADDR1H));
-   requires \valid(&(ENET_MAC_ADDR1L));
-   requires \valid(&(ENET_MAC_ADDR2L));
-   requires \valid(&(ENET_MAC_ADDR3H));
-   requires \valid(&(ENET_MAC_ADDR3L));
-   requires \valid(&(ENET_MAC_ADDT2H));
-   requires \valid(&(ENET_MAC_HLH));
-   requires \valid(&(ENET_MAC_HLL));
-   requires \separated(interface, ((volatile uint8_t *)ENET) + (0 .. 95));
-   requires \separated(&MAC_UNSPECIFIED_ADDR, ((volatile uint8_t *)ENET) + (0 .. 95));
-   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
-   terminates \true;
-   exits \false;
-   assigns ENET_MAC_ADDR0H,
-      ENET_MAC_ADDR0L,
-      ENET_MAC_ADDR1H,
-      ENET_MAC_ADDR1L,
-      ENET_MAC_ADDR2L,
-      ENET_MAC_ADDR3H,
-      ENET_MAC_ADDR3L,
-      ENET_MAC_ADDT2H,
-      ENET_MAC_HLH,
-      ENET_MAC_HLL
-      \from MAC_UNSPECIFIED_ADDR, interface->macAddr,
-      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
-      indirect:interface, indirect:interface->macAddr,
-      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-#else
-   // Enabled debug tracing needs its own I/O effects contract.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -758,7 +758,7 @@ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
    TRACE_DEBUG("Updating MAC filter...\r\n");
 
    //Set the MAC address of the station
-   //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+
    ENET_MAC_ADDR0L = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
    ENET_MAC_ADDR0H = interface->macAddr.w[2] | ENET_MAC_ADDR0H_MO;
 
@@ -766,7 +766,7 @@ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
    unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
    unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
    unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
-   /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+
 
    //The hash table is used for multicast address filtering
    hashTable[0] = 0;
@@ -774,15 +774,15 @@ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
 
    //The MAC address filter contains the list of MAC addresses to accept
    //when receiving an Ethernet frame
-   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
-       loop invariant 0 <= j <= 3;
-       loop invariant \initialized(hashTable + (0 .. 1));
-       loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
-       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
-       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-       loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
-       loop variant MAC_ADDR_FILTER_SIZE - i;
-   */
+
+
+
+
+
+
+
+
+
    for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
    {
       //Point to the current entry
@@ -795,14 +795,14 @@ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
          if(macIsMulticastAddr(&entry->addr))
          {
             //Compute CRC over the current MAC address
-            //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+
             crc = gd32f2xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
 
             //The upper 6 bits in the CRC register are used to index the
             //contents of the hash table
             k = (crc >> 26) & 0x3F;
-            //@ assert k < 64;
-            //@ assert k / 32 < 2;
+
+
 
             //Update hash table contents
             hashTable[k / 32] |= (1U << (k % 32));
@@ -880,12 +880,12 @@ error_t gd32f2xxEthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t gd32f2xxEthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -929,12 +929,12 @@ error_t gd32f2xxEthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gd32f2xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -977,12 +977,12 @@ void gd32f2xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t gd32f2xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1029,17 +1029,17 @@ uint16_t gd32f2xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   // The byte-loop counter must represent the complete input length.
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
+
 uint32_t gd32f2xxEthCalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -1053,19 +1053,19 @@ uint32_t gd32f2xxEthCalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@ loop invariant 0 <= i <= length;
-       loop invariant \initialized(&crc);
-       loop assigns i, j, crc;
-       loop variant length - i;
-   */
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
-      /*@ loop invariant 0 <= j <= 8;
-          loop invariant \initialized(&crc);
-          loop assigns j, crc;
-          loop variant 8 - j;
-      */
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

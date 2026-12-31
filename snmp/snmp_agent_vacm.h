@@ -122,46 +122,46 @@ typedef struct
 
 
 //VACM related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpIsAccessAllowed(SnmpAgentContext *context,
    const SnmpMessage *message, const uint8_t *oid, size_t oidLen);
 
 /* Detailed table-field contract is on the definition after context types are complete. */
 SnmpGroupEntry *snmpCreateGroupEntry(SnmpAgentContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 SnmpGroupEntry *snmpFindGroupEntry(SnmpAgentContext *context,
    uint_t securityModel, const char_t *securityName, size_t securityNameLen);
 
 /* Detailed table-field contract is on the definition after context types are complete. */
 SnmpAccessEntry *snmpCreateAccessEntry(SnmpAgentContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 SnmpAccessEntry *snmpFindAccessEntry(SnmpAgentContext *context,
    const char_t *groupName, const char_t *contextPrefix,
    uint_t securityModel, uint_t securityLevel);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 SnmpAccessEntry *snmpSelectAccessEntry(SnmpAgentContext *context,
    const char_t *groupName, const char_t *contextName, size_t contextNameLen,
    SnmpSecurityModel securityModel, SnmpSecurityLevel securityLevel);
@@ -169,21 +169,21 @@ SnmpAccessEntry *snmpSelectAccessEntry(SnmpAgentContext *context,
 /* Detailed table-field contract is on the definition after context types are complete. */
 SnmpViewEntry *snmpCreateViewEntry(SnmpAgentContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 SnmpViewEntry *snmpFindViewEntry(SnmpAgentContext *context,
    const char_t *viewName, const uint8_t *subtree, size_t subtreeLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 SnmpViewEntry *snmpSelectViewEntry(SnmpAgentContext *context,
    const char_t *viewName, const uint8_t *oid, size_t oidLen);
 

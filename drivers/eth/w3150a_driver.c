@@ -68,12 +68,12 @@ const NicDriver w3150aDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t w3150aInit(NetInterface *interface)
 {
    uint8_t value;
@@ -162,12 +162,12 @@ error_t w3150aInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func void w3150aInitHook(NetInterface *interface)
 {
 }
@@ -178,12 +178,12 @@ __weak_func void w3150aInitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void w3150aTick(NetInterface *interface)
 {
    //Check link state
@@ -202,38 +202,38 @@ __weak_func void w3150aTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void w3150aEnableIrq(NetInterface *interface)
 {
    //Enable interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntEnableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->enableIrq();
    }
 }
@@ -244,38 +244,38 @@ void w3150aEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void w3150aDisableIrq(NetInterface *interface)
 {
    //Disable interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntDisableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->disableIrq();
    }
 }
@@ -287,12 +287,12 @@ void w3150aDisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t w3150aIrqHandler(NetInterface *interface)
 {
    bool_t flag;
@@ -354,12 +354,12 @@ bool_t w3150aIrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -385,12 +385,12 @@ void w3150aEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t w3150aSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -446,12 +446,12 @@ error_t w3150aSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t w3150aReceivePacket(NetInterface *interface)
 {
    static uint8_t temp[W3150A_ETH_RX_BUFFER_SIZE];
@@ -513,12 +513,12 @@ error_t w3150aReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t w3150aUpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented
@@ -533,12 +533,12 @@ error_t w3150aUpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aWriteReg8(NetInterface *interface, uint16_t address, uint8_t data)
 {
    //Pull the CS pin low
@@ -566,12 +566,12 @@ void w3150aWriteReg8(NetInterface *interface, uint16_t address, uint8_t data)
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t w3150aReadReg8(NetInterface *interface, uint16_t address)
 {
    uint8_t data;
@@ -604,12 +604,12 @@ uint8_t w3150aReadReg8(NetInterface *interface, uint16_t address)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aWriteReg16(NetInterface *interface, uint16_t address, uint16_t data)
 {
    //Write upper byte
@@ -626,12 +626,12 @@ void w3150aWriteReg16(NetInterface *interface, uint16_t address, uint16_t data)
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t w3150aReadReg16(NetInterface *interface, uint16_t address)
 {
    uint16_t data;
@@ -666,12 +666,12 @@ uint16_t w3150aReadReg16(NetInterface *interface, uint16_t address)
  * @param[in] length Number of data to write
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aWriteData(NetInterface *interface, const uint8_t *data,
    size_t length)
 {
@@ -738,12 +738,12 @@ void w3150aWriteData(NetInterface *interface, const uint8_t *data,
  * @param[in] length Number of data to read
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aReadData(NetInterface *interface, uint8_t *data, size_t length)
 {
    size_t p;
@@ -810,12 +810,12 @@ void w3150aReadData(NetInterface *interface, uint8_t *data, size_t length)
  * @param[in] length Number of data to write
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aWriteBuffer(NetInterface *interface, uint16_t address,
    const uint8_t *data, size_t length)
 {
@@ -839,12 +839,12 @@ void w3150aWriteBuffer(NetInterface *interface, uint16_t address,
  * @param[in] length Number of data to read
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aReadBuffer(NetInterface *interface, uint16_t address, uint8_t *data,
    size_t length)
 {
@@ -865,12 +865,12 @@ void w3150aReadBuffer(NetInterface *interface, uint16_t address, uint8_t *data,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void w3150aDumpReg(NetInterface *interface)
 {
    uint16_t i;

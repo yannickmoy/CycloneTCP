@@ -1,0 +1,21 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ntp-utilities/snapshot-v3/snapshot.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/snapshot-v1/snapshot.py
+@@ -25,7 +25,9 @@
+     parser.add_argument("--source", type=Path, required=True)
+     parser.add_argument("--tools", type=Path, required=True)
+     parser.add_argument("--out", type=Path, required=True)
++    parser.add_argument("--target-source", action="append", required=True)
+     args = parser.parse_args()
++    assert all(not Path(name).is_absolute() and ".." not in Path(name).parts for name in args.target_source)
+     assert not args.out.exists()
+     args.out.mkdir(parents=True)
+     files, commands = {}, []
+@@ -94,7 +96,7 @@
+     save(args.out / "READY.json", {"project_root": str(target), "copied_files": len(files),
+          "inputs_before_sha256": sha(args.out / "inputs-before.json"),
+          "inputs_after_sha256": sha(args.out / "inputs-after.json"), "stable": True,
+-         "target_source_sha256": sha(target / "ntp/ntp_debug.c"),
++         "target_sources": {name: sha(target / name) for name in args.target_source},
+          "path_scope": "Each original tracked pathname is retained, including byte-copied compatibility symlink aliases; no resolve-based path deduplication.",
+          "baseline_base_commit": module.BASE,
+          "scope": "Actual working-tree source hashes, not a clean-tree claim. Read-only Git links supply baseline objects; no writes to Git. No saved analysis state reused.",

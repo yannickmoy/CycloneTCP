@@ -173,3 +173,75 @@ function dhcpServerIsIpAddrInPool:
    disjoint behaviors;
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dhcpServerFindBindingByIpAddr:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= DHCP_SERVER_MAX_CLIENTS;
+      loop invariant \forall integer j;0<=j<i ==> context->clientBinding[j].state == DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[j].ipAddr != ipAddr;
+      loop assigns i,binding;
+      loop variant DHCP_SERVER_MAX_CLIENTS-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function dhcpServerGetNextIpAddr:
+  at __leanin_source_site_1:
+
+      loop invariant 0<=i<=DHCP_SERVER_MAX_CLIENTS+IPV4_ADDR_LIST_SIZE;
+      loop invariant error==ERROR_NO_ADDRESS;
+      loop invariant dhcpInitialAddressAvailable{Pre}(context) ==> i==0 && context->nextIpAddr==\at(context->nextIpAddr,Pre);
+      loop invariant \initialized(&context->nextIpAddr);
+      loop invariant context->ipAddrRangeMin==\at(context->ipAddrRangeMin,Pre) && \initialized(&context->ipAddrRangeMin);
+      loop invariant context->ipAddrRangeMax==\at(context->ipAddrRangeMax,Pre) && \initialized(&context->ipAddrRangeMax);
+      loop invariant context->interface==\at(context->interface,Pre) && \initialized(&context->interface);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> context->clientBinding[k].state==\at(context->clientBinding[k].state,Pre);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \initialized(&context->clientBinding[k].state);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state!=DHCP_SERVER_BINDING_STATE_NONE ==> context->clientBinding[k].ipAddr==\at(context->clientBinding[k].ipAddr,Pre);
+      loop invariant \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS && context->clientBinding[k].state!=DHCP_SERVER_BINDING_STATE_NONE ==> \initialized(&context->clientBinding[k].ipAddr);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> context->interface->ipv4Context.addrList[k].state==\at(context->interface->ipv4Context.addrList[k].state,Pre);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \initialized(&context->interface->ipv4Context.addrList[k].state);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> context->interface->ipv4Context.addrList[k].addr==\at(context->interface->ipv4Context.addrList[k].addr,Pre);
+      loop invariant \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE && context->interface->ipv4Context.addrList[k].state!=IPV4_ADDR_STATE_INVALID ==> \initialized(&context->interface->ipv4Context.addrList[k].addr);
+      loop assigns i,binding,error,context->nextIpAddr,*ipAddr;
+      loop variant DHCP_SERVER_MAX_CLIENTS+IPV4_ADDR_LIST_SIZE-i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function dhcpServerGetNextIpAddr:
+  at __leanin_source_site_2:
+ assert dhcpInitialAddressAvailable{Pre}(context) ==> dhcpInitialAddressAvailable(context);
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function dhcpServerGetNextIpAddr:
+  at __leanin_source_site_3:
+ assert initial_bindings_miss: \forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> \at(context->clientBinding[k].state,Pre)==DHCP_SERVER_BINDING_STATE_NONE || \at(context->clientBinding[k].ipAddr,Pre)!=context->nextIpAddr; 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function dhcpServerGetNextIpAddr:
+  at __leanin_source_site_4:
+ assert initial_hosts_miss: \forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> \at(context->interface->ipv4Context.addrList[k].state,Pre)==IPV4_ADDR_STATE_INVALID || \at(context->interface->ipv4Context.addrList[k].addr,Pre)!=context->nextIpAddr; 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function dhcpServerGetNextIpAddr:
+  at __leanin_source_site_5:
+ assert !dhcpInitialAddressAvailable{Pre}(context);
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function dhcpServerIsIpAddrInPool:
+  at __leanin_source_site_6:
+
+      loop invariant 0<=i<=IPV4_ADDR_LIST_SIZE;
+      loop invariant res==FALSE || res==TRUE;
+      loop invariant (res==TRUE) <==> (((uint32_t) NTOHL(ipAddr))>=((uint32_t) NTOHL(context->ipAddrRangeMin)) && ((uint32_t) NTOHL(ipAddr))<=((uint32_t) NTOHL(context->ipAddrRangeMax)) && (\forall integer k;0<=k<i ==> interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || interface->ipv4Context.addrList[k].addr!=ipAddr));
+      loop assigns i,res,entry;
+      loop variant IPV4_ADDR_LIST_SIZE-i;
+   
+// END ANNOTATION 6

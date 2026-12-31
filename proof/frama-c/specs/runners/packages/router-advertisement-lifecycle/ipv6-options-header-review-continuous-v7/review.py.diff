@@ -1,0 +1,14 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v6/review.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v7/review.py
+@@ -52,9 +52,9 @@
+ for rel,row in record['copied_sources'].items():
+  src=Path(row['source']);dst=prepared/'project'/rel
+  assert h(src)==row['sha256'];exact=src.read_bytes()==dst.read_bytes()
+- if not exact:assert u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),rel
++ if not exact:assert u.c_tokens(u.read(src))==u.c_tokens(u.read(dst)),rel
+  raw=raw_root/rel
+- assert raw.is_file() and (raw.read_bytes()==src.read_bytes() or u.c_tokens(raw.read_text())==u.c_tokens(src.read_text())),rel
++ assert raw.is_file() and (raw.read_bytes()==src.read_bytes() or u.c_tokens(u.read(raw))==u.c_tokens(u.read(src))),rel
+  checks.append({'path':rel,'raw_production_sha256':h(raw),'frontend_sha256':h(src),
+   'candidate_sha256':h(dst),'candidate_comparison':'exact_bytes' if exact else 'strict_executable_tokens',
+   'raw_to_frontend_tokens_equal':True})

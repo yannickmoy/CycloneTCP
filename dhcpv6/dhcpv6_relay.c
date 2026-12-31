@@ -53,26 +53,26 @@
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires writable_settings: \valid(settings);
-   requires representable_count: DHCPV6_RELAY_MAX_CLIENT_INTERFACES <= UINT_MAX;
-   terminates \true;
-   exits \false;
-   assigns settings->task \from OS_TASK_DEFAULT_PARAMS,indirect:settings;
-   assigns settings->serverInterface,settings->numClientInterfaces,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1] \from indirect:settings;
-   assigns settings->serverIpAddr \from DHCPV6_ALL_SERVERS_ADDR,indirect:settings;
-   ensures settings->task.stackSize==DHCPV6_RELAY_STACK_SIZE;
-   ensures settings->task.priority==DHCPV6_RELAY_PRIORITY;
-   ensures \initialized(&settings->task.stackSize) && \initialized(&settings->task.priority);
-   ensures settings->serverInterface==\null;
-   ensures \initialized(&settings->serverInterface);
-   ensures settings->numClientInterfaces==0;
-   ensures \initialized(&settings->numClientInterfaces);
-   ensures \forall integer k; 0 <= k < DHCPV6_RELAY_MAX_CLIENT_INTERFACES ==> settings->clientInterfaces[k]==\null;
-   ensures \initialized(&settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1]);
-   ensures settings->serverIpAddr==DHCPV6_ALL_SERVERS_ADDR;
-   ensures \initialized(&settings->serverIpAddr);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
 {
@@ -90,13 +90,13 @@ void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
    settings->numClientInterfaces = 0;
 
    //Client-facing interfaces
-   /*@
-      loop invariant bounds: 0 <= i <= DHCPV6_RELAY_MAX_CLIENT_INTERFACES;
-      loop invariant null_prefix: \forall integer k; 0 <= k < i ==> settings->clientInterfaces[k]==\null;
-      loop invariant initialized_prefix: \initialized(&settings->clientInterfaces[0 .. i - 1]);
-      loop assigns i,settings->clientInterfaces[0 .. DHCPV6_RELAY_MAX_CLIENT_INTERFACES - 1];
-      loop variant DHCPV6_RELAY_MAX_CLIENT_INTERFACES-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < DHCPV6_RELAY_MAX_CLIENT_INTERFACES; i++)
    {
       settings->clientInterfaces[i] = NULL;
@@ -116,12 +116,12 @@ void dhcpv6RelayGetDefaultSettings(Dhcpv6RelaySettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpv6RelayInit(Dhcpv6RelayContext *context,
    const Dhcpv6RelaySettings *settings)
 {
@@ -215,12 +215,12 @@ error_t dhcpv6RelayInit(Dhcpv6RelayContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpv6RelayStart(Dhcpv6RelayContext *context)
 {
    error_t error;
@@ -311,12 +311,12 @@ error_t dhcpv6RelayStart(Dhcpv6RelayContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpv6RelayStop(Dhcpv6RelayContext *context)
 {
    uint_t i;
@@ -373,12 +373,12 @@ error_t dhcpv6RelayStop(Dhcpv6RelayContext *context)
  * @param[in] context Pointer to the DHCPv6 relay agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6RelayTask(Dhcpv6RelayContext *context)
 {
    error_t error;
@@ -449,26 +449,26 @@ void dhcpv6RelayTask(Dhcpv6RelayContext *context)
  * @param[in] context Pointer to the DHCP relay agent context
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires context==\null || \valid((char *)context+(0..sizeof(*context)-1));
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context==\null;
-      assigns \nothing;
-   behavior present:
-      assumes context!=\null;
-      assigns ((char *)context)[0..sizeof(*context)-1] \from indirect:context;
-      ensures \initialized((char *)context+(0..sizeof(*context)-1));
-      ensures \forall integer k;0<=k<sizeof(*context) ==> ((char *)context)[k]==0;
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dhcpv6RelayDeinit(Dhcpv6RelayContext *context)
 {
    //Make sure the DHCP relay agent context is valid

@@ -1,0 +1,24 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-report-continuous-v1/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-report-continuous-v2/audit.py
+@@ -21,7 +21,7 @@
+  assert not conflicts,conflicts
+  mismatches=[{'path':p,'expected':v,'actual':sha(p) if Path(p).is_file() else None} for p,v in expected.items() if not Path(p).is_file() or sha(p)!=v];assert not mismatches,mismatches
+  source_checks={};main_diff=[]
+- for generation in ['generation1']:
++ for generation in ['generation1','byte-generation1']:
+   prepared=e/generation/'prepared';record=json.loads((prepared/'preparation.json').read_text());tokens=[]
+   for rel,row in record['copied_sources'].items():
+    src=Path(row['source']);dst=prepared/'project'/rel;assert sha(src)==row['sha256'];
+@@ -34,8 +34,11 @@
+    if current.is_file() and sha(current)!=row['sha256']:main_diff.append({'generation':generation,'path':rel,'frozen':row['sha256'],'current_main':sha(current)})
+   source_checks[generation]={'files':tokens,'preparation_sha256':sha(prepared/'preparation.json'),'candidate_catalog_sha256':record['candidate_catalog_sha256'],'canonical_differences':record['canonical_differences']}
+  binding=json.loads((e/'preflight1/result.json').read_text());assert binding['setup_tokens_equal_calibration'] and len(binding['bindings'])==6
++ byte_binding=json.loads((e/'byte-preflight1/result.json').read_text());assert len(byte_binding['source_checks'])==3373 and len(byte_binding['helper_identity_reuse'])==4
++ for helper in byte_binding['helper_identity_reuse']:
++  assert helper['effective_contract_equal'] and sha(helper['initial_final_report'])==helper['report_sha256']
+  tests=json.loads((e/'tests1/tests-status.json').read_text());assert len(tests)==3 and all(x['exit']==0 for x in tests)
+  native=json.loads((e/'nativecheck1/native.json').read_text());reports=json.loads((e/'reader1/reports.json').read_text());assert all(x is False for x in [native['reviewed'],native['accepted'],native['certified'],reports['reviewed'],reports['accepted'],reports['certified']])
+- out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':{'substantive_refinements':0,'candidate':'ipv6-text-header-continuous-v1'},'effective_bindings_sha256':sha(e/'preflight1/result.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; its own closure must be checked separately. No proof acceptance and no retrospective enlargement of baseline capture scope.'}
++ out={'reviewed':False,'accepted':False,'certified':False,'captures':captures,'unique_current_inputs_verified':len(expected),'source_checks':source_checks,'current_main_source_differences':main_diff,'revision':{'substantive_refinements':1,'initial_candidate':'ipv6-text-header-continuous-v1','header_variant':'ipv6-text-header-byte-header-continuous-v1','qualification':'Only two Header memory requirements and comment changed. Fixed bytes are a distinct domain/model, not a byte-to-typed initialization bridge. Formatter remains initial final result; no whole-project proof union.'},'byte_effective_bindings_sha256':sha(e/'byte-preflight1/result.json'),'unchanged_helper_original_evidence':byte_binding['helper_identity_reuse'],'effective_bindings_sha256':sha(e/'preflight1/result.json'),'native_sha256':sha(e/'nativecheck1/native.json'),'reports_sha256':sha(e/'reader1/reports.json'),'tests':tests,'qualification':'This audit capture closes after this report; its own closure must be checked separately. No proof acceptance and no retrospective enlargement of baseline capture scope.'}
+  (a.out/'audit.json').write_text(json.dumps(out,indent=2)+'\n');os.sync();print('Source/input audit passed',len(expected))
+ if __name__=='__main__':main()

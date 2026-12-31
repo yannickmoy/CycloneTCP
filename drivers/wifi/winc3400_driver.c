@@ -78,12 +78,12 @@ const NicDriver winc3400Driver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t winc3400Init(NetInterface *interface)
 {
    int8_t status;
@@ -185,12 +185,12 @@ error_t winc3400Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void winc3400Tick(NetInterface *interface)
 {
 }
@@ -201,12 +201,12 @@ void winc3400Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void winc3400EnableIrq(NetInterface *interface)
 {
 }
@@ -217,12 +217,12 @@ void winc3400EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void winc3400DisableIrq(NetInterface *interface)
 {
 }
@@ -233,12 +233,12 @@ void winc3400DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t winc3400IrqHandler(void)
 {
    bool_t flag;
@@ -261,12 +261,12 @@ bool_t winc3400IrqHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void winc3400EventHandler(NetInterface *interface)
 {
    //Process Wi-Fi events
@@ -284,12 +284,12 @@ void winc3400EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t winc3400SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -344,12 +344,12 @@ error_t winc3400SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t winc3400UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -394,12 +394,12 @@ error_t winc3400UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] msg Pointer to the buffer containing the notification parameters
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void winc3400AppWifiEvent(uint8_t msgType, void *msg)
 {
    tstrM2mWifiStateChanged *stateChangedMsg;
@@ -450,12 +450,12 @@ void winc3400AppWifiEvent(uint8_t msgType, void *msg)
  * @param[in] ctrlBuf Pointer to the control buffer
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void winc3400AppEthEvent(uint8_t msgType, void *msg, void *ctrlBuf)
 {
    size_t n;

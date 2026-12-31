@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v2/audit.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v3/audit.py
+@@ -24,7 +24,7 @@
+  for generation in ['generation2','generation3']:
+   prepared=e/generation/'prepared';record=json.loads((prepared/'preparation.json').read_text());tokens=[]
+   for rel,row in record['copied_sources'].items():
+-   src=Path(row['source']);dst=prepared/'project'/rel;assert sha(src)==row['sha256'];assert u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),(generation,rel);tokens.append({'path':rel,'original':row['sha256'],'candidate':sha(dst)})
++   src=Path(row['source']);dst=prepared/'project'/rel;assert sha(src)==row['sha256'];assert src.read_bytes()==dst.read_bytes() or u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),(generation,rel);tokens.append({'path':rel,'original':row['sha256'],'candidate':sha(dst),'comparison':'exact byte identity' if src.read_bytes()==dst.read_bytes() else 'strict UTF-8 token identity'})
+    current=main/rel.removeprefix('CycloneTCP/') if rel.startswith('CycloneTCP/') else main.parent/rel
+    if current.is_file() and sha(current)!=row['sha256']:main_diff.append({'generation':generation,'path':rel,'frozen':row['sha256'],'current_main':sha(current)})
+   source_checks[generation]={'files':tokens,'preparation_sha256':sha(prepared/'preparation.json'),'candidate_catalog_sha256':record['candidate_catalog_sha256'],'canonical_differences':record['canonical_differences']}

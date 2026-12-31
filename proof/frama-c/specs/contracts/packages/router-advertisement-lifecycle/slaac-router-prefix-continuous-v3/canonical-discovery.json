@@ -1,0 +1,35 @@
+{
+  "CycloneTCP/ipv6/slaac_misc.c": {
+    "sha256": "31259f9b393774830eee57d1bc330c48ac13e0fdff80ad2b35af451cb9c9ec85",
+    "contracts": {
+      "slaacParsePrefixInfoOption": "\n   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.\n   terminates \\false;\n   exits \\true;\n   //Write effects remain unresolved; no bounded assigns guarantee.\n",
+      "slaacParseRouterAdv": "\n   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.\n   terminates \\false;\n   exits \\true;\n   //Write effects remain unresolved; no bounded assigns guarantee.\n"
+    }
+  },
+  "CycloneTCP/ipv6/ipv6.c": {
+    "sha256": "f46b895c2ad2173b3b75728acb3d5a903704510c2a9a38f85b7ac7a3c7bd53da",
+    "contracts": {
+      "ipv6GetLinkLocalAddrState": "\n   requires interface == \\null || \\valid_read(interface);\n   requires interface != \\null ==> \\initialized(&interface->ipv6Context.addrList[0].state);\n   assigns \\nothing;\n"
+    }
+  },
+  "CycloneTCP/ipv6/ipv6_misc.c": {
+    "sha256": "915df43823079c02bb7704dd4688ea695d343e23011b4ac913900b6a12946092",
+    "contracts": {
+      "ipv6CompPrefix": "\n   requires 0 < length <= 128 ==> \\valid_read(ipAddr1) && \\valid_read(ipAddr2);\n   requires 0 < length <= 128 ==>\n      \\initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&\n      \\initialized(ipAddr2->b + (0 .. (length+7)/8-1));\n   terminates \\true;\n   exits \\false;\n   assigns \\nothing;\n   ensures \\result == FALSE || \\result == TRUE;\n   ensures length == 0 ==> \\result == TRUE;\n   ensures length > 128 ==> \\result == FALSE;\n",
+      "ipv6SetAddr": "\n   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.\n   terminates \\false;\n   exits \\true;\n   //Write effects remain unresolved; no bounded assigns guarantee.\n",
+      "ipv6ChangeAddrState": "\n   requires \\valid_read(entry);\n   requires \\initialized(&entry->state);\n   requires newState != entry->state ==> \\valid(&entry->state);\n   terminates \\true;\n   exits \\false;\n   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \\from newState,indirect:entry,indirect:entry->state;\n   ensures entry->state == newState;\n   ensures \\initialized(&entry->state);\n"
+    }
+  },
+  "CycloneTCP/ipv6/ndp_misc.c": {
+    "sha256": "b667d014589b3f4ad2291bded7ecb6fb09cda2e49cc7cb753280d9a105678482",
+    "contracts": {
+      "ndpGetOption": "\n   requires length <= SIZE_MAX - 2048;\n   requires length >= 2 ==> \\valid_read(options+(0 .. length-1));\n   requires length >= 2 ==> \\initialized(options+(0 .. length-1));\n   terminates \\true;\n   exits \\false;\n   behavior short:\n      assumes length < 2;\n      assigns \\result \\from indirect:length;\n      ensures \\result == \\null;\n   behavior parse:\n      assumes length >= 2;\n      assigns \\result \\from options,options[0 .. length-1],indirect:options,indirect:options[0 .. length-1],indirect:length,indirect:type;\n      ensures \\result == \\null || \\valid_read((uint8_t *)\\result+(0 .. 7));\n      ensures \\result == \\null || \\initialized((uint8_t *)\\result+(0 .. 7));\n      ensures \\result != \\null ==> (\\exists integer j; 0 <= j && j+8 <= length && j%8==0 && \\result == options+j && options[j+1] > 0 && j+8*options[j+1] <= length && (options[j]==type || type==NDP_OPT_ANY));\n      ensures options[1] == 0 || 8*options[1] > length ==> \\result == \\null;\n      ensures options[1] > 0 && 8*options[1] <= length && (options[0]==type || type==NDP_OPT_ANY) ==> \\result == options;\n   complete behaviors;\n   disjoint behaviors;\n"
+    }
+  },
+  "CycloneTCP/core/nic.c": {
+    "sha256": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+    "contracts": {
+      "nicGetLogicalInterface": "\n#if (ETH_VLAN_SUPPORT == ENABLED)\n   requires \\valid_read(&interface->netContext);\n   requires \\initialized(&interface->netContext);\n   requires \\valid_read(&interface->netContext->numInterfaces);\n   requires \\initialized(&interface->netContext->numInterfaces);\n   requires \\forall NetInterface *node; \\forall integer k;\n      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==>\n      \\valid_read((char *)&node->macAddr+(0..5)) &&\n      \\initialized((char *)&node->macAddr+(0..5));\n   requires \\forall NetInterface *node; \\forall integer k;\n      0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==>\n      \\valid_read(&node->parent) && \\initialized(&node->parent) &&\n      (node->parent==\\null || \\object_pointer(node->parent));\n   terminates \\true;\n   exits \\false;\n   assigns \\result;\n   ensures \\exists integer k; 0<=k<=\\old(interface->netContext->numInterfaces) &&\n      nicLogicalReached{Pre}(\\old(interface),\\result,k);\n   ensures \\old(interface->netContext->numInterfaces)==0 ==> \\result==\\old(interface);\n#else\n   terminates \\true;\n   exits \\false;\n   assigns \\result \\from interface;\n   ensures \\result==interface;\n#endif\n"
+    }
+  }
+}

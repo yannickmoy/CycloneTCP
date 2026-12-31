@@ -1,0 +1,19 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-assess-v1/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-final-v1/prepare.py
+@@ -21,6 +21,15 @@
+   q=Path(path);q=(q if q.is_absolute()else root/q).resolve();assert resolved.get(str(q))==h(q),('Uncaptured header',q);deps[when][str(q)]=h(q)
+  if when=='before':run('strict',['gcc',*flags,'-Wall','-Wextra','-Werror','-fsyntax-only',str(HERE/'contexts.c')])
+ assert deps['before']==deps['after'];save(a.out/'headers.json',deps)
+-argv=['python3','-B',str(HERE/'replay.py'),'--consumption',str(a.consumption),'--why3',str(a.why3),'--canonical-audit',str(canonical),'--metadata',str(metadata),'--out',str(a.out/'parse'),'--parse-only'];run('parse',argv,195) # Orchestration only: two separately enforced90-second zero-goal child stages.
++# Source-bound negative variants; no mutation of the positive sidecar or bodies.
++text=Path(c['sidecar']).read_text();requirements=[x for x in text.splitlines(True) if x.startswith('    requires ')];assert len(requirements)==6
++variants={}
++for name,line in [('missing_state',requirements[3]),('missing_ip',requirements[4]),('missing_write',requirements[5])]:
++ assert text.count(line)==1
++ path=a.out/(name+'.acsl');path.write_text(text.replace(line,' '*len(line.rstrip('\n'))+'\n',1));variants[name]={'path':str(path),'sha256':h(path),'removed_line':line,'source_line':text[:text.index(line)].count('\n')+1,'kind':'single-requirement-removed'}
++line=next(x for x in text.splitlines(True) if 'ensures result_set:' in x);assert text.count(line)==1
++path=a.out/'false_post.acsl';replacement='    ensures negative_post: '+chr(92)+'false;\n';path.write_text(text.replace(line,replacement,1));variants['false_post']={'path':str(path),'sha256':h(path),'original_line':line,'replacement_line':replacement,'source_line':text[:text.index(line)].count('\n')+1,'kind':'named-false-post'}
++save(a.out/'variants.json',{'positive':c['sidecar'],'positive_sha256':h(c['sidecar']),'variants':variants,'scope':'Exact source-bound target-only negative controls. Callee clauses, public H and bodies unchanged. These controls are not positive candidate results.'})
++argv=['python3','-B',str(HERE/'replay.py'),'--consumption',str(a.consumption),'--why3',str(a.why3),'--canonical-audit',str(canonical),'--metadata',str(metadata),'--out',str(a.out/'parse'),'--variants',str(a.out/'variants.json'),'--parse-only'];run('parse',argv,195) # Orchestration only: two separately enforced90-second zero-goal child stages.
+ status=json.loads((a.out/'parse/statuses.json').read_text());assert len(status)==2 and all(x['returncode']==0 and not x['timeout']for x in status)
+ save(a.out/'result.json',{'native_dependency_paths':len(deps['before']),'zero_goal_parses':2,'canonical_sha256':h(canonical),'metadata_sha256':h(metadata),'source_and_contract_changes':False,'scope':'Only native preprocessing/strict syntax, actual canonical source bindings/publication and exact zero-goal merged-contract checks. No proof, Eva or native program execution.'})

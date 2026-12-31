@@ -55,51 +55,51 @@
  * @return Length of the encoded domain name
  **/
 
-/*@
-   requires valid_read_string(src);
-   requires 0 <= strlen(src) <= (size_t)-1-1;
-   requires \initialized(src + (0 .. strlen(src)));
-   requires dest != \null ==> strlen(src) <= (size_t)-1-2;
-   requires dest != \null ==> \valid(dest + (0 .. strlen(src)+1));
-   requires dest != \null ==> \separated(src + (0 .. strlen(src)),dest + (0 .. strlen(src)+1));
-   terminates strlen(src) <= (uint_t)-1;
-   exits \false;
-   ensures \result == 0 || \result == (size_t)(\old(strlen(src))+2);
-   behavior measure:
-      assumes dest == \null;
-      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
-   behavior encode:
-      assumes dest != \null;
-      assigns dest[0 .. strlen(src)+1] \from dest[0 .. strlen(src)+1],src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
-      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
-      ensures \result > 0 ==> \initialized(\old(dest) + (0 .. \result-1));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 size_t dnsEncodeName(const char_t *src, uint8_t *dest)
 {
    uint_t i = 0;
    size_t length = 0;
 
    //Parse input name
-   /*@
-      loop unroll 70;
-      loop invariant 0 <= length <= \at(strlen(src),Pre);
-      loop invariant 0 <= i <= \at(strlen(src),Pre)-length;
-      loop invariant src == \at(src,Pre)+length;
-      loop invariant valid_read_string(src);
-      loop invariant strlen(src) == \at(strlen(src),Pre)-length;
-      loop invariant \initialized(\at(src,Pre) + (0 .. \at(strlen(src),Pre)));
-      loop invariant \initialized(src + (0 .. strlen(src)));
-      loop invariant \forall integer k; 0 <= k <= \at(strlen(src),Pre) ==>
-         \at(src,Pre)[k] == \at(src[k],Pre);
-      loop invariant \at(dest,Pre) == \null ? dest == \null : dest == \at(dest,Pre)+length;
-      loop invariant dest != \null ==> \initialized(\at(dest,Pre) + (0 .. length-1));
-      loop invariant dest != \null ==> \initialized(dest + (1 .. i));
-      loop assigns i,length,src,dest,
-         \at(dest,Pre)[0 .. (\at(dest,Pre)==\null ? -1 : \at(strlen(src),Pre)+1)];
-      loop variant \at(strlen(src),Pre)-length-i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    while(1)
    {
       //End of string detected?
@@ -155,7 +155,7 @@ size_t dnsEncodeName(const char_t *src, uint8_t *dest)
       //Any other character?
       else
       {
-         /*@ assert next_index: (uint_t)(i+1) == 0 || (uint_t)(i+1) == (integer)i+1; */
+
          //Copy current character
          if(dest != NULL)
          {
@@ -178,16 +178,16 @@ size_t dnsEncodeName(const char_t *src, uint8_t *dest)
  * @return The position of the resource record that immediately follows the domain name
  **/
 
-/*@
-   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
-   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
-   terminates level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length || length<=(size_t)-1-DNS_LABEL_MAX_SIZE;
-   decreases DNS_NAME_MAX_RECURSION-level;
-   exits \false;
-   assigns \result \from pos, ((const uint8_t *)message)[sizeof(DnsHeader) .. length-1], indirect:message, indirect:length, indirect:pos, indirect:level, indirect:((const uint8_t *)message)[sizeof(DnsHeader) .. length-1];
-   ensures \result==0 || sizeof(DnsHeader)<\result<=length;
-   ensures level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length ==> \result==0;
-*/
+
+
+
+
+
+
+
+
+
+
 size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
    uint_t level)
 {
@@ -205,14 +205,14 @@ size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
    src = (uint8_t *) message;
 
    //Parse encoded domain name
-   /*@
-      loop invariant pos<=length || pos==\at(pos,Pre);
-      loop invariant \at(pos,Pre)<sizeof(DnsHeader) || \at(pos,Pre)>=length ==> pos==\at(pos,Pre);
-      loop invariant pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
-      loop invariant pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
-      loop assigns pos,n,pointer;
-      loop variant length-pos;
-   */
+
+
+
+
+
+
+
+
    while(pos >= sizeof(DnsHeader) && pos < length)
    {
       //Check label length
@@ -284,12 +284,12 @@ size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
  *   second domain name lexicographically precedes the first name
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
    const char_t *name, uint_t level)
 {
@@ -414,12 +414,12 @@ int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
  *   second domain name lexicographically precedes the first name
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
    size_t pos1, const DnsHeader *message2, size_t length2, size_t pos2,
    uint_t level)
@@ -587,12 +587,12 @@ int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
  * @param[out] buffer Output buffer where to store the resulting domain name
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer)
 {
    uint8_t *p;
@@ -612,12 +612,12 @@ void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer)
  * @param[out] buffer Output buffer where to store the resulting domain name
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dnsGenerateIpv6ReverseName(const Ipv6Addr *ipv6Addr, char_t *buffer)
 {
    uint_t i;

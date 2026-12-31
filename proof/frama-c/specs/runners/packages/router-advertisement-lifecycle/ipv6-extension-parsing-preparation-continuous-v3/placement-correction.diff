@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-preparation-continuous-v2/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-preparation-continuous-v3/prepare.py
+@@ -74,7 +74,7 @@
+ '''
+ interfaces=[]
+ for name,body in contracts.items():
+- (a.out/(name+'.acsl.in')).write_text('function '+name+':\n  contract:\n'+body);s='core/net_mem' if name.startswith('netBuffer') else 'ipv6/ipv6';interfaces.append({'function':name,'template':name+'.acsl.in','sites':{'CycloneTCP/'+s+'.c':'replace','CycloneTCP/'+s+'.h':'replace'}})
++ (a.out/(name+'.acsl.in')).write_text('function '+name+':\n  contract:\n'+body);s='core/net_mem' if name.startswith('netBuffer') else 'ipv6/ipv6';interfaces.append({'function':name,'template':name+'.acsl.in','sites':{'CycloneTCP/'+s+'.c':'replace','CycloneTCP/'+s+'.h':('remove' if name=='ipv6ParseOptions' else 'replace')}})
+ loops=[('   //Loop through extension headers\n   while(type == IPV6_HOP_BY_HOP_OPT_HEADER',r'''   //Loop through extension headers
+    /*@
+       loop invariant n_lower: 40 <= n;

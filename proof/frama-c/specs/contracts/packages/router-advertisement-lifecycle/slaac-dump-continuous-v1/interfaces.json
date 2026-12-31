@@ -1,0 +1,50 @@
+{
+  "interfaces": [
+    {
+      "function": "slaacDumpConfig",
+      "template": "slaacDumpConfig.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/slaac_misc.c": "remove",
+        "CycloneTCP/ipv6/slaac_misc.h": "remove"
+      }
+    },
+    {
+      "function": "ipv6AddrToString",
+      "template": "ipv6AddrToString.acsl.in",
+      "sites": {
+        "CycloneTCP/ipv6/ipv6.c": "replace",
+        "CycloneTCP/ipv6/ipv6.h": "remove"
+      }
+    },
+    {
+      "function": "osSuspendAllTasks",
+      "template": "osSuspendAllTasks.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    },
+    {
+      "function": "osResumeAllTasks",
+      "template": "osResumeAllTasks.acsl.in",
+      "sites": {
+        "Common/os_port_none.c": "replace",
+        "Common/os_port_none.h": "remove"
+      }
+    }
+  ],
+  "annotation_edits": [
+    {
+      "path": "CycloneTCP/ipv6/slaac_misc.c",
+      "before": "#endif\nvoid slaacDumpConfig(SlaacContext *context)",
+      "after": "#endif\n/*@\n   requires reached_context: \\valid_read(context);\n   requires reached_interface_pointer: \\initialized(&context->interface);\n   requires reached_interface: \\valid_read(context->interface);\n   requires reached_addresses: \\forall integer i; 0 <= i < 3 ==>\n      \\initialized(context->interface->ipv6Context.addrList[i].addr.w + (0 .. 7));\n   requires reached_prefixes: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(context->interface->ipv6Context.prefixList[i].prefix.w + (0 .. 7));\n   requires reached_prefix_lengths: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(&context->interface->ipv6Context.prefixList[i].prefixLen);\n   requires reached_routers: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(context->interface->ipv6Context.routerList[i].addr.w + (0 .. 7));\n   requires reached_dns: \\forall integer i; 0 <= i < 2 ==>\n      \\initialized(context->interface->ipv6Context.dnsServerList[i].w + (0 .. 7));\n   requires reached_mtu: \\initialized(&context->interface->ipv6Context.linkMtu);\n   terminates \\true;\n   exits \\false;\n   // Actual logging/static-buffer effects are not hidden by a bounded frame.\n*/\nvoid slaacDumpConfig(SlaacContext *context)",
+      "reason": "Enabled-trace candidate is outside the preserved disabled-trace guard"
+    }
+  ],
+  "extra_sources": [
+    {
+      "source": "../../../../runners/packages/router-advertisement-lifecycle/slaac-dump-preparation-continuous-v1/entry-draft.c",
+      "destination": "CycloneTCP/proof/frama-c/codebase/contexts/slaac-dump-entry.c"
+    }
+  ]
+}

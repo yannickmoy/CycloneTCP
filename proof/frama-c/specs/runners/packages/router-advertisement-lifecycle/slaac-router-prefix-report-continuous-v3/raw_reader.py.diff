@@ -1,0 +1,23 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v1/raw_reader.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v2/raw_reader.py
+@@ -1,6 +1,9 @@
+ """Read-only raw accounting. No synthetic prover report or acceptance decision."""
+ import argparse,pathlib,json,hashlib,re,collections,os
+ H=['directory','file','line','function','property kind','status','property']
++NIC_CONTINUATIONS=['∀ ℤ k; 0 ≤ k < (interface->netContext)->numInterfaces ∧ nicLogicalReached(interface, node, k) ⇒ \\valid_read((char *)(&node->macAddr) + (0 .. 5)) ∧ \\initialized((char *)(&node->macAddr) + (0 .. 5))', '∀ ℤ k; 0 ≤ k < (interface->netContext)->numInterfaces ∧ nicLogicalReached(interface, node, k) ∧ nicLogicalZero(node) ⇒ \\valid_read(&node->parent) ∧ \\initialized(&node->parent) ∧ (node->parent ≡ \\null ∨ \\object_pointer(node->parent))']
++NIC_HEAD='∀ struct _NetInterface *node;'
++NIC_KINDS={('nicGetLogicalInterface','precondition'),('slaacParsePrefixInfoOption','precondition of nicGetLogicalInterface'),('slaacGenerateLinkLocalAddr','precondition of nicGetLogicalInterface')}
+ def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+ def csv_rows(p):
+  raw=p.read_text();lines=raw.splitlines();assert lines and lines[0].split('\t')==H,(p,'header');rows=[];continuations=[]
+@@ -9,7 +12,9 @@
+   if len(cells)==7:rows.append(cells)
+   else:
+    assert len(cells)==1 and rows,(p,n,line)
+-   assert rows[-1][4] in ['complete behaviors','disjoint behaviors'] and re.fullmatch(r' [A-Za-z_][A-Za-z_0-9]*(?:, [A-Za-z_][A-Za-z_0-9]*)*',line),(p,n,line)
++   behavior=rows[-1][4] in ['complete behaviors','disjoint behaviors'] and re.fullmatch(r' [A-Za-z_][A-Za-z_0-9]*(?:, [A-Za-z_][A-Za-z_0-9]*)*',line)
++   nic=tuple(rows[-1][3:5]) in NIC_KINDS and rows[-1][6]==NIC_HEAD and line in NIC_CONTINUATIONS
++   assert behavior or nic,(p,n,line)
+    rows[-1][6]+='\n'+line;continuations.append({'line':n,'literal':line})
+  assert '\n'.join(['\t'.join(H)]+['\t'.join(x) for x in rows])+'\n'==raw,p
+  return rows,continuations

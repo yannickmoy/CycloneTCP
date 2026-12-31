@@ -1,0 +1,8 @@
+"""Fresh local automatic baseline with immutable inputs; execute from CycloneTCP."""
+import argparse,pathlib,sys,os,subprocess
+r=pathlib.Path.cwd();sys.path.insert(0,str(r/'proof/frama-c/codebase'));import verify_response_body as v
+p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--selection',type=pathlib.Path,default=pathlib.Path(__file__).resolve().parent/'selection.json');a=p.parse_args();out=a.out.resolve();out.mkdir();selection=a.selection.resolve();overrides=pathlib.Path(__file__).resolve().parent/'target-overrides.json';extra={selection,overrides,pathlib.Path(__file__).resolve(),pathlib.Path(__file__).resolve().parent/'verify_enabled.py'};b=v.inputs(extra);v.write_json(out/'inputs-before.json',b)
+cmd=['python3',str(pathlib.Path(__file__).resolve().parent/'verify_enabled.py'),'--all-codebase','--individual','--selection-file',str(selection),'--target-overrides',str(overrides),'--out',str(out/'run'),'--jobs','1','--prover-jobs','1','--timeout','1','--wall-timeout','15','--eva-timeout','15','--context-wp-timeout','15','--contract-interfaces','--context-after-proved','--continue-on-model-warnings','--string-model','local-no-non-escaping','--eva-before-wp'];v.write_json(out/'argv.json',cmd);env=dict(os.environ);env['PATH']=str(r.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH']
+with (out/'run.log').open('w') as f:rc=subprocess.run(cmd,cwd=r,env=env,stdout=f,stderr=subprocess.STDOUT).returncode
+z=v.inputs(extra);v.write_json(out/'inputs-after.json',z);v.write_json(out/'status.json',{'exit':rc,'inputs_unchanged':b==z});assert b==z
+print('Baseline exit:',rc,'; unresolved attempts are retained as diagnostics')

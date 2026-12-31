@@ -1,0 +1,20 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v2/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v3/read_reports.py
+@@ -117,7 +117,7 @@
+     for phase,stages in result['phases'].items():
+         for stage in stages:
+             text=(e/phase/stage['name']/'analysis.log').read_text(errors='replace')
+-            lines=[line for line in text.splitlines() if any(x in line for x in ['Duplicate definition','Undefined array-size','Unsupported','Missing RTE guards'])]
++            lines=[line for line in text.splitlines() if any(x in line for x in ['Duplicate definition','Undefined array-size','Unsupported','Missing RTE guards','unbound variable in of_term','Missing assigns clause'])]
+             if lines: result['model_failures'].append({'phase':phase,'stage':stage['name'],'lines':lines,'analysis_status':stage['analysis_status'],'log_sha256':stage['analysis_log_sha256']})
+     result['summary'] = {phase: {
+         'completed_nonempty': sum(row['wp']['classification'] == 'completed_nonempty' for row in stages),
+@@ -134,7 +134,7 @@
+         'qualification': 'Counts are stage-scoped controls, not proof counts or universal contract consistency.'}
+     result['final_primary_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in ['context','independent']} for name in ['ipv6SkipExtensionHeaders','ipv6ParseOptions']}
+     result['helper_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in (['independent'] if name=='swapInt32' else ['context','independent'])} for name in ['netBufferAt','netBufferGetLength','swapInt16','swapInt32']}
+-    result['refinement_qualification']='No substantive refinement. Assessment interruption retained with missing outer closure; two never-started stages continued separately; final modes remain distinct. Initial setup1 incomplete public ancillary type and setup2 undeclared swap32 original-body override were rejected before analysis; fresh setup3 passed. Definition requirements/posts and two original candidate loop annotations retained. Options public-header propagation is not installed; effective C-definition import checked.'
++    result['refinement_qualification']='All formal and native false-post witnesses use early-return inputs; they do not establish consistency or satisfiability of the stronger active typed-byte domain. No substantive refinement. Assessment interruption retained with missing outer closure; two never-started stages continued separately; final modes remain distinct. Initial setup1 incomplete public ancillary type and setup2 undeclared swap32 original-body override were rejected before analysis; fresh setup3 passed. Definition requirements/posts and two original candidate loop annotations retained. Options public-header propagation is not installed; effective C-definition import checked.'
+     (a.out / 'reports.json').write_text(json.dumps(result, indent=2) + '\n')
+     os.sync()
+     print(json.dumps({'summary': result['summary'], 'controls': result['control_summary']}, indent=2))

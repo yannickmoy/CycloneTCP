@@ -321,3 +321,41 @@ function natDeinit:
 #endif
 
 // END CONTRACT 8
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function natSetPublicInterface:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= \at(context->numSessions,Pre);
+      loop invariant context->numSessions == \at(context->numSessions,Pre);
+      loop invariant \initialized(&context->numSessions);
+      loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
+      loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
+      loop invariant context->publicInterface == publicInterface;
+      loop invariant \initialized(&context->publicInterface);
+      loop invariant context->netContext == \at(context->netContext,Pre);
+      loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
+      loop invariant \forall integer j; 0 <= j < i ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
+      loop assigns i, \at(context->sessions,Pre)[0 .. i-1].protocol;
+      loop variant \at(context->numSessions,Pre) - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function natStop:
+  at __leanin_source_site_1:
+
+         loop invariant 0 <= i <= \at(context->numSessions,Pre);
+         loop invariant context->numSessions == \at(context->numSessions,Pre);
+         loop invariant \initialized(&context->numSessions);
+         loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
+         loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
+         loop invariant context->running == \at(context->running,Pre);
+         loop invariant context->netContext == \at(context->netContext,Pre);
+         loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
+         loop invariant \forall integer j; 0 <= j < i ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
+         loop assigns i, \at(context->sessions,Pre)[0 .. i-1].protocol;
+         loop variant \at(context->numSessions,Pre) - i;
+      
+// END ANNOTATION 1

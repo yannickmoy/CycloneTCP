@@ -1,0 +1,39 @@
+function ipv6FormatFragmentHeader:
+  contract:
+   requires offset_storage: \valid_read(offset);
+   requires offset_initialized: \initialized(offset);
+   requires active_outputs: *offset >= 8 ==> \valid(offset) && \valid(nextHeader);
+   requires active_next_initialized: *offset >= 8 ==> \initialized(nextHeader);
+   requires active_count_storage: *offset >= 8 ==> \valid_read(&buffer->chunkCount);
+   requires active_count_initialized: *offset >= 8 ==> \initialized(&buffer->chunkCount);
+   requires active_nonempty: *offset >= 8 ==> buffer->chunkCount > 0;
+   requires active_first_storage: *offset >= 8 ==> \valid_read(&buffer->chunk[0].address) && \valid_read(&buffer->chunk[0].length);
+   requires active_first_initialized: *offset >= 8 ==> \initialized(&buffer->chunk[0].address) && \initialized(&buffer->chunk[0].length);
+   requires active_first_extent: *offset >= 8 ==> *offset <= buffer->chunk[0].length;
+   requires active_payload: *offset >= 8 ==> \valid((uint8_t *)buffer->chunk[0].address + (0..buffer->chunk[0].length-1));
+   requires active_separation: *offset >= 8 ==> \separated(offset,nextHeader,
+      (uint8_t *)buffer->chunk[0].address + (0..buffer->chunk[0].length-1),
+      &buffer->chunkCount,&buffer->chunk[0].address,&buffer->chunk[0].length);
+   terminates \true;
+   exits \false;
+   behavior insufficient:
+      assumes *offset < 8;
+      assigns \result \from *offset,indirect:offset;
+      ensures invalid: \result == ERROR_INVALID_PARAMETER;
+   behavior first_chunk:
+      assumes *offset >= 8;
+      assigns *offset,*nextHeader,
+         ((uint8_t *)buffer->chunk[0].address)[*offset-8 .. *offset-1],\result;
+      ensures success: \result == NO_ERROR;
+      ensures offset_reduced: *offset == \old(*offset)-8;
+      ensures previous_next: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-8] == \old(*nextHeader);
+      ensures second_zero: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-7] == 0;
+      ensures next_kind: *nextHeader == IPV6_FRAGMENT_HEADER;
+      ensures fragment_high: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-6] == ((fragOffset & 65535) >> 8);
+      ensures fragment_low: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-5] == (fragOffset & 255);
+      ensures identifier_0: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-4] == ((fragId >> 24) & 255);
+      ensures identifier_1: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-3] == ((fragId >> 16) & 255);
+      ensures identifier_2: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-2] == ((fragId >> 8) & 255);
+      ensures identifier_3: ((uint8_t *)\old(buffer->chunk[0].address))[\old(*offset)-1] == ((fragId >> 0) & 255);
+   complete behaviors;
+   disjoint behaviors;

@@ -150,3 +150,20 @@ function tcpKillOldestConnection:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function tcpIsPortInUse:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
+      loop invariant initialized: \initialized(&i) && \initialized(&used);
+      loop invariant boolean: used == FALSE || used == TRUE;
+      loop invariant prefix: (used != FALSE) <==>
+         (\exists integer j; 0 <= j < i &&
+          context->socketTable[j].type == SOCKET_TYPE_STREAM &&
+          context->socketTable[j].localPort == port);
+      loop assigns i, used, socket;
+      loop variant SOCKET_MAX_COUNT - i;
+   
+// END ANNOTATION 0

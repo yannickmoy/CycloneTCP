@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-native-source-v1/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-native-source-v2/native.c
+@@ -32,7 +32,7 @@
+ static void positive(void){const uint_t counts[]={0,1,2,17,UINT_MAX};for(unsigned s=0;s<=6;s++)if(s!=ARP_STATE_INCOMPLETE)for(unsigned j=0;j<5;j++)for(unsigned a=0;a<2;a++)quiet((ArpState)s,counts[j],a);for(unsigned a=0;a<2;a++)quiet(ARP_STATE_INCOMPLETE,0,a);const size_t lengths[]={0,1,100,1536,2500,4096};for(unsigned l=0;l<6;l++)for(uint_t n=1;n<=2;n++)for(unsigned a=0;a<2;a++)owned(lengths[l],n,a);for(unsigned k=0;k<3;k++)for(uint_t n=1;n<=2;n++)for(unsigned a=0;a<2;a++)sparse_case(k,n,a);for(unsigned m=0;m<4;m++)caller(m);assert(total==102);puts("POSITIVE=102 QUIET=60 EMPTY=2 OWNED=24 SPARSE=12 CALLER=4");}
+ static void control(unsigned mode){
+  if(mode==1){arpFlushQueuedPackets(NULL,NULL);}
+- else if(mode==2){ArpCacheEntry *e=calloc(1,1);assert(e);arpFlushQueuedPackets(NULL,e);}
++ else if(mode==2){void *e=calloc(1,1);assert(e);arpFlushQueuedPackets(NULL,(ArpCacheEntry*)e);}
+  else if(mode==3){ArpCacheEntry e;e.state=ARP_STATE_INCOMPLETE;e.queueSize=1;e.queue[0].buffer=NULL;arpFlushQueuedPackets(NULL,&e);}
+  else if(mode==4){ArpCacheEntry e;NetBuffer *b=netBufferAlloc(0);assert(b);e.state=ARP_STATE_INCOMPLETE;e.queueSize=2;e.queue[0].buffer=b;e.queue[1].buffer=b;arpFlushQueuedPackets(NULL,&e);}
+  else if(mode==5){size_t off=(sizeof(NetBuffer)+_Alignof(ArpCacheEntry)-1)/_Alignof(ArpCacheEntry)*_Alignof(ArpCacheEntry);NetBuffer *b=malloc(off+sizeof(ArpCacheEntry));assert(b);b->chunkCount=0;ArpCacheEntry *e=(ArpCacheEntry*)((unsigned char*)b+off);e->state=ARP_STATE_INCOMPLETE;e->queueSize=1;e->queue[0].buffer=b;arpFlushQueuedPackets(NULL,e);}

@@ -1,0 +1,10 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-consumption-v1/consume.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-consumption-v2/consume.py
+@@ -13,6 +13,7 @@
+ generated=load(view/'generated-inputs-before.json');captured=load(a.runtime_before);resolved={str(Path(p).resolve()):d for p,d in captured.items()};source_inputs={};changes=[]
+ for path,binding in generated.items():
+  assert h(path)==binding['sha256']and str(Path(path).resolve())==binding['resolved']
++ assert captured.get(path)==binding['sha256'] or resolved.get(binding['resolved'])==binding['sha256'],('Generated input outside consumer capture',path)
+  try:rel=Path(path).relative_to(view/'candidate')
+  except ValueError:continue
+  assert h(root.parent/rel)==binding['sha256'];source_inputs[str(rel)]=binding['sha256'];ref=view/'reference'/rel

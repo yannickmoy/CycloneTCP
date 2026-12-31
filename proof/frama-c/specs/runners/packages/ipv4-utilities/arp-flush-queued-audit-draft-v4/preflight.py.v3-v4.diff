@@ -1,0 +1,23 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-audit-draft-v3/preflight.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-audit-draft-v4/preflight.py
+@@ -1,8 +1,8 @@
+ """Synthetic reader controls only; no analyzed target result is generated."""
+ from pathlib import Path
+ import argparse,json
+-from readers02 import rows,wp
+-from validate import stream_log,recognized_target_exit,read_properties
++from readers02 import rows,wp,h
++from validate import stream_log,recognized_target_exit,read_properties,bind_goal_source
+ p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--formal',type=Path,required=True);p.add_argument('--contexts',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir(parents=True)
+ observations=[]
+ def record(name,expected,actual):
+@@ -40,5 +40,9 @@
+  assert len(matches)==1;number,line=matches[0];number-=1;assert source_lines[number-1]==r'/*@ ensures negative_post: \false; */';table=rows(a.formal/('eva-'+fn)/'properties.csv')
+  actual=[row for row in table['rows']if row[3]==fn and row[4]=='postcondition'and row[2]==str(number)and(Path(row[0])/row[1]).resolve()==a.contexts.resolve()]
+  record('actual-csv-literal-'+fn,True,len(actual)==1 and actual[0][6]==r'negative_post: \false')
++source=a.out/'bound-source.c';source.write_text('void target(void) {}\n');g={**goal,'file':str(source),'line':1};bound={str(source.resolve()):h(source)}
++record('goal-source-actual-manifest-match',True,bind_goal_source(g,a.out,bound)['physical_line_available'])
++record('goal-source-missing-input',True,rejects(lambda:bind_goal_source(g,a.out,{})))
++source.write_text('void changed(void) {}\n');record('goal-source-changed-input',True,rejects(lambda:bind_goal_source(g,a.out,bound)))
+ (a.out/'result.json').write_text(json.dumps({'scope':'Synthetic validator regression controls, not Frama proof exports or target executions. All synthetic files confined to this directory. Actual analysis reports remain untouched.','controls':observations},indent=2)+'\n')
+ print(json.dumps({'reader_controls':len(observations)}))

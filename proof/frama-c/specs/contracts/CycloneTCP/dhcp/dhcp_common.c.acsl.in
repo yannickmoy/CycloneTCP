@@ -38,3 +38,35 @@ function dhcpGetOption:
    disjoint behaviors;
 
 // END CONTRACT 1
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dhcpGetOption:
+  at __leanin_source_site_0:
+
+         loop invariant 0 <= i <= length;
+         loop invariant length==\at(length,Pre)-sizeof(DhcpMessage);
+         loop invariant i==0 || message->options[0]!=DHCP_OPT_END;
+         loop invariant i==0 || message->options[0]==DHCP_OPT_PAD || (length>=2 && 2+message->options[1]<=length && message->options[0]!=optionCode);
+         loop assigns i,option;
+         loop variant length-i;
+      
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function dhcpGetOption:
+  at __leanin_source_site_1:
+ assert option_pointer: (uint8_t *)option==message->options+i; 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function dhcpGetOption:
+  at __leanin_source_site_2:
+ assert option_code_address: &option->code==message->options+i; 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function dhcpGetOption:
+  at __leanin_source_site_3:
+ assert option_length_address: &option->length==message->options+i+1; 
+// END ANNOTATION 3

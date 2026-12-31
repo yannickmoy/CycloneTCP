@@ -140,12 +140,12 @@ static const char_t *const ipv6cpOptionLabel[] =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppDumpPacket(const PppPacket *packet, size_t length, PppProtocol protocol)
 {
    error_t error;
@@ -191,12 +191,12 @@ error_t pppDumpPacket(const PppPacket *packet, size_t length, PppProtocol protoc
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lcpDumpPacket(const PppPacket *packet, size_t length)
 {
    error_t error;
@@ -378,12 +378,12 @@ error_t lcpDumpPacket(const PppPacket *packet, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ncpDumpPacket(const PppPacket *packet, size_t length, PppProtocol protocol)
 {
    error_t error;
@@ -535,12 +535,12 @@ error_t ncpDumpPacket(const PppPacket *packet, size_t length, PppProtocol protoc
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t papDumpPacket(const PppPacket *packet, size_t length)
 {
    const char_t *label;
@@ -682,12 +682,12 @@ error_t papDumpPacket(const PppPacket *packet, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t chapDumpPacket(const PppPacket *packet, size_t length)
 {
    const char_t *label;
@@ -814,12 +814,12 @@ error_t chapDumpPacket(const PppPacket *packet, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lcpDumpOptions(const PppOption *option, size_t length)
 {
    uint32_t value;
@@ -910,12 +910,12 @@ error_t lcpDumpOptions(const PppOption *option, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipcpDumpOptions(const PppOption *option, size_t length)
 {
 #if (IPV4_SUPPORT == ENABLED)
@@ -1005,12 +1005,12 @@ error_t ipcpDumpOptions(const PppOption *option, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv6cpDumpOptions(const PppOption *option, size_t length)
 {
    //Parse options

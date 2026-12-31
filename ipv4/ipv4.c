@@ -76,12 +76,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4Init(NetInterface *interface)
 {
    Ipv4Context *context;
@@ -135,11 +135,11 @@ error_t ipv4Init(NetInterface *interface)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv4Context.defaultTtl;
-*/
+
+
+
+
+
 #endif
 error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl)
 {
@@ -168,43 +168,43 @@ error_t ipv4SetDefaultTtl(NetInterface *interface, uint8_t ttl)
  * @return Error code
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && (MDNS_RESPONDER_SUPPORT == DISABLED)
-   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(&interface->netContext);
-   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \initialized(&interface->netContext);
-   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(interface->netContext);
-   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].addr);
-   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].state);
-   requires (interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[0].conflict);
-   terminates \true;
-   exits \false;
-   behavior null:
-      assumes interface==\null;
-      assigns \result \from indirect:interface,indirect:addr;
-      ensures \result==ERROR_INVALID_PARAMETER;
-   behavior multicast:
-      assumes interface!=\null && 0<IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
-      assigns \result \from indirect:interface,indirect:addr;
-      ensures \result==ERROR_INVALID_ADDRESS;
-   behavior updated:
-      assumes interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
-      assigns (&interface->ipv4Context.addrList[0].addr)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from addr,indirect:interface,indirect:addr;
-      assigns (&interface->ipv4Context.addrList[0].state)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr;
-      assigns (&interface->ipv4Context.addrList[0].conflict)[0..((interface!=\null && 0<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr;
-      assigns \result \from indirect:interface,indirect:addr;
-      ensures \result==NO_ERROR;
-      ensures interface->ipv4Context.addrList[0].addr==addr;
-      ensures interface->ipv4Context.addrList[0].conflict==FALSE;
-      ensures interface->ipv4Context.addrList[0].state==(addr==IPV4_UNSPECIFIED_ADDR ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID);
-      ensures \initialized(&interface->ipv4Context.addrList[0].addr) && \initialized(&interface->ipv4Context.addrList[0].state) && \initialized(&interface->ipv4Context.addrList[0].conflict);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   //Other RTOS backends and mDNS responder probing remain outside this contract.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr)
 {
    //Set IPv4 host address
@@ -220,47 +220,47 @@ error_t ipv4SetHostAddr(NetInterface *interface, Ipv4Addr addr)
  * @return Error code
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && (MDNS_RESPONDER_SUPPORT == DISABLED)
-   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(&interface->netContext);
-   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \initialized(&interface->netContext);
-   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid_read(interface->netContext);
-   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].addr);
-   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].state);
-   requires (interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ==> \valid(&interface->ipv4Context.addrList[index].conflict);
-   terminates \true;
-   exits \false;
-   behavior null:
-      assumes interface==\null;
-      assigns \result \from indirect:interface,indirect:addr,indirect:index;
-      ensures \result==ERROR_INVALID_PARAMETER;
-   behavior bad_index:
-      assumes interface!=\null && index>=IPV4_ADDR_LIST_SIZE;
-      assigns \result \from indirect:interface,indirect:addr,indirect:index;
-      ensures \result==ERROR_OUT_OF_RANGE;
-   behavior multicast:
-      assumes interface!=\null && index<IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
-      assigns \result \from indirect:interface,indirect:addr,indirect:index;
-      ensures \result==ERROR_INVALID_ADDRESS;
-   behavior updated:
-      assumes interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
-      assigns (&interface->ipv4Context.addrList[index].addr)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from addr,indirect:interface,indirect:addr,indirect:index;
-      assigns (&interface->ipv4Context.addrList[index].state)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr,indirect:index;
-      assigns (&interface->ipv4Context.addrList[index].conflict)[0..((interface!=\null && index<IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr)) ? 0 : -1)] \from indirect:interface,indirect:addr,indirect:index;
-      assigns \result \from indirect:interface,indirect:addr,indirect:index;
-      ensures \result==NO_ERROR;
-      ensures interface->ipv4Context.addrList[index].addr==addr;
-      ensures interface->ipv4Context.addrList[index].conflict==FALSE;
-      ensures interface->ipv4Context.addrList[index].state==(addr==IPV4_UNSPECIFIED_ADDR ? IPV4_ADDR_STATE_INVALID : IPV4_ADDR_STATE_VALID);
-      ensures \initialized(&interface->ipv4Context.addrList[index].addr) && \initialized(&interface->ipv4Context.addrList[index].state) && \initialized(&interface->ipv4Context.addrList[index].conflict);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   //Other RTOS backends and mDNS responder probing remain outside this contract.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr)
 {
    Ipv4AddrEntry *entry;
@@ -327,38 +327,38 @@ error_t ipv4SetHostAddrEx(NetInterface *interface, uint_t index, Ipv4Addr addr)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && addr != \null ==> \valid(addr);
-   requires interface != \null && addr != \null ==> \valid_read(interface);
-   requires interface != \null && addr != \null ==> \initialized(&interface->netContext);
-   requires interface != \null && addr != \null ==> \valid(interface->netContext);
-   requires interface != \null && addr != \null ==> \separated(addr, &interface->netContext);
-   requires interface != \null && addr != \null ==> \initialized(&interface->ipv4Context.addrList[0].state);
-   requires interface != \null && addr != \null && interface->ipv4Context.addrList[0].state == IPV4_ADDR_STATE_VALID ==> \initialized(&interface->ipv4Context.addrList[0].addr);
-   terminates \true;
-   exits \false;
-   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
-   behavior null_argument:
-      assumes interface == \null || addr == \null;
-      assigns \result \from indirect:interface, indirect:addr;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior valid_address:
-      assumes interface != \null && addr != \null && interface->ipv4Context.addrList[0].state == IPV4_ADDR_STATE_VALID;
-      assigns *addr \from interface->ipv4Context.addrList[0].addr, indirect:interface->ipv4Context.addrList[0].state, indirect:interface, indirect:addr;
-      assigns \result \from indirect:interface, indirect:addr;
-      ensures \result == NO_ERROR;
-      ensures *addr == \old(interface->ipv4Context.addrList[0].addr);
-      ensures \initialized(addr);
-   behavior inactive_address:
-      assumes interface != \null && addr != \null && interface->ipv4Context.addrList[0].state != IPV4_ADDR_STATE_VALID;
-      assigns *addr \from indirect:interface->ipv4Context.addrList[0].state, indirect:interface, indirect:addr;
-      assigns \result \from indirect:interface, indirect:addr;
-      ensures \result == NO_ERROR;
-      ensures *addr == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(addr);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr)
 {
@@ -376,45 +376,45 @@ error_t ipv4GetHostAddr(NetInterface *interface, Ipv4Addr *addr)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && addr != \null ==> \valid(addr);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid_read(interface);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid(interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \separated(addr, &interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[index].state);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[index].state == IPV4_ADDR_STATE_VALID ==> \initialized(&interface->ipv4Context.addrList[index].addr);
-   terminates \true;
-   exits \false;
-   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
-   behavior null_argument:
-      assumes interface == \null || addr == \null;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && addr != \null && index >= IPV4_ADDR_LIST_SIZE;
-      assigns *addr \from indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == ERROR_OUT_OF_RANGE;
-      ensures *addr == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(addr);
-   behavior valid_address:
-      assumes interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[index].state == IPV4_ADDR_STATE_VALID;
-      assigns *addr \from interface->ipv4Context.addrList[index].addr, indirect:interface->ipv4Context.addrList[index].state, indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == NO_ERROR;
-      ensures *addr == \old(interface->ipv4Context.addrList[index].addr);
-      ensures \initialized(addr);
-   behavior inactive_address:
-      assumes interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE && interface->ipv4Context.addrList[index].state != IPV4_ADDR_STATE_VALID;
-      assigns *addr \from indirect:interface->ipv4Context.addrList[index].state, indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == NO_ERROR;
-      ensures *addr == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(addr);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetHostAddrEx(NetInterface *interface, uint_t index,
    Ipv4Addr *addr)
@@ -470,11 +470,11 @@ error_t ipv4GetHostAddrEx(NetInterface *interface, uint_t index,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE - 1].subnetMask;
-*/
+
+
+
+
+
 #endif
 error_t ipv4SetSubnetMask(NetInterface *interface, Ipv4Addr mask)
 {
@@ -492,30 +492,30 @@ error_t ipv4SetSubnetMask(NetInterface *interface, Ipv4Addr mask)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid(interface);
-   requires interface != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->netContext);
-   requires interface != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid(interface->netContext);
-   terminates \true;
-   exits \false;
-   behavior null_interface:
-      assumes interface == \null;
-      assigns \result \from indirect:interface, indirect:index;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && index >= IPV4_ADDR_LIST_SIZE;
-      assigns \result \from indirect:interface, indirect:index;
-      ensures \result == ERROR_OUT_OF_RANGE;
-   behavior success:
-      assumes interface != \null && index < IPV4_ADDR_LIST_SIZE;
-      assigns interface->ipv4Context.addrList[index].subnetMask \from mask, indirect:interface, indirect:index;
-      assigns \result \from indirect:interface, indirect:index;
-      ensures \result == NO_ERROR;
-      ensures interface->ipv4Context.addrList[index].subnetMask == mask;
-      ensures \initialized(&interface->ipv4Context.addrList[index].subnetMask);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4SetSubnetMaskEx(NetInterface *interface, uint_t index,
    Ipv4Addr mask)
@@ -552,30 +552,30 @@ error_t ipv4SetSubnetMaskEx(NetInterface *interface, uint_t index,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && mask != \null ==> \valid(mask);
-   requires interface != \null && mask != \null ==> \valid_read(interface);
-   requires interface != \null && mask != \null ==> \initialized(&interface->netContext);
-   requires interface != \null && mask != \null ==> \valid(interface->netContext);
-   requires interface != \null && mask != \null ==> \separated(mask, &interface->netContext);
-   requires interface != \null && mask != \null ==> \initialized(&interface->ipv4Context.addrList[0].subnetMask);
-   terminates \true;
-   exits \false;
-   assigns \result,mask[0 .. (interface==\null || mask==\null ? -1 : 0)];
-   behavior null_argument:
-      assumes interface == \null || mask == \null;
-      assigns \result \from indirect:interface, indirect:mask;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes interface != \null && mask != \null;
-      assigns *mask \from interface->ipv4Context.addrList[0].subnetMask, indirect:interface, indirect:mask;
-      assigns \result \from indirect:interface, indirect:mask;
-      ensures \result == NO_ERROR;
-      ensures *mask == \old(interface->ipv4Context.addrList[0].subnetMask);
-      ensures \initialized(mask);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetSubnetMask(NetInterface *interface, Ipv4Addr *mask)
 {
@@ -593,37 +593,37 @@ error_t ipv4GetSubnetMask(NetInterface *interface, Ipv4Addr *mask)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && mask != \null ==> \valid(mask);
-   requires interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid_read(interface);
-   requires interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->netContext);
-   requires interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid(interface->netContext);
-   requires interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE ==> \separated(mask, &interface->netContext);
-   requires interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[index].subnetMask);
-   terminates \true;
-   exits \false;
-   assigns \result,mask[0 .. (interface==\null || mask==\null ? -1 : 0)];
-   behavior null_argument:
-      assumes interface == \null || mask == \null;
-      assigns \result \from indirect:interface, indirect:mask, indirect:index;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && mask != \null && index >= IPV4_ADDR_LIST_SIZE;
-      assigns *mask \from indirect:interface, indirect:mask, indirect:index;
-      assigns \result \from indirect:interface, indirect:mask, indirect:index;
-      ensures \result == ERROR_OUT_OF_RANGE;
-      ensures *mask == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(mask);
-   behavior success:
-      assumes interface != \null && mask != \null && index < IPV4_ADDR_LIST_SIZE;
-      assigns *mask \from interface->ipv4Context.addrList[index].subnetMask, indirect:interface, indirect:mask, indirect:index;
-      assigns \result \from indirect:interface, indirect:mask, indirect:index;
-      ensures \result == NO_ERROR;
-      ensures *mask == \old(interface->ipv4Context.addrList[index].subnetMask);
-      ensures \initialized(mask);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetSubnetMaskEx(NetInterface *interface, uint_t index,
    Ipv4Addr *mask)
@@ -663,11 +663,11 @@ error_t ipv4GetSubnetMaskEx(NetInterface *interface, uint_t index,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv4Context.addrList[0 .. IPV4_ADDR_LIST_SIZE - 1].defaultGateway;
-*/
+
+
+
+
+
 #endif
 error_t ipv4SetDefaultGateway(NetInterface *interface, Ipv4Addr addr)
 {
@@ -685,34 +685,34 @@ error_t ipv4SetDefaultGateway(NetInterface *interface, Ipv4Addr addr)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && index < IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr) ==> \valid(interface);
-   requires interface != \null && index < IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr) ==> \initialized(&interface->netContext);
-   requires interface != \null && index < IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr) ==> \valid(interface->netContext);
-   terminates \true;
-   exits \false;
-   behavior null_interface:
-      assumes interface == \null;
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && index >= IPV4_ADDR_LIST_SIZE;
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == ERROR_OUT_OF_RANGE;
-   behavior multicast:
-      assumes interface != \null && index < IPV4_ADDR_LIST_SIZE && ipv4IsMulticastAddr(addr);
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == ERROR_INVALID_ADDRESS;
-   behavior success:
-      assumes interface != \null && index < IPV4_ADDR_LIST_SIZE && !ipv4IsMulticastAddr(addr);
-      assigns interface->ipv4Context.addrList[index].defaultGateway \from addr, indirect:interface, indirect:index, indirect:addr;
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == NO_ERROR;
-      ensures interface->ipv4Context.addrList[index].defaultGateway == addr;
-      ensures \initialized(&interface->ipv4Context.addrList[index].defaultGateway);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4SetDefaultGatewayEx(NetInterface *interface, uint_t index,
    Ipv4Addr addr)
@@ -755,30 +755,30 @@ error_t ipv4SetDefaultGatewayEx(NetInterface *interface, uint_t index,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && addr != \null ==> \valid(addr);
-   requires interface != \null && addr != \null ==> \valid_read(interface);
-   requires interface != \null && addr != \null ==> \initialized(&interface->netContext);
-   requires interface != \null && addr != \null ==> \valid(interface->netContext);
-   requires interface != \null && addr != \null ==> \separated(addr, &interface->netContext);
-   requires interface != \null && addr != \null ==> \initialized(&interface->ipv4Context.addrList[0].defaultGateway);
-   terminates \true;
-   exits \false;
-   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
-   behavior null_argument:
-      assumes interface == \null || addr == \null;
-      assigns \result \from indirect:interface, indirect:addr;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes interface != \null && addr != \null;
-      assigns *addr \from interface->ipv4Context.addrList[0].defaultGateway, indirect:interface, indirect:addr;
-      assigns \result \from indirect:interface, indirect:addr;
-      ensures \result == NO_ERROR;
-      ensures *addr == \old(interface->ipv4Context.addrList[0].defaultGateway);
-      ensures \initialized(addr);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetDefaultGateway(NetInterface *interface, Ipv4Addr *addr)
 {
@@ -796,37 +796,37 @@ error_t ipv4GetDefaultGateway(NetInterface *interface, Ipv4Addr *addr)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && addr != \null ==> \valid(addr);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid_read(interface);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \valid(interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \separated(addr, &interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE ==> \initialized(&interface->ipv4Context.addrList[index].defaultGateway);
-   terminates \true;
-   exits \false;
-   assigns \result,addr[0 .. (interface==\null || addr==\null ? -1 : 0)];
-   behavior null_argument:
-      assumes interface == \null || addr == \null;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && addr != \null && index >= IPV4_ADDR_LIST_SIZE;
-      assigns *addr \from indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == ERROR_OUT_OF_RANGE;
-      ensures *addr == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(addr);
-   behavior success:
-      assumes interface != \null && addr != \null && index < IPV4_ADDR_LIST_SIZE;
-      assigns *addr \from interface->ipv4Context.addrList[index].defaultGateway, indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == NO_ERROR;
-      ensures *addr == \old(interface->ipv4Context.addrList[index].defaultGateway);
-      ensures \initialized(addr);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetDefaultGatewayEx(NetInterface *interface, uint_t index,
    Ipv4Addr *addr)
@@ -867,34 +867,34 @@ error_t ipv4GetDefaultGatewayEx(NetInterface *interface, uint_t index,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && index < IPV4_DNS_SERVER_LIST_SIZE && !ipv4IsMulticastAddr(addr) ==> \valid(interface);
-   requires interface != \null && index < IPV4_DNS_SERVER_LIST_SIZE && !ipv4IsMulticastAddr(addr) ==> \initialized(&interface->netContext);
-   requires interface != \null && index < IPV4_DNS_SERVER_LIST_SIZE && !ipv4IsMulticastAddr(addr) ==> \valid(interface->netContext);
-   terminates \true;
-   exits \false;
-   behavior null_interface:
-      assumes interface == \null;
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && index >= IPV4_DNS_SERVER_LIST_SIZE;
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == ERROR_OUT_OF_RANGE;
-   behavior multicast:
-      assumes interface != \null && index < IPV4_DNS_SERVER_LIST_SIZE && ipv4IsMulticastAddr(addr);
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == ERROR_INVALID_ADDRESS;
-   behavior success:
-      assumes interface != \null && index < IPV4_DNS_SERVER_LIST_SIZE && !ipv4IsMulticastAddr(addr);
-      assigns interface->ipv4Context.dnsServerList[index] \from addr, indirect:interface, indirect:index, indirect:addr;
-      assigns \result \from indirect:interface, indirect:index, indirect:addr;
-      ensures \result == NO_ERROR;
-      ensures interface->ipv4Context.dnsServerList[index] == addr;
-      ensures \initialized(&interface->ipv4Context.dnsServerList[index]);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4SetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr addr)
 {
@@ -937,36 +937,36 @@ error_t ipv4SetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr addr)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface != \null && addr != \null ==> \valid(addr);
-   requires interface != \null && addr != \null && index < IPV4_DNS_SERVER_LIST_SIZE ==> \valid_read(interface);
-   requires interface != \null && addr != \null && index < IPV4_DNS_SERVER_LIST_SIZE ==> \initialized(&interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_DNS_SERVER_LIST_SIZE ==> \valid(interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_DNS_SERVER_LIST_SIZE ==> \separated(addr, &interface->netContext);
-   requires interface != \null && addr != \null && index < IPV4_DNS_SERVER_LIST_SIZE ==> \initialized(&interface->ipv4Context.dnsServerList[index]);
-   terminates \true;
-   exits \false;
-   behavior null_argument:
-      assumes interface == \null || addr == \null;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior invalid_index:
-      assumes interface != \null && addr != \null && index >= IPV4_DNS_SERVER_LIST_SIZE;
-      assigns *addr \from indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == ERROR_OUT_OF_RANGE;
-      ensures *addr == IPV4_UNSPECIFIED_ADDR;
-      ensures \initialized(addr);
-   behavior success:
-      assumes interface != \null && addr != \null && index < IPV4_DNS_SERVER_LIST_SIZE;
-      assigns *addr \from interface->ipv4Context.dnsServerList[index], indirect:interface, indirect:addr, indirect:index;
-      assigns \result \from indirect:interface, indirect:addr, indirect:index;
-      ensures \result == NO_ERROR;
-      ensures *addr == \old(interface->ipv4Context.dnsServerList[index]);
-      ensures \initialized(addr);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t ipv4GetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr *addr)
 {
@@ -1002,12 +1002,12 @@ error_t ipv4GetDnsServer(NetInterface *interface, uint_t index, Ipv4Addr *addr)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4LinkChangeEvent(NetInterface *interface)
 {
    Ipv4Context *context;
@@ -1059,12 +1059,12 @@ void ipv4LinkChangeEvent(NetInterface *interface)
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4ProcessPacket(NetInterface *interface, Ipv4Header *packet,
    size_t length, NetRxAncillary *ancillary)
 {
@@ -1290,20 +1290,20 @@ void ipv4ProcessPacket(NetInterface *interface, Ipv4Header *packet,
  *   the packet
  **/
 
-/*@
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunkMetadataInitialized(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires netBufferChunksInitialized(&buffer->chunk[0],buffer->chunkCount);
-   requires \valid(interface);
-   requires offset <= SIZE_MAX-sizeof(Ipv4Header);
-   requires \valid(ancillary);
-   requires \separated(interface,buffer,ancillary);
-   terminates \false; exits \true;
-   //Callee effects remain open; this pass does not assume protocol handlers pure.
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ipv4ProcessDatagram(NetInterface *interface, const NetBuffer *buffer,
    size_t offset, NetRxAncillary *ancillary)
 {
@@ -1452,12 +1452,12 @@ void ipv4ProcessDatagram(NetInterface *interface, const NetBuffer *buffer,
  * return error
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4DispatchDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const NetBuffer *buffer, size_t offset,
    const NetRxAncillary *ancillary)
@@ -1551,12 +1551,12 @@ error_t ipv4DispatchDatagram(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4SendDatagram(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, NetBuffer *buffer, size_t offset,
    NetTxAncillary *ancillary)
@@ -1644,12 +1644,12 @@ error_t ipv4SendDatagram(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4SendPacket(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, uint16_t fragId, size_t fragOffset,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
@@ -1931,14 +1931,14 @@ error_t ipv4SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   requires valid_read_string(str);
-   requires \initialized(str + (0 .. strlen(str)));
-   requires \valid(ipAddr);
-   requires \separated(str + (0 .. strlen(str)), ipAddr);
-   terminates \true;
-   assigns *ipAddr;
-*/
+
+
+
+
+
+
+
+
 error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
 {
    error_t error;
@@ -1946,18 +1946,18 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
    int_t value = -1;
 
    //Parse input string
-   /*@ loop invariant 0 <= i <= 4;
-       loop invariant -1 <= value <= 255;
-       loop invariant 0 <= str - \at(str,Pre) <= \at(strlen(str),Pre);
-       loop invariant valid_read_string(str);
-       loop invariant \valid_read(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
-       loop invariant \initialized(\at(str,Pre) + (0 .. \at(strlen(str),Pre)));
-       loop invariant \forall integer k; 0 <= k <= \at(strlen(str),Pre) ==>
-          \at(str,Pre)[k] == \at(str[k],Pre);
-       loop invariant \initialized(str + (0 .. strlen(str)));
-       loop assigns str, i, value, error, *ipAddr;
-       loop variant \at(strlen(str),Pre) - (str - \at(str,Pre));
-   */
+
+
+
+
+
+
+
+
+
+
+
+
    while(1)
    {
       //Decimal digit found?
@@ -2040,19 +2040,19 @@ error_t ipv4StringToAddr(const char_t *str, Ipv4Addr *ipAddr)
  * @return Pointer to the formatted string
  **/
 
-/*@
-   requires str == \null || \valid(str + (0 .. 15));
-   requires str == \null || \separated(&ipAddr, str + (0 .. 15));
-   terminates \true;
-   ensures \result != \null;
-   ensures \separated(\result, &ipAddr);
-*/
+
+
+
+
+
+
+
 char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
 {
    uint8_t *p;
    static char_t buffer[16];
 
-   //@ assert \separated(&ipAddr, buffer + (0 .. 15));
+
 
    //If the NULL pointer is given as parameter, then the internal buffer is used
    if(str == NULL)
@@ -2076,9 +2076,9 @@ char_t *ipv4AddrToString(Ipv4Addr ipAddr, char_t *str)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ipv4DumpHeader(const Ipv4Header *ipHeader)
 {

@@ -1,0 +1,28 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v3/test_reader.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v4/test_reader.py
+@@ -16,6 +16,10 @@
+  def test_wrong_selection(self):self.put('report.json',[self.goal|{'function':'other'}]);self.assertRaises(AssertionError,self.read)
+  def test_missing_not_success(self):(self.d/'report.json').unlink();self.assertEqual(self.read()['wp']['classification'],'missing_export')
+  def test_zero_not_success(self):self.put('report.json',[]);(self.d/'analysis.log').write_text('[wp] 0 goals scheduled\n');self.assertEqual(self.read()['wp']['classification'],'empty_not_certificate')
++ def test_changed_inputs_rejected(self):self.put('reuse-inputs-after.json',{'changed':'hash'});self.assertRaises(AssertionError,self.read)
++ def test_missing_receipt_rejected(self):(self.d/'reuse-run.json').unlink();self.assertRaises(AssertionError,self.read)
++ def test_failed_wrapper_changed_inputs_diagnostic(self):
++  (self.d/'reuse-run.json').unlink();self.put('reuse-inputs-after.json',{'changed':'hash'});row=read_stage(self.d,{'wrapper_exit':1});self.assertFalse(row['inner_capture']['unchanged']);self.assertEqual(row['wp']['classification'],'diagnostic_partial')
+  def test_csv_lossless(self):
+   p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nD\tf.c\t1\tf\tcomplete behaviors\tValid\tb\n c\nD\tf.c\t2\tf\tensures\tUnknown\tx\nD\tf.c\t2\tf\tensures\tUnknown\tx\n');rows,cont=csv_rows(p);self.assertEqual(len(rows),3);self.assertEqual(cont,[{'line':3,'literal':' c'}])
+  def test_csv_bad_short_rejected(self):
+@@ -41,12 +45,13 @@
+  def setUp(self):
+   self.tmp=tempfile.TemporaryDirectory();self.e=Path(self.tmp.name);self.d=self.e/'controls1'/'false-eva-falseSkip';self.d.mkdir(parents=True)
+   self.row={'function':'falseSkip','property kind':'postcondition','property':'false_control: \u22a5','status':'Invalid or unreachable','file':'project.acsl','line':'44'}
+-  self.stage={'name':self.d.name,'analysis_log_sha256':'test','analysis_status':{'returncode':0},'reports':{'eva-properties.csv':{'selected_rows':[self.row]}}}
++  self.stage={'name':self.d.name,'wrapper_exit':0,'analysis_log_sha256':'test','analysis_status':{'returncode':0},'reports':{'eva-properties.csv':{'selected_rows':[self.row]}}}
+   self.good='[eva:alarm] '+str(self.e/'setup3/parse/resolved/project.acsl')+':44: Warning: \n function falseSkip: postcondition false_control got status invalid.\n[eva:final-states] Values at end of function falseSkip:\n result=0\n'
+   (self.d/'analysis.log').write_text(self.good)
+  def tearDown(self):self.tmp.cleanup()
+  def read(self):return control(self.e,'controls1',self.stage)
+  def test_reached_named_false(self):self.assertTrue(self.read()['effective'])
++ def test_failed_input_guard_false_ineffective(self):self.stage['wrapper_exit']=1;self.assertFalse(self.read()['effective'])
+  def test_failed_stage_false_ineffective(self):self.stage['analysis_status']={'returncode':1};self.assertFalse(self.read()['effective'])
+  def test_earlier_alarm_false_ineffective(self):
+   (self.d/'analysis.log').write_text('[eva:alarm] other.c:1: assertion pointer got status unknown.\n'+self.good);self.assertFalse(self.read()['effective'])

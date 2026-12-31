@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/router-advertisement-lifecycle/slaac-router-prefix-continuous-v2/slaacParsePrefixInfoOption.acsl.in
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/contracts/packages/router-advertisement-lifecycle/slaac-router-prefix-continuous-v3/slaacParsePrefixInfoOption.acsl.in
+@@ -13,8 +13,8 @@
+       \initialized(&context->interface->ipv6Context.addrList[k].preferredLifetime) &&
+       \initialized(&context->interface->ipv6Context.addrList[k].validLifetime) &&
+       \initialized(&context->interface->ipv6Context.addrList[k].timestamp));
+-   terminates \true;
+-   exits \false;
++   terminates option == \null || option->length != 4 || option->a == 0;
++   exits !\old(option == \null || option->length != 4 || option->a == 0);
+    // General accepted effects/callbacks remain unbounded and callee cuts remain.
+    behavior ignored:
+       assumes !(option != \null && option->length == 4 && option->a != 0 && !(option->prefix.b[0] == 254 && (option->prefix.b[1] & 192) == 128) && option->validLifetime != 0 && ((option->preferredLifetime & 255)*16777216 + ((option->preferredLifetime >> 8) & 255)*65536 + ((option->preferredLifetime >> 16) & 255)*256 + ((option->preferredLifetime >> 24) & 255)) <= ((option->validLifetime & 255)*16777216 + ((option->validLifetime >> 8) & 255)*65536 + ((option->validLifetime >> 16) & 255)*256 + ((option->validLifetime >> 24) & 255)) && option->prefixLength == 64);

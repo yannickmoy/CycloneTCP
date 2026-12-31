@@ -1,0 +1,66 @@
+"""Read-only completion of original-body consumption with explicit logical source/path audit."""
+from pathlib import Path
+import argparse,hashlib,importlib.util,json,sys,re,difflib,os
+PRIMARY=['arpChangeState'];HELPERS=['osGetSystemTime'];CANDIDATES=PRIMARY+HELPERS
+p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--view',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--runtime-before',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir();root=a.root.resolve();view=a.view.resolve();h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def save(p,x):
+ with p.open('x')as f:json.dump(x,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+def load(p):return json.loads(Path(p).read_text())
+assert load(view/'generated-freeze.json')['unchanged']and load(view/'generated-inputs-before.json')==load(view/'generated-inputs-after.json')
+for label in ['reference','bare','imported']:assert load(view/(label+'-status.json'))=={'returncode':0,'timeout':False}
+for label in ['profile-headers','profile-strict']:assert load(view/(label+'-status.json'))['returncode']==0
+sys.path.insert(0,str(root/'proof/frama-c/specs/tools'));spec=importlib.util.spec_from_file_location('checked_importer',root/'proof/frama-c/specs/tools/import_contracts.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);spec=importlib.util.spec_from_file_location('inventory',root/'proof/frama-c/codebase/inventory.py');inv=importlib.util.module_from_spec(spec);spec.loader.exec_module(inv)
+generated=load(view/'generated-inputs-before.json');captured=load(a.runtime_before);resolved={str(Path(p).resolve()):d for p,d in captured.items()};source_inputs={};changes=[]
+for path,binding in generated.items():
+ assert h(path)==binding['sha256']and str(Path(path).resolve())==binding['resolved']
+ try:rel=Path(path).relative_to(view/'candidate')
+ except ValueError:continue
+ assert h(root.parent/rel)==binding['sha256'];source_inputs[str(rel)]=binding['sha256'];ref=view/'reference'/rel
+ if h(ref)!=binding['sha256']:
+  assert str(rel)in ['CycloneTCP/ipv4/arp_cache.c','Common/os_port_none.c'];assert m.c_tokens(ref.read_text())==m.c_tokens(Path(path).read_text());changes.append({'path':str(rel),'original_sha256':binding['sha256'],'reference_sha256':h(ref),'candidate_sha256':h(path),'diff':''.join(difflib.unified_diff(Path(path).read_text().splitlines(True),ref.read_text().splitlines(True))),'scope':'Reference-only target additions or exact canonical clock contract; actual original/candidate C/H executable tokens identical.'})
+assert {x['path']for x in changes}=={'CycloneTCP/ipv4/arp_cache.c','Common/os_port_none.c'}
+assert h(view/'contracts.acsl')==h(a.candidate)
+share=Path(load(view/'share-path.json')['path']);deps={};logical={};bodies={};allrows={};texts={}
+def logical_path(path):
+ for forest in [view/'reference',view/'candidate',root.parent]:
+  try:return 'PROJECT/'+str(path.relative_to(forest))
+  except ValueError:pass
+ if path.is_relative_to(view/'profile'):return 'PROFILE/'+str(path.relative_to(view/'profile'))
+ return 'EXTERNAL/'+str(path)
+for label,variant in [('reference','reference'),('bare','candidate'),('imported','candidate')]:
+ text=(view/(label+'.c')).read_text();texts[label]=text;defs=inv.definitions(text);assert len(defs)==len({x['name']for x in defs});bodies[label]={x['name']:m.c_tokens(text[x['body_start']:x['end']])for x in defs};allrows[label]={x['function']:re.sub(r'\s+',' ',x['body']).strip()for x in m.extract(text)}
+ ps=m.stable_dependencies(m.audit_sources(view/(label+'-audit.json'),view/variant/'CycloneTCP'));ps=[share/str(p)[len('/FRAMAC_SHARE/'):]if str(p).startswith('/FRAMAC_SHARE/')else p for p in ps];deps[label]={str(p):h(p)for p in ps};logical[label]={}
+ for path,digest in deps[label].items():
+  p=Path(path);assert captured.get(path)==digest or resolved.get(str(p.resolve()))==digest,('Dependency outside prospective capture',label,path)
+  logical[label].setdefault(logical_path(p),[]).append({'path':path,'resolved':str(p.resolve()),'sha256':digest})
+assert set(logical['reference'])==set(logical['bare'])==set(logical['imported'])
+for name in logical['reference']:
+ digests={x['sha256']for group in logical.values()for x in group[name]}
+ if len(digests)>1:assert name in ['PROJECT/CycloneTCP/ipv4/arp_cache.c','PROJECT/Common/os_port_none.c'],(name,digests)
+assert allrows['reference']==allrows['imported'];assert {k:v for k,v in allrows['reference'].items()if k not in CANDIDATES}=={k:v for k,v in allrows['bare'].items()if k not in CANDIDATES};assert set(CANDIDATES)<=set(allrows['reference'])
+assert bodies['reference']==bodies['bare'];assert set(bodies['reference'])==set(bodies['imported'])
+different=[name for name in bodies['reference']if bodies['reference'][name]!=bodies['imported'][name]]
+expected=['arpCreateEntry','arpFindEntry','arpFlushCache','arpFlushQueuedPackets','netBufferGetLength','netBufferSetLength','netBufferAt','netBufferConcat','netBufferCopy','netBufferWrite','netBufferRead']
+assert set(different)==set(expected),(different,expected)
+print_differences=[]
+for name in different:
+ before=bodies['reference'][name];after=bodies['imported'][name]
+ # This does NOT declare arbitrary block insertion equivalent. Preserve the exact
+ # source-bound pair and fail on any non-brace insertion or any deletion/replacement.
+ edits=[]
+ for op,i,j,k,l in difflib.SequenceMatcher(None,before,after,autojunk=False).get_opcodes():
+  if op=='equal':continue
+  assert op=='insert' and set(after[k:l])<=set('{}'),(name,op,before[i:j],after[k:l])
+  edits.append({'reference_offset':i,'imported_range':[k,l],'inserted':after[k:l]})
+ assert sum(e['inserted'].count('{')-e['inserted'].count('}')for e in edits)==0
+ print_differences.append({'function':name,'reference_tokens':before,'imported_tokens':after,'reference_sha256':hashlib.sha256(before.encode()).hexdigest(),'imported_sha256':hashlib.sha256(after.encode()).hexdigest(),'insertions':edits})
+selected=['arpChangeState','arpFlushQueuedPackets','netBufferFree','netBufferSetLength','memPoolFree','osFreeMem','memPoolAlloc','osAllocMem','netBufferAlloc','arpFlushCache','arpCreateEntry','osGetSystemTime'];assert set(selected)<=set(bodies['imported'])
+primary_expected=m.c_tokens('entry->timestamp=osGetSystemTime();entry->state=newState;return;}')
+clock_expected=m.c_tokens('systime_t time;time=systemTicks;return time;}')
+assert bodies['reference'][PRIMARY[0]]==bodies['imported'][PRIMARY[0]]==primary_expected
+assert bodies['reference'][HELPERS[0]]==bodies['imported'][HELPERS[0]]==clock_expected
+assert not any(Path(path).name in ['snmp_boot_clock.h','common_helpers.h']for bindings in deps.values()for path in bindings), 'Canonical clock source must not introduce proof-header providers'
+body_audit={'definitions':len(bodies['reference']),'exact_definitions':len(bodies['reference'])-len(different),'selected_source_bound':selected,'selected_exact':[n for n in selected if n not in different],'normalized_print_differences':print_differences,'primary_pair_checked':True,'scope':'Every original/candidate C/H byte and every original/reference executable token agrees. Reference and bare normalized bodies are identical. Importer printer introduces the enumerated additional blocks around existing lowered-loop statements in eleven functions, including queued helper/caller/SetLength; state/clock bodies agree exactly; all non-brace tokens and their order agree. These exact source-bound pairs are retained, not an unrestricted brace-erasure semantic theorem or literal normalized-body identity. Actual original C bodies, not printed C, are analyzed; helper and ordinary caller proof closure remains separate.'};save(a.out/'body-audit.json',body_audit)
+cmd=load(view/'imported-argv.json');argv=cmd['argv'];frontend=argv[1:argv.index('-acsl-import-keep-unused-symbols')];sources=argv[argv.index('-acsl-import')+2:argv.index('-then')];assert len(sources)==3
+result={'source_inputs':source_inputs,'changes':changes,'matched_effective_contracts':{k:allrows['imported'][k]for k in CANDIDATES},'comparison_effective_contracts':allrows['reference'],'all_effective_interfaces':len(allrows['imported']),'unchanged_interfaces_equal':True,'candidate_functions':CANDIDATES,'primary_functions':PRIMARY,'helper_candidate_functions':HELPERS,'frontend':frontend,'sources':sources,'cwd':cmd['cwd'],'sidecar':str(view/'contracts.acsl'),'sidecar_sha256':h(view/'contracts.acsl'),'dependencies':deps,'root':str(root),'view':str(view),'original':str(view/'reference/CycloneTCP'),'logical_dependency_groups':logical,'normalization_scope':'Logical project identities compared with every actual lexical/resolved path retained; multiple debug.h aliases must have identical bytes. Reference-only target and actual-clock C annotations account for exactly the two allowed source digest differences.','body_audit':{'path':str(a.out/'body-audit.json'),'sha256':h(a.out/'body-audit.json')},'reviewed':False,'accepted':False,'certified':False};save(a.out/'consumption.json',result)
+save(a.out/'result.json',{'interfaces':len(allrows['imported']),'source_inputs':len(source_inputs),'actual_dependency_sets':{k:len(v)for k,v in deps.items()},'logical_identities':len(logical['reference']),'exact_body_count':len(bodies['reference'])-len(different),'normalized_print_difference_count':len(different),'helper_candidates':HELPERS,'commands_rerun':0,'consumption_sha256':h(a.out/'consumption.json'),'scope':'Standalone read-only consumption of completed zero-goal generated inputs; no dependence on historical failed-output paths or parse/compiler/proof rerun.'});print(json.dumps(load(a.out/'result.json')))

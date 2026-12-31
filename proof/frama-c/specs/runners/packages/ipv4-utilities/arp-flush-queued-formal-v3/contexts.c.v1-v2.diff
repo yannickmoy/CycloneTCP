@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-formal-v1/contexts.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-formal-v2/contexts.c
+@@ -15,7 +15,7 @@
+ void queueSparseChunk(void) { ArpCacheEntry e; NetBuffer *b=malloc(sizeof(NetBuffer)+sizeof(ChunkDesc)); if(b!=NULL) { b->chunkCount=1; b->chunk[0].size=0; e.state=ARP_STATE_INCOMPLETE; e.queueSize=1; e.queue[0].buffer=b; arpFlushQueuedPackets(NULL,&e); /*@ assert emptied: e.queueSize==0; */ } }
+ void queueOwnedChunk(void) { ArpCacheEntry e; NetBuffer *b=malloc(sizeof(NetBuffer)+sizeof(ChunkDesc)); if(b!=NULL) { void *p=malloc(7); if(p!=NULL) { b->chunkCount=1; b->maxChunkCount=1; b->chunk[0].size=7; b->chunk[0].length=7; b->chunk[0].address=p; e.state=ARP_STATE_INCOMPLETE; e.queueSize=1; e.queue[0].buffer=b; arpFlushQueuedPackets(NULL,&e); /*@ assert emptied: e.queueSize==0; */ } else free(b); } }
+ void helperFreeNull(void) { memPoolFree(NULL); }
+-void helperSetLengthZero(void) { NetBuffer *b=malloc(sizeof(NetBuffer)); if(b!=NULL) { b->chunkCount=0; b->maxChunkCount=0; error_t e=netBufferSetLength(b,0); /*@ assert zero_success: e==NO_ERROR; */ free(b); } }
++void helperSetLengthZero(void) { NetBuffer *b=malloc(sizeof(NetBuffer)); if(b!=NULL) { b->chunkCount=0; b->maxChunkCount=0; error_t e=netBufferSetLength(b,0); /*@ assert zero_success: e==NO_ERROR; */ (void)e; free(b); } }
+ void helperFreeSparse(void) { NetBuffer *b=malloc(sizeof(NetBuffer)); if(b!=NULL) { b->chunkCount=0; netBufferFree(b); } }
+ void callerAllPermanent(void) { NetInterface i; uint_t k; for(k=0;k<ARP_CACHE_SIZE;k++) i.arpCache[k].state=ARP_STATE_PERMANENT; arpFlushCache(&i); /*@ assert kept: i.arpCache[0].state==ARP_STATE_PERMANENT; */ }
+ void callerOneNone(void) { NetInterface i; uint_t k; for(k=0;k<ARP_CACHE_SIZE;k++) i.arpCache[k].state=ARP_STATE_PERMANENT; i.arpCache[0].state=ARP_STATE_NONE; arpFlushCache(&i); /*@ assert emptied: i.arpCache[0].queueSize==0; */ }

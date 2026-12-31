@@ -1,0 +1,11 @@
+function netBufferGetLength:
+  contract:
+   requires count_storage: \valid_read(&buffer->chunkCount);
+   requires count_initialized: \initialized(&buffer->chunkCount);
+   requires single_chunk: buffer->chunkCount <= 1;
+   requires first_storage: buffer->chunkCount == 1 ==> \valid_read(&buffer->chunk[0]);
+   requires first_length_initialized: buffer->chunkCount == 1 ==> \initialized(&buffer->chunk[0].length);
+   terminates \true;
+   exits \false;
+   assigns \result \from buffer->chunkCount,buffer->chunk[0..buffer->chunkCount-1].length,indirect:buffer;
+   ensures single_length: \result == (buffer->chunkCount == 0 ? 0 : buffer->chunk[0].length);

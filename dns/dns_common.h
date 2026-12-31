@@ -282,76 +282,76 @@ typedef __packed_struct
 #endif
 
 //DNS related functions
-/*@
-   requires valid_read_string(src);
-   requires 0 <= strlen(src) <= (size_t)-1-1;
-   requires \initialized(src + (0 .. strlen(src)));
-   requires dest != \null ==> strlen(src) <= (size_t)-1-2;
-   requires dest != \null ==> \valid(dest + (0 .. strlen(src)+1));
-   requires dest != \null ==> \separated(src + (0 .. strlen(src)),dest + (0 .. strlen(src)+1));
-   terminates strlen(src) <= (uint_t)-1;
-   exits \false;
-   ensures \result == 0 || \result == (size_t)(\old(strlen(src))+2);
-   behavior measure:
-      assumes dest == \null;
-      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
-   behavior encode:
-      assumes dest != \null;
-      assigns dest[0 .. strlen(src)+1] \from dest[0 .. strlen(src)+1],src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
-      assigns \result \from src[0 .. strlen(src)],indirect:src,indirect:dest,indirect:src[0 .. strlen(src)];
-      ensures \result > 0 ==> \initialized(\old(dest) + (0 .. \result-1));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 size_t dnsEncodeName(const char_t *src, uint8_t *dest);
 
-/*@
-   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \valid_read((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
-   requires level<DNS_NAME_MAX_RECURSION && pos>=sizeof(DnsHeader) && pos<length ==> \initialized((const uint8_t *)message+(sizeof(DnsHeader) .. length-1));
-   terminates level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length || length<=(size_t)-1-DNS_LABEL_MAX_SIZE;
-   decreases DNS_NAME_MAX_RECURSION-level;
-   exits \false;
-   assigns \result \from pos, ((const uint8_t *)message)[sizeof(DnsHeader) .. length-1], indirect:message, indirect:length, indirect:pos, indirect:level, indirect:((const uint8_t *)message)[sizeof(DnsHeader) .. length-1];
-   ensures \result==0 || sizeof(DnsHeader)<\result<=length;
-   ensures level>=DNS_NAME_MAX_RECURSION || pos<sizeof(DnsHeader) || pos>=length ==> \result==0;
-*/
+
+
+
+
+
+
+
+
+
+
 size_t dnsParseName(const DnsHeader *message, size_t length, size_t pos,
    uint_t level);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 int_t dnsCompareName(const DnsHeader *message, size_t length, size_t pos,
    const char_t *name, uint_t level);
 
 //Compare all encoded label bytes with ASCII-only case folding. Compression is
 //resolved before comparing end tags; malformed/depth-limited names return -2.
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 int_t dnsCompareEncodedName(const DnsHeader *message1, size_t length1,
    size_t pos1, const DnsHeader *message2, size_t length2, size_t pos2,
    uint_t level);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dnsGenerateIpv4ReverseName(Ipv4Addr ipv4Addr, char_t *buffer);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dnsGenerateIpv6ReverseName(const Ipv6Addr *ipv6Addr, char_t *buffer);
 
 //C++ guard

@@ -116,12 +116,12 @@ const NicDriver stm32mp13xxEth1Driver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32mp13xxEth1Init(NetInterface *interface)
 {
    error_t error;
@@ -258,12 +258,12 @@ error_t stm32mp13xxEth1Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void stm32mp13xxEth1InitGpio(NetInterface *interface)
 {
 //STM32MP135F-DK evaluation board?
@@ -323,12 +323,12 @@ __weak_func void stm32mp13xxEth1InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func void stm32mp13xxEth1ResetPhy(NetInterface *interface)
 {
 }
@@ -339,12 +339,12 @@ __weak_func void stm32mp13xxEth1ResetPhy(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32mp13xxEth1InitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -396,12 +396,12 @@ void stm32mp13xxEth1InitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32mp13xxEth1Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -427,12 +427,12 @@ void stm32mp13xxEth1Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32mp13xxEth1EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -461,12 +461,12 @@ void stm32mp13xxEth1EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32mp13xxEth1DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -494,12 +494,12 @@ void stm32mp13xxEth1DisableIrq(NetInterface *interface)
  * @brief STM32MP13 Ethernet MAC interrupt service routine
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ETH1_IRQHandler(void)
 {
    bool_t flag;
@@ -553,12 +553,12 @@ void ETH1_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32mp13xxEth1EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -584,12 +584,12 @@ void stm32mp13xxEth1EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32mp13xxEth1SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -655,12 +655,12 @@ error_t stm32mp13xxEth1SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32mp13xxEth1ReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -736,12 +736,12 @@ error_t stm32mp13xxEth1ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32mp13xxEth1UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -886,12 +886,12 @@ error_t stm32mp13xxEth1UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32mp13xxEth1UpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -944,12 +944,12 @@ error_t stm32mp13xxEth1UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32mp13xxEth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -992,12 +992,12 @@ void stm32mp13xxEth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t stm32mp13xxEth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1044,16 +1044,16 @@ uint16_t stm32mp13xxEth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   // The byte-loop counter must represent the complete input length.
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *) data + (0 .. length - 1));
-   requires \initialized((const uint8_t *) data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *) data)[0 .. length - 1],
-      indirect:data;
-*/
+
+
+
+
+
+
+
+
+
+
 uint32_t stm32mp13xxEth1CalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -1067,19 +1067,19 @@ uint32_t stm32mp13xxEth1CalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@ loop invariant 0 <= i <= length;
-       loop invariant \initialized(&crc);
-       loop assigns i, j, crc;
-       loop variant length - i;
-   */
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
-      /*@ loop invariant 0 <= j <= 8;
-          loop invariant \initialized(&crc);
-          loop assigns j, crc;
-          loop variant 8 - j;
-      */
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

@@ -1,0 +1,14 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v1/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v2/read_reports.py
+@@ -52,6 +52,11 @@
+   assert not goals or (expected and all(g['function']==expected for g in goals)),(d,expected)
+   complete=wrapper['wrapper_exit']==0 and (d/'reuse-run.json').exists() and s['analysis_status']=={'returncode':0} and bool(goals) and scheduled==[len(goals)]
+   if (d/'reuse-run.json').exists():
++   receipt=json.loads((d/'reuse-run.json').read_text())
++   assert receipt['mode']=='verified-original-body-materialization-reuse' and receipt['catalog_normalization_rerun'] is False and receipt['saved_state_loaded'] is False
++   assert receipt['reviewed'] is False and receipt['accepted'] is False and receipt['certified'] is False
++   assert receipt['analysis']==s['analysis_status']
++   if s['analysis_status']=={'returncode':0}:assert receipt['dependencies_equal'] is True
+    for stem in ['reuse-inputs']:
+     assert json.loads((d/(stem+'-before.json')).read_text())==json.loads((d/(stem+'-after.json')).read_text()),(d,stem)
+   s['wp']={'classification':'completed_nonempty' if complete else ('empty_not_certificate' if not goals else 'diagnostic_partial'),'passed':sum(g['passed'] for g in goals),'total':len(goals),'keys':full,'open':[g for g in goals if not g['passed']],'scheduled':scheduled}

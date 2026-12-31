@@ -357,3 +357,32 @@ function mqttClientCheckTimeout:
 #endif
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function mqttSerializeHeader:
+  at __leanin_source_site_0:
+
+      loop invariant 0<=i<=k && 1<=k<=4;
+      loop invariant k==mqttProofHeaderWidth(\at(remainingLen,Pre));
+      loop invariant n==\at(*pos,Pre)-1-k;
+      loop invariant 0<=n && n+k<\at(*pos,Pre);
+      loop invariant remaining_digits: remainingLen==(\at(remainingLen,Pre)>>(7*i));
+      loop invariant remainingLen>=0;
+      loop invariant \initialized(buffer+(n..n+i));
+      loop invariant buffer[n]==mqttProofHeaderFlags(type,dup,qos,retain);
+      loop invariant \forall integer j;0<=j<i ==> buffer[n+1+j]==mqttProofHeaderLengthByte(\at(remainingLen,Pre),k,j);
+      loop assigns i,remainingLen,header->length[0..k-1];
+      loop variant k-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function mqttDeserializeHeader:
+  at __leanin_source_site_1:
+
+      loop invariant decoder_iterations: 0<=i<=4;
+      loop assigns i,n,*remainingLen;
+      loop variant 4-i;
+   
+// END ANNOTATION 1

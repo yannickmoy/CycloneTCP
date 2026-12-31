@@ -49,12 +49,12 @@
  * @param[in] context Pointer to the FTP server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpServerTick(FtpServerContext *context)
 {
    uint_t i;
@@ -92,12 +92,12 @@ void ftpServerTick(FtpServerContext *context)
  * @return Passive port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t ftpServerGetPassivePort(FtpServerContext *context)
 {
    uint_t port;
@@ -139,12 +139,12 @@ uint16_t ftpServerGetPassivePort(FtpServerContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpServerGetPath(FtpClientConnection *connection,
    const char_t *inputPath, char_t *outputPath, size_t maxLen)
 {
@@ -198,12 +198,12 @@ error_t ftpServerGetPath(FtpClientConnection *connection,
  * @return Access rights for the specified file
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint_t ftpServerGetFilePermissions(FtpClientConnection *connection,
    const char_t *path)
 {
@@ -251,12 +251,12 @@ uint_t ftpServerGetFilePermissions(FtpClientConnection *connection,
  * @return Length of resulting string, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 size_t ftpServerFormatDirEntry(const FsDirEntry *dirEntry, uint_t perm,
    char_t *buffer)
 {
@@ -348,51 +348,51 @@ size_t ftpServerFormatDirEntry(const FsDirEntry *dirEntry, uint_t perm,
  * @return TRUE if the pathname lies within the root directory, else FALSE
  **/
 
-/*@
-   requires \valid_read(connection);
-   requires valid_read_string(connection->rootDir+0);
-   requires strlen(connection->rootDir+0) < sizeof(connection->rootDir);
-   requires \initialized(connection->rootDir + (0 .. strlen(connection->rootDir+0)));
-   requires \object_pointer(path);
-   requires strlen(connection->rootDir+0) > 0 ==>
-      ((\valid_read(path+(0 .. strlen(connection->rootDir+0)-1)) &&
-        \initialized(path+(0 .. strlen(connection->rootDir+0)-1))) ||
-       (valid_read_string(path) && \initialized(path+(0 .. strlen(path)))));
-   requires strlen(connection->rootDir+0) > 0 &&
-      strncmp(path,connection->rootDir+0,strlen(connection->rootDir+0)) == 0 ==>
-      \valid_read(path+strlen(connection->rootDir+0));
-   requires strlen(connection->rootDir+0) > 0 &&
-      strncmp(path,connection->rootDir+0,strlen(connection->rootDir+0)) == 0 ==>
-      \initialized(path+strlen(connection->rootDir+0));
-   terminates \true;
-   exits \false;
-   ensures \result == FALSE || \result == TRUE;
-   behavior empty:
-      assumes strlen(connection->rootDir+0) == 0;
-      assigns \result \from indirect:connection,indirect:path,
-         indirect:connection->rootDir[0 .. strlen(connection->rootDir+0)];
-      ensures \result == TRUE;
-   behavior mismatch:
-      assumes strlen(connection->rootDir+0) > 0;
-      assumes strncmp(path,connection->rootDir+0,strlen(connection->rootDir+0)) != 0;
-      assigns \result \from indirect:connection,indirect:path,
-         indirect:connection->rootDir[0 .. strlen(connection->rootDir+0)],
-         indirect:{path[k] | integer k; 0 <= k < strlen(connection->rootDir+0) &&
-            (\forall integer j; 0 <= j < k ==> path[j] != 0)};
-      ensures \result == FALSE;
-   behavior matched:
-      assumes strlen(connection->rootDir+0) > 0;
-      assumes strncmp(path,connection->rootDir+0,strlen(connection->rootDir+0)) == 0;
-      assigns \result \from indirect:connection,indirect:path,
-         indirect:connection->rootDir[0 .. strlen(connection->rootDir+0)],
-         indirect:path[0 .. strlen(connection->rootDir+0)];
-      ensures (\result == TRUE) <==>
-         (path[strlen(connection->rootDir+0)] == 0 ||
-          path[strlen(connection->rootDir+0)] == '/' ||
-          connection->rootDir[strlen(connection->rootDir+0)-1] == '/');
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ftpServerIsPathInRootDir(FtpClientConnection *connection,
    const char_t *path)
 {
@@ -435,34 +435,34 @@ bool_t ftpServerIsPathInRootDir(FtpClientConnection *connection,
  * @return Resulting pathname with root directory stripped
  **/
 
-/*@
-   requires \valid_read(context);
-   requires valid_read_string(context->rootDir+0);
-   requires \initialized(context->rootDir + (0 .. strlen(context->rootDir+0)));
-   requires valid_read_string(path);
-   requires \initialized(path + (0 .. strlen(path)));
-   terminates \true;
-   exits \false;
-   assigns \result \from path,context->rootDir[0 .. strlen(context->rootDir+0)],
-      indirect:context,indirect:path[0 .. strlen(path)];
-   ensures valid_read_string(\result);
-   behavior identity:
-      assumes strlen(context->rootDir+0) <= 1;
-      ensures \initialized(\result + (0 .. strlen(\result)));
-      ensures \result == path;
-   behavior suffix:
-      assumes 1 < strlen(context->rootDir+0) < strlen(path);
-      ensures \initialized(\result + (0 .. strlen(\result)));
-      ensures \result == path + strlen(context->rootDir+0);
-   behavior fallback:
-      assumes strlen(context->rootDir+0) > 1 && strlen(context->rootDir+0) >= strlen(path);
-      ensures \initialized(\result + (0 .. strlen(\result)));
-      ensures \valid_read(\result + (0 .. 1));
-      ensures \result[0] == '/' && \result[1] == 0;
-      ensures strlen(\result) == 1;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const char_t *ftpServerStripRootDir(FtpServerContext *context,
    const char_t *path)
 {
@@ -501,34 +501,34 @@ const char_t *ftpServerStripRootDir(FtpServerContext *context,
  * @return Resulting pathname with user's root directory stripped
  **/
 
-/*@
-   requires \valid_read(connection);
-   requires valid_read_string(connection->rootDir+0);
-   requires \initialized(connection->rootDir + (0 .. strlen(connection->rootDir+0)));
-   requires valid_read_string(path);
-   requires \initialized(path + (0 .. strlen(path)));
-   terminates \true;
-   exits \false;
-   assigns \result \from path,connection->rootDir[0 .. strlen(connection->rootDir+0)],
-      indirect:connection,indirect:path[0 .. strlen(path)];
-   ensures valid_read_string(\result);
-   behavior identity:
-      assumes strlen(connection->rootDir+0) <= 1;
-      ensures \initialized(\result + (0 .. strlen(\result)));
-      ensures \result == path;
-   behavior suffix:
-      assumes 1 < strlen(connection->rootDir+0) < strlen(path);
-      ensures \initialized(\result + (0 .. strlen(\result)));
-      ensures \result == path + strlen(connection->rootDir+0);
-   behavior fallback:
-      assumes strlen(connection->rootDir+0) > 1 && strlen(connection->rootDir+0) >= strlen(path);
-      ensures \initialized(\result + (0 .. strlen(\result)));
-      ensures \valid_read(\result + (0 .. 1));
-      ensures \result[0] == '/' && \result[1] == 0;
-      ensures strlen(\result) == 1;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const char_t *ftpServerStripUserRootDir(FtpClientConnection *connection,
    const char_t *path)
 {
@@ -565,12 +565,12 @@ const char_t *ftpServerStripUserRootDir(FtpClientConnection *connection,
  * @param[in] connection Pointer to the client connection to be closed
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ftpServerCloseConnection(FtpClientConnection *connection)
 {
    //Close data connection

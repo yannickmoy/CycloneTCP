@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-native-source-v2/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-native-source-v3/native.c
+@@ -88,7 +88,7 @@
+ }
+ static void create(unsigned slot,int evict,unsigned alias,unsigned queued){
+  setup();ArpCacheEntry before[ARP_CACHE_SIZE];ArpCacheEntry *e=&add_iface.arpCache[slot];
+- e->state=evict?ARP_STATE_STALE:ARP_STATE_NONE;e->timestamp=1;
++ e->state=evict?(queued?ARP_STATE_INCOMPLETE:ARP_STATE_STALE):ARP_STATE_NONE;e->timestamp=1;
+  MacAddr mac={.b={2,9,8,7,6,5}};const MacAddr *source=alias?&e->macAddr:&mac;MacAddr expected=mac;
+  if(alias)memset(&expected,0,sizeof(expected));
+  if(queued)packets(e,queued);

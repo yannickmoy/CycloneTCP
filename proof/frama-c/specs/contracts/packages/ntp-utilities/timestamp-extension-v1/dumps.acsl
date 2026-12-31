@@ -1,0 +1,31 @@
+function ntpDumpTimestamp:
+  contract:
+    requires \valid_read(&timestamp->seconds);
+    requires \valid_read(&timestamp->fraction);
+    requires \initialized(&timestamp->seconds);
+    requires \initialized(&timestamp->fraction);
+    terminates \true;
+    exits \false;
+    // Logging writes are intentionally unbounded; input preservation is not assumed.
+
+function ntpDumpExtension:
+  contract:
+    requires length >= 4 ==> \object_pointer(extension);
+    requires length >= 4 ==> \valid_read((const uint8_t *)extension + (0 .. 3));
+    requires length >= 4 ==> \initialized(&extension->fieldType);
+    requires length >= 4 && extension->fieldType != 0x0404 ==> \valid_read((const uint8_t *)extension + (4 .. length-1));
+    requires length >= 4 && extension->fieldType != 0x0404 ==> \initialized((const uint8_t *)extension + (4 .. length-1));
+    requires length >= 8 && extension->fieldType == 0x0404 ==> \valid_read((const uint8_t *)extension + (0 .. 7));
+    requires length >= 8 && extension->fieldType == 0x0404 ==> \initialized(&((const NtpNtsAeadExtension *)extension)->nonceLength);
+    requires length >= 8 && extension->fieldType == 0x0404 ==> \initialized(&((const NtpNtsAeadExtension *)extension)->ciphertextLength);
+    requires length >= 8 && extension->fieldType == 0x0404 && length >= (8 + ((integer)((const NtpNtsAeadExtension *)extension)->nonceLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->nonceLength / 256) + ((integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength / 256)) ==> \valid_read((const uint8_t *)extension + (8 .. (8 + ((integer)((const NtpNtsAeadExtension *)extension)->nonceLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->nonceLength / 256) + ((integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength / 256))-1));
+    requires length >= 8 && extension->fieldType == 0x0404 && length >= (8 + ((integer)((const NtpNtsAeadExtension *)extension)->nonceLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->nonceLength / 256) + ((integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength / 256)) ==> \initialized((const uint8_t *)extension + (8 .. (8 + ((integer)((const NtpNtsAeadExtension *)extension)->nonceLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->nonceLength / 256) + ((integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength % 256 * 256 + (integer)((const NtpNtsAeadExtension *)extension)->ciphertextLength / 256))-1));
+    terminates \true;
+    exits \false;
+    behavior short:
+      assumes length < 4;
+      assigns \nothing;
+    behavior active:
+      assumes length >= 4;
+    complete behaviors;
+    disjoint behaviors;

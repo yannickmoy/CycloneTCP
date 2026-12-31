@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-report-continuous-v1/test_reader.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-report-continuous-v2/test_reader.py
+@@ -33,4 +33,8 @@
+   p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nD\tproject.acsl\t7\tnicGetLogicalInterface\tensures\tValid\t'+NIC_HEAD+'\n'+NIC_CONTINUATIONS[0]+'\n');self.assertRaises(AssertionError,csv_rows,p)
+  def test_wrapped_exit(self):self.assertTrue(target_exit('[eva:final-states]\n  Values at end of function f:\n x = 0\n','f')[0])
+  def test_bottom_exit(self):self.assertFalse(target_exit('[eva:final-states] Values at end of function f:\n BOTTOM\n','f')[0])
++ def test_missing_keeps_announced_diagnostic(self):
++  (self.d/'report.json').unlink();(self.d/'analysis.log').write_text('[wp] 307 goals scheduled\n');row=self.read();self.assertEqual(row['announced_goal_counts'],[307]);self.assertIsNone(row['wp']['total']);self.assertEqual(row['wp']['classification'],'missing_export')
++ def test_empty_exit_is_not_reachability(self):self.assertFalse(target_exit('[eva:final-states] Values at end of function f:\n','f')[0])
++ def test_nonzero_exit_is_not_complete(self):self.put('analysis.status.json',{'returncode':4});r=json.loads((self.d/'reuse-run.json').read_text());r['analysis']={'returncode':4};self.put('reuse-run.json',r);self.assertEqual(self.read()['wp']['classification'],'diagnostic_partial')
+ if __name__=='__main__':unittest.main()

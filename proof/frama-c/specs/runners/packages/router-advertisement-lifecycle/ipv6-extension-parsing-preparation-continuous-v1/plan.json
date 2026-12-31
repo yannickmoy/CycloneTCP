@@ -1,0 +1,38 @@
+{
+  "status": "source preparation only; no baseline/analysis/native execution",
+  "identities": [
+    "ipv6/ipv6.c:ipv6SkipExtensionHeaders:1",
+    "ipv6/ipv6.c:ipv6ParseOptions:1"
+  ],
+  "source_pins": {
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-08/CycloneTCP/ipv6/ipv6.c": "f46b895c2ad2173b3b75728acb3d5a903704510c2a9a38f85b7ac7a3c7bd53da",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-08/CycloneTCP/ipv6/ipv6.h": "7e0ae81249721c7af63322eebd787cf3e1ac779c8ab67349cb3b33f1e8481485",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-08/CycloneTCP/core/net_mem.c": "ee9931d057078535fb74e1bde1dbe03894105683c337ad28f6aa44d523034473",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-08/CycloneTCP/core/net_mem.h": "c7348fab6c18ec62ff578974406aae8e78ea495f285e4f1efa1275760dbfdc92"
+  },
+  "dedup": "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/ipv6-text-header/successor-dedup04.json",
+  "functional_only": "Header/option lengths, return values, state writes, memory and termination. No authentication/security/cryptanalytic objective or crypto algorithm work.",
+  "Skip_order": [
+    "Actual At(ipPacket,ipPacketOffset,40) precedes every header/output read; NULL return gives INVALID_HEADER and leaves output pointers unused.",
+    "Initial nextHeader cached; n starts40. Each extension obtains actual At(ipPacketOffset+n,8), then fragment nonzero offset can return NOT_FOUND before final outputs.",
+    "AH branch only advances by (hdrExtLen+2)*4; other variable extension branches by (hdrExtLen+1)*8. No authentication operation is performed by this helper.",
+    "Unsigned addition/accumulation and actual chunk bounds must justify progress/no wrap; do not assume sorted data or acyclic headers from annotations.",
+    "Final real GetLength subtraction guard occurs after traversal. On success writes nextHeader then offset; output aliases can change final field relationships, so source-order/domain separation must be explicit."
+  ],
+  "Options_order": [
+    "Actual At is called even when optionsLen==0. NULL At returns FAILURE; successful zero-length lookup skips all option/interface/ancillary reads and returns NO_ERROR.",
+    "PAD1 reads only type and advances1. PADN checks two-byte header then advances2+live length without reading padding data. Declared payload can exceed optionsLen without another direct payload read; protocol-validation concern is not yet a confirmed C safety defect.",
+    "RouterAlert writes ancillary->routerAlert only for valid declared2-byte data and sufficient extent; option->length is reread afterward. Preserve alias-sensitive packet/descriptor effects.",
+    "Unknown type obtains actual IPv6 header BEFORE rereading action bits. Discard paths can avoid option.length; skip action checks header extent later.",
+    "SEND_ICMP actions call actual SendError; its return is ignored. The recent noJSON SendError attempt is not a successful provider. Unicast action reads destination multicast guard first; keep reached partial-field domains."
+  ],
+  "preparation_requirements": [
+    "Fresh primary dedup/profile/baseline and new independent actual At/GetLength/endian helpers where needed.",
+    "Keep pointer formation, unsigned arithmetic, segmentation, aliasing and returned-local initialization obligations distinct.",
+    "No assumed netBufferAt nonNULL/8-byte provider, logger/send success or initialization bridge.",
+    "Native finite malformed/short/active layouts require explicit initialized storage and source identity; broader paths do not certify narrowed formal cases."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

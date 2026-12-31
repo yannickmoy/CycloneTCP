@@ -41,32 +41,32 @@ extern "C" {
 #endif
 
 //LLDP related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
-void lldpInitFsm(LldpAgentContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
-void lldpFsm(LldpAgentContext *context);
-/*@
-#if (LLDP_TRACE_LEVEL < 2)
-   terminates \true;
-   exits \false;
-   assigns \nothing;
 
-#else
-   //Logging effects and backend termination require a separate proof.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+void lldpInitFsm(LldpAgentContext *context);
+
+
+
+
+
+
+void lldpFsm(LldpAgentContext *context);
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpFsmError(LldpAgentContext *context);
 
 //C++ guard

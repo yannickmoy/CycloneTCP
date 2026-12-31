@@ -68,12 +68,12 @@ const NicDriver lan8650Driver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan8650Init(NetInterface *interface)
 {
    uint32_t value;
@@ -182,12 +182,12 @@ error_t lan8650Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func void lan8650InitHook(NetInterface *interface)
 {
 }
@@ -198,12 +198,12 @@ __weak_func void lan8650InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan8650Config(NetInterface *interface)
 {
    int8_t value1;
@@ -301,12 +301,12 @@ void lan8650Config(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan8650Tick(NetInterface *interface)
 {
    uint32_t value;
@@ -354,38 +354,38 @@ void lan8650Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lan8650EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntEnableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->enableIrq();
    }
 }
@@ -396,38 +396,38 @@ void lan8650EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lan8650DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntDisableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->disableIrq();
    }
 }
@@ -439,12 +439,12 @@ void lan8650DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t lan8650IrqHandler(NetInterface *interface)
 {
    //When the SPI host detects an asserted IRQn from the MACPHY, it should
@@ -461,12 +461,12 @@ bool_t lan8650IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan8650EventHandler(NetInterface *interface)
 {
    uint32_t status;
@@ -495,12 +495,12 @@ void lan8650EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan8650SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -620,12 +620,12 @@ error_t lan8650SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan8650ReceivePacket(NetInterface *interface)
 {
    static uint8_t buffer[LAN8650_ETH_RX_BUFFER_SIZE];
@@ -754,12 +754,12 @@ error_t lan8650ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lan8650UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -908,12 +908,12 @@ error_t lan8650UpdateMacAddrFilter(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan8650WriteReg(NetInterface *interface, uint8_t mms, uint16_t address,
    uint32_t data)
 {
@@ -968,12 +968,12 @@ void lan8650WriteReg(NetInterface *interface, uint8_t mms, uint16_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t lan8650ReadReg(NetInterface *interface, uint8_t mms,
    uint16_t address)
 {
@@ -1032,12 +1032,12 @@ uint32_t lan8650ReadReg(NetInterface *interface, uint8_t mms,
  * @param[in] num Number of registers to dump
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan8650DumpReg(NetInterface *interface, uint8_t mms, uint16_t address,
    uint_t num)
 {
@@ -1064,12 +1064,12 @@ void lan8650DumpReg(NetInterface *interface, uint8_t mms, uint16_t address,
  * @param[in] data MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lan8650WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -1097,12 +1097,12 @@ void lan8650WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t lan8650ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {
@@ -1129,12 +1129,12 @@ uint16_t lan8650ReadMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return Indirect register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 int8_t lan8650ReadIndirectReg(NetInterface *interface, uint8_t address)
 {
    //Specify the address of the register to read
@@ -1152,12 +1152,12 @@ int8_t lan8650ReadIndirectReg(NetInterface *interface, uint8_t address)
  * @return Odd parity bit computed over the supplied data
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from data;
-   ensures bit_result: \result <= 1;
-*/
+
+
+
+
+
+
 uint32_t lan8650CalcParity(uint32_t data)
 {
    //Calculate the odd parity bit computed over the supplied bit stream

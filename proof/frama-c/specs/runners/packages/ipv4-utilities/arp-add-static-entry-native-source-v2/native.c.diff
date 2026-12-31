@@ -1,0 +1,20 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-native-source-v1/native.c
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-native-source-v2/native.c
+@@ -99,7 +99,7 @@
+  positive++;
+ }
+ static void quiet(void){
+- MacAddr unused;assert(arpAddStaticEntry(NULL,0,&unused)==ERROR_INVALID_PARAMETER);positive++;
++ MacAddr unused={.b={0xa5,0xa5,0xa5,0xa5,0xa5,0xa5}};assert(arpAddStaticEntry(NULL,0,&unused)==ERROR_INVALID_PARAMETER);positive++;
+  assert(arpAddStaticEntry(NULL,0,NULL)==ERROR_INVALID_PARAMETER);positive++;
+  NetInterface local;assert(arpAddStaticEntry(&local,0,NULL)==ERROR_INVALID_PARAMETER);positive++;
+  static const NetInterface readonly_iface={0};assert(arpAddStaticEntry((NetInterface*)&readonly_iface,0,NULL)==ERROR_INVALID_PARAMETER);positive++;
+@@ -116,7 +116,7 @@
+  if(m==1){void *p=malloc(1);assert(p);arpAddStaticEntry(p,777,&mac);}
+  else if(m==2){add_iface.netContext=NULL;arpAddStaticEntry(&add_iface,777,&mac);}
+  else if(m==3){void *p=malloc(1);assert(p);arpAddStaticEntry(&add_iface,777,p);}
+- else if(m==4){long n=sysconf(_SC_PAGESIZE);void *p=mmap(NULL,(size_t)n,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);assert(p!=MAP_FAILED && sizeof(add_iface)<(size_t)n);memcpy(p,&add_iface,sizeof(add_iface));assert(mprotect(p,(size_t)n,PROT_READ)==0);arpAddStaticEntry(p,777,&mac);}
++ else if(m==4){long n=sysconf(_SC_PAGESIZE);assert(n>0);size_t extent=((sizeof(add_iface)+(size_t)n-1)/(size_t)n)*(size_t)n;void *p=mmap(NULL,extent,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);assert(p!=MAP_FAILED);memcpy(p,&add_iface,sizeof(add_iface));assert(mprotect(p,extent,PROT_READ)==0);arpAddStaticEntry(p,777,&mac);}
+  else if(m==5){NetInterface *p=malloc(sizeof(*p));assert(p);memcpy(p,&add_iface,sizeof(*p));osFreeMem(p);arpAddStaticEntry(p,777,&mac);}
+  else if(m==6){MacAddr *p=malloc(sizeof(*p));assert(p);*p=mac;osFreeMem(p);arpAddStaticEntry(&add_iface,777,p);}
+  else if(m==7)boundary(&add_iface);

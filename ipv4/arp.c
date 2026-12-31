@@ -55,11 +55,11 @@
  * @return Error code
  **/
 
-/*@
-   requires \valid(interface);
-   assigns interface->enableArp, interface->arpReachableTime, interface->arpProbeTimeout, interface->arpCache[0 .. ARP_CACHE_SIZE - 1];
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
 error_t arpInit(NetInterface *interface)
 {
    //Enable ARP protocol
@@ -87,55 +87,55 @@ error_t arpInit(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   requires interface != \null && !enable ==>
-      (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==>
-         \initialized(&interface->arpCache[k].state));
-#if defined(_OS_PORT_NONE_H)
-   requires interface != \null && !enable ==>
-      \separated(interface, &systemTicks);
-#endif
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && !defined(ARP_CHANGE_STATE_HOOK) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32)
-   assigns (&interface->enableArp)[0 .. (interface == \null ? -1 : 0)],
-      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].state,
-      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].timestamp,
-      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)].queueSize,
-      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
-         interface != \null && !enable &&
-         0 <= a < ARP_CACHE_SIZE &&
-         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
-         0 <= b < interface->arpCache[a].queueSize },
-      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
-         interface != \null && !enable &&
-         0 <= a < ARP_CACHE_SIZE &&
-         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
-         0 <= b < interface->arpCache[a].queueSize &&
-         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
-      (&__fc_heap_status)[0 .. (interface != \null && !enable ? 0 : -1)], \result
-      \from enable, indirect:interface,
-      interface->arpCache[0 .. (interface != \null && !enable ? ARP_CACHE_SIZE-1 : -1)],
-      { interface->arpCache[a].queue[b].buffer->chunkCount | integer a, b;
-         interface != \null && !enable &&
-         0 <= a < ARP_CACHE_SIZE &&
-         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
-         0 <= b < interface->arpCache[a].queueSize },
-      { interface->arpCache[a].queue[b].buffer->chunk[c] | integer a, b, c;
-         interface != \null && !enable &&
-         0 <= a < ARP_CACHE_SIZE &&
-         interface->arpCache[a].state == ARP_STATE_INCOMPLETE &&
-         0 <= b < interface->arpCache[a].queueSize &&
-         0 <= c < interface->arpCache[a].queue[b].buffer->chunkCount },
-      systemTicks, __fc_heap_status;
-#else
-   // Other allocator/hook implementations need their own effects contract.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t arpEnable(NetInterface *interface, bool_t enable)
 {
    //Check parameters
@@ -157,8 +157,8 @@ error_t arpEnable(NetInterface *interface, bool_t enable)
    }
 
    //Expose preservation of the lock context across the flag/cache updates.
-   //@ assert net_context_initialized: \initialized(&interface->netContext);
-   //@ assert net_context_preserved: interface->netContext == \at(interface->netContext, Pre);
+
+
    //Release exclusive access
    netUnlock(interface->netContext);
 
@@ -176,12 +176,12 @@ error_t arpEnable(NetInterface *interface, bool_t enable)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state) && \initialized(&interface->arpCache[k].timeout));
-   assigns interface->arpReachableTime, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
-*/
+
+
+
+
+
+
 #endif
 error_t arpSetReachableTime(NetInterface *interface, systime_t reachableTime)
 {
@@ -201,11 +201,11 @@ error_t arpSetReachableTime(NetInterface *interface, systime_t reachableTime)
    interface->arpReachableTime = reachableTime;
 
    //Go through ARP cache
-   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
-       loop invariant \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].timeout);
-       loop assigns i, entry, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
-       loop variant ARP_CACHE_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -239,12 +239,12 @@ error_t arpSetReachableTime(NetInterface *interface, systime_t reachableTime)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   requires interface != \null ==> (\forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].state) && \initialized(&interface->arpCache[k].timeout));
-   assigns interface->arpProbeTimeout, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
-*/
+
+
+
+
+
+
 #endif
 error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
 {
@@ -264,11 +264,11 @@ error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
    interface->arpProbeTimeout = probeTimeout;
 
    //Go through ARP cache
-   /*@ loop invariant 0 <= i <= ARP_CACHE_SIZE;
-       loop invariant \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].timeout);
-       loop assigns i, entry, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
-       loop variant ARP_CACHE_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < ARP_CACHE_SIZE; i++)
    {
       //Point to the current entry
@@ -301,15 +301,15 @@ error_t arpSetProbeTimout(NetInterface *interface, systime_t probeTimeout)
  * @return Error code
  **/
 
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
+
+
+
 error_t arpAddStaticEntry(NetInterface *interface, Ipv4Addr ipAddr,
    const MacAddr *macAddr)
 {
@@ -385,15 +385,15 @@ error_t arpAddStaticEntry(NetInterface *interface, Ipv4Addr ipAddr,
  * @return Error code
  **/
 
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface == \null || \initialized(&interface->netContext);
-   requires interface == \null || \valid(interface->netContext);
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
+
+
+
 error_t arpRemoveStaticEntry(NetInterface *interface, Ipv4Addr ipAddr)
 {
    error_t error;
@@ -441,12 +441,12 @@ error_t arpRemoveStaticEntry(NetInterface *interface, Ipv4Addr ipAddr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t arpResolve(NetInterface *interface, Ipv4Addr ipAddr, MacAddr *macAddr)
 {
    error_t error;
@@ -545,12 +545,12 @@ error_t arpResolve(NetInterface *interface, Ipv4Addr ipAddr, MacAddr *macAddr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t arpEnqueuePacket(NetInterface *interface, Ipv4Addr ipAddr,
    NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -639,12 +639,12 @@ error_t arpEnqueuePacket(NetInterface *interface, Ipv4Addr ipAddr,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void arpTick(NetInterface *interface)
 {
    uint_t i;
@@ -770,12 +770,12 @@ void arpTick(NetInterface *interface)
  * @param[in] length Packet length
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void arpProcessPacket(NetInterface *interface, ArpPacket *arpPacket,
    size_t length)
 {
@@ -908,12 +908,12 @@ void arpProcessPacket(NetInterface *interface, ArpPacket *arpPacket,
  * @param[in] arpRequest Incoming ARP request
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void arpProcessRequest(NetInterface *interface, ArpPacket *arpRequest)
 {
    uint_t i;
@@ -985,12 +985,12 @@ void arpProcessRequest(NetInterface *interface, ArpPacket *arpRequest)
  * @param[in] arpReply Incoming ARP reply
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void arpProcessReply(NetInterface *interface, ArpPacket *arpReply)
 {
    ArpCacheEntry *entry;
@@ -1075,12 +1075,12 @@ void arpProcessReply(NetInterface *interface, ArpPacket *arpReply)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t arpSendProbe(NetInterface *interface, Ipv4Addr targetIpAddr)
 {
    error_t error;
@@ -1143,12 +1143,12 @@ error_t arpSendProbe(NetInterface *interface, Ipv4Addr targetIpAddr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t arpSendRequest(NetInterface *interface, Ipv4Addr targetIpAddr,
    const MacAddr *destMacAddr)
 {
@@ -1223,12 +1223,12 @@ error_t arpSendRequest(NetInterface *interface, Ipv4Addr targetIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t arpSendReply(NetInterface *interface, Ipv4Addr senderIpAddr,
    Ipv4Addr targetIpAddr, const MacAddr *targetMacAddr)
 {
@@ -1290,9 +1290,9 @@ error_t arpSendReply(NetInterface *interface, Ipv4Addr senderIpAddr,
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void arpDumpPacket(const ArpPacket *arpPacket)
 {

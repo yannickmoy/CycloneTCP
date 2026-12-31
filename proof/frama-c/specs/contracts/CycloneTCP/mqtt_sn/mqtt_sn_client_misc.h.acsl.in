@@ -279,3 +279,20 @@ function mqttSnClientIsShortTopicName:
    ensures strlen(topicName) == 2 ==> ((\result == TRUE) <==> (topicName[0] != '#' && topicName[0] != '+' && topicName[1] != '#' && topicName[1] != '+'));
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   predicate proofMqttSnFirstTopicMatch{L}(MqttSnClientContext *context, char *name, integer j) =
+      0 <= j < MQTT_SN_CLIENT_TOPIC_TABLE_SIZE && strcmp(&context->topicTable[j].topicName[0],name) == 0 &&
+      (\forall integer k; 0 <= k < j ==> strcmp(&context->topicTable[k].topicName[0],name) != 0);
+
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+
+   predicate proofMqttSnFirstPredefName{L}(MqttSnClientContext *context, char *name, integer j) =
+      0 <= j < context->predefinedTopicTableSize && strcmp(context->predefinedTopicTable[j].topicName,name) == 0 &&
+      (\forall integer k; 0 <= k < j ==> strcmp(context->predefinedTopicTable[k].topicName,name) != 0);
+
+// END ANNOTATION 1

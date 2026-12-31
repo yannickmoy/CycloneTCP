@@ -1,0 +1,7 @@
+# IPv4 header logger reader plan
+
+Preserve exact successful26-command formal schedule and all failures/empty/timeouts. Twelve WP stages are separate scopes; strict nonempty exports only, four-part identifiers plus unique goal/behavior and literal7field CSV including continuations/duplicates. Negative falseHeader must bind exact source line and own target nonbottom stderr state; missing report, invalid helper cut, Unknown RTE, pruned/bottom path never positive. Candidate and original missing-input contexts remain distinct. All From rows retained finite and helper-qualified. No sum of independent/combined/caller denominators.
+
+Native expected84commands and16 actual-M sets, no wrappers/providers.779 observations each include771 header calls and8formatter calls; nested header breakdown is not double-counted. Four original/candidate plain/san legs. Sixteen negative controls expected. Five exact whole-log converted format warnings accepted only in the ipv4.c object; no ordinary network path executed. Actual fault firstframe/line/hash,READ/WRITEwidth/regiongeometry and missingwidth limitations derived from raw logs after closure, no inferred category. Source models and actual-M/ELF runtime inputs captured before execution.
+
+Predecessor controls/readers preserve diagnostic-only partial exports; no proof/native rerun. Read-only validation outputs and synthetic reader controls external. Final capture/tests/publication consume immutable drivers, scope and exact lineage. Current audit files unexecuted drafts until native/formal closure.

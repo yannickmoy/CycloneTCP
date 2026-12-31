@@ -165,3 +165,36 @@ function ipv6DumpHoleList:
    assigns \nothing;
 
 // END CONTRACT 11
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipv6CheckFragOverlap:
+  at __leanin_source_site_0:
+
+      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
+      loop assigns hole;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipv6InsertHole:
+  at __leanin_source_site_1:
+ assert returned_pointer_initialized: \initialized(&hole); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipv6InsertHole:
+  at __leanin_source_site_2:
+ assert returned_hole_initialized:
+      hole == \null || \initialized(hole);
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ipv6InsertHole:
+  at __leanin_source_site_3:
+ assert returned_hole_range:
+      hole == \null || netBufferContainsRange(&frag->buffer.chunk[0],
+         frag->buffer.chunkCount, hole, sizeof(Ipv6HoleDesc));
+   
+// END ANNOTATION 3

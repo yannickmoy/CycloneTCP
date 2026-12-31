@@ -1,0 +1,25 @@
+// Resolve table size and all helper interfaces against the measured profile.
+// This candidate is additive; original target requirements/loops remain intact.
+function arpFlushCache:
+  contract:
+    exits \false;
+    behavior permanent_table:
+      assumes \forall integer k; 0 <= k < @CACHE_SIZE@ ==>
+        interface->arpCache[k].state == ARP_STATE_PERMANENT;
+      assigns \nothing;
+    behavior no_pending_packets:
+      assumes \forall integer k; 0 <= k < @CACHE_SIZE@ ==>
+        interface->arpCache[k].state != ARP_STATE_INCOMPLETE ||
+        (\initialized(&interface->arpCache[k].queueSize) &&
+         interface->arpCache[k].queueSize == 0);
+      ensures states_clean: \forall integer k; 0 <= k < @CACHE_SIZE@ ==>
+        interface->arpCache[k].state ==
+          (\old(interface->arpCache[k].state) == ARP_STATE_PERMANENT ?
+           ARP_STATE_PERMANENT : ARP_STATE_NONE);
+      ensures empty_dynamic_queue: \forall integer k; 0 <= k < @CACHE_SIZE@ &&
+        \old(interface->arpCache[k].state) != ARP_STATE_PERMANENT ==>
+        interface->arpCache[k].queueSize == 0;
+
+@STATE_CONTRACT@
+@QUEUE_CONTRACT@
+@CANONICAL_CLOCK@

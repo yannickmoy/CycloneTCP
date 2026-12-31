@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v3/execute_post.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v4/execute_post.py
+@@ -2,8 +2,9 @@
+ from pathlib import Path
+ import argparse,json,subprocess,hashlib,os
+ p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--evidence',type=Path,required=True);p.add_argument('--steps',required=True);a=p.parse_args();root=a.root.resolve();e=a.evidence.resolve();here=Path(__file__).resolve().parent;rp=here.parent
+-for name in ['assess1','final1','controls1','callers1','native1']:
++for name in ['assess1','final1','controls1','callers1','native2']:
+  d=e/(name+'-full');assert json.loads((d/'freeze.json').read_text())['unchanged'] and json.loads((d/'status.json').read_text())['exit']==0,name
++assert json.loads((e/'native1-full/freeze.json').read_text())['unchanged'] and json.loads((e/'native1-full/status.json').read_text())['exit']==1
+ for step in a.steps.split(','):
+  assert step in ['tests1','reader1','nativecheck1','audit1']
+  script={'tests1':'run_tests.py','reader1':'read_reports.py','nativecheck1':'check_native.py','audit1':'audit.py'}[step];inner=['python3','-B',str(here/script),'--out',str(e/step)]

@@ -1,0 +1,18 @@
+{
+  "identity": "ipv4/arp_cache.c:arpSendQueuedPackets:1",
+  "status": "Source-only later reserved successor; no activation or proof",
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-create-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.c",
+  "source_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+  "actual_body": "void arpSendQueuedPackets(NetInterface *interface, ArpCacheEntry *entry)\n{\n   uint_t i;\n   size_t length;\n   ArpQueueItem *item;\n\n   //Check the state of the ARP entry\n   if(entry->state == ARP_STATE_INCOMPLETE)\n   {\n      //Loop through the queued packets\n      for(i = 0; i < entry->queueSize; i++)\n      {\n         //Point to the current queue item\n         item = &entry->queue[i];\n\n         //Retrieve the length of the IPv4 packet\n         length = netBufferGetLength(item->buffer) - item->offset;\n         //Update IP statistics\n         ipv4UpdateOutStats(interface, entry->ipAddr, length);\n\n         //Send the IPv4 packet\n         ethSendFrame(interface, &entry->macAddr, ETH_TYPE_IPV4, item->buffer,\n            item->offset, &item->ancillary);\n\n         //Release memory buffer\n         netBufferFree(item->buffer);\n      }\n   }\n\n   //The queue is now empty\n   entry->queueSize = 0;\n}",
+  "observations": [
+    "State read precedes queueSize; non-INCOMPLETE never reads interface/buffer/count and only writes queueSize=0. Empty INCOMPLETE reads count but leaves interface/slots unused.",
+    "Nonempty loop rereads live queueSize on each iteration. Actual GetLength minus offset is unsigned modular size_t; no blanket non-underflow claim.",
+    "Actual ipv4UpdateOutStats precedes ethSendFrame; return status of Ethernet send is ignored, then item->buffer is reread for actual free. Preserve destination/offset/ancillary/frame/callback aliases and lifetime ordering.",
+    "No successful network provider, allocator guarantee, initialization bridge or inherited Queue/Cache proof. Existing generated ipv4UpdateOutStats hypothesis was omitted in earlier unrelated closure; this sender needs actual helper body/spec audit.",
+    "This is a dependency of AddStaticEntry; investigate before that caller when fresh dedup allows. General nonempty network/backend/helper effects may remain unresolved; quiet finite contexts are separately qualified.",
+    "Only functional memory/frame/dependency/format/return work; no security or cryptographic objective. Fresh current source/profile/canonical consumption and two final modes required."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

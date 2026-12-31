@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-audit-recovery-continuous-v1/audit2.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-audit-recovery-continuous-v2/audit3.py
+@@ -33,7 +33,9 @@
+  binding=json.loads((e/'initial-source-review.json').read_text());assert len(binding['source_checks'])==3373
+  review=json.loads((e/'initial-review-map.json').read_text())
+  for path,digest in review['pins'].items():assert sha(path)==digest,path
+- assert json.loads((e/'calibration1-full/status.json').read_text())['exit']==1
++ assert json.loads((e/'checks1-full/status.json').read_text())['exit']==1
++ assert json.loads((e/'checks1/stages.json').read_text())==[{'name':'plans','exit':0},{'name':'native-syntax','exit':0},{'name':'calibration','exit':1}]
++ assert 'assert captured.get(str(a.analysis.resolve())) == sha(a.analysis)' in (e/'calibration1/parse-wrapper.log').read_text()
+  assert json.loads((e/'calibration2-full/status.json').read_text())['exit']==1
+  assert not (e/'calibration1/parse/analysis.status.json').exists() and not (e/'calibration2/parse/analysis.status.json').exists()
+  tests=json.loads((e/'tests1/tests-status.json').read_text());assert len(tests)==3 and all(x['exit']==0 for x in tests)

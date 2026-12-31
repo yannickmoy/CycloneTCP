@@ -106,12 +106,12 @@ const NicDriver pcapDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pcapDriverInit(NetInterface *interface)
 {
    int_t ret;
@@ -344,12 +344,12 @@ error_t pcapDriverInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void pcapDriverTick(NetInterface *interface)
 {
    //Not implemented
@@ -361,12 +361,12 @@ void pcapDriverTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void pcapDriverEnableIrq(NetInterface *interface)
 {
    //Not implemented
@@ -378,12 +378,12 @@ void pcapDriverEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void pcapDriverDisableIrq(NetInterface *interface)
 {
    //Not implemented
@@ -395,12 +395,12 @@ void pcapDriverDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pcapDriverEventHandler(NetInterface *interface)
 {
    uint_t n;
@@ -441,12 +441,12 @@ void pcapDriverEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pcapDriverSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -497,10 +497,10 @@ error_t pcapDriverSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   assigns \nothing;
-   ensures success: \result == NO_ERROR;
-*/
+
+
+
+
 error_t pcapDriverUpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented
@@ -513,12 +513,12 @@ error_t pcapDriverUpdateMacAddrFilter(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pcapDriverTask(NetInterface *interface)
 {
    int_t ret;

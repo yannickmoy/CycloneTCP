@@ -1,0 +1,26 @@
+function ipv6SkipExtensionHeaders:
+  contract:
+   requires count_storage: \valid_read(&ipPacket->chunkCount);
+   requires count_initialized: \initialized(&ipPacket->chunkCount);
+   requires single_chunk: ipPacket->chunkCount <= 1;
+   requires first_storage: ipPacket->chunkCount == 1 ==> \valid_read(&ipPacket->chunk[0]);
+   requires first_length_initialized: ipPacket->chunkCount == 1 ==> \initialized(&ipPacket->chunk[0].length);
+   requires reached_address: ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset ==> \initialized(&ipPacket->chunk[0].address);
+   requires reached_payload: ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset ==> \valid_read((uint8_t *)ipPacket->chunk[0].address+(0..ipPacket->chunk[0].length-1));
+   requires reached_bytes_initialized: ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset ==> \initialized((uint8_t *)ipPacket->chunk[0].address+(0..ipPacket->chunk[0].length-1));
+   requires reached_outputs: ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset ==> \valid(nextHeader) && \valid(offset);
+   requires output_separation: ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset ==> \separated(nextHeader,offset);
+   terminates \true;
+   exits \false;
+   ensures return_domain: \result == NO_ERROR || \result == ERROR_INVALID_HEADER || \result == ERROR_NOT_FOUND;
+   behavior unavailable:
+      assumes !(ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset);
+      assigns \result;
+      ensures invalid: \result == ERROR_INVALID_HEADER;
+   behavior available:
+      assumes ipPacket->chunkCount == 1 && ipPacketOffset < ipPacket->chunk[0].length && 40 <= ipPacket->chunk[0].length-ipPacketOffset;
+      assigns *nextHeader,*offset,\result;
+      ensures offset_bound: \result == NO_ERROR ==> 40 <= *offset <= \old(ipPacket->chunk[0].length)-ipPacketOffset;
+      ensures nonextension: \result == NO_ERROR ==> *nextHeader != IPV6_HOP_BY_HOP_OPT_HEADER && *nextHeader != IPV6_DEST_OPT_HEADER && *nextHeader != IPV6_ROUTING_HEADER && *nextHeader != IPV6_FRAGMENT_HEADER && *nextHeader != IPV6_AH_HEADER;
+   complete behaviors;
+   disjoint behaviors;

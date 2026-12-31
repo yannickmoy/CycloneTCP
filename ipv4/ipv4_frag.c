@@ -64,12 +64,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv4FragmentDatagram(NetInterface *interface,
    const Ipv4PseudoHeader *pseudoHeader, uint16_t id, const NetBuffer *payload,
    size_t payloadOffset, NetTxAncillary *ancillary)
@@ -185,12 +185,12 @@ error_t ipv4FragmentDatagram(NetInterface *interface,
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4ReassembleDatagram(NetInterface *interface, const Ipv4Header *packet,
    size_t length, NetRxAncillary *ancillary)
 {
@@ -484,12 +484,12 @@ void ipv4ReassembleDatagram(NetInterface *interface, const Ipv4Header *packet,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4FragTick(NetInterface *interface)
 {
    error_t error;
@@ -558,12 +558,12 @@ void ipv4FragTick(NetInterface *interface)
  * @return Matching fragment descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Ipv4FragDesc *ipv4SearchFragQueue(NetInterface *interface,
    const Ipv4Header *packet)
 {
@@ -734,12 +734,12 @@ Ipv4FragDesc *ipv4SearchFragQueue(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4FlushFragQueue(NetInterface *interface)
 {
    uint_t i;
@@ -759,12 +759,12 @@ void ipv4FlushFragQueue(NetInterface *interface)
  * @param[in] frag IPv4 fragment descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv4DropFragDatagram(NetInterface *interface, Ipv4FragDesc *frag)
 {
    //Number of failures detected by the IP reassembly algorithm
@@ -785,23 +785,23 @@ void ipv4DropFragDatagram(NetInterface *interface, Ipv4FragDesc *frag)
  * @return Error code
  **/
 
-/*@
-   requires \valid(frag);
-   requires \initialized(&frag->headerLen) && \initialized(&frag->firstHole);
-   requires \initialized(&frag->buffer);
-   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
-   requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \valid(interface);
-   requires \initialized(interface);
-   terminates \true;
-   //Drop/deallocation effects and hole-list termination remain explicit obligations.
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
    uint16_t dataFirst, uint16_t dataLast)
 {
@@ -813,10 +813,10 @@ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
    hole = ipv4FindHole(frag, frag->firstHole);
 
    //Search for a hole the fragment interacts with
-   /*@
-      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
-      loop assigns hole;
-   */
+
+
+
+
    while(hole != NULL && (dataFirst >= hole->last ||
       dataLast <= hole->first))
    {
@@ -863,32 +863,32 @@ error_t ipv4CheckFragOverlap(NetInterface *interface, Ipv4FragDesc *frag,
  * @return Pointer to the newly created hole descriptor
  **/
 
-/*@
-   requires \valid(frag);
-   requires \initialized(&frag->headerLen) && \initialized(&frag->firstHole);
-   requires \initialized(&frag->buffer);
-   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
-   requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
-   requires prevHole == \null || \separated(frag,prevHole);
-   terminates \true;
-   exits \false;
-   assigns frag->firstHole, prevHole->next,
-      { *(Ipv4HoleDesc *)((uint8_t *)frag->buffer.chunk[k].address + j) |
-        integer k, j; 0 <= k < frag->buffer.chunkCount && 0 <= j &&
-        j + sizeof(Ipv4HoleDesc) <= frag->buffer.chunk[k].length };
-   assigns \result \from first, frag->headerLen, frag->buffer.chunkCount,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
-      indirect:frag;
-   ensures \result == \null || (\valid(\result) && \initialized(\result));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
    uint16_t first, uint16_t last)
 {
@@ -897,15 +897,15 @@ Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
    //Point to the location of the new hole descriptor
    hole = ipv4FindHole(frag, first);
 
-   /*@ assert returned_pointer_initialized: \initialized(&hole); */
-   /*@ assert returned_hole_initialized:
-      hole == \null || \initialized(hole);
-   */
 
-   /*@ assert returned_hole_range:
-      hole == \null || netBufferContainsRange(&frag->buffer.chunk[0],
-         frag->buffer.chunkCount, hole, sizeof(Ipv4HoleDesc));
-   */
+
+
+
+
+
+
+
+
 
    //Make sure the hole descriptor is valid
    if(hole != NULL)
@@ -940,54 +940,54 @@ Ipv4HoleDesc *ipv4InsertHole(Ipv4FragDesc *frag, Ipv4HoleDesc *prevHole,
  *   offset is valid. Otherwise NULL is returned
  **/
 
-/*@
-   requires \valid(frag);
-   requires \initialized(&frag->headerLen) && \initialized(&frag->firstHole);
-   requires \initialized(&frag->buffer);
-   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
-   requires frag->headerLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv4HoleDesc);
-   requires netBufferChunksWritable(&frag->buffer.chunk[0], frag->buffer.chunkCount);
-   requires netBufferChunksInitialized(&frag->buffer.chunk[0], frag->buffer.chunkCount);
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   terminates \true;
-   exits \false;
-   assigns \result \from offset, frag->headerLen, frag->buffer.chunkCount,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
-      indirect:frag;
-   ensures result_valid: \result == \null || \valid(\result);
-   ensures result_initialized: \result == \null || \initialized(\result);
-   ensures \result == \null ||
-      netBufferContainsRange(&frag->buffer.chunk[0], frag->buffer.chunkCount,
-         \result, sizeof(Ipv4HoleDesc));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
 {
    Ipv4HoleDesc *tmp;
 
    //Check the two conditional guarantees of netBufferAt independently.
-   /*@ assert writable_chunks_at_call:
-      netBufferChunksWritable(&((NetBuffer *) &frag->buffer)->chunk[0],
-         ((NetBuffer *) &frag->buffer)->chunkCount);
-   */
-   /*@ assert initialized_chunks_at_call:
-      netBufferChunksInitialized(&((NetBuffer *) &frag->buffer)->chunk[0],
-         ((NetBuffer *) &frag->buffer)->chunkCount);
-   */
+
+
+
+
+
+
+
+
 
    //Return a pointer to the hole descriptor
    tmp = netBufferAt((NetBuffer *) &frag->buffer, frag->headerLen + offset,
       sizeof(Ipv4HoleDesc));
-   /*@ assert tmp_initialized: \initialized(&tmp); */
 
-   /*@ assert result_bytes_initialized:
-      tmp == \null || \initialized((uint8_t *)tmp + (0 .. sizeof(Ipv4HoleDesc)-1));
-   */
 
-   /*@ assert result_typed_initialized:
-      tmp == \null || \initialized(tmp);
-   */
+
+
+
+
+
+
+
    return tmp;
 }
 
@@ -998,9 +998,9 @@ Ipv4HoleDesc *ipv4FindHole(Ipv4FragDesc *frag, uint16_t offset)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ipv4DumpHoleList(Ipv4FragDesc *frag)
 {

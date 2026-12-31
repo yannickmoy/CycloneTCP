@@ -1,0 +1,20 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-cache-native-v1/replay_native.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-native-v1/replay_native.py
+@@ -11,7 +11,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ UNITS = ["ipv4/arp_cache.c", "core/net_mem.c", "../Common/os_port_none.c", "ipv4/arp.c", "core/net.c"]
+-POSITIVE = "POSITIVE=342 MASKS=256 HOMOGENEOUS=32 PENDING=48 ALL_PENDING=1 READONLY=1 CALLER=4\n"
++POSITIVE = "POSITIVE=348 MASKS=256 HOMOGENEOUS=32 PENDING=48 ALL_PENDING=1 ENABLE=5 ABSENT=5 READONLY_CONTEXT=1\n"
+ FALSE = {8:"FALSE_PERMANENT_REMOVED",9:"FALSE_DYNAMIC_UNCHANGED",10:"FALSE_QUIET_QUEUE_FREED",11:"FALSE_PERMANENT_CLOCK",12:"FALSE_ENABLE_NORMALIZED"}
+ 
+ 
+@@ -196,7 +196,7 @@
+     save(args.out / "result.json", {"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "headers": 24, "prepare_only": args.prepare_only,
+          "positive": positive, "controls": controls, "runtime": runtime,
+          "source_units": UNITS, "fixture_sha256": sha(args.fixture),
+-         "scope": "Five actual source units plus fixture; strict diagnostics with unused-parameter allowance only. Four exact-type observers always delegate to actual clock, free, lock and unlock bodies. Clock records the actual returned sample, reached state/count and preceding free sequence; free records integer addresses before delegation; no post-lifetime pointer value comparison. Actual compiled helper definitions are bound at object level; same-TU optimized helpers may be inlined and their standalone sections discarded, with linked disassembly retained. No requirement or claim that each helper remains a runtime call/symbol. Actual arpEnable caller included, no network-provider substitutions. Readonly all-permanent table exceeds the inherited whole-interface writable domain. Allocated pending buffers use actual netBufferAlloc; finite successful allocations are not allocator guarantees. Duplicate/borrowed-buffer controls expose open cleanup ownership obligations, not an enforced global target exclusion. Sparse native poison and invalid-storage controls remain finite ABI scopes; no volatile-clock equality, ownership or model closure theorem.",
++         "scope": "Five actual source units plus fixture; strict diagnostics with unused-parameter allowance only. Four exact-type observers always delegate to actual clock, free, lock and unlock bodies. Clock records the actual returned sample, reached state/count and preceding free sequence; free records integer addresses before delegation; no post-lifetime pointer value comparison. Actual compiled helper definitions are bound at object level; same-TU optimized helpers may be inlined and their standalone sections discarded, with linked disassembly retained. No requirement or claim that each helper remains a runtime call/symbol. Primary arpEnable is invoked in every scenario. No located ordinary production caller is covered by this constructed API harness. Readonly context observation exceeds the inherited writable-context domain; no network-provider substitutions. Allocated pending buffers use actual netBufferAlloc; finite successful allocations are not allocator guarantees. Duplicate/borrowed-buffer controls expose open cleanup ownership obligations, not an enforced global target exclusion. Sparse native poison and invalid-storage controls remain finite ABI scopes; no volatile-clock equality, ownership or model closure theorem.",
+          "reviewed": False, "accepted": False, "certified": False})
+     print(json.dumps({"commands": len(rows)-len(reuse), "reused_commands": len(reuse), "positive": len(positive), "controls": len(controls)}))
+ 

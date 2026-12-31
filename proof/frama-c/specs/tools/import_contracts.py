@@ -17,15 +17,22 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
+from types import SimpleNamespace
 
 # Disable writes, not reads: runtime_inputs captures existing local bytecode.
 sys.dont_write_bytecode = True
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
+import body_annotations
+
 SPECS = Path(__file__).resolve().parents[1]
 ROOT = SPECS.parents[2]
 ANNOTATION = re.compile(r'/\*@.*?\*/|//@[^\n]*', re.S)
 TOKENS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*.*?\*/|//[^\n]*|\s+|.', re.S)
+# Preserve lexeme boundaries; concatenating characters conflates a++ + b and
+# a + ++b. Keep the comment scanner independent of this executable-token check.
+C_LEXEMES = re.compile(r'''(?:u8|u|U|L)?"(?:\\.|[^"\\])*"|(?:u|U|L)?'(?:\\.|[^'\\])*'|/\*.*?\*/|//[^\n]*|\s+|[A-Za-z_][A-Za-z_0-9]*|(?:\d|\.\d)(?:[eEpP][+-]|[\w.])*|%:%:|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|\#\#|<:|:>|<%|%>|%:|.''', re.S)
 CONTRACT = re.compile(r'(?:requires|ensures|assigns|terminates|exits|behavior|complete|disjoint|allocates|frees|decreases)\b')
 SIGNATURE = re.compile(r'(?:[\w*]+\s+|\*\s*)+?(\w+)\s*\([^;{}]*\)\s*(?:;|\{)', re.S)
 TRIVIA = re.compile(r'^(?:\s|#[^\n]*\n|/\*(?:(?!\*/).)*\*/|//[^\n]*(?:\n|$))*', re.S)
@@ -33,6 +40,11 @@ TRIVIA = re.compile(r'^(?:\s|#[^\n]*\n|/\*(?:(?!\*/).)*\*/|//[^\n]*(?:\n|$))*', 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def annotation_api():
+    # Also works for importlib consumers that do not register this module.
+    return SimpleNamespace(**globals())
 
 
 def read(path):
@@ -44,11 +56,14 @@ def encoded(text):
 
 
 def c_tokens(text):
-    return ''.join(t[0] for t in TOKENS.finditer(text)
-                   if not t[0].isspace() and not t[0].startswith(('/*','//')))
+    return json.dumps([t[0] for t in C_LEXEMES.finditer(text)
+                       if not t[0].isspace() and not t[0].startswith(('/*','//'))],
+                      ensure_ascii=True, separators=(',', ':'))
 
 
 def validate_catalog_shape(data):
+    if data.get('schema_version') not in (1, 2, 3):
+        raise ValueError('Unsupported catalog version')
     sources=set();templates=set()
     for e in data['entries']:
         if e['repository'] not in {'CycloneTCP','Common','CycloneCRYPTO'}:
@@ -61,6 +76,11 @@ def validate_catalog_shape(data):
         if source in sources or e['template'] in templates:
             raise ValueError('Duplicate catalog source/template binding: '+e['source'])
         sources.add(source);templates.add(e['template'])
+        if e.get('storage') == 'sidecar-only':
+            if len(e.get('anchors', [])) != len(e['contracts']):
+                raise ValueError('External contract anchor census mismatch')
+        elif e.get('storage', 'inline-mirror') != 'inline-mirror':
+            raise ValueError('Unsupported contract storage')
     if data['source_count']!=len(data['entries']) or data['contract_site_count']!=sum(len(e['contracts']) for e in data['entries']):
         raise ValueError('Catalog census metadata mismatch')
 
@@ -87,6 +107,30 @@ def semantic_prefix(body):
     return re.sub(r'^\s*#.*', '', body, flags=re.M).strip()
 
 
+def mask_attributes(signature):
+    lexemes=list(C_LEXEMES.finditer(signature));spans=[];i=0
+    while i<len(lexemes):
+        token=lexemes[i]
+        if token[0]!='__attribute__':
+            i+=1;continue
+        start=token.start();i+=1
+        while i<len(lexemes) and lexemes[i][0].isspace():i+=1
+        if i==len(lexemes) or lexemes[i][0]!='(':
+            raise ValueError('Malformed attribute in function declaration')
+        depth=0
+        while i<len(lexemes):
+            value=lexemes[i][0]
+            if value=='(':depth+=1
+            elif value==')':depth-=1
+            end=lexemes[i].end();i+=1
+            if depth==0:break
+        if depth:raise ValueError('Unbalanced attribute in function declaration')
+        spans.append((start,end))
+    for start,end in reversed(spans):
+        signature=signature[:start]+re.sub(r'[^\r\n]',' ',signature[start:end])+signature[end:]
+    return signature
+
+
 def extract(text):
     """Find attached function contracts; retain all other annotations untouched."""
     result = []
@@ -101,8 +145,18 @@ def extract(text):
             # Statement contracts are not function interfaces.
             continue
         signature = match[0]
+        function = match[1]
+        if '__attribute__' in signature:
+            # Attribute arguments can contain parentheses and string literals.
+            # Mask their balanced syntax only while identifying the declarator;
+            # retain the original signature and all offsets in the catalog.
+            masked = mask_attributes(signature)
+            resolved = SIGNATURE.fullmatch(masked)
+            if resolved is None:
+                raise ValueError('Unsupported attributed function declarator')
+            function = resolved[1]
         result.append(dict(start=start, end=end, line=text.count('\n', 0, start)+1,
-                           function=match[1], signature=signature[:-1].strip(),
+                           function=function, signature=signature[:-1].strip(),
                            definition=signature.endswith('{'), body=body,
                            raw=raw, raw_sha256=sha(encoded(raw))))
     return result
@@ -158,6 +212,10 @@ def catalog_sources():
 
 def export_catalog(args):
     destination = args.destination.resolve()
+    if (destination/'catalog.json').exists():
+        previous=json.loads((destination/'catalog.json').read_text())
+        if any(e.get('storage') == 'sidecar-only' for e in previous['entries']):
+            raise ValueError('Cannot export inline sources over sidecar-only contracts; publish a checked successor instead')
     entries = []
     sources=catalog_sources()
     seen = set()
@@ -214,22 +272,28 @@ def check_catalog(args):
     for repository,root,source in catalog_sources():
         if (repository,source.relative_to(root).as_posix()) not in known:
             raw=source.read_bytes()
-            if (b'/*@' in raw or b'//@' in raw) and extract(raw.decode('utf-8','surrogateescape')):
-                raise ValueError('Uncatalogued function contracts: '+str(source))
+            if b'/*@' in raw or b'//@' in raw:
+                text=raw.decode('utf-8','surrogateescape')
+                if extract(text):
+                    raise ValueError('Uncatalogued function contracts: '+str(source))
+                if data['schema_version']>=3 and not source.relative_to(root).as_posix().startswith('proof/'):
+                    if any(k!='ghost' for s,e,r,k in body_annotations.noninterfaces(annotation_api(),text)):
+                        raise ValueError('Uncatalogued body/global annotations: '+str(source))
     checked = 0
     for entry in data['entries']:
         source = ROOT.parent / entry['repository'] / entry['source']
         text = read(source)
-        actual = extract(text)
         expected = entry['contracts']
         sidecar = catalog.parent / entry['template']
         if sha(encoded(text)) != entry['source_sha256']:
             raise ValueError(f'Stale source binding: {source}')
         if sha(sidecar.read_bytes()) != entry['template_sha256']:
             raise ValueError(f'Unpublished template edit: {sidecar}')
+        text=annotated_source(entry, text, read(sidecar))
+        actual = extract(text)
         if len(actual) != len(expected):
             raise ValueError(f'Contract census changed: {source}')
-        if read(sidecar) != template(actual):
+        if body_annotations.interface_template(read(sidecar)) != template(actual):
             raise ValueError(f'Unconsumed or altered template content: {sidecar}')
         for a, e, body in zip(actual, expected, template_bodies(read(sidecar), expected)):
             if {k:v for k,v in a.items() if k not in ('body','raw')} != e or a['body'] != body:
@@ -243,6 +307,170 @@ def check_catalog(args):
         if read(sidecar) != expected:
             raise ValueError('Standalone fragment differs from source: '+f['source'])
     print(json.dumps({'sources_checked': len(data['entries']), 'contract_sites_checked': checked}))
+
+
+def annotated_source(entry, source_text, sidecar_text):
+    """Reconstruct the exact pre-externalization frontend, never production C/H."""
+    if sha(encoded(source_text)) != entry['source_sha256']:
+        raise ValueError('Stale source binding: '+entry['source'])
+    if sha(encoded(sidecar_text)) != entry['template_sha256']:
+        raise ValueError('Unpublished template edit: '+entry['template'])
+    source_text=body_annotations.restore_layer(annotation_api(),entry,source_text,sidecar_text)
+    bodies=template_bodies(sidecar_text, entry['contracts'])
+    if entry.get('storage') != 'sidecar-only':
+        return source_text
+    if extract(source_text):
+        raise ValueError('Inline function contract reintroduced: '+entry['source'])
+    if sha(encoded(c_tokens(source_text))) != entry['source_lexemes_sha256']:
+        raise ValueError('External source executable tokens changed: '+entry['source'])
+    anchors=entry['anchors']
+    last_end=0
+    for anchor in anchors:
+        start,end=anchor['start'],anchor['end']
+        if not (isinstance(start,int) and isinstance(end,int) and last_end <= start <= end <= len(source_text)):
+            raise ValueError('Invalid external contract anchor')
+        if source_text[start:end] != anchor['replacement']:
+            raise ValueError('External contract anchor content changed')
+        if anchor['style'] not in ('block','line'):
+            raise ValueError('Unknown annotation style')
+        last_end=end
+    text=source_text
+    for anchor,body in reversed(list(zip(anchors,bodies))):
+        raw='/*@'+body+'*/' if anchor['style']=='block' else '//@'+body
+        replacement=anchor['prefix']+raw+anchor['suffix']
+        text=text[:anchor['start']]+replacement+text[anchor['end']:]
+    if sha(encoded(text)) != entry['annotated_source_sha256']:
+        raise ValueError('Sidecar reconstruction differs from pinned annotated source: '+entry['source'])
+    if c_tokens(text) != c_tokens(source_text):
+        raise ValueError('Sidecar reconstruction changes executable tokens')
+    return text
+
+
+def externalized_source(entry, source_text, sidecar_text):
+    """Return clean production text plus reversible sidecar binding metadata."""
+    if entry.get('storage') == 'sidecar-only':
+        raise ValueError('Source is already externalized')
+    actual=extract(source_text)
+    if template(actual) != sidecar_text:
+        raise ValueError('Sidecar does not exactly preserve current contracts')
+    if [{k:v for k,v in c.items() if k not in ('body','raw')} for c in actual] != entry['contracts']:
+        raise ValueError('Contract spans changed before externalization')
+    pieces=[]; anchors=[]; cursor=0; length=0
+    for contract in actual:
+        start,end=contract['start'],contract['end']
+        line_start=source_text.rfind('\n',0,start)+1
+        logical_start=line_start
+        while logical_start:
+            previous_start=source_text.rfind('\n',0,logical_start-1)+1
+            previous_line=source_text[previous_start:logical_start]
+            if not re.search(r'\\[ \t]*\r?\n$',previous_line):
+                break
+            logical_start=previous_start
+        if source_text[logical_start:start].lstrip().startswith('#'):
+            raise ValueError('Function contract is embedded in a preprocessor directive')
+        if not source_text[line_start:start].strip():
+            start=line_start
+        else:
+            # A qualifier can precede a contract on the same line. Include its
+            # separator in the reversible span rather than leaving trailing spaces.
+            while start > line_start and source_text[start-1] in ' \t':
+                start-=1
+        line_end=source_text.find('\n',end)
+        if line_end >= 0 and not source_text[end:line_end].strip():
+            end=line_end+1
+        if start < cursor:
+            raise ValueError('Overlapping removal spans')
+        prefix=source_text[cursor:start]; pieces.append(prefix); length+=len(prefix)
+        # Newlines affect directive boundaries, line splicing and __LINE__.
+        # Keep them even though a token-only comparison ignores whitespace.
+        replacement=''.join(m[0] for m in re.finditer(r'\\\r?\n|\r?\n',source_text[start:end]))
+        if not replacement and start and end<len(source_text) and not source_text[start-1].isspace() and not source_text[end].isspace():
+            replacement=' '
+        anchors.append(dict(start=length,end=length+len(replacement),replacement=replacement,
+                            prefix=source_text[start:contract['start']],suffix=source_text[contract['end']:end],
+                            style='block' if contract['raw'].startswith('/*') else 'line'))
+        pieces.append(replacement);length+=len(replacement);cursor=end
+    pieces.append(source_text[cursor:]);clean=''.join(pieces)
+    if c_tokens(clean) != c_tokens(source_text):
+        raise ValueError('Removing contracts changes executable tokens')
+    result=dict(entry,storage='sidecar-only',anchors=anchors,
+                annotated_source_sha256=entry['source_sha256'],source_sha256=sha(encoded(clean)),
+                source_lexemes_sha256=sha(encoded(c_tokens(clean))),
+                source_lexemes_method='C_LEXEMES JSON token array v1; legacy source_tokens_sha256 retained as historical')
+    if annotated_source(result,clean,sidecar_text) != source_text:
+        raise ValueError('Externalization is not byte-reversible')
+    return clean,result
+
+
+def externalize_catalog(args):
+    """Prepare immutable before/after files, then replace production mirrors.
+
+    A fresh output directory holds a complete recovery plan before any mutation.
+    Resume only matching before/after hashes; interrupted multi-file application
+    is explicit and recoverable, not advertised as filesystem-wide atomicity.
+    """
+    catalog=args.catalog.resolve()
+    out=external_output(args.out, allow_existing=args.resume)
+    if args.resume:
+        plan=json.loads((out/'plan.json').read_text())
+        if plan['catalog'] != str(catalog):
+            raise ValueError('Resume catalog differs from prepared plan')
+    else:
+        check_catalog(argparse.Namespace(catalog=catalog))
+        out.mkdir(parents=True,exist_ok=False)
+        data=json.loads(catalog.read_text());entries=[];files=[]
+        for entry in data['entries']:
+            if entry['source'].startswith('proof/') or entry.get('storage') == 'sidecar-only':
+                entries.append(entry);continue
+            source=ROOT.parent/entry['repository']/entry['source']
+            text=read(source);sidecar=catalog.parent/entry['template']
+            clean,updated=externalized_source(entry,text,read(sidecar))
+            entries.append(updated)
+            relative=Path(entry['repository'])/entry['source']
+            for stage,content in [('before',encoded(text)),('after',encoded(clean))]:
+                target=out/stage/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(content)
+            files.append(dict(path=str(source),before=str(out/'before'/relative),after=str(out/'after'/relative),
+                              before_sha256=entry['source_sha256'],after_sha256=updated['source_sha256'],
+                              contract_sites=len(entry['contracts'])))
+        successor=dict(data,schema_version=2,entries=entries,
+                       source_mirrors='production interfaces live only in sidecars; proof fixtures/models retain inline compatibility',
+                       externalization='Exact reconstruction of prior annotated views; no semantic proof promotion')
+        (out/'catalog-before.json').write_bytes(catalog.read_bytes())
+        write_json(out/'catalog-after.json',successor)
+        files.append(dict(path=str(catalog),before=str(out/'catalog-before.json'),after=str(out/'catalog-after.json'),
+                          before_sha256=sha(catalog.read_bytes()),after_sha256=sha((out/'catalog-after.json').read_bytes())))
+        plan=dict(schema_version=1,catalog=str(catalog),files=files,
+                  templates={str(catalog.parent/e['template']):e['template_sha256'] for e in data['entries']},
+                  scope='Production function contracts; body annotations, proof fixtures and sealed evidence retained')
+        write_json(out/'plan.json',plan)
+    for path,expected in plan['templates'].items():
+        if sha(Path(path).read_bytes())!=expected:
+            raise ValueError('Template changed during migration: '+path)
+    # Validate all inputs and recovery payloads before writing any file.
+    for item in plan['files']:
+        for kind in ('before','after'):
+            if sha(Path(item[kind]).read_bytes()) != item[kind+'_sha256']:
+                raise ValueError('Changed recovery payload')
+        if sha(Path(item['path']).read_bytes()) not in (item['before_sha256'],item['after_sha256']):
+            raise ValueError('Concurrent source edit: '+item['path'])
+    for item in plan['files']:
+        path=Path(item['path'])
+        if sha(path.read_bytes())==item['after_sha256']:
+            continue
+        if sha(path.read_bytes())!=item['before_sha256']:
+            raise ValueError('Concurrent source edit: '+str(path))
+        # Preserve modes; same-directory replace prevents a partially written C file.
+        fd,name=tempfile.mkstemp(prefix='.contract-migration-',dir=path.parent)
+        temporary=Path(name)
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(Path(item['after']).read_bytes());stream.flush();os.fsync(stream.fileno())
+        temporary.chmod(path.stat().st_mode)
+        temporary.replace(path)
+    check_catalog(argparse.Namespace(catalog=catalog))
+    receipt=dict(source_files=len(plan['files'])-1,contract_sites=sum(i.get('contract_sites',0) for i in plan['files']),
+                 plan_sha256=sha((out/'plan.json').read_bytes()),sidecar_bytes_unchanged=True,
+                 executable_lexemes_unchanged=True,reviewed=False,accepted=False)
+    write_json(out/'completion.json',receipt);print(json.dumps(receipt))
 
 
 def resolve_normalized(source, output):
@@ -275,6 +503,85 @@ def resolve_normalized(source, output):
     return entries
 
 
+def externalize_annotations(args):
+    """Plan and apply the reversible body/global layer; ghost C stays explicit."""
+    catalog=args.catalog.resolve();out=external_output(args.out,allow_existing=args.resume)
+    if args.resume:
+        plan=json.loads((out/'plan.json').read_text())
+        if plan['catalog']!=str(catalog): raise ValueError('Resume catalog mismatch')
+    else:
+        check_catalog(argparse.Namespace(catalog=catalog))
+        out.mkdir(parents=True,exist_ok=False)
+        data=json.loads(catalog.read_text());entries=data['entries'];files=[]
+        known={(e['repository'],e['source']):e for e in entries}
+        def capture(path,before,after,relative):
+            for stage,content in [('before',before),('after',after)]:
+                target=out/stage/relative;target.parent.mkdir(parents=True,exist_ok=True)
+                if content is not None: target.write_bytes(content)
+            files.append(dict(path=str(path),before=str(out/'before'/relative),after=str(out/'after'/relative),
+                before_sha256=sha(before) if before is not None else None,after_sha256=sha(after)))
+        count=0;changed_sources=0
+        for repository in ('CycloneTCP','Common','CycloneCRYPTO'):
+            root=ROOT.parent/repository
+            if not root.is_dir(): continue
+            for source in source_paths(root):
+                raw=source.read_bytes()
+                if b'/*@' not in raw and b'//@' not in raw: continue
+                text=read(source)
+                sites=[s for s in body_annotations.noninterfaces(annotation_api(),text) if s[3]!='ghost']
+                if not sites: continue
+                relative=source.relative_to(root).as_posix();entry=known.get((repository,relative))
+                if entry is None:
+                    sidecar_text=template([])
+                    entry=dict(repository=repository,source=relative,template=repository+'/'+relative+'.acsl.in',
+                        contracts=[],storage='sidecar-only',anchors=[],source_sha256=sha(raw),
+                        annotated_source_sha256=sha(raw),template_sha256=sha(encoded(sidecar_text)),
+                        source_lexemes_sha256=sha(encoded(c_tokens(text))))
+                    entries.append(entry);known[(repository,relative)]=entry
+                    full=text
+                else:
+                    sidecar_text=read(catalog.parent/entry['template'])
+                    full=annotated_source(entry,text,sidecar_text)
+                clean,updated,new_template=body_annotations.externalize_layer(annotation_api(),entry,text,full,sidecar_text)
+                entries[entries.index(entry)]=updated
+                sidecar=catalog.parent/entry['template']
+                capture(source,raw,encoded(clean),Path('sources')/repository/relative)
+                capture(sidecar,sidecar.read_bytes() if sidecar.exists() else None,encoded(new_template),
+                        Path('templates')/entry['template'])
+                count+=len(sites);changed_sources+=1
+        successor=dict(data,schema_version=3,entries=entries,source_count=len(entries),
+            annotation_site_count=sum(len(e.get('annotation_layer',{}).get('sites',[])) for e in entries),
+            source_mirrors='production interfaces, loops, assertions, calls and global logic are sidecar-only; ghost C bootstrap blocks and proof fixtures remain',
+            externalization='Exact reversible profile frontend plus checked original-body ACSL import; no proof promotion')
+        capture(catalog,catalog.read_bytes(),encoded(json.dumps(successor,indent=2,ensure_ascii=True)+'\n'),Path('catalog.json'))
+        plan=dict(schema_version=1,catalog=str(catalog),files=files,source_files=changed_sources,
+                  annotation_sites=count,scope='Production non-ghost body/global annotations; frozen evidence unchanged')
+        write_json(out/'plan.json',plan)
+    for item in plan['files']:
+        for stage in ('before','after'):
+            expected=item[stage+'_sha256'];path=Path(item[stage])
+            if expected is not None and (not path.exists() or sha(path.read_bytes())!=expected):
+                raise ValueError('Changed migration recovery payload')
+        path=Path(item['path']);current=sha(path.read_bytes()) if path.exists() else None
+        if current not in (item['before_sha256'],item['after_sha256']):
+            raise ValueError('Concurrent source/template edit: '+str(path))
+    for item in plan['files']:
+        path=Path(item['path']);current=sha(path.read_bytes()) if path.exists() else None
+        if current==item['after_sha256']:continue
+        if current!=item['before_sha256']:raise ValueError('Concurrent migration edit: '+str(path))
+        path.parent.mkdir(parents=True,exist_ok=True)
+        fd,name=tempfile.mkstemp(prefix='.annotation-migration-',dir=path.parent)
+        temporary=Path(name)
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(Path(item['after']).read_bytes());stream.flush();os.fsync(stream.fileno())
+        temporary.chmod(path.stat().st_mode if path.exists() else 0o644);temporary.replace(path)
+    check_catalog(argparse.Namespace(catalog=catalog))
+    result=dict(source_files=plan['source_files'],annotation_sites=plan['annotation_sites'],
+                plan_sha256=sha((out/'plan.json').read_bytes()),reviewed=False,accepted=False,
+                ghost_C='Retained as explicit bootstrap; importer does not provide ghost-C syntax')
+    write_json(out/'completion.json',result);print(json.dumps(result))
+
+
 def materialize_catalog(catalog, output):
     """Use sidecars to reconstruct a disposable compatibility frontend.
 
@@ -296,19 +603,14 @@ def materialize_catalog(catalog, output):
             destination.symlink_to(source)
     for entry in data['entries']:
         source=ROOT.parent/entry['repository']/entry['source']
-        text=read(source)
-        bodies=template_bodies(read(catalog.parent/entry['template']), entry['contracts'])
-        for contract,body in reversed(list(zip(entry['contracts'], bodies))):
-            original=text[contract['start']:contract['end']]
-            replacement='/*@'+body+'*/' if original.startswith('/*') else '//@'+body
-            text=text[:contract['start']]+replacement+text[contract['end']:]
+        text=annotated_source(entry,read(source),read(catalog.parent/entry['template']))
         destination=output/entry['repository']/entry['source']
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.is_symlink():
             destination.unlink()
         destination.write_bytes(encoded(text))
-        # Migration starts with exact mirrors, including every annotation byte.
-        if destination.read_bytes()!=source.read_bytes():
+        expected=entry.get('annotated_source_sha256',entry['source_sha256'])
+        if sha(destination.read_bytes())!=expected:
             raise ValueError('Canonical materialization differs from checked source: '+str(source))
         replacements[str(source)]=str(destination)
     write_json(output/'materialization.json', {'catalog_sha256':sha(catalog.read_bytes()),
@@ -359,6 +661,26 @@ def project_import(normalized, names, output, retained_models=()):
         raise ValueError('Ambiguous merged project functions: '+', '.join(sorted(repeated)))
     output.write_bytes(encoded('\n'.join('function '+e['function']+':\n  contract:\n'+e['body']+'\n' for e in selected)))
     return selected
+
+
+def model_overrides(sources, model_names):
+    """Inspect the checked reconstructed sources before stripping interfaces."""
+    return {c['function'] for p in sources for c in extract(read(Path(p)))
+            if c['definition'] and c['function'] in model_names}
+
+
+def retained_model_names(entries, view, active_sources):
+    """Only a model in the actual frontend closure supplies retained clauses.
+
+    Merely cataloguing an alternative model must never suppress a production
+    declaration's imported contract.
+    """
+    active={p.absolute() for p in active_sources}
+    return {c['function'] for e in entries
+            if e['source'].startswith('proof/frama-c/models/')
+            and any(p.absolute() in active for p in
+                    (view/e['repository']/e['source'],ROOT.parent/e['repository']/e['source']))
+            for c in e['contracts']}
 
 
 def audit_sources(path, cwd):
@@ -414,11 +736,11 @@ def remap_frontend(frontend, view):
     return result
 
 
-def external_output(path):
+def external_output(path, allow_existing=False):
     path = path.resolve()
     if path == SPECS or SPECS in path.parents:
         raise ValueError('Evidence/output must be outside specs/')
-    if path.exists():
+    if path.exists() and not allow_existing:
         raise ValueError('Use a fresh output directory')
     return path
 
@@ -443,6 +765,7 @@ def input_snapshot(frontend, sources, executable, catalog=None, runtime_metadata
     paths.add(Path(__file__).resolve())
     paths.add(Path(__file__).with_name('original_spelling.py'))
     paths.add(Path(__file__).with_name('output_paths.py'))
+    paths.add(Path(__file__).with_name('body_annotations.py'))
     for name in ('CycloneTCP','Common','CycloneCRYPTO','CycloneSSL'):
         root=ROOT.parent/name
         if root.is_dir():
@@ -533,7 +856,10 @@ def run_imported(args):
         frontend=remap_frontend(frontend, view)
     normalized = out / 'normalized.c'
     frontend_cwd=ROOT if args.generated else view/'CycloneTCP'
-    recorded([args.frama_c, *frontend, *sources, '-print', '-print-libc', '-no-unicode',
+    noop=out/'resolve-noop.acsl'
+    noop.write_text('// Apply the same importer frontend transformations without adding specifications.\n')
+    resolving=['-acsl-import-keep-unused-symbols','-acsl-import',str(noop),'-then']
+    recorded([args.frama_c, *frontend, *sources, *resolving, '-print', '-print-libc', '-no-unicode',
               '-audit-prepare',str(out/'normalize-audit.json'),'-ocode', str(normalized)],
              out / 'normalize.log', frontend_cwd)
     resolve_normalized(normalized, out / 'resolved')
@@ -551,7 +877,7 @@ def run_imported(args):
         source_mode='normalized-candidate; libc-origin/model equivalence requires review'
     else:
         project_normalized=out/'normalized-project.c'
-        recorded([args.frama_c,*frontend,*sources,'-print','-no-print-libc','-no-unicode',
+        recorded([args.frama_c,*frontend,*sources,*resolving,'-print','-no-print-libc','-no-unicode',
                   '-audit-prepare',str(out/'project-audit.json'),'-ocode',str(project_normalized)],
                  out/'normalize-project.log',frontend_cwd)
         active=audit_sources(out/'project-audit.json',frontend_cwd)
@@ -560,14 +886,49 @@ def run_imported(args):
             if stable_dependencies(active)!=stable_dependencies(audit_sources(out/'normalize-audit.json',frontend_cwd)):
                 raise ValueError('Profile header closure changed between resolution passes')
         catalog_entries=json.loads(args.catalog.read_text())['entries']
-        model_names={c['function'] for e in catalog_entries
-                     if e['source'].startswith('proof/frama-c/models/') for c in e['contracts']}
-        overrides={c['function'] for p in source_hashes for c in extract(read(Path(p)))
-                   if c['definition'] and c['function'] in model_names}
+        model_names=retained_model_names(catalog_entries,view,active)
+        # Production sources may contain no interfaces now; the staged sources
+        # contain their checked sidecar reconstruction and preserve this guard.
+        overrides=model_overrides(sources,model_names)
         if overrides:
             raise ValueError('Library-model override needs an explicit imported recipe: '+', '.join(sorted(overrides)))
-        names,stripped=strip_project_interfaces(args.catalog,view,active)
-        selected=project_import(project_normalized,names,out/'resolved/project.acsl',model_names)
+        body_mode=any(body_annotations.noninterfaces(annotation_api(),read(p))
+            for p in active if p.is_file() and view in p.parents
+            and '/proof/frama-c/models/' not in str(p))
+        attachment_expected=None
+        if body_mode:
+            names=set();stripped=[];label_audit={}
+            for entry in catalog_entries:
+                path=view/entry['repository']/entry['source']
+                if path.absolute() not in active:
+                    continue
+                if entry['source'].startswith('proof/frama-c/models/'):
+                    if body_annotations.noninterfaces(annotation_api(),read(path)):
+                        raise ValueError('Model logic/body annotations need a scoped import recipe: '+str(path))
+                    continue
+                text=read(path)
+                names.update(c['function'] for c in extract(text))
+                names.update(s['function'] for s in entry.get('annotation_layer',{}).get('sites',[]) if s['function'])
+                labeled,sites=body_annotations.label_source(annotation_api(),text,
+                    entry['repository']+'/'+entry['source'])
+                path.write_bytes(encoded(labeled));label_audit[str(path)]=sites
+                stripped.append(str(path))
+            labeled_normalized=out/'normalized-labeled-project.c'
+            recorded([args.frama_c,*frontend,*sources,*resolving,'-print','-no-print-libc','-no-unicode',
+                      '-ocode',str(labeled_normalized)],out/'normalize-labeled.log',frontend_cwd)
+            label_check=body_annotations.check_equivalent(annotation_api(),read(project_normalized),
+                                                          read(labeled_normalized),labels=True)
+            attachment_expected=read(labeled_normalized)
+            resolved,body_audit=body_annotations.resolve(annotation_api(),attachment_expected,names,model_names)
+            (out/'resolved/project.acsl').write_bytes(encoded(resolved))
+            selected=[c for c in extract(attachment_expected) if c['function'] not in model_names]
+            for path in map(Path,stripped):
+                path.write_bytes(encoded(body_annotations.strip_annotations(annotation_api(),read(path))))
+            write_json(out/'resolved/body-consumption.json',dict(body_audit,label_check=label_check,
+                source_labels=label_audit,ghost_policy='Ghost C retained in disposable frontend; not claimed imported'))
+        else:
+            names,stripped=strip_project_interfaces(args.catalog,view,active)
+            selected=project_import(project_normalized,names,out/'resolved/project.acsl',model_names)
         # Restore only witnessed original promoted-member spelling. No arbitrary
         # type aliases or name substitutions are accepted by this helper.
         from original_spelling import project_with_audit
@@ -597,10 +958,25 @@ def run_imported(args):
         lingering={e['function'] for e in extract(read(bare))}&{e['function'] for e in selected}
         if lingering:
             raise ValueError('Inline interfaces still visible before import: '+', '.join(sorted(lingering)))
+        if body_mode:
+            leftovers=[k for s,e,r,k in body_annotations.noninterfaces(annotation_api(),read(bare)) if k!='ghost']
+            if leftovers:
+                raise ValueError('Inline body/global annotations remain before import: '+', '.join(leftovers))
+            effective=out/'effective-imported-project.c'
+            recorded([args.frama_c,*frontend,*sources,'-acsl-import-keep-unused-symbols',
+                      '-acsl-import',str(out/'resolved/project.acsl'),'-then','-print','-no-print-libc',
+                      '-no-unicode','-ocode',str(effective)],out/'check-imported-attachments.log',frontend_cwd)
+            try:
+                attachment_check=body_annotations.check_equivalent(annotation_api(),attachment_expected,read(effective))
+            except ValueError as exc:
+                write_json(out/'resolved/attachment-check.json',dict(valid=False,error=str(exc),reviewed=False))
+                raise
+            write_json(out/'resolved/attachment-check.json',dict(attachment_check,valid=True,reviewed=False))
         command=[args.frama_c,*frontend,'-audit-prepare',str(out/'analysis-audit.json'),
                  '-acsl-import-keep-unused-symbols',
                  '-acsl-import',str(out/'resolved/project.acsl'),*sources,'-then',*analysis]
-        source_mode='original-C with external project interfaces; original libc models retained'
+        source_mode=('original-C with imported project interfaces, loops, assertions and logic; checked disposable labels'
+                     if body_mode else 'original-C with external project interfaces; original libc models retained')
     command[1:1]=['-cache',str(out/'cache'),'-state',str(out/'state')]
     analysis_before=analysis_snapshot(out)
     write_json(out/'analysis-inputs-before.json',analysis_before)
@@ -638,6 +1014,20 @@ def main(argv=None):
     c = sub.add_parser('check', help='Reject stale/missing source, template or contract bindings')
     c.add_argument('--catalog', type=Path, default=SPECS/'contracts/catalog.json')
     c.set_defaults(action=check_catalog)
+    x=sub.add_parser('externalize',help='Move production function interfaces to sidecars, preserving a recovery plan')
+    x.add_argument('--catalog',type=Path,default=SPECS/'contracts/catalog.json')
+    x.add_argument('--out',type=Path,required=True)
+    x.add_argument('--resume',action='store_true')
+    x.set_defaults(action=externalize_catalog)
+    b=sub.add_parser('externalize-annotations',help='Move production body/global annotations to reversible importer templates')
+    b.add_argument('--catalog',type=Path,default=SPECS/'contracts/catalog.json')
+    b.add_argument('--out',type=Path,required=True)
+    b.add_argument('--resume',action='store_true')
+    b.set_defaults(action=externalize_annotations)
+    v=sub.add_parser('materialize',help='Build a disposable annotated compatibility frontend from sidecars')
+    v.add_argument('--catalog',type=Path,default=SPECS/'contracts/catalog.json')
+    v.add_argument('--out',type=Path,required=True)
+    v.set_defaults(action=lambda a: (check_catalog(a),materialize_catalog(a.catalog,external_output(a.out))))
     n = sub.add_parser('resolve', help='Convert Frama-C normalized output to concrete importer input')
     n.add_argument('source', type=Path)
     n.add_argument('--out', type=Path, required=True)

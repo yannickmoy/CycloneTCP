@@ -1,0 +1,17 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-audit-v1/preflight.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-audit-v1/preflight.py
+@@ -30,12 +30,12 @@
+ for name,lines,want in [('structural-exit',['  S___fc_stderr[0] ∈ {0}'],True),('structural-no-effects',['  NO EFFECTS'],True),('structural-stream',['  S___fc_stderr[0..1] ∈ [--..--]'],True),('structural-stream-bottom',['  S___fc_stderr[0..1] ∈ ⊥'],False),('structural-stream-bottom-spaces',['  S___fc_stderr[0..1] ∈   ⊥'],False),('nontermination',['NON TERMINATING FUNCTION','  S___fc_stderr[0] ∈ {31}'],False),('bottom',['  S___fc_stderr[0] ∈ ⊥'],False),('unrecognized',['  unrelated ∈ {1}'],False),('empty',[],False)]:
+  record('exit-'+name,want,bool(recognized_target_exit([{'lines':lines}])))
+ for name,line,want in [('valid',"  assertion 'rte,mem_access' got status valid.\n",False),('invalid',"  assertion 'rte,mem_access' got status invalid (stopping propagation).\n",True),('unknown',"  assertion 'rte,initialization' got status unknown.\n",True),('generic-stop',"  stopping propagation after invalid storage\n",True),('own-false',"  assertion 'negative_post' got status invalid (stopping propagation).\n",False)]:
+- f=a.out/(name+'.log');f.write_text(line+'[eva:final-states] Values at end of function ipv4DumpHeader:\n  S___fc_stderr[0] ∈ {0}\n');r=stream_log(f);record('cut-'+name,want,bool(r['runtime_cut_lines']));record('own-target-'+name,True,bool(recognized_target_exit(r['target_end_blocks'])))
++ f=a.out/(name+'.log');f.write_text(line+'[eva:final-states] Values at end of function icmpDumpEchoMessage:\n  S___fc_stderr[0] ∈ {0}\n');r=stream_log(f);record('cut-'+name,want,bool(r['runtime_cut_lines']));record('own-target-'+name,True,bool(recognized_target_exit(r['target_end_blocks'])))
+ bad=a.out/'interrupted-partial.tsv';bad.write_bytes(b'partial\trow\xff')
+ r=read_properties(bad,{'returncode':-15,'timeout':True});record('interrupted-malformed-csv-is-diagnostic',True,r['diagnostic_only'] and r['data'] is None and bool(r['parse_error']))
+ record('successful-malformed-csv-rejected',True,rejects(lambda:read_properties(bad,{'returncode':0,'timeout':False})))
+ source_lines=a.contexts.read_text().splitlines()
+-for fn in ['falseHeader']:
++for fn in ['falseEcho','falseError','falseScheduler']:
+  matches=[(i,line) for i,line in enumerate(source_lines,1) if line.startswith('void '+fn+'(') and 'assert negative_post: \\false;' in line]
+  assert len(matches)==1;number,line=matches[0];table=rows(a.formal/('eva-'+fn)/'properties.csv')
+  actual=[row for row in table['rows'] if row[3]==fn and row[4]=='user assertion' and row[2]==str(number) and (Path(row[0])/row[1]).resolve()==a.contexts.resolve()]

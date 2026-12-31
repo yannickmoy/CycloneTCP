@@ -258,3 +258,148 @@ function ipAddrToString:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 15
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ipIsUnspecifiedAddr:
+  at __leanin_source_site_0:
+ assert \initialized((const char *)&IPV6_UNSPECIFIED_ADDR + (0 .. 15));
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ipCalcChecksum:
+  at __leanin_source_site_1:
+ assert leading_remaining: length <= \at(length,Pre); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ipCalcChecksum:
+  at __leanin_source_site_2:
+ assert leading_position:
+      p == (const uint8_t *)data + (\at(length,Pre)-length);
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ipCalcChecksum:
+  at __leanin_source_site_3:
+ assert leading_byte_0: \initialized(p); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function ipCalcChecksum:
+  at __leanin_source_site_4:
+ assert leading_byte_1: \initialized(p+1); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function ipCalcChecksum:
+  at __leanin_source_site_5:
+
+      loop invariant length <= \at(length,Pre);
+      loop invariant p == (const uint8_t *)data + (\at(length,Pre)-length);
+      loop invariant \valid_read(p + (0 .. length-1));
+      loop invariant \initialized(p + (0 .. length-1));
+      loop assigns length, p, checksum, temp;
+      loop variant length;
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function ipCalcChecksum:
+  at __leanin_source_site_6:
+ assert word_byte_0: \initialized(p); 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function ipCalcChecksum:
+  at __leanin_source_site_7:
+ assert word_byte_1: \initialized(p+1); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function ipCalcChecksum:
+  at __leanin_source_site_8:
+ assert word_byte_2: \initialized(p+2); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function ipCalcChecksum:
+  at __leanin_source_site_9:
+ assert word_byte_3: \initialized(p+3); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function ipCalcChecksum:
+  at __leanin_source_site_10:
+ assert trailing_byte_0: \initialized(p); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function ipCalcChecksum:
+  at __leanin_source_site_11:
+ assert trailing_byte_1: \initialized(p+1); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function ipCalcChecksumEx:
+  at __leanin_source_site_12:
+ loop invariant 0 <= i <= buffer->chunkCount;
+       loop invariant 0 <= pos <= length;
+       loop invariant length <= UINT_MAX && i < buffer->chunkCount && pos < length ==>
+          netBufferRangeInitializedTail(&buffer->chunk[i],
+          buffer->chunkCount-i, offset, length-pos);
+       loop invariant \initialized(&checksum) && \initialized(&pos) && \initialized(&offset);
+       loop assigns i, n, pos, data, checksum, offset;
+       loop variant buffer->chunkCount - i;
+   
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function ipCalcChecksumEx:
+  at __leanin_source_site_13:
+ assert current_slice_initialized:
+         length <= UINT_MAX ==> netBufferChunkRangeInitialized(
+            &buffer->chunk[i], offset, length-pos);
+      
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function ipCalcChecksumEx:
+  at __leanin_source_site_14:
+ assert part_length:
+            n == length-pos || n == buffer->chunk[i].length-offset;
+         
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function ipCalcChecksumEx:
+  at __leanin_source_site_15:
+ assert part_readable: \valid_read(data + (0 .. n-1)); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function ipCalcChecksumEx:
+  at __leanin_source_site_16:
+ assert part_initialized: \initialized(data + (0 .. n-1)); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function ipCalcChecksumEx:
+  at __leanin_source_site_17:
+ assert remaining_initialized:
+            length <= UINT_MAX && i+1 < buffer->chunkCount && n < length-pos ==>
+               netBufferRangeInitializedTail(&buffer->chunk[i+1],
+               buffer->chunkCount-i-1, 0, length-pos-n);
+         
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function ipCalcChecksumEx:
+  at __leanin_source_site_18:
+ assert skipped_initialized:
+            length <= UINT_MAX && i+1 < buffer->chunkCount ==>
+               netBufferRangeInitializedTail(&buffer->chunk[i+1],
+               buffer->chunkCount-i-1, offset, length-pos);
+         
+// END ANNOTATION 18

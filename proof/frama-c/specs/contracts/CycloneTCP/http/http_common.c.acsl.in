@@ -32,3 +32,114 @@ function httpEncodeHexString:
    ensures (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<inputLen ==> output[2*k]==httpHexDigit((\old(input[k])>>4)&15) && output[2*k+1]==httpHexDigit(\old(input[k])&15));
 
 // END CONTRACT 1
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function httpCheckCharset:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= length;
+      loop invariant status: error == NO_ERROR || error == ERROR_INVALID_SYNTAX;
+      loop invariant i==0 ==> error==NO_ERROR;
+      loop invariant \initialized(s+(0 .. length-1));
+      loop invariant (charset & HTTP_CHARSET_OCTET)!=0 ==> error==NO_ERROR;
+      loop invariant i>0 && charset==0 ==> error==ERROR_INVALID_SYNTAX;
+      loop assigns i, c, m, error;
+      loop variant length - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function httpCheckCharset:
+  at __leanin_source_site_1:
+ assert octet_in_mask: (m & HTTP_CHARSET_OCTET)==HTTP_CHARSET_OCTET; 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function httpParseParam:
+  at __leanin_source_site_2:
+ assert input_unchanged: p == \at(*pos, Pre); 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function httpParseParam:
+  at __leanin_source_site_3:
+
+      loop invariant bounds: 0 <= i <= strlen{Pre}(\at(*pos, Pre));
+      loop invariant initialized_state: \initialized(&i) &&
+         \initialized(&error) && \initialized(&escapeFlag) &&
+         \initialized(&separatorFound) &&
+         \initialized(&param->name) && \initialized(&param->nameLen) &&
+         \initialized(&param->value) && \initialized(&param->valueLen);
+      loop invariant string_valid:
+         \valid_read(p + (0 .. strlen{Pre}(\at(*pos, Pre))));
+      loop invariant string_initialized: \initialized(p + (0 .. strlen{Pre}(\at(*pos, Pre))));
+      loop invariant text: strlen{Pre}(\at(*pos, Pre)) == strlen(p);
+      loop invariant name_base: param->name != \null ==>
+         \base_addr(param->name) == \base_addr(p);
+      loop invariant value_base: param->value != \null ==>
+         \base_addr(param->value) == \base_addr(p);
+      loop invariant name_position: param->name == \null ||
+         (p <= param->name <= p + i && param->name < p + strlen{Pre}(\at(*pos, Pre)));
+      loop invariant name_length: param->name != \null ==>
+         0 <= param->nameLen <= p + i - param->name;
+      loop invariant value_position: param->value == \null ||
+         (p <= param->value <= p + i && param->value < p + strlen{Pre}(\at(*pos, Pre)));
+      loop invariant value_null: param->value == \null ==> param->valueLen == 0;
+      loop invariant no_name: param->name == \null ==> param->nameLen == 0;
+      loop invariant value_state: param->value != \null ==>
+         separatorFound != FALSE && param->name != \null && param->nameLen > 0;
+      loop invariant value_initialized: param->value != \null ==>
+         \initialized(param->value);
+      loop assigns i, c, escapeFlag, separatorFound, error,
+         param->name, param->nameLen, param->value, param->valueLen;
+      loop variant error == ERROR_IN_PROGRESS ?
+         strlen{Pre}(\at(*pos, Pre)) - i + 1 : 0;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function httpParseParam:
+  at __leanin_source_site_4:
+ assert character_end:
+         c == 0 || i < strlen{Pre}(\at(*pos, Pre)); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function httpEncodeHexString:
+  at __leanin_source_site_5:
+ assert table_mapping: \forall integer n;0<=n<16 ==> hexDigit[n]==httpHexDigit(n); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function httpEncodeHexString:
+  at __leanin_source_site_6:
+
+      loop invariant 0<=i<=inputLen;
+      loop invariant \initialized(input+(0 .. inputLen-1));
+      loop invariant \initialized(output+(2*i .. 2*inputLen-1));
+      loop invariant \forall integer k;2*i<=k<2*inputLen ==> httpIsHexDigit(output[k]);
+      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;i<=k<inputLen ==> output[2*k]==httpHexDigit((\at(input[k],Pre)>>4)&15) && output[2*k+1]==httpHexDigit(\at(input[k],Pre)&15));
+      loop invariant (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> (\forall integer k;0<=k<i ==> input[k]==\at(input[k],Pre));
+      loop assigns i,output[0 .. 2*inputLen-1];
+      loop variant i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function httpEncodeHexString:
+  at __leanin_source_site_7:
+ assert lower_nibble: 0 <= (input[i] & 0x0F) <= 15; 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function httpEncodeHexString:
+  at __leanin_source_site_8:
+ assert current_input_preserved: \let k = i; (\separated(input+(0 .. inputLen-1),output+(0 .. 2*inputLen)) || (const void *)input==(const void *)output) ==> input[k]==\at(input[k],Pre); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function httpEncodeHexString:
+  at __leanin_source_site_9:
+ assert upper_nibble: 0 <= ((input[i] >> 4) & 0x0F) <= 15; 
+// END ANNOTATION 9

@@ -116,12 +116,12 @@ const NicDriver stm32n6xxEthDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32n6xxEthInit(NetInterface *interface)
 {
    error_t error;
@@ -262,12 +262,12 @@ error_t stm32n6xxEthInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void stm32n6xxEthInitGpio(NetInterface *interface)
 {
 //Nucleo-N657X0-Q evaluation board?
@@ -353,12 +353,12 @@ __weak_func void stm32n6xxEthInitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32n6xxEthInitDmaDesc(NetInterface *interface)
 {
    uint_t i;
@@ -410,12 +410,12 @@ void stm32n6xxEthInitDmaDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32n6xxEthTick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -441,12 +441,12 @@ void stm32n6xxEthTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32n6xxEthEnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -475,12 +475,12 @@ void stm32n6xxEthEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32n6xxEthDisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -508,12 +508,12 @@ void stm32n6xxEthDisableIrq(NetInterface *interface)
  * @brief STM32N6 Ethernet MAC interrupt service routine
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ETH1_IRQHandler(void)
 {
    bool_t flag;
@@ -567,12 +567,12 @@ void ETH1_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32n6xxEthEventHandler(NetInterface *interface)
 {
    error_t error;
@@ -598,12 +598,12 @@ void stm32n6xxEthEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32n6xxEthSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -669,12 +669,12 @@ error_t stm32n6xxEthSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32n6xxEthReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -761,72 +761,72 @@ error_t stm32n6xxEthReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid_read(interface);
-   requires \initialized(&interface->promiscuous);
-   requires !interface->promiscuous ==> \initialized(&interface->acceptAllMulticast);
-   requires !interface->promiscuous ==> \initialized(interface->macAddr.b + (0 .. 5));
-   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-      \initialized(&interface->macAddrFilter[n].refCount);
-   requires \forall integer n; !interface->promiscuous && 0 <= n < MAC_ADDR_FILTER_SIZE &&
-      interface->macAddrFilter[n].refCount > 0 ==>
-      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-   // Physical registers are mapped by the platform as ordinary volatile memory.
-   // This is an explicit environment assumption, not a proof of device effects.
-   requires \object_pointer(ETH1);
-   requires \valid(&(ETH1->MACA0HR));
-   requires \valid(&(ETH1->MACA0LR));
-   requires \valid(&(ETH1->MACA1HR));
-   requires \valid(&(ETH1->MACA1LR));
-   requires \valid(&(ETH1->MACA2HR));
-   requires \valid(&(ETH1->MACA2LR));
-   requires \valid(&(ETH1->MACA3HR));
-   requires \valid(&(ETH1->MACA3LR));
-   requires \valid(&(ETH1->MACHT0R));
-   requires \valid(&(ETH1->MACHT1R));
-   requires \valid(&(ETH1->MACPFR));
-   requires \separated(interface, ETH1);
-   requires \separated(&MAC_UNSPECIFIED_ADDR, ETH1);
-   requires \initialized(MAC_UNSPECIFIED_ADDR.b + (0 .. 5));
-   terminates \true;
-   exits \false;
-   assigns ETH1->MACA0HR,
-      ETH1->MACA0LR,
-      ETH1->MACA1HR,
-      ETH1->MACA1LR,
-      ETH1->MACA2HR,
-      ETH1->MACA2LR,
-      ETH1->MACA3HR,
-      ETH1->MACA3LR,
-      ETH1->MACHT0R,
-      ETH1->MACHT1R,
-      ETH1->MACPFR
-      \from ETH1->MACA0HR,
-      ETH1->MACA0LR,
-      ETH1->MACA1HR,
-      ETH1->MACA1LR,
-      ETH1->MACA2HR,
-      ETH1->MACA2LR,
-      ETH1->MACA3HR,
-      ETH1->MACA3LR,
-      ETH1->MACHT0R,
-      ETH1->MACHT1R,
-      ETH1->MACPFR,
-      MAC_UNSPECIFIED_ADDR, interface->macAddr,
-      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
-      interface->promiscuous, interface->acceptAllMulticast,
-      indirect:interface, indirect:interface->macAddr,
-      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1],
-      indirect:interface->promiscuous, indirect:interface->acceptAllMulticast;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-#else
-   // Enabled debug tracing needs its own I/O effects contract.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -849,7 +849,7 @@ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
    else
    {
       //Set the MAC address of the station
-      //@ assert \initialized(interface->macAddr.w + (0 .. 2));
+
       ETH1->MACA0LR = interface->macAddr.w[0] | ((uint32_t) interface->macAddr.w[1] << 16);
       ETH1->MACA0HR = interface->macAddr.w[2];
 
@@ -857,7 +857,7 @@ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
       unicastMacAddr[0] = MAC_UNSPECIFIED_ADDR;
       unicastMacAddr[1] = MAC_UNSPECIFIED_ADDR;
       unicastMacAddr[2] = MAC_UNSPECIFIED_ADDR;
-      /*@ assert \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5)); */
+
 
       //The hash table is used for multicast address filtering
       hashTable[0] = 0;
@@ -865,16 +865,16 @@ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
 
       //The MAC address filter contains the list of MAC addresses to accept
       //when receiving an Ethernet frame
-      /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
-          loop invariant 0 <= j <= 3;
-          loop invariant \initialized(hashTable + (0 .. 1));
-          loop invariant \forall integer n; 0 <= n < 3 ==> \initialized(unicastMacAddr[n].b + (0 .. 5));
-          loop invariant \initialized(&interface->acceptAllMulticast);
-          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==> \initialized(&interface->macAddrFilter[n].refCount);
-          loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE && interface->macAddrFilter[n].refCount > 0 ==> \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-          loop assigns i, j, k, crc, entry, hashTable[0 .. 1], unicastMacAddr[0 .. 2];
-          loop variant MAC_ADDR_FILTER_SIZE - i;
-      */
+
+
+
+
+
+
+
+
+
+
       for(i = 0, j = 0; i < MAC_ADDR_FILTER_SIZE; i++)
       {
          //Point to the current entry
@@ -887,14 +887,14 @@ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
             if(macIsMulticastAddr(&entry->addr))
             {
                //Compute CRC over the current MAC address
-               //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+
                crc = stm32n6xxEthCalcCrc(&entry->addr, sizeof(MacAddr));
 
                //The upper 6 bits in the CRC register are used to index the
                //contents of the hash table
                k = (crc >> 26) & 0x3F;
-               //@ assert k < 64;
-               //@ assert k / 32 < 2;
+
+
 
                //Update hash table contents
                hashTable[k / 32] |= (1U << (k % 32));
@@ -986,12 +986,12 @@ error_t stm32n6xxEthUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t stm32n6xxEthUpdateMacConfig(NetInterface *interface)
 {
    uint32_t config;
@@ -1044,12 +1044,12 @@ error_t stm32n6xxEthUpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void stm32n6xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1092,12 +1092,12 @@ void stm32n6xxEthWritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t stm32n6xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1144,17 +1144,17 @@ uint16_t stm32n6xxEthReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   // The byte-loop counter must represent the complete input length.
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
+
 uint32_t stm32n6xxEthCalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -1168,19 +1168,19 @@ uint32_t stm32n6xxEthCalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@ loop invariant 0 <= i <= length;
-       loop invariant \initialized(&crc);
-       loop assigns i, j, crc;
-       loop variant length - i;
-   */
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //The message is processed bit by bit
-      /*@ loop invariant 0 <= j <= 8;
-          loop invariant \initialized(&crc);
-          loop assigns j, crc;
-          loop variant 8 - j;
-      */
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          //Update CRC value

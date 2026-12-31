@@ -49,33 +49,33 @@
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->task \from OS_TASK_DEFAULT_PARAMS, indirect:settings;
-   assigns settings->interface, settings->numPorts, settings->ports, settings->numNeighbors, settings->neighbors, settings->sendCallback, settings->receiveCallback, settings->tickCallback \from indirect:settings;
-   ensures settings->task.stackSize==LLDP_TASK_STACK_SIZE;
-   ensures \initialized(&settings->task.stackSize);
-   ensures settings->task.priority==LLDP_TASK_PRIORITY;
-   ensures \initialized(&settings->task.priority);
-   ensures settings->interface==\null;
-   ensures \initialized(&settings->interface);
-   ensures settings->numPorts==0;
-   ensures \initialized(&settings->numPorts);
-   ensures settings->ports==\null;
-   ensures \initialized(&settings->ports);
-   ensures settings->numNeighbors==0;
-   ensures \initialized(&settings->numNeighbors);
-   ensures settings->neighbors==\null;
-   ensures \initialized(&settings->neighbors);
-   ensures settings->sendCallback==\null;
-   ensures \initialized(&settings->sendCallback);
-   ensures settings->receiveCallback==\null;
-   ensures \initialized(&settings->receiveCallback);
-   ensures settings->tickCallback==\null;
-   ensures \initialized(&settings->tickCallback);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 void lldpGetDefaultSettings(LldpAgentSettings *settings)
 {
@@ -113,12 +113,12 @@ void lldpGetDefaultSettings(LldpAgentSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpInit(LldpAgentContext *context,
    const LldpAgentSettings *settings)
 {
@@ -311,12 +311,12 @@ error_t lldpInit(LldpAgentContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpStart(LldpAgentContext *context)
 {
    error_t error;
@@ -419,12 +419,12 @@ error_t lldpStart(LldpAgentContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpStop(LldpAgentContext *context)
 {
    //Make sure the LLDP agent context is valid
@@ -473,12 +473,12 @@ error_t lldpStop(LldpAgentContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetPortAddr(LldpAgentContext *context, uint_t portIndex,
    const MacAddr *macAddr)
 {
@@ -526,61 +526,61 @@ error_t lldpSetPortAddr(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL ==>
-      \valid(context);
-   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL ==>
-      \initialized(&context->numPorts);
-   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && context->numPorts > 0 ==>
-      \initialized(&context->ports);
-   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && context->numPorts > 0 ==>
-      \valid(context->ports + (0 .. context->numPorts-1));
-   requires context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && context->numPorts > 0 ==>
-      \separated(&context->numPorts, &context->ports, &context->msgTxInterval,
-         context->ports + (0 .. context->numPorts-1));
-   terminates \true;
-   exits \false;
-   behavior null_context:
-      assumes context == \null;
-      assigns \result \from indirect: context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior wrong_value:
-      assumes context != \null;
-      assumes msgTxInterval < LLDP_MIN_MSG_TX_INTERVAL || msgTxInterval > LLDP_MAX_MSG_TX_INTERVAL;
-      assigns \result \from indirect: context, indirect: msgTxInterval;
-      ensures \result == ERROR_WRONG_VALUE;
-   behavior update_empty:
-      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && context->numPorts == 0;
-      assigns context->msgTxInterval \from msgTxInterval, indirect: context, indirect: msgTxInterval;
-      assigns \result \from indirect: context, indirect: msgTxInterval;
-      ensures \result == NO_ERROR;
-      ensures context->msgTxInterval == msgTxInterval;
-      ensures \initialized(&context->msgTxInterval);
-   behavior update_ports:
-      assumes context != \null && LLDP_MIN_MSG_TX_INTERVAL <= msgTxInterval <= LLDP_MAX_MSG_TX_INTERVAL && context->numPorts > 0;
-      assigns context->msgTxInterval \from msgTxInterval, indirect: context, indirect: msgTxInterval;
-      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
-         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
-            indirect: msgTxInterval;
-      assigns \result \from indirect: context, indirect: msgTxInterval;
-      ensures \result == NO_ERROR;
-      ensures context->msgTxInterval == msgTxInterval;
-      ensures \initialized(&context->msgTxInterval);
-      ensures \forall integer k; 0 <= k < context->numPorts ==>
-         context->ports[k].somethingChangedLocal == TRUE;
-      ensures \forall integer k; 0 <= k < context->numPorts ==>
-         \initialized(&context->ports[k].somethingChangedLocal);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect: context;
-   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpSetMsgTxInterval(LldpAgentContext *context, uint_t msgTxInterval)
 {
    error_t error;
@@ -614,61 +614,61 @@ error_t lldpSetMsgTxInterval(LldpAgentContext *context, uint_t msgTxInterval)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD ==>
-      \valid(context);
-   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD ==>
-      \initialized(&context->numPorts);
-   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && context->numPorts > 0 ==>
-      \initialized(&context->ports);
-   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && context->numPorts > 0 ==>
-      \valid(context->ports + (0 .. context->numPorts-1));
-   requires context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && context->numPorts > 0 ==>
-      \separated(&context->numPorts, &context->ports, &context->msgTxHold,
-         context->ports + (0 .. context->numPorts-1));
-   terminates \true;
-   exits \false;
-   behavior null_context:
-      assumes context == \null;
-      assigns \result \from indirect: context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior wrong_value:
-      assumes context != \null;
-      assumes msgTxHold < LLDP_MIN_MSG_TX_HOLD || msgTxHold > LLDP_MAX_MSG_TX_HOLD;
-      assigns \result \from indirect: context, indirect: msgTxHold;
-      ensures \result == ERROR_WRONG_VALUE;
-   behavior update_empty:
-      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && context->numPorts == 0;
-      assigns context->msgTxHold \from msgTxHold, indirect: context, indirect: msgTxHold;
-      assigns \result \from indirect: context, indirect: msgTxHold;
-      ensures \result == NO_ERROR;
-      ensures context->msgTxHold == msgTxHold;
-      ensures \initialized(&context->msgTxHold);
-   behavior update_ports:
-      assumes context != \null && LLDP_MIN_MSG_TX_HOLD <= msgTxHold <= LLDP_MAX_MSG_TX_HOLD && context->numPorts > 0;
-      assigns context->msgTxHold \from msgTxHold, indirect: context, indirect: msgTxHold;
-      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
-         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
-            indirect: msgTxHold;
-      assigns \result \from indirect: context, indirect: msgTxHold;
-      ensures \result == NO_ERROR;
-      ensures context->msgTxHold == msgTxHold;
-      ensures \initialized(&context->msgTxHold);
-      ensures \forall integer k; 0 <= k < context->numPorts ==>
-         context->ports[k].somethingChangedLocal == TRUE;
-      ensures \forall integer k; 0 <= k < context->numPorts ==>
-         \initialized(&context->ports[k].somethingChangedLocal);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect: context;
-   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold)
 {
    error_t error;
@@ -701,36 +701,36 @@ error_t lldpSetMsgTxHold(LldpAgentContext *context, uint_t msgTxHold)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY ==> \valid(context);
-#endif
-   terminates \true;
-   exits \false;
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   behavior null_context:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior wrong_value:
-      assumes context != \null && (reinitDelay < LLDP_MIN_REINIT_DELAY || reinitDelay > LLDP_MAX_REINIT_DELAY);
-      assigns \result \from indirect:context,indirect:reinitDelay;
-      ensures \result == ERROR_WRONG_VALUE;
-   behavior update:
-      assumes context != \null && LLDP_MIN_REINIT_DELAY <= reinitDelay <= LLDP_MAX_REINIT_DELAY;
-      assigns context->reinitDelay \from reinitDelay,indirect:context,indirect:reinitDelay;
-      assigns \result \from indirect:context,indirect:reinitDelay;
-      ensures \result == NO_ERROR;
-      ensures context->reinitDelay == reinitDelay;
-      ensures \initialized(&context->reinitDelay);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   assigns \result \from indirect:context;
-   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay)
 {
    error_t error;
@@ -763,36 +763,36 @@ error_t lldpSetReinitDelay(LldpAgentContext *context, uint_t reinitDelay)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY ==> \valid(context);
-#endif
-   terminates \true;
-   exits \false;
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   behavior null_context:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior wrong_value:
-      assumes context != \null && (txDelay < LLDP_MIN_TX_DELAY || txDelay > LLDP_MAX_TX_DELAY);
-      assigns \result \from indirect:context,indirect:txDelay;
-      ensures \result == ERROR_WRONG_VALUE;
-   behavior update:
-      assumes context != \null && LLDP_MIN_TX_DELAY <= txDelay <= LLDP_MAX_TX_DELAY;
-      assigns context->txDelay \from txDelay,indirect:context,indirect:txDelay;
-      assigns \result \from indirect:context,indirect:txDelay;
-      ensures \result == NO_ERROR;
-      ensures context->txDelay == txDelay;
-      ensures \initialized(&context->txDelay);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   assigns \result \from indirect:context;
-   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpSetTxDelay(LldpAgentContext *context, uint_t txDelay)
 {
    error_t error;
@@ -827,57 +827,57 @@ error_t lldpSetTxDelay(LldpAgentContext *context, uint_t txDelay)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires context != \null && portIndex > 0 ==> \valid_read(context);
-   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
-   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \initialized(&context->ports);
-   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \valid_read(context->ports + (0 .. portIndex-1));
-   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==> \valid(context->ports + (0 .. context->numPorts-1));
-   requires context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX) ==>
-      \separated(&context->numPorts, &context->ports, context->ports + (0 .. context->numPorts-1));
-   terminates \true;
-   exits \false;
-   behavior null_context:
-      assumes context == \null;
-      assigns \result \from indirect: context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior zero_index:
-      assumes context != \null && portIndex == 0;
-      assigns \result \from indirect: context, indirect: portIndex;
-      ensures \result == ERROR_INVALID_PORT;
-   behavior high_index:
-      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
-      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
-      ensures \result == ERROR_INVALID_PORT;
-   behavior wrong_value:
-      assumes context != \null && 1 <= portIndex <= context->numPorts && !(adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX);
-      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: adminStatus;
-      ensures \result == ERROR_WRONG_VALUE;
-   behavior update:
-      assumes context != \null && 1 <= portIndex <= context->numPorts && (adminStatus == LLDP_ADMIN_STATUS_DISABLED || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_RX_ONLY || adminStatus == LLDP_ADMIN_STATUS_ENABLED_TX_RX);
-      assigns context->ports[portIndex-1].adminStatus \from adminStatus, indirect: adminStatus,
-         indirect: context, indirect: portIndex, indirect: context->ports,
-         indirect: context->numPorts;
-      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
-         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
-            indirect: portIndex, indirect: adminStatus;
-      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: adminStatus;
-      ensures \result == NO_ERROR;
-      ensures \initialized(&context->ports[portIndex-1].adminStatus);
-      ensures context->ports[portIndex-1].adminStatus == adminStatus;
-      ensures \forall integer k; 0 <= k < context->numPorts ==> context->ports[k].somethingChangedLocal == TRUE;
-      ensures \forall integer k; 0 <= k < context->numPorts ==> \initialized(&context->ports[k].somethingChangedLocal);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect: context;
-   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpSetAdminStatus(LldpAgentContext *context, uint_t portIndex,
    LldpAdminStatus adminStatus)
 {
@@ -912,54 +912,54 @@ error_t lldpSetAdminStatus(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires context != \null && portIndex > 0 ==> \valid_read(context);
-   requires context != \null && portIndex > 0 ==> \initialized(&context->numPorts);
-   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \initialized(&context->ports);
-   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \valid_read(context->ports + (0 .. portIndex-1));
-   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==> \valid(context->ports + (0 .. context->numPorts-1));
-   requires context != \null && 1 <= portIndex <= context->numPorts && \true ==>
-      \separated(&context->numPorts, &context->ports, context->ports + (0 .. context->numPorts-1));
-   terminates \true;
-   exits \false;
-   behavior null_context:
-      assumes context == \null;
-      assigns \result \from indirect: context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior zero_index:
-      assumes context != \null && portIndex == 0;
-      assigns \result \from indirect: context, indirect: portIndex;
-      ensures \result == ERROR_INVALID_PORT;
-   behavior high_index:
-      assumes context != \null && portIndex > 0 && portIndex > context->numPorts;
-      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts;
-      ensures \result == ERROR_INVALID_PORT;
 
-   behavior update:
-      assumes context != \null && 1 <= portIndex <= context->numPorts && \true;
-      assigns context->ports[portIndex-1].basicTlvFilter \from mask,
-         indirect: context, indirect: portIndex, indirect: context->ports,
-         indirect: context->numPorts;
-      assigns context->ports[0 .. context->numPorts-1].somethingChangedLocal
-         \from indirect: context, indirect: context->ports, indirect: context->numPorts,
-            indirect: portIndex, indirect: mask;
-      assigns \result \from indirect: context, indirect: portIndex, indirect: context->numPorts, indirect: mask;
-      ensures \result == NO_ERROR;
-      ensures \initialized(&context->ports[portIndex-1].basicTlvFilter);
-      ensures context->ports[portIndex-1].basicTlvFilter == (mask & LLDP_BASIC_TLV_FILTER_ALL);
-      ensures \forall integer k; 0 <= k < context->numPorts ==> context->ports[k].somethingChangedLocal == TRUE;
-      ensures \forall integer k; 0 <= k < context->numPorts ==> \initialized(&context->ports[k].somethingChangedLocal);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect: context;
-   ensures \result == (context == \null ? ERROR_INVALID_PARAMETER : ERROR_WRITE_FAILED);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t lldpSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
    uint8_t mask)
 {
@@ -995,12 +995,12 @@ error_t lldpSetBasicTlvFilter(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetMgmtAddrFilter(LldpAgentContext *context, uint_t portIndex,
    uint32_t mask)
 {
@@ -1053,12 +1053,12 @@ error_t lldpSetMgmtAddrFilter(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalChassisId(LldpAgentContext *context,
    LldpChassisIdSubtype chassisIdSubtype, const void *chassisId,
    size_t chassisIdLen)
@@ -1129,12 +1129,12 @@ error_t lldpSetLocalChassisId(LldpAgentContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalPortId(LldpAgentContext *context, uint_t portIndex,
    LldpPortIdSubtype portIdSubtype, const void *portId, size_t portIdLen)
 {
@@ -1211,12 +1211,12 @@ error_t lldpSetLocalPortId(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalPortDesc(LldpAgentContext *context, uint_t portIndex,
    const char_t *portDesc)
 {
@@ -1283,12 +1283,12 @@ error_t lldpSetLocalPortDesc(LldpAgentContext *context, uint_t portIndex,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalSysName(LldpAgentContext *context, const char_t *sysName)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -1345,12 +1345,12 @@ error_t lldpSetLocalSysName(LldpAgentContext *context, const char_t *sysName)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalSysDesc(LldpAgentContext *context, const char_t *sysDesc)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -1408,12 +1408,12 @@ error_t lldpSetLocalSysDesc(LldpAgentContext *context, const char_t *sysDesc)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalSysCap(LldpAgentContext *context, uint16_t supportedCap,
    uint16_t enabledCap)
 {
@@ -1484,12 +1484,12 @@ error_t lldpSetLocalSysCap(LldpAgentContext *context, uint16_t supportedCap,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpSetLocalMgmtAddr(LldpAgentContext *context, uint_t index,
    LldpMgmtAddrSubtype mgmtAddrSubtype, const void *mgmtAddr,
    size_t mgmtAddrLen, LldpIfNumSubtype ifNumSubtype, uint32_t ifNum,
@@ -1641,12 +1641,12 @@ error_t lldpSetLocalMgmtAddr(LldpAgentContext *context, uint_t index,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t lldpDeleteLocalTlv(LldpAgentContext *context, LldpTlvType type)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -1745,12 +1745,12 @@ error_t lldpDeleteLocalTlv(LldpAgentContext *context, LldpTlvType type)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpTask(LldpAgentContext *context)
 {
    systime_t time;
@@ -1835,12 +1835,12 @@ void lldpTask(LldpAgentContext *context)
  * @param[in] context Pointer to the LLDP agent context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpDeinit(LldpAgentContext *context)
 {
    //Make sure the LLDP agent context is valid

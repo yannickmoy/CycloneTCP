@@ -322,8 +322,8 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
    acceptable = FALSE;
 
    //Loop through multicast groups
-   /*@ loop assigns i, group, acceptable;
-       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */
+
+
    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
    {
       //Point to the current multicast group
@@ -341,8 +341,8 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
             //In INCLUDE mode, reception of packets sent to the specified
             //multicast address is requested only from those IP source
             //addresses listed in the source list
-            /*@ loop assigns j, acceptable;
-                loop variant group->numSources - j; */
+
+
             for(j = 0; j < group->numSources && !acceptable; j++)
             {
                //Compare source addresses
@@ -360,8 +360,8 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
             acceptable = TRUE;
 
             //Loop through the list of excluded source addresses
-            /*@ loop assigns j, acceptable;
-                loop variant group->numSources - j; */
+
+
             for(j = 0; j < group->numSources && acceptable; j++)
             {
                //Compare source addresses
@@ -394,54 +394,54 @@ bool_t socketMulticastFilter(Socket *socket, const IpAddr *destAddr,
  * @return Pointer to the newly created multicast group
  **/
 
-/*@
-#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
-   requires \valid(socket);
-   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
-      \initialized(&socket->multicastGroups[k].addr.length);
-   requires (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
-      \valid_read(groupAddr) && \initialized(groupAddr);
-   requires \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0 &&
-      (\forall integer j; 0 <= j < k ==> socket->multicastGroups[j].addr.length != 0) ==>
-      (groupAddr == &socket->multicastGroups[k].addr || \separated(groupAddr, &socket->multicastGroups[k].addr));
-#endif
-   terminates \true;
-   exits \false;
-#if (SOCKET_MAX_MULTICAST_GROUPS > 0)
-   ensures (\result == \null) <==> (\forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> \old(socket->multicastGroups[k].addr.length) != 0);
-   ensures \result != \null ==> (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && \result == &socket->multicastGroups[k] &&
-      \old(socket->multicastGroups[k].addr.length) == 0 && (\forall integer j; 0 <= j < k ==> \old(socket->multicastGroups[j].addr.length) != 0));
-   ensures \result != \null ==> \result->addr == \old(*groupAddr);
-   ensures \result != \null ==> \initialized(&\result->addr);
-#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
-   ensures \result != \null ==> \result->filterMode == IP_FILTER_MODE_EXCLUDE && \result->numSources == 0;
-   ensures \result != \null ==> \initialized(&\result->filterMode) && \initialized(&\result->numSources);
-#endif
-   behavior full:
-      assumes \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==> socket->multicastGroups[k].addr.length != 0;
-      assigns \result \from indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
-   behavior available:
-      assumes \exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0;
-      assigns \result \from socket, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length,
-         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
-      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
-         \from *groupAddr, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr,
-         indirect:groupAddr, indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
-#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
-      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode
-         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
-         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
-      assigns socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
-         \from socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources,
-         indirect:socket, indirect:socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr.length;
-#endif
-   complete behaviors;
-   disjoint behaviors;
-#else
-   assigns \result \from \nothing;
-   ensures \result == \null;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 SocketMulticastGroup *socketCreateMulticastGroupEntry(Socket *socket,
    const IpAddr *groupAddr)
 {
@@ -453,23 +453,23 @@ SocketMulticastGroup *socketCreateMulticastGroupEntry(Socket *socket,
    group = NULL;
 
    //Loop through multicast groups
-   /*@
-      loop invariant bounds: 0 <= i <= SOCKET_MAX_MULTICAST_GROUPS;
-      loop invariant no_result: group == \null;
-      loop invariant lengths: \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
-         \initialized(&socket->multicastGroups[k].addr.length) && socket->multicastGroups[k].addr.length == \at(socket->multicastGroups[k].addr.length,Pre);
-      loop invariant scanned: \forall integer k; 0 <= k < i ==> socket->multicastGroups[k].addr.length != 0;
-      loop invariant input: (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
-         \initialized(groupAddr) && *groupAddr == \at(*groupAddr,Pre);
-      for full: loop assigns i, group;
-      for available: loop assigns i, group, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
-#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
-         , socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
-         socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
-#endif
-         ;
-      loop variant SOCKET_MAX_MULTICAST_GROUPS - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
    {
       //Check whether the current entry is available for use
@@ -519,8 +519,8 @@ SocketMulticastGroup *socketFindMulticastGroupEntry(Socket *socket,
    group = NULL;
 
    //Loop through multicast groups
-   /*@ loop assigns i, group;
-       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; */
+
+
    for(i = 0; i < SOCKET_MAX_MULTICAST_GROUPS; i++)
    {
       //Compare group addresses
@@ -546,15 +546,15 @@ SocketMulticastGroup *socketFindMulticastGroupEntry(Socket *socket,
  * @param[in] group Pointer to the multicast group
  **/
 
-/*@
-   requires \valid(&group->addr);
-   terminates \true;
-   exits \false;
-   assigns group->addr \from IP_ADDR_UNSPECIFIED, indirect:group;
-   ensures group->addr == IP_ADDR_UNSPECIFIED;
-   ensures group->addr.length == 0;
-   ensures \initialized(&group->addr);
-*/
+
+
+
+
+
+
+
+
+
 void socketDeleteMulticastGroupEntry(SocketMulticastGroup *group)
 {
    //Delete the specified entry
@@ -662,9 +662,9 @@ int_t socketFindMulticastSrcAddr(SocketMulticastGroup *group,
    index = -1;
 
    //Loop through the list of source addresses
-   /*@ loop invariant 0 <= i <= group->numSources;
-       loop assigns i, index;
-       loop variant group->numSources - i; */
+
+
+
    for(i = 0; i < group->numSources; i++)
    {
       //Matching IP address?

@@ -1,0 +1,36 @@
+{
+  "status": "source-bound caller and clock audit, not a proof",
+  "source_pins": {
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-04/CycloneTCP/ipv6/ndp.c": "eac4b1d1895bc7575c8d912eb102876c62b44c73f68702a1079b9261fdd46133",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-04/CycloneTCP/ipv6/slaac_misc.c": "31259f9b393774830eee57d1bc330c48ac13e0fdff80ad2b35af451cb9c9ec85",
+    "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-04/CycloneTCP/../Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4"
+  },
+  "ordinary_caller": {
+    "function": "ndpProcessRouterAdv",
+    "ordering": [
+      "netBufferGetLength-offset unsigned subtraction",
+      "length>=header before netBufferAt(buffer,offset,length)",
+      "actual debug logging and dump before source/hoplimit/code validation",
+      "length reduced then ndpCheckOptions",
+      "router/neighbor/prefix helpers can mutate interface/option storage",
+      "uint32 n loop rereads prefix length after ndpParsePrefixInfoOption",
+      "only then interface.slaacContext reread and slaacParseRouterAdv with header size added back"
+    ],
+    "qualification": "Current primary UINT32_MAX upper bound is explicit. No large-length public reachability or counter-wrap defect is asserted. Actual external buffer/packet invariants and preceding callbacks remain unresolved."
+  },
+  "clock": {
+    "actual_profile": "__linux__=1, noRTOS, x86_64",
+    "actual_body": "gettimeofday(&tv,NULL); (tv.tv_sec*1000)+(tv.tv_usec/1000); convert to systime_t",
+    "supersedes": "Earlier preparation notes mentioning volatile systemTicks apply to another branch, not this active profile.",
+    "obligations": [
+      "actual gettimeofday contract and return/failure behavior",
+      "signed time arithmetic before conversion",
+      "returned local initialization",
+      "no bridge from generic initialized-result contract"
+    ]
+  },
+  "native": "Finite direct Router callback observes reduced length zero; accepted Prefix duplicate permanent rows exercise real gettimeofday and no state writes. Creation and dump excluded services abort, with direct controls.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

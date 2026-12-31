@@ -1,0 +1,27 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-audit-v1/readers02.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-resolve-audit-v1/readers02.py
+@@ -14,16 +14,17 @@
+  r'∀ ℤ k; 0 ≤ k < (interface->netContext)->numInterfaces ∧ nicLogicalReached(interface, node, k) ⇒ \valid_read((char *)(&node->macAddr) + (0 .. 5)) ∧ \initialized((char *)(&node->macAddr) + (0 .. 5))',
+  r'∀ ℤ k; 0 ≤ k < (interface->netContext)->numInterfaces ∧ nicLogicalReached(interface, node, k) ∧ nicLogicalZero(node) ⇒ \valid_read(&node->parent) ∧ \initialized(&node->parent) ∧ (node->parent ≡ \null ∨ \object_pointer(node->parent))']
+ SOURCE_CLAUSES=[
+- r'\forall NetInterface *node; \forall integer k; 0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) ==> \valid_read((char *)&node->macAddr+(0..5)) && \initialized((char *)&node->macAddr+(0..5));',
+- r'\forall NetInterface *node; \forall integer k; 0<=k<interface->netContext->numInterfaces && nicLogicalReached(interface,node,k) && nicLogicalZero(node) ==> \valid_read(&node->parent) && \initialized(&node->parent) && (node->parent==\null || \object_pointer(node->parent));']
++ r'\forall struct _NetInterface *node; \forall integer k; 0 <= k < (interface->netContext)->numInterfaces && nicLogicalReached(interface, node, k) ==> \valid_read((char *)(&node->macAddr) + (0 .. 5)) && \initialized((char *)(&node->macAddr) + (0 .. 5));',
++ r'\forall struct _NetInterface *node; \forall integer k; 0 <= k < (interface->netContext)->numInterfaces && nicLogicalReached(interface, node, k) && nicLogicalZero(node) ==> \valid_read(&node->parent) && \initialized(&node->parent) && (node->parent == \null || \object_pointer(node->parent));']
+ QUANTIFIER_CALLERS={'ethSendFrame','ethCheckDestAddr','netGetMacAddr','netGetEui64','arpProcessPacket','arpProcessRequest','arpSendProbe','arpSendRequest','arpSendReply'}
+ def source_witness(source,inputs):
+  source=Path(source).resolve();assert inputs.get(str(source))==h(source), 'Quantifier source missing/changed in actual input capture'
+- text=source.read_text();signature='NetInterface *nicGetLogicalInterface(NetInterface *interface)';assert text.count(signature)==1
+- position=text.index(signature);start=text.rfind('/*@',0,position);end=text.find('*/',start);assert start>=0 and end<position and not text[end+2:position].strip()
+- block=text[start:end];compact=lambda x:re.sub(r'\s+','',x)
+- for clause in SOURCE_CLAUSES:assert compact(block).count('requires'+compact(clause))==1, 'Missing or changed exact source clause'
+- return {'source':str(source),'sha256':h(source),'definition_line':text[:position].count('\n')+1,'clauses':SOURCE_CLAUSES,'printed_tail_forms':QUANTIFIER_TAILS,'scope':'Two exact source-bound quantified precondition printer forms only; no formula rewriting or status conversion.'}
++ text=source.read_text();signature='function nicGetLogicalInterface:';assert text.count(signature)==1
++ position=text.index(signature);end=text.find('\nfunction ',position+len(signature));assert end>position
++ block=text[position:end];compact=lambda x:re.sub(r'\s+','',x)
++ for clause in SOURCE_CLAUSES:assert compact(block).count('requires'+compact(clause))==1, 'Missing or changed exact imported clause'
++ return {'source':str(source),'sha256':h(source),'definition_line':text[:position].count('\n')+1,'clauses':SOURCE_CLAUSES,'printed_tail_forms':QUANTIFIER_TAILS,'scope':'Two exact imported interface quantified precondition printer forms, rehashed against actual input capture and effective-consumption checks; no formula rewriting/status conversion or assumption of inline production mirrors.'}
++
+ def rows(p):
+  raw=p.read_bytes();table=[];physical=[];corrections=[];previous_ending=b''
+  for n,line in enumerate(raw.splitlines(keepends=True),1):

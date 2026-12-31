@@ -232,12 +232,12 @@ struct _MdnsResponderContext
 //mDNS related functions
 void mdnsResponderGetDefaultSettings(MdnsResponderSettings *settings);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mdnsResponderInit(MdnsResponderContext *context,
    const MdnsResponderSettings *settings);
 
@@ -245,44 +245,44 @@ error_t mdnsResponderStart(MdnsResponderContext *context);
 error_t mdnsResponderStop(MdnsResponderContext *context);
 MdnsState mdnsResponderGetState(MdnsResponderContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mdnsResponderSetHostname(MdnsResponderContext *context,
    const char_t *hostname);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mdnsResponderStartProbing(MdnsResponderContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mdnsResponderTick(MdnsResponderContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mdnsResponderLinkChangeEvent(MdnsResponderContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mdnsResponderDeinit(MdnsResponderContext *context);
 
 //C++ guard

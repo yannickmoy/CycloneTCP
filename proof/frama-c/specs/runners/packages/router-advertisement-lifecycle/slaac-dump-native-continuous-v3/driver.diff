@@ -1,0 +1,46 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-native-continuous-v2/native_replay.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-native-continuous-v3/native_replay.py
+@@ -1,6 +1,6 @@
+ """Finite exact enabled trace observations; actual formatter, stdio and noRTOS bodies."""
+ import argparse,pathlib,json,sys,subprocess,shlex,re,resource,hashlib,difflib,os,ipaddress
+-p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--prepared',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--capture',type=pathlib.Path,required=True);p.add_argument('--profile',type=pathlib.Path,required=True);a=p.parse_args();root=pathlib.Path.cwd();here=pathlib.Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir();sys.path.insert(0,str(root/'proof/frama-c'));import verify
++p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--prepared',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--capture',type=pathlib.Path,required=True);p.add_argument('--profile',type=pathlib.Path,required=True);p.add_argument('--original',type=pathlib.Path,required=True);a=p.parse_args();root=pathlib.Path.cwd();here=pathlib.Path(__file__).resolve().parent;out=a.out.resolve();out.mkdir();sys.path.insert(0,str(root/'proof/frama-c'));import verify
+ h=lambda b:hashlib.sha256(b).hexdigest();raw=shlex.split((a.baseline/'ipv6__slaac_misc.c/native-command.txt').read_text());native=[x for x in raw[:-1] if x!='-fsyntax-only']+['-O1','-g','-ffunction-sections','-fdata-sections','-fsanitize=undefined','-fno-sanitize-recover=all'];selection={'CycloneTCP/ipv6/slaac_misc.c':['slaacDumpConfig'],'CycloneTCP/ipv6/ipv6.c':['ipv6AddrToString'],'Common/os_port_none.c':['osSuspendAllTasks','osResumeAllTasks'],'Common/cpu_endian.c':['swapInt16']};stages=[]
+ def run(name,cmd):
+  d=out/name;d.mkdir();(d/'argv.json').write_text(json.dumps(cmd,indent=2)+'\n')
+@@ -18,10 +18,26 @@
+    if depth==0:return m.start(),brace+token.end(),text[m.start():brace+token.end()]
+  raise AssertionError(fn)
+ identity={};pp_original={};objects={};global_audit={}
+-for label,tree in [('original',root.parent),('candidate',a.prepared.resolve()/'project')]:
++from source_guard import checked_tokens
++original_run=a.original.resolve()
++old_stages=json.loads((original_run/'stages.json').read_text());assert len(old_stages)==34 and all(x['name'].startswith('original-') for x in old_stages)
++assert json.loads((original_run.parent/'native1-full/freeze.json').read_text())['unchanged']
++assert json.loads((original_run.parent/'native1-full/status.json').read_text())['exit']==1
++old_log=(original_run.parent/'native1-full/command.log').read_text();assert 'assert verify.tokens(path.read_text())==verify.tokens(original.read_text())' in old_log and old_log.rstrip().endswith('AssertionError')
++for artifact in original_run.iterdir():
++ if artifact.name.startswith('original-'):(out/artifact.name).symlink_to(artifact,target_is_directory=artifact.is_dir())
++for source,functions in selection.items():
++ stem=source.replace('/','_');pp=(original_run/('original-pp-'+stem)/'stdout.log').read_text();pp_original[source]=pp
++ first=re.search(r'(?m)^[A-Za-z_][A-Za-z_0-9 *]*\b([A-Za-z_][A-Za-z_0-9]*)\s*\([^;{}]*\)\s*\{',(root.parent/source).read_text());assert first
++ prefix_end=region(pp,first.group(1))[0];pieces=[]
++ whole=json.loads((original_run/('original-whole-strict-'+stem)/'status.json').read_text())['exit']
++ for fn in functions:
++  start,stop,body=region(pp,fn);pieces.append((start,body));identity['original/'+fn]={'source':source,'full_preprocessing_sha256':h(pp.encode()),'definition_sha256':h(body.encode()),'definition_tokens_sha256':h(json.dumps(verify.tokens(body)).encode()),'prefix_sha256':h(pp[:prefix_end].encode()),'whole_TU_strict_exit':whole}
++ assert (original_run/('original-'+stem+'.i')).read_text()==pp[:prefix_end]+'\n'+'\n'.join(x[1] for x in sorted(pieces))+'\n'
++for label,tree in [('candidate',a.prepared.resolve()/'project')]:
+  objects[label]=[]
+  for source,functions in selection.items():
+-  original=root.parent/source;path=tree/source;assert verify.tokens(path.read_text())==verify.tokens(original.read_text())
++  original=root.parent/source;path=tree/source;guard=checked_tokens(original.read_text(),path.read_text(),source,verify.tokens);(out/(source.replace('/','_')+'-source-guard.json')).write_text(json.dumps(guard,indent=2)+'\n')
+   # Candidate include roots precede original roots, while baseline configuration
+   # and system/library include paths remain the exact captured recipe.
+   cmd=native[:1]+['-I'+str(tree/'CycloneTCP'),'-I'+str(tree/'Common')]+native[1:]
+@@ -101,4 +117,6 @@
+  assert b'FALSE_FORMATTER' in (out/name/'stderr.log').read_bytes()
+  name=label+'-false';assert run(name,[str(binary),'false','0'])==-6
+  assert b'FALSE_DUMP' in (out/name/'stderr.log').read_bytes()
++(out/'combined-stages.json').write_text(json.dumps([dict(x,origin='native1/original-reused') for x in old_stages]+[dict(x,origin='native2/candidate-executed') for x in stages],indent=2)+'\n')
++(out/'recovery-lineage.json').write_text(json.dumps({'original_run':str(original_run),'original_stages_sha256':h((original_run/'stages.json').read_bytes()),'original_executions_reused':34,'candidate_executions_new':len(stages),'fixture_unchanged_sha256':h((here/'native.c').read_bytes()),'original_not_reexecuted':True,'links':{str(x):os.readlink(x) for x in out.iterdir() if x.is_symlink()},'source_guard':'Exact original annotation-bearing trace guard versus preserved empty guard; complete actual CPP tokens still compared'},indent=2)+'\n')
+ (out/'native-identity.json').write_text(json.dumps({'definitions':identity,'selection':selection,'selected_definition_count':5,'prefix_count':4,'full_preprocessing_tokens_equal':True,'native_primary_calls_per_view':9,'direct_formatter_calls_per_view':20,'abort_controls_per_view':2,'prefix_method':'Each original declaration/global prefix retained once in its own extracted source unit; formatter static40 buffer remains inside its actual definition. No mutable global duplication.','source_binding_audit':{'slaac_misc.c':'Original declarations; no mutable file-scope definitions used by dump','ipv6.c':'Original IPv6 constants retained; formatter has its own actual static buffer','os_port_none.c':'Original systemTicks and OS_TASK_DEFAULT_PARAMS retained once','cpu_endian.c':'Actual swapInt16 selected without replacement'},'instrumentation':'UBSan; no ASan or initialization theorem','qualified_scopes':['Finite Linux/GCC ABI; eight mutable primary calls initialize only reached fields, one readonly global call has full static initialization','Real fprintf/sprintf and noRTOS task suspend/resume bodies; no logger provider','Exact output and reached-field preservation observations do not prove universal logger/frame/alias semantics','No executed ordinary ParseRouterAdv caller; broader caller boundary retained','Selected definitions are linkage inventory, not universal execution coverage']},indent=2)+'\n');os.sync();print('Native observations complete')

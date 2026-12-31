@@ -1,0 +1,24 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-publication-v1/map_final.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-publication-v1/map_final.py
+@@ -1,17 +1,17 @@
+ """Pin final external aggregation/publication with complete reusable source roots."""
+ from pathlib import Path
+ import argparse,json,hashlib,os
+-p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--phase',choices=['report','seal'],required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--delivery',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;P=here.parent;root=e/'snapshot01/project/CycloneTCP';wrapper=P.parent/'ntp-utilities/runtime-v5/capture.py';report=P/'header-report-v1';assets=sorted(x for x in P.glob('header-*')if x.is_dir());assets += [P.parent/'ntp-utilities'/x for x in ['runtime-v5','snapshot-v3','structural-dump-consumption-v1']];assets += [P.parent/'dns-sd-lifecycle/start-stop-audit-v1'];assets += sorted((here.parents[3]/'contracts/packages/ipv4-utilities').glob('header-v*'));assert all(x.is_dir()for x in assets)
++p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--phase',choices=['report','seal'],required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--delivery',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;P=here.parent;root=e/'snapshot01/project/CycloneTCP';wrapper=P.parent/'ntp-utilities/runtime-v5/capture.py';report=P/'icmp-report-v1';assets=sorted(x for x in P.glob('icmp-*')if x.is_dir());assets += [P.parent/'ntp-utilities'/x for x in ['runtime-v5','snapshot-v3','structural-dump-consumption-v1']];assets += [P.parent/'dns-sd-lifecycle/start-stop-audit-v1',P/'snapshot-v1'];assets += sorted((here.parents[3]/'contracts/packages/ipv4-utilities').glob('icmp-v*'));assert all(x.is_dir()for x in assets)
+ if a.phase=='report':
+- inner=['python3','-B',str(report/'report.py'),'--evidence',str(e),'--out',str(e/'final-report01')];inputs=[here,report,wrapper.parent,e/'validation01',e/'native-audit01',e/'prepared01',e/'formal-full01',e/'formal01'];argv=['python3','-B',str(wrapper),'--root',str(root),'--out',str(e/'final-report-full01')]
++ inner=['python3','-B',str(report/'report.py'),'--evidence',str(e),'--out',str(e/'final-report01')];inputs=[here,report,wrapper.parent,e/'validation01',e/'native-audit01',e/'prepared01',e/'consumption01',e/'formal-full01',e/'formal01'];argv=['python3','-B',str(wrapper),'--root',str(root),'--out',str(e/'final-report-full01')]
+  for x in inputs:argv+=['--input-root',str(x)]
+  argv+=['--config',str(a.out.resolve()),'--why3-config',str(e/'baseline01/run/why3.conf'),'--',*inner]
+ else:
+  inner=['python3','-B',str(here/'publish.py'),'seal','--root',str(root),'--evidence',str(e),'--out',str(e/'publication01'),'--scope',str(e/'final-report01/SCOPE.md'),'--delivery',str(a.delivery.resolve())]
+  for x in assets:inner+=['--assets',str(x)]
+- argv=inner;inputs=assets+[e/'validation01',e/'native-audit01',e/'final-report01',e/'tests01',e/'portable-readiness01']
++ argv=inner;inputs=assets+[e/'validation01',e/'native-audit01',e/'final-report01',e/'tests01',e/'portable-consumption01']
+ h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();pins={str(p):h(p)for d in inputs for p in d.rglob('*')if p.is_file()}
+-for name in ['FORMAL_MAP01.json','NATIVE_MAP01.json','NATIVE_MAP02.json','PREDECESSOR_ANCHORS.json','ACTIVATION01.json']:pins[str(e/name)]=h(e/name)
++for name in ['FORMAL_MAP01.json','NATIVE_MAP01.json','PREDECESSOR_ANCHORS.json','ACTIVATION01.json']:pins[str(e/name)]=h(e/name)
+ for p in [*here.glob('*.py'),*report.glob('*.py')]:compile(p.read_text(),str(p),'exec')
+ with a.out.open('x')as f:json.dump({'argv':argv,'inner_argv':inner,'pins':pins,'phase':a.phase,'source_packages':[str(x)for x in assets],'scope':'Read-only exact scope aggregation or one-shot local seal; no proof/native retry or acceptance. Full failed/preparation lineage retained. Seal launch receipt stays outside task evidence root.'},f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+ print(json.dumps({'map':str(a.out),'sha256':h(a.out),'source_roots':len(assets),'pins':len(pins)}))

@@ -1,0 +1,8 @@
+from pathlib import Path
+import argparse,json,hashlib,os,subprocess
+p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;wrapper=here.parents[1]/'ntp-utilities/runtime-v5/capture.py';formal=e/'FORMAL_MAP02.json';m=json.loads(formal.read_text());inputs=[here,wrapper.parent,e/'prepared01',e/'formal-readiness01',e/'consumption01',e/'baseline01',here.parent/'arp-change-state-formal-v1'];inner=['python3','-B',str(here/'run.py'),'--formal-map',str(formal),'--out',str(e/'goal-diagnostic01')];planned=json.loads(subprocess.run(inner+['--plan-only'],capture_output=True,text=True,check=True).stdout);argv=['python3','-B',str(wrapper),'--root',str(e/'snapshot01/project/CycloneTCP'),'--out',str(e/'goal-diagnostic-full01')]
+for d in inputs:argv+=['--input-root',str(d)]
+argv+=['--config',str(formal),'--config',str(a.out.resolve()),'--why3-config',str(e/'baseline01/run/why3.conf'),'--',*inner];h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();pins={str(p):h(p)for d in inputs for p in d.rglob('*')if p.is_file()};pins[str(formal)]=h(formal)
+for p in here.glob('*.py'):compile(p.read_text(),str(p),'exec')
+with a.out.open('x')as f:json.dump({'argv':argv,'inner_argv':inner,'planned_command':planned,'pins':pins,'scope':'Single unchanged-input WP formula dump after final capture closure, no solver or new proof claim. Fixed90s wall, model/profile untouched.'},f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+print(json.dumps({'sha256':h(a.out),'pins':len(pins)}))

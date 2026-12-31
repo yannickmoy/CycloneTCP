@@ -1,0 +1,17 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v1/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v2/read_reports.py
+@@ -1,4 +1,4 @@
+-"""Read both source-bound variants separately; never synthesize a proof union."""
++"""Read separate source-bound modes; never synthesize a proof union."""
+ from pathlib import Path
+ import argparse
+ import json
+@@ -46,7 +46,7 @@
+     function = name[len('false-eva-'):]
+     bad = [r for r in rows if r['function'] == function and r['property kind'] == 'postcondition' and 'false_control' in r['property'] and r['status'] == 'Invalid or unreachable']
+     reachable, block = target_exit(log, function)
+-    source_bound = any(r['file'] == 'ipv6-header-format-entry.c' and r['file'] + ':' + r['line'] + ':' in first for r in bad)
++    source_bound = any(r['file'] == 'project.acsl' and str(e / 'setup1/parse/resolved/project.acsl') + ':' + r['line'] + ':' in first for r in bad)
+     effective = stage['analysis_status'] == {'returncode': 0} and bool(bad) and 'false_control' in first and ('function ' + function + ':') in first and source_bound and reachable
+     return common | {'effective': bool(effective), 'intended_rows': bad, 'first_alarm': first,
+         'own_final_state': block, 'nonbottom_target_exit': bool(reachable),

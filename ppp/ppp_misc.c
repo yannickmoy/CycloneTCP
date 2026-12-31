@@ -53,12 +53,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendConfigureAckNak(PppContext *context,
    const PppConfigurePacket *configureReqPacket, PppProtocol protocol, PppCode code)
 {
@@ -173,12 +173,12 @@ error_t pppSendConfigureAckNak(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendTerminateReq(PppContext *context,
    uint8_t identifier, PppProtocol protocol)
 {
@@ -231,12 +231,12 @@ error_t pppSendTerminateReq(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendTerminateAck(PppContext *context,
    uint8_t identifier, PppProtocol protocol)
 {
@@ -290,12 +290,12 @@ error_t pppSendTerminateAck(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendCodeRej(PppContext *context, const PppPacket *packet,
    uint8_t identifier, PppProtocol protocol)
 {
@@ -363,12 +363,12 @@ error_t pppSendCodeRej(PppContext *context, const PppPacket *packet,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendProtocolRej(PppContext *context, uint8_t identifier,
    uint16_t protocol, const uint8_t *information, size_t length)
 {
@@ -435,12 +435,12 @@ error_t pppSendProtocolRej(PppContext *context, uint8_t identifier,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendEchoRep(PppContext *context,
    const PppEchoPacket *echoReqPacket, PppProtocol protocol)
 {
@@ -512,12 +512,12 @@ error_t pppSendEchoRep(PppContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppAddOption(PppConfigurePacket *packet, uint8_t optionType,
    const void *optionValue, uint8_t optionLen)
 {

@@ -50,50 +50,50 @@
  * @param[in] compatibilityMode New host compatibility mode
  **/
 
-/*@
-#if !defined(MLD_TRACE_LEVEL)
-   requires \valid(context);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized(&context->groups[k].filterMode);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
-   terminates \true;
-   exits \false;
-   assigns context->compatibilityMode \from compatibilityMode, indirect: context;
-   assigns context->generalQueryTimer.running, context->stateChangeReportTimer.running \from indirect: context;
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-#endif
-   ensures context->compatibilityMode == compatibilityMode;
-   ensures \initialized(&context->compatibilityMode);
-   ensures context->generalQueryTimer.running == FALSE;
-   ensures \initialized(&context->generalQueryTimer.running);
-   ensures context->stateChangeReportTimer.running == FALSE;
-   ensures \initialized(&context->stateChangeReportTimer.running);
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && !(\old(context->groups[k].filterMode) == IP_FILTER_MODE_INCLUDE && \old(context->groups[k].filter.numSources) == 0) ? MLD_NODE_GROUP_STATE_IDLE_LISTENER : MLD_NODE_GROUP_STATE_NON_LISTENER);
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].retransmitCount == 0;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].timer.running == FALSE;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].timer.running);
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].allow.numSources == 0;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].block.numSources == 0;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].block.numSources);
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
-#endif
-#else
-   terminates \false;
-   exits \true;
-   // Explicit logging configurations remain unreviewed.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void mldNodeChangeCompatibilityMode(MldNodeContext *context,
    MldVersion compatibilityMode)
 {
@@ -113,38 +113,38 @@ void mldNodeChangeCompatibilityMode(MldNodeContext *context,
    netStopTimer(&context->stateChangeReportTimer);
 
    //Loop through multicast groups
-   /*@
-#if !defined(MLD_TRACE_LEVEL)
-      loop invariant bounds: 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
-      loop invariant states_initialized: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-      loop invariant filter_modes: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].filterMode == \at(context->groups[k].filterMode,Pre);
-      loop invariant filter_modes_initialized: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].filterMode);
-      loop invariant filter_counts: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> context->groups[k].filter.numSources == \at(context->groups[k].filter.numSources,Pre);
-      loop invariant filter_counts_initialized: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
-      loop invariant suffix: \forall integer k; i <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == \at(context->groups[k].state,Pre);
-      loop invariant prefix_state: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ? MLD_NODE_GROUP_STATE_IDLE_LISTENER : MLD_NODE_GROUP_STATE_NON_LISTENER);
-      loop invariant retransmitCount: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].retransmitCount == 0;
-      loop invariant retransmitCount_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
-      loop invariant timer_running: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].timer.running == 0;
-      loop invariant timer_running_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].timer.running);
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-      loop invariant allow_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].allow.numSources == 0;
-      loop invariant allow_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
-      loop invariant block_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].block.numSources == 0;
-      loop invariant block_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].block.numSources);
-      loop invariant queriedSources_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
-      loop invariant queriedSources_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
-#endif
-      loop assigns i, group, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].timer.running
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-         , context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].queriedSources.numSources
-#endif
-         ;
-      loop variant IPV6_MULTICAST_FILTER_SIZE-i;
-#else
-      loop invariant \true;
-#endif
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
    {
       //Point to the current group
@@ -181,12 +181,12 @@ void mldNodeChangeCompatibilityMode(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the multicast address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeSendUnsolicitedReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -223,12 +223,12 @@ void mldNodeSendUnsolicitedReport(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the multicast address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeSendListenerReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -270,12 +270,12 @@ void mldNodeSendListenerReport(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the multicast address being left
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeSendListenerDone(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -318,12 +318,12 @@ void mldNodeSendListenerDone(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the group address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeSendCurrentStateReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -556,12 +556,12 @@ void mldNodeSendCurrentStateReport(MldNodeContext *context,
  * @param[in] groupAddr IPv6 address specifying the group address
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeSendStateChangeReport(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -769,12 +769,12 @@ void mldNodeSendStateChangeReport(MldNodeContext *context,
  * @param[in,out] length Length of the report message, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeFlushReportRecords(MldNodeContext *context, NetBuffer *buffer,
    size_t offset, size_t *length)
 {
@@ -818,12 +818,12 @@ void mldNodeFlushReportRecords(MldNodeContext *context, NetBuffer *buffer,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeProcessMessage(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldMessage *message,
    size_t length)
@@ -870,12 +870,12 @@ void mldNodeProcessMessage(MldNodeContext *context,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeProcessListenerQuery(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldMessage *message,
    size_t length)
@@ -970,12 +970,12 @@ void mldNodeProcessListenerQuery(MldNodeContext *context,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeProcessListenerQueryV2(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldListenerQueryV2 *message,
    size_t length)
@@ -1187,12 +1187,12 @@ void mldNodeProcessListenerQueryV2(MldNodeContext *context,
  * @param[in] length Length of the MLD message, in bytes
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeProcessListenerReport(MldNodeContext *context,
    const Ipv6PseudoHeader *pseudoHeader, const MldMessage *message,
    size_t length)
@@ -1239,12 +1239,12 @@ void mldNodeProcessListenerReport(MldNodeContext *context,
  * @param[in] newFilter New interface state for the affected group
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeMergeReports(MldNodeGroup *group,
    IpFilterMode newFilterMode, const Ipv6SrcAddrList *newFilter)
 {
@@ -1340,24 +1340,24 @@ void mldNodeMergeReports(MldNodeGroup *group,
  * @return TRUE if additional retransmissions are needed, else FALSE
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized(&context->groups[k].retransmitCount);
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 ==> \initialized(&context->groups[k].allow.numSources);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 ==> \initialized(&context->groups[k].block.numSources);
-#endif
-   terminates \true;
-   exits \false;
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   assigns \result \from indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources;
-   ensures \result == ((\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && (context->groups[k].retransmitCount > 0 || context->groups[k].allow.numSources > 0 || context->groups[k].block.numSources > 0)) ? TRUE : FALSE);
-#else
-   assigns \result \from indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount;
-   ensures \result == ((\exists integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount > 0) ? TRUE : FALSE);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
 {
    uint_t i;
@@ -1368,17 +1368,17 @@ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
    status = FALSE;
 
    //Loop through multicast groups
-   /*@
-      loop invariant bounds: 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
-      loop invariant no_selection: status == FALSE;
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-      loop invariant prefix: \forall integer k; 0 <= k < i ==> !(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && (context->groups[k].retransmitCount > 0 || context->groups[k].allow.numSources > 0 || context->groups[k].block.numSources > 0));
-#else
-      loop invariant prefix: \forall integer k; 0 <= k < i ==> !(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount > 0);
-#endif
-      loop assigns i, status, group;
-      loop variant IPV6_MULTICAST_FILTER_SIZE-i;
-   */
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
    {
       //Point to the current group
@@ -1407,26 +1407,26 @@ bool_t mldNodeGetRetransmitStatus(MldNodeContext *context)
  * @return TRUE if additional retransmissions are needed, else FALSE
  **/
 
-/*@
-   requires \valid_read(group);
-   requires \initialized(&group->retransmitCount);
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   requires group->retransmitCount == 0 ==> \initialized(&group->allow.numSources);
-   requires group->retransmitCount == 0 && group->allow.numSources == 0 ==>
-      \initialized(&group->block.numSources);
-#endif
-   terminates \true;
-   exits \false;
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   assigns \result \from indirect: group, indirect: group->retransmitCount,
-      indirect: group->allow.numSources, indirect: group->block.numSources;
-   ensures \result == (group->retransmitCount > 0 || group->allow.numSources > 0 ||
-      group->block.numSources > 0 ? TRUE : FALSE);
-#else
-   assigns \result \from indirect: group, indirect: group->retransmitCount;
-   ensures \result == (group->retransmitCount > 0 ? TRUE : FALSE);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t mldNodeGetGroupRetransmitStatus(MldNodeGroup *group)
 {
    bool_t status;
@@ -1459,12 +1459,12 @@ bool_t mldNodeGetGroupRetransmitStatus(MldNodeGroup *group)
  * @param[in] group Pointer to the multicast group
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeDecGroupRetransmitCounters(MldNodeGroup *group)
 {
    //Filter mode change?
@@ -1526,12 +1526,12 @@ void mldNodeDecGroupRetransmitCounters(MldNodeGroup *group)
  * @return Pointer to the newly created multicast group
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 MldNodeGroup *mldNodeCreateGroup(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -1593,12 +1593,12 @@ MldNodeGroup *mldNodeCreateGroup(MldNodeContext *context,
  * @return Pointer to the matching multicast group, if any
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 MldNodeGroup *mldNodeFindGroup(MldNodeContext *context,
    const Ipv6Addr *groupAddr)
 {
@@ -1633,38 +1633,38 @@ MldNodeGroup *mldNodeFindGroup(MldNodeContext *context,
  * @return TRUE if the group matches the specified multicast address, else FALSE
  **/
 
-/*@
-   requires \valid_read(group);
-   requires \initialized(&group->state);
-   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \valid_read(multicastAddr);
-   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized((char *)multicastAddr + (0 .. 15));
-   requires group->state != MLD_NODE_GROUP_STATE_NON_LISTENER &&
-      memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0 ==>
-      \initialized((char *)&group->addr + (0 .. 15));
-   terminates \true;
-   exits \false;
-   ensures \result == FALSE || \result == TRUE;
-   behavior inactive:
-      assumes group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
-      assigns \result \from indirect:group,indirect:group->state;
-      ensures \result == FALSE;
-   behavior wildcard:
-      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
-      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) == 0;
-      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
-         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
-      ensures \result == TRUE;
-   behavior compare:
-      assumes group->state != MLD_NODE_GROUP_STATE_NON_LISTENER;
-      assumes memcmp{Here,Here}((char *)multicastAddr,(char *)&IPV6_UNSPECIFIED_ADDR,16) != 0;
-      assigns \result \from indirect:group,indirect:group->state,indirect:multicastAddr,
-         indirect:((char *)multicastAddr)[0 .. 15],indirect:((char *)&group->addr)[0 .. 15],
-         indirect:((char *)&IPV6_UNSPECIFIED_ADDR)[0 .. 15];
-      ensures (\result == TRUE) <==>
-         (memcmp{Here,Here}((char *)multicastAddr,(char *)&group->addr,16) == 0);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr)
 {
    bool_t match;
@@ -1693,23 +1693,23 @@ bool_t mldNodeMatchGroup(MldNodeGroup *group, const Ipv6Addr *multicastAddr)
  * @param[in] group Pointer to the multicast group
  **/
 
-/*@
-// The current proof profile leaves MLD_TRACE_LEVEL undefined (debug arguments are omitted).
-// Explicit trace-level configurations remain unreviewed here; this guard also
-// avoids dependence on whether debug.h was included before this declaration.
-#if !defined(MLD_TRACE_LEVEL)
-   requires \valid(group);
-   terminates \true;
-   exits \false;
-   assigns group->state \from indirect: group;
-   ensures group->state == MLD_NODE_GROUP_STATE_NON_LISTENER;
-   ensures \initialized(&group->state);
-#else
-   terminates \false;
-   exits \true;
-   // Logging effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void mldNodeDeleteGroup(MldNodeGroup *group)
 {
    //Debug message
@@ -1726,60 +1726,60 @@ void mldNodeDeleteGroup(MldNodeGroup *group)
  * @param[in] context Pointer to the MLD node context
  **/
 
-/*@
-#if !defined(MLD_TRACE_LEVEL)
-   requires \valid(context);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER ==> \initialized(&context->groups[k].retransmitCount);
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 ==> \initialized(&context->groups[k].allow.numSources);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 ==> \initialized(&context->groups[k].block.numSources);
-#endif
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 && context->groups[k].block.numSources == 0 ==> \initialized(&context->groups[k].filterMode);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 && context->groups[k].block.numSources == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
-#else
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 ==> \initialized(&context->groups[k].filterMode);
-   requires \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE && context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
-#endif
-   terminates \true;
-   exits \false;
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].allow.numSources, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].block.numSources;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 && context->groups[k].block.numSources == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE && context->groups[k].filter.numSources == 0,Pre) ? MLD_NODE_GROUP_STATE_NON_LISTENER : \old(context->groups[k].state));
-#else
-   assigns context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state \from context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].retransmitCount, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filterMode, indirect: context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].filter.numSources;
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE && context->groups[k].filter.numSources == 0,Pre) ? MLD_NODE_GROUP_STATE_NON_LISTENER : \old(context->groups[k].state));
-#endif
-   ensures \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-#else
-   terminates \false;
-   exits \true;
-   // Explicit logging configurations remain unreviewed.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void mldNodeFlushUnusedGroups(MldNodeContext *context)
 {
    uint_t i;
    MldNodeGroup *group;
 
    //Loop through multicast groups
-   /*@
-#if !defined(MLD_TRACE_LEVEL)
-      loop invariant bounds: 0 <= i <= IPV6_MULTICAST_FILTER_SIZE;
-      loop invariant initialized_states: \forall integer k; 0 <= k < IPV6_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
-      loop invariant suffix: \forall integer k; i <= k < IPV6_MULTICAST_FILTER_SIZE ==> context->groups[k].state == \at(context->groups[k].state,Pre);
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 && context->groups[k].block.numSources == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE && context->groups[k].filter.numSources == 0,Pre) ? MLD_NODE_GROUP_STATE_NON_LISTENER : \at(context->groups[k].state,Pre));
-#else
-      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != MLD_NODE_GROUP_STATE_NON_LISTENER && context->groups[k].retransmitCount == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE && context->groups[k].filter.numSources == 0,Pre) ? MLD_NODE_GROUP_STATE_NON_LISTENER : \at(context->groups[k].state,Pre));
-#endif
-      loop assigns i, group, context->groups[0 .. IPV6_MULTICAST_FILTER_SIZE-1].state;
-      loop variant IPV6_MULTICAST_FILTER_SIZE-i;
-#else
-      loop invariant \true; // No proof claim for explicit tracing.
-#endif
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_MULTICAST_FILTER_SIZE; i++)
    {
       //Point to the current group
@@ -1812,12 +1812,12 @@ void mldNodeFlushUnusedGroups(MldNodeContext *context)
  * @param[in] srcAddr Source address to be added
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mldNodeAddSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)
@@ -1866,12 +1866,12 @@ error_t mldNodeAddSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
  * @param[in] srcAddr Source address to be removed
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mldNodeRemoveSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
 {
 #if (IPV6_MAX_MULTICAST_SOURCES > 0)
@@ -1909,43 +1909,43 @@ void mldNodeRemoveSrcAddr(MldNodeSrcAddrList *list, const Ipv6Addr *srcAddr)
  *   returned if the specified IP address cannot be found
  **/
 
-/*@
-#if (IPV6_MAX_MULTICAST_SOURCES > 0)
-   requires \valid_read(list);
-   requires \initialized(&list->numSources);
-   requires list->numSources <= IPV6_MAX_MULTICAST_SOURCES;
-   requires \forall integer k; 0 <= k < list->numSources ==>
-      \initialized(list->sources[k].addr.b + (0 .. 15));
-   requires list->numSources > 0 ==> \valid_read(srcAddr);
-   requires list->numSources > 0 ==> \initialized(srcAddr->b + (0 .. 15));
-   terminates \true;
-   exits \false;
-   behavior empty:
-      assumes list->numSources == 0;
-      assigns \result \from indirect: list, indirect: list->numSources;
-      ensures \result == -1;
-   behavior scan:
-      assumes list->numSources > 0;
-      assigns \result \from list->numSources, list->sources[0 .. list->numSources-1].addr,
-         *srcAddr, indirect: list, indirect: list->numSources, indirect: srcAddr,
-         indirect: list->sources[0 .. list->numSources-1].addr, indirect: *srcAddr;
-      ensures -1 <= \result < list->numSources;
-      ensures \result == -1 <==>
-         (\forall integer k; 0 <= k < list->numSources ==>
-            (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0));
-      ensures \result >= 0 ==>
-         (\forall integer t; 0 <= t < 16 ==> ((char *)&list->sources[\result].addr)[t] == ((char *)srcAddr)[t]) &&
-         (\forall integer k; 0 <= k < \result ==>
-            (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0));
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-   ensures \result == -1;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int_t mldNodeFindSrcAddr(const MldNodeSrcAddrList *list,
    const Ipv6Addr *srcAddr)
 {
@@ -1957,21 +1957,21 @@ int_t mldNodeFindSrcAddr(const MldNodeSrcAddrList *list,
    index = -1;
 
    //Loop through the list of source addresses
-   /*@
-      loop invariant bounds: 0 <= i <= list->numSources;
-      loop invariant not_found: index == -1;
-      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
-         (memcmp{Here,Here}((char *)&list->sources[k].addr, (char *)srcAddr, 16) != 0);
-      loop assigns i, index;
-      loop variant list->numSources-i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < list->numSources; i++)
    {
-      /*@ assert compare_bridge:
-         (memcmp{Here,Here}((char *)&list->sources[i].addr, (char *)srcAddr, 16) == 0) <==>
-         (\forall integer t; 0 <= t < 16 ==>
-            ((char *)&list->sources[i].addr)[t] == ((char *)srcAddr)[t]);
-      */
+
+
+
+
+
       //Matching IP address?
       if(ipv6CompAddr(&list->sources[i].addr, srcAddr))
       {

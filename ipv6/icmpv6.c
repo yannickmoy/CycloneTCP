@@ -64,11 +64,11 @@
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv6Context.enableEchoReq;
-*/
+
+
+
+
+
 #endif
 error_t icmpv6EnableEchoRequests(NetInterface *interface, bool_t enable)
 {
@@ -101,11 +101,11 @@ error_t icmpv6EnableEchoRequests(NetInterface *interface, bool_t enable)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid(interface);
-   requires interface != \null ==> \initialized(&interface->netContext) && \valid(interface->netContext);
-   assigns interface->ipv6Context.enableMulticastEchoReq;
-*/
+
+
+
+
+
 #endif
 error_t icmpv6EnableMulticastEchoRequests(NetInterface *interface,
    bool_t enable)
@@ -138,12 +138,12 @@ error_t icmpv6EnableMulticastEchoRequests(NetInterface *interface,
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void icmpv6ProcessMessage(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset, const NetRxAncillary *ancillary)
@@ -295,12 +295,12 @@ void icmpv6ProcessMessage(NetInterface *interface,
  * @param[in] offset Offset to the first byte of the ICMPv6 message
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void icmpv6ProcessDestUnreachable(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset)
@@ -341,12 +341,12 @@ void icmpv6ProcessDestUnreachable(NetInterface *interface,
  * @param[in] offset Offset to the first byte of the ICMPv6 message
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void icmpv6ProcessPacketTooBig(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset)
@@ -426,12 +426,12 @@ void icmpv6ProcessPacketTooBig(NetInterface *interface,
  * @param[in] requestOffset Offset to the first byte of the ICMPv6 message
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void icmpv6ProcessEchoRequest(NetInterface *interface,
    const Ipv6PseudoHeader *requestPseudoHeader, const NetBuffer *request,
    size_t requestOffset)
@@ -591,12 +591,12 @@ void icmpv6ProcessEchoRequest(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t icmpv6SendErrorMessage(NetInterface *interface, uint8_t type,
    uint8_t code, uint32_t parameter, const NetBuffer *ipPacket,
    size_t ipPacketOffset)
@@ -780,9 +780,9 @@ error_t icmpv6SendErrorMessage(NetInterface *interface, uint8_t type,
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpv6DumpMessage(const Icmpv6Header *message)
 {
@@ -799,9 +799,9 @@ void icmpv6DumpMessage(const Icmpv6Header *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpv6DumpDestUnreachableMessage(const Icmpv6DestUnreachableMessage *message)
 {
@@ -818,9 +818,9 @@ void icmpv6DumpDestUnreachableMessage(const Icmpv6DestUnreachableMessage *messag
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpv6DumpPacketTooBigMessage(const Icmpv6PacketTooBigMessage *message)
 {
@@ -838,9 +838,9 @@ void icmpv6DumpPacketTooBigMessage(const Icmpv6PacketTooBigMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpv6DumpEchoMessage(const Icmpv6EchoMessage *message)
 {
@@ -859,9 +859,9 @@ void icmpv6DumpEchoMessage(const Icmpv6EchoMessage *message)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void icmpv6DumpErrorMessage(const Icmpv6ErrorMessage *message)
 {

@@ -41,113 +41,113 @@ extern "C" {
 #endif
 
 //FTP client related functions
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid(context);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns context->state \from newState,indirect:context;
-   assigns context->timestamp \from systemTicks,indirect:context;
-   ensures context->state == newState;
-   ensures \initialized(&context->state);
-   ensures \initialized(&context->timestamp);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ftpClientChangeState(FtpClientContext *context, FtpClientState newState);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientSendCommand(FtpClientContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientFormatCommand(FtpClientContext *context,
    const char_t *command, const char_t *argument);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientFormatPortCommand(FtpClientContext *context,
    const IpAddr *ipAddr, uint16_t port);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientFormatPasvCommand(FtpClientContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientParsePasvReply(FtpClientContext *context, uint16_t *port);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientParsePwdReply(FtpClientContext *context, char_t *path,
    size_t maxLen);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientParseDirEntry(char_t *line, FtpDirEntry *dirEntry);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientInitDataTransfer(FtpClientContext *context, bool_t direction);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ftpClientTerminateDataTransfer(FtpClientContext *context);
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-#if (NET_RTOS_SUPPORT == DISABLED)
-   requires \valid_read(context);
-   requires \initialized(&context->timestamp);
-   requires \initialized(&context->timeout);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:context,indirect:context->timestamp,indirect:context->timeout,indirect:systemTicks;
-   ensures \result == ERROR_TIMEOUT || \result == ERROR_WOULD_BLOCK;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_TIMEOUT;
-#endif
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ftpClientCheckTimeout(FtpClientContext *context);
 
 //C++ guard

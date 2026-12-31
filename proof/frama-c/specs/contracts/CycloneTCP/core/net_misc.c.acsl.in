@@ -258,3 +258,174 @@ function netGenerateRandBit:
    ensures \result <= 1;
 
 // END CONTRACT 15
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function netAttachLinkChangeCallback:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= NET_MAX_LINK_CHANGE_CALLBACKS;
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->linkChangeCallbacks[k].callback != \null;
+      loop assigns i,entry;
+      loop variant NET_MAX_LINK_CHANGE_CALLBACKS-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function netDetachLinkChangeCallback:
+  at __leanin_source_site_1:
+
+      loop invariant bounds: 0 <= i <= NET_MAX_LINK_CHANGE_CALLBACKS;
+      loop invariant cleared_interface: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> context->linkChangeCallbacks[k].interface == \null;
+      loop invariant initialized_interface: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> \initialized(&context->linkChangeCallbacks[k].interface);
+      loop invariant cleared_callback: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> context->linkChangeCallbacks[k].callback == \null;
+      loop invariant initialized_callback: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> \initialized(&context->linkChangeCallbacks[k].callback);
+      loop invariant cleared_param: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> context->linkChangeCallbacks[k].param == \null;
+      loop invariant initialized_param: \forall integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) ==> \initialized(&context->linkChangeCallbacks[k].param);
+      loop invariant suffix_interface: \forall integer k; i <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \at(\true,Pre) ==> context->linkChangeCallbacks[k].interface == \at(context->linkChangeCallbacks[k].interface,Pre);
+      loop invariant suffix_callback: \forall integer k; i <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \at(context->linkChangeCallbacks[k].interface == interface,Pre) ==> context->linkChangeCallbacks[k].callback == \at(context->linkChangeCallbacks[k].callback,Pre);
+      loop invariant suffix_param: \forall integer k; i <= k < NET_MAX_LINK_CHANGE_CALLBACKS && \at(context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback,Pre) ==> context->linkChangeCallbacks[k].param == \at(context->linkChangeCallbacks[k].param,Pre);
+      loop assigns i,entry,{ context->linkChangeCallbacks[k].interface | integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) },{ context->linkChangeCallbacks[k].callback | integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) },{ context->linkChangeCallbacks[k].param | integer k; 0 <= k < i && \at((context->linkChangeCallbacks[k].interface == interface && context->linkChangeCallbacks[k].callback == callback && context->linkChangeCallbacks[k].param == param),Pre) };
+      loop variant NET_MAX_LINK_CHANGE_CALLBACKS-i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function netAttachTimerCallback:
+  at __leanin_source_site_2:
+
+      loop invariant bounds: 0 <= i <= NET_MAX_TIMER_CALLBACKS;
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->timerCallbacks[k].callback != \null;
+      loop assigns i,entry;
+      loop variant NET_MAX_TIMER_CALLBACKS-i;
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function netDetachTimerCallback:
+  at __leanin_source_site_3:
+
+      loop invariant bounds: 0 <= i <= NET_MAX_TIMER_CALLBACKS;
+      loop invariant cleared_timerValue: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].timerValue == 0;
+      loop invariant initialized_timerValue: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].timerValue);
+      loop invariant cleared_timerPeriod: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].timerPeriod == 0;
+      loop invariant initialized_timerPeriod: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].timerPeriod);
+      loop invariant cleared_callback: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].callback == \null;
+      loop invariant initialized_callback: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].callback);
+      loop invariant cleared_param: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> context->timerCallbacks[k].param == \null;
+      loop invariant initialized_param: \forall integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) ==> \initialized(&context->timerCallbacks[k].param);
+      loop invariant suffix_callback: \forall integer k; i <= k < NET_MAX_TIMER_CALLBACKS && \at(\true,Pre) ==> context->timerCallbacks[k].callback == \at(context->timerCallbacks[k].callback,Pre);
+      loop invariant suffix_param: \forall integer k; i <= k < NET_MAX_TIMER_CALLBACKS && \at(context->timerCallbacks[k].callback == callback,Pre) ==> context->timerCallbacks[k].param == \at(context->timerCallbacks[k].param,Pre);
+      loop assigns i,entry,{ context->timerCallbacks[k].timerValue | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) },{ context->timerCallbacks[k].timerPeriod | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) },{ context->timerCallbacks[k].callback | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) },{ context->timerCallbacks[k].param | integer k; 0 <= k < i && \at((context->timerCallbacks[k].callback == callback && context->timerCallbacks[k].param == param),Pre) };
+      loop variant NET_MAX_TIMER_CALLBACKS-i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function netGenerateRand:
+  at __leanin_source_site_4:
+
+      loop invariant 0 <= i <= 32;
+      loop invariant \initialized(context->randState.s + (0 .. 35));
+      loop assigns i, value, context->randState.s[0 .. 35];
+      loop variant 32 - i;
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function netGenerateRandData:
+  at __leanin_source_site_5:
+
+      loop invariant 0 <= i <= length;
+      loop invariant length > 0 ==> \initialized(context->randState.s + (0 .. 35));
+      loop invariant length > 0 ==> \initialized(&context->entropy);
+      loop invariant \initialized(data + (0 .. i - 1));
+      loop invariant length > 0 && \initialized{Pre}(&context->running) ==> \initialized(&context->running);
+      loop assigns i, j, data[0 .. length - 1],
+         context->randState.s[0 .. (length > 0 ? 35 : -1)];
+      loop variant length - i;
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function netGenerateRandData:
+  at __leanin_source_site_6:
+ assert byte_state_partition:
+         \forall integer k; 0 <= k <= i ==>
+            (\separated(data + k, context->randState.s + (0 .. 35)) ||
+             (\exists integer q; 0 <= q < 36 && data + k == context->randState.s + q));
+      
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function netGenerateRandData:
+  at __leanin_source_site_7:
+
+         loop invariant 0 <= j <= 8;
+         loop invariant \initialized(context->randState.s + (0 .. 35));
+         loop invariant \initialized(&context->entropy);
+         loop invariant \initialized(data + (0 .. i));
+         loop invariant \initialized{Pre}(&context->running) ==> \initialized(&context->running);
+         loop assigns j, data[i], context->randState.s[0 .. 35];
+         loop variant 8 - j;
+      
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function netGenerateRandBit:
+  at __leanin_source_site_8:
+ assert rand_pair_1: t1 <= 1;
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function netGenerateRandBit:
+  at __leanin_source_site_9:
+ assert rand_pair_2: t2 <= 1;
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function netGenerateRandBit:
+  at __leanin_source_site_10:
+ assert rand_pair_3: t3 <= 1;
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function netGenerateRandBit:
+  at __leanin_source_site_11:
+ assert rand_output_bit: z <= 1;
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function netGenerateRandBit:
+  at __leanin_source_site_12:
+ assert rand_feedback_1: t1 <= 1;
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function netGenerateRandBit:
+  at __leanin_source_site_13:
+ assert rand_feedback_1_cases: t1 == 0 || t1 == 1;
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function netGenerateRandBit:
+  at __leanin_source_site_14:
+ assert rand_feedback_2: t2 <= 1;
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function netGenerateRandBit:
+  at __leanin_source_site_15:
+ assert rand_feedback_3: t3 <= 1;
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function netGenerateRandBit:
+  at __leanin_source_site_16:
+
+      loop invariant 0 <= i <= 35;
+      loop invariant \initialized(state->s + (0 .. 35));
+      loop assigns i, state->s[1 .. 35];
+      loop variant i;
+   
+// END ANNOTATION 16

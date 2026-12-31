@@ -1,0 +1,16 @@
+{
+  "identity": "ipv4/arp_cache.c:arpSendQueuedPackets:1",
+  "status": "Prospective actual-body native path; not yet executed or proved",
+  "source_hashes": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/ethernet.c": "83f141515c0eff98b5b41c5c8a7c0804dd61e3af84b9aabcd3b5a97f42dcb5bf",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/nic.c": "e6d3ca12efe16973d74c7f79abaa297565137898868f9c9d9e312990551b5012",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/core/net.h": "f43c082de8fe6eb5ff701840f7ff5a92115b899361b6ffd4bac6474338ea253e",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/../Common/os_port_none.c": "dfb9f5893250689e7aeb1eefdd0bf7c20473ceb36c8d34459fc2a1998e7829a4"
+  },
+  "observations": [
+    "Actual ethSendFrame checks physicalInterface.nicDriver!=NULL before optional padding/CRC. A genuinely NULL NIC driver can skip those optional paths after actual Ethernet-header formatting and stats, without fabricating a driver or return.",
+    "Actual nicSendPacket reads interface.netContext and updates context.entropy by actual netGetSystemTickCount BEFORE configured/driver gating; measured default net.h macro maps it to actual osGetSystemTime. Then configured==FALSE or driver==NULL returns ERROR_INVALID_INTERFACE without driver callbacks. This is functional update/return ordering only, with no entropy-quality, randomness or cryptographic claim.",
+    "This suggests a stronger finite positive native fixture: real allocated buffer with sufficient header extent, actual interface/context/ancillary/list statistics inputs, zero parent/VLAN/VMAN/switchdriver as appropriate, NIC NULL; preserve actual header bytes, actual clock sample, stats, error return and final free/queue reset. Exact-type observers must always delegate. No successful network provider and no delivery claim.",
+    "All live helpers/source contracts and initialization requirements remain active. Source observation is not a guarantee of build readiness or a completed native branch; remeasure profile and retain any actual failure. General configured-driver callback alias/lifetime behavior remains open."
+  ]
+}

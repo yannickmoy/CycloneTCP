@@ -1,0 +1,25 @@
+{
+  "identities": [
+    "ipv4/arp_cache.c:arpChangeState:1"
+  ],
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/icmp-dumps/snapshot01/project/CycloneTCP/ipv4/arp_cache.c",
+  "source_sha256": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+  "definition_metadata": {
+    "name": "arpChangeState",
+    "line": 69,
+    "signature": "void arpChangeState(ArpCacheEntry *entry, ArpState newState)",
+    "start": 2156,
+    "body_start": 2218,
+    "end": 2427
+  },
+  "actual_body": "void arpChangeState(ArpCacheEntry *entry, ArpState newState)\n{\n#if defined(ARP_CHANGE_STATE_HOOK)\n   ARP_CHANGE_STATE_HOOK(entry, newState);\n#endif\n\n   //Save current time\n   entry->timestamp = osGetSystemTime();\n   //Switch to the new state\n   entry->state = newState;\n}",
+  "observations": [
+    "Callee-first successor after FlushQueuedPackets and before FlushCache/Enable. Fresh dedup required before claim.",
+    "Actual newState comparison controls whether timestamp, state and optional hook execute; inspect exact order and clock sampling.",
+    "Preserve unchanged/partial-entry paths and any actual hook aliases; no callback preservation or clock-equality bridge.",
+    "Existing C/H candidate clauses and hook guards remain source-bound, not inherited proof closure."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

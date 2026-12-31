@@ -1,0 +1,17 @@
+function ipv6CompPrefix:
+  contract:
+
+   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
+   requires 0 < length <= 128 ==>
+      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
+      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
+   terminates \true;
+   exits \false;
+   assigns \nothing;
+   ensures \result == FALSE || \result == TRUE;
+   ensures length == 0 ==> \result == TRUE;
+   ensures length > 128 ==> \result == FALSE;
+
+   ensures ten_bit_result: length == 10 ==> (\result != FALSE <==>
+      ipAddr1->b[0] == ipAddr2->b[0] && (ipAddr1->b[1] & 192) == (ipAddr2->b[1] & 192));
+

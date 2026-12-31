@@ -1,0 +1,9 @@
+# Enabled IPv4 header logger fixed sequence
+
+Target ipv4DumpHeader, explicit DEBUG profile and unchanged original C/H bodies. Candidate requires only the actually accessed 20 readable initialized prefix bytes, no options/unused tail and no separation. Twelve logging calls read all fixed fields; headerLength is displayed, never used to walk options. Actual ipv4AddrToString uses static storage when destination NULL, and printf model effects remain unbounded. No alias preservation, stdio/model or caller closure is assumed.
+
+Four independent helper schedules, eleven imported finite Eva/From contexts, two original-body missing-input Eva controls, two separate combined contexts, independent candidate target, three actual ordinary callers, false control and enabled original target. One parse first. All 27 invocations fixed at90s wall,1s prover,par1. Actual network caller bodies stay selected but their other callees remain original unresolved contracts. Modular WP by default; Eva uses selected actual source units. No generated callee implementations, saved states or accepted provider claims.
+
+Original ambient baseline has a trace-disabled return-only target and unreviewed-target gate. It is profile-generation evidence only. Enabled source also contains unrelated PRIuSIZE size_t logging at six network-call sites; captured LP64 compiler_port fallback format semantics remain a limitation for ordinary callers. Frama variadic transformations are not a native format check. Native target fixtures will not call those network paths.
+
+False control efficacy needs its own reached target exit and exact negative_post line, with every earlier invalid/Unknown helper cut retained. Empty scheduler schedules are nonpositive diagnostics. Independent and combined keys will be compared only for exported completed schedules; missing JSON is never an inventory/certificate. Source-only external fragmentation caller is not independently proved.

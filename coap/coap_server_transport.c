@@ -65,12 +65,12 @@ error_t coapServerCookieVerifyCallback(TlsContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerAcceptSession(CoapServerContext *context,
    CoapDtlsSession *session)
 {
@@ -226,12 +226,12 @@ error_t coapServerAcceptSession(CoapServerContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerDemultiplexSession(CoapServerContext *context)
 {
    error_t error;
@@ -353,12 +353,12 @@ error_t coapServerDemultiplexSession(CoapServerContext *context)
  * @param[in] session Pointer to the DTLS session
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void coapServerDeleteSession(CoapDtlsSession *session)
 {
 #if (COAP_SERVER_OBSERVE_SUPPORT == ENABLED)
@@ -414,12 +414,12 @@ void coapServerDeleteSession(CoapDtlsSession *session)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerSendCallback(void *handle, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -472,12 +472,12 @@ error_t coapServerSendCallback(void *handle, const void *data,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerReceiveCallback(void *handle, void *data,
    size_t size, size_t *received, uint_t flags)
 {
@@ -534,12 +534,12 @@ error_t coapServerReceiveCallback(void *handle, void *data,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerCookieGenerateCallback(TlsContext *context,
    const DtlsClientParameters *clientParams, uint8_t *cookie,
    size_t *length, void *param)
@@ -616,12 +616,12 @@ error_t coapServerCookieGenerateCallback(TlsContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t coapServerCookieVerifyCallback(TlsContext *context,
    const DtlsClientParameters *clientParams, const uint8_t *cookie,
    size_t length, void *param)

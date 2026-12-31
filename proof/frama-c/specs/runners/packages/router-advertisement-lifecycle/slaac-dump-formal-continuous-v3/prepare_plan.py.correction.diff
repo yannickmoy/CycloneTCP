@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-formal-continuous-v2/prepare_plan.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-formal-continuous-v3/prepare_plan.py
+@@ -2,7 +2,7 @@
+ from pathlib import Path
+ import argparse,json,os
+ p=argparse.ArgumentParser();p.add_argument('--baseline',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();a.out.mkdir()
+-order={'osSuspendAllTasks':'proofDump','osResumeAllTasks':'proofDump','ipv6AddrToString':'proofFormatter','slaacDumpConfig':'proofDump'}
++order={'osSuspendAllTasks':'proofDump','osResumeAllTasks':'proofDump','swapInt16':'proofFormatter','swapInt32':'proofFormatter','ipv6AddrToString':'proofFormatter','slaacDumpConfig':'proofDump'}
+ def wp(function,prop=None):
+  return ['-wp-why3-config',str(a.baseline.resolve()/'why3.conf'),'-wp','-wp-model','Typed','-wp-rte','-wp-fct',function,'-rte-initialized',function,'-warn-invalid-pointer','-wp-init-const','-wp-no-init-summarize-array','-wp-literals','-wp-split','-wp-no-pruning','-wp-cache','none','-wp-par','1','-wp-timeout','1','-wp-prover','qed,alt-ergo,z3,cvc5','-wp-report-json','report.json','-wp-session','session']+(['-wp-prop',prop] if prop else [])+['-then','-report','-report-csv','properties.csv']
+ def eva(entry,selected):

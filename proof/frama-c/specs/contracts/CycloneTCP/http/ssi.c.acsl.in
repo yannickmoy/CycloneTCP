@@ -65,3 +65,27 @@ function ssiSearchTag:
    ensures position: \result != ERROR_NO_MATCH ==> *pos <= sLen;
 
 // END CONTRACT 5
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ssiSearchTag:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= sLen + 1;
+      loop invariant initialized_input: \initialized(s + (0 .. sLen - 1));
+      loop invariant initialized_tag: \initialized(tag + (0 .. tagLen - 1));
+      loop assigns i, j, *pos;
+      loop variant sLen + 1 - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ssiSearchTag:
+  at __leanin_source_site_1:
+
+         loop invariant tag_bounds: 0 <= j <= tagLen;
+         loop invariant input_bounds: i + j <= sLen;
+         loop assigns j;
+         loop variant tagLen - j;
+      
+// END ANNOTATION 1

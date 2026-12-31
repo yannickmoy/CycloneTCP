@@ -268,3 +268,49 @@ function lldpDecrementTimer:
    ensures *x == (\old(*x) > 0 ? \old(*x) - 1 : 0);
 
 // END CONTRACT 13
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function lldpCreateNeighborEntry:
+  at __leanin_source_site_0:
+
+      loop invariant bounds: 0 <= i <= context->numNeighbors;
+      loop invariant no_selection: entry == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==>
+         context->neighbors[k].rxInfo.length != 0;
+      loop assigns i, entry;
+      loop variant context->numNeighbors - i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpGeneratePortAddr:
+  at __leanin_source_site_1:
+
+         loop invariant bounds: -1 <= i <= 5;
+         loop invariant initialized_locals: \initialized(&i) && \initialized(&c) && \initialized(&macAddr);
+         loop invariant source_initialized: \initialized(macAddr->b + (0 .. 5));
+         loop invariant output_suffix: \initialized(port->macAddr.b + (i+1 .. 5));
+         loop invariant first_byte: i == 5 ==>
+            c == \at(port->portIndex,Pre) &&
+            macAddr->b[5] == \at(port->context->interface->macAddr.b[5],Pre);
+         loop invariant last_byte: i < 5 ==>
+            port->macAddr.b[5] == (\at(port->context->interface->macAddr.b[5],Pre) + \at(port->portIndex,Pre)) % 256;
+         loop assigns i, c, port->macAddr.b[0 .. 5];
+         loop variant i + 1;
+      
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpSomethingChangedLocal:
+  at __leanin_source_site_2:
+
+      loop invariant bounds: 0 <= i <= context->numPorts;
+      loop invariant marked_prefix: \forall integer k; 0 <= k < i ==>
+         context->ports[k].somethingChangedLocal == TRUE;
+      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==>
+         \initialized(&context->ports[k].somethingChangedLocal);
+      loop assigns i, context->ports[0 .. context->numPorts-1].somethingChangedLocal;
+      loop variant context->numPorts - i;
+   
+// END ANNOTATION 2

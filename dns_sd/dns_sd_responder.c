@@ -55,24 +55,24 @@
  * @param[out] settings Structure that contains DNS-SD responder settings
  **/
 
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->numServices, settings->services, settings->numAnnouncements, settings->ttl, settings->stateChangeEvent \from indirect:settings;
-   ensures settings->interface==\null;
-   ensures \initialized(&settings->interface);
-   ensures settings->numServices==0;
-   ensures \initialized(&settings->numServices);
-   ensures settings->services==\null;
-   ensures \initialized(&settings->services);
-   ensures settings->numAnnouncements==MDNS_ANNOUNCE_NUM;
-   ensures \initialized(&settings->numAnnouncements);
-   ensures settings->ttl==DNS_SD_DEFAULT_RR_TTL;
-   ensures \initialized(&settings->ttl);
-   ensures settings->stateChangeEvent==\null;
-   ensures \initialized(&settings->stateChangeEvent);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dnsSdResponderGetDefaultSettings(DnsSdResponderSettings *settings)
 {
    //Underlying network interface
@@ -98,12 +98,12 @@ void dnsSdResponderGetDefaultSettings(DnsSdResponderSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dnsSdResponderInit(DnsSdResponderContext *context,
    const DnsSdResponderSettings *settings)
 {
@@ -180,12 +180,12 @@ error_t dnsSdResponderInit(DnsSdResponderContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dnsSdResponderStart(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -226,12 +226,12 @@ error_t dnsSdResponderStart(DnsSdResponderContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dnsSdResponderStop(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -282,12 +282,12 @@ error_t dnsSdResponderStop(DnsSdResponderContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dnsSdResponderRegisterService(DnsSdResponderContext *context,
    uint_t index, const char_t *instanceName, const char_t *serviceName,
    uint16_t priority, uint16_t weight, uint16_t port, const char_t *metadata)
@@ -424,12 +424,12 @@ error_t dnsSdResponderRegisterService(DnsSdResponderContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dnsSdResponderUnregisterService(DnsSdResponderContext *context,
    uint_t index)
 {
@@ -479,33 +479,33 @@ error_t dnsSdResponderUnregisterService(DnsSdResponderContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->numServices);
-   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
-   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
-   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior empty:
-      assumes context != \null && context->numServices == 0;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-   behavior update:
-      assumes context != \null && context->numServices > 0;
-      assigns context->services[0 .. context->numServices-1].state
-         \from indirect:context,indirect:context->services,indirect:context->numServices;
-      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
-      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t dnsSdResponderStartProbing(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -517,13 +517,13 @@ error_t dnsSdResponderStartProbing(DnsSdResponderContext *context)
    }
 
    //Loop through the list of registered services
-   /*@
-      loop invariant bounds: 0 <= i <= context->numServices;
-      loop invariant reset_prefix: \forall integer k; 0 <= k < i ==> context->services[k].state == MDNS_STATE_INIT;
-      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==> \initialized(&context->services[k].state);
-      loop assigns i,\at(context->services,Pre)[0 .. \at(context->numServices,Pre)-1].state;
-      loop variant context->numServices-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < context->numServices; i++)
    {
       //Force DNS-SD to start probing again
@@ -544,12 +544,12 @@ error_t dnsSdResponderStartProbing(DnsSdResponderContext *context)
  * @param[in] context Pointer to the DNS-SD responder context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dnsSdResponderTick(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -735,29 +735,29 @@ void dnsSdResponderTick(DnsSdResponderContext *context)
  * @param[in] context Pointer to the DNS-SD responder context
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->numServices);
-   requires context != \null && context->numServices > 0 ==> \initialized(&context->services);
-   requires context != \null && context->numServices > 0 ==> \valid(context->services + (0 .. context->numServices-1));
-   requires context != \null && context->numServices > 0 ==> \separated(&context->numServices, &context->services, context->services + (0 .. context->numServices-1));
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \nothing;
-   behavior empty:
-      assumes context != \null && context->numServices == 0;
-      assigns \nothing;
-   behavior update:
-      assumes context != \null && context->numServices > 0;
-      assigns context->services[0 .. context->numServices-1].state
-         \from indirect:context,indirect:context->services,indirect:context->numServices;
-      ensures \forall integer k; 0 <= k < context->numServices ==> context->services[k].state == MDNS_STATE_INIT;
-      ensures \forall integer k; 0 <= k < context->numServices ==> \initialized(&context->services[k].state);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *context)
 {
    uint_t i;
@@ -769,13 +769,13 @@ void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *context)
    }
 
    //Loop through the list of registered services
-   /*@
-      loop invariant bounds: 0 <= i <= context->numServices;
-      loop invariant reset_prefix: \forall integer k; 0 <= k < i ==> context->services[k].state == MDNS_STATE_INIT;
-      loop invariant initialized_prefix: \forall integer k; 0 <= k < i ==> \initialized(&context->services[k].state);
-      loop assigns i,\at(context->services,Pre)[0 .. \at(context->numServices,Pre)-1].state;
-      loop variant context->numServices-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < context->numServices; i++)
    {
       //Whenever a mDNS responder receives an indication of a link change
@@ -790,12 +790,12 @@ void dnsSdResponderLinkChangeEvent(DnsSdResponderContext *context)
  * @param[in] context Pointer to the DNS-SD responder context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dnsSdResponderDeinit(DnsSdResponderContext *context)
 {
    NetInterface *interface;

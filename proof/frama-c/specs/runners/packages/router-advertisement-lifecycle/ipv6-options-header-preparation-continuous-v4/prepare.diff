@@ -1,0 +1,29 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-preparation-continuous-v3/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-preparation-continuous-v4/prepare.py
+@@ -40,18 +40,23 @@
+    ensures capacity_failure: \result == ERROR_FAILURE;
+    ensures offset_unchanged: *headerOffset == \old(*headerOffset);
+ '''
++for helper in ['osSuspendAllTasks','osResumeAllTasks']:
++ contracts[helper]=r'''   terminates \true;
++   exits \false;
++   assigns \nothing;
++'''
+ interfaces=[]
+ for name,body in contracts.items():
+  (a.out/(name+'.acsl.in')).write_text('function '+name+':\n  contract:\n'+body)
+- unit='core/net_mem' if name=='netBufferAt' else 'ipv6/ipv6'
+- interfaces.append({'function':name,'template':name+'.acsl.in','sites':{'CycloneTCP/'+unit+'.c':'replace','CycloneTCP/'+unit+'.h':'replace'}})
++ unit='Common/os_port_none' if name.startswith('os') else ('CycloneTCP/core/net_mem' if name=='netBufferAt' else 'CycloneTCP/ipv6/ipv6')
++ interfaces.append({'function':name,'template':name+'.acsl.in','sites':{unit+'.c':'replace',unit+'.h':'replace'}})
+ (a.out/'interfaces.json').write_text(json.dumps({'interfaces':interfaces,'annotation_edits':[],
+  'extra_sources':[{'source':os.path.relpath(a.entry.resolve(),a.out),'destination':'CycloneTCP/proof/frama-c/codebase/contexts/ipv6-options-header-entry.c'}]},indent=2)+'\n')
+ (a.out/'scope.json').write_text(json.dumps({'reviewed':False,'accepted':False,'certified':False,
+  'profile':d,'profile_sha256':hashlib.sha256(a.profile.read_bytes()).hexdigest(),
+  'admitted':'Count0 or one chunk; always readable initialized headerOffset. First-header failure permits unused NULL interface/nextHeaderOffset/ancillary and uninitialized address/payload. Second-capacity failure requires actual readable whole payload for the independently attempted At helper, but initializes only reached hdrExtLen. Readonly and overlapping inputs are allowed; no blanket separation or writable outputs.',
+  'excluded':'Every successful second At, logger/options/ICMP path, multichunk descriptor and general packet caller is outside primary candidate. Broad native and ordinary diagnostics remain separate.',
+- 'helper':'Fresh single-chunk At interface and actual unchanged body/loop/assertion independently scheduled. Its open local initialization/pointer/model/frame cuts condition target results; no imported certificate.',
++ 'helper':'Fresh actual Suspend/Resume declaration and empty-body definition contracts (terminates true/exits false/assigns nothing), independently scheduled rather than taking model success. Fresh single-chunk At interface and actual unchanged body/loop/assertion independently scheduled. Its open local initialization/pointer/model/frame cuts condition target results; no imported certificate.',
+  'ordering':'Read headerOffset before first At; cache hdrExtLen-derived8..2048 length before second At. Neither failure reaches logging. Unsigned no-wrap facts must follow actual uint16 descriptor length and reached offset, not an added assumed bridge.',
+  'from':'Target assigns result only; no explicit exact result dependency theorem. Actual-body finite From and all model gaps retained.',
+  'initialization':'No all-byte initialized requirement; typed packed-field initialization and pointer formation remain model-qualified.'},indent=2)+'\n');os.sync()

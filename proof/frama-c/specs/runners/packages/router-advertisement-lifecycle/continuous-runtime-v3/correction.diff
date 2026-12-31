@@ -1,0 +1,20 @@
+--- v1/capture.py
++++ v2/capture.py
+@@ -7,7 +7,7 @@
+ p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--input-root',type=Path,action='append',default=[]);p.add_argument('--config',type=Path,action='append',default=[]);p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args();root=a.root.resolve();out=a.out.resolve();out.mkdir(exist_ok=False);cmd=a.command[1:] if a.command[:1]==['--'] else a.command;assert cmd
+ inputs=[root.parent/n for n in ['CycloneTCP','Common','CycloneCRYPTO','CycloneSSL'] if (root.parent/n).is_dir()]+[Path(__file__).parent.resolve(),*[x.resolve() for x in a.input_root]]
+ assert all(not out.is_relative_to(x) for x in inputs)
+-env=dict(os.environ);env['PYTHONDONTWRITEBYTECODE']='1';env['PATH']=str(root.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];configs=[x.resolve() for x in a.config];assert all(x.is_file() for x in configs)
++env=dict(os.environ);env['PYTHONDONTWRITEBYTECODE']='1';env['GIT_OPTIONAL_LOCKS']='0';env['PATH']=str(root.parent/'.proof-tools/bin')+':/home/moy/.opam/default/bin:'+env['PATH'];configs=[x.resolve() for x in a.config];assert all(x.is_file() for x in configs)
+ def write(name,value):
+  p=out/name;p.write_text(json.dumps(value,indent=2)+'\n')
+  with p.open('rb') as f:os.fsync(f.fileno())
+@@ -17,7 +17,7 @@
+  hashes=census.hashes()
+  for p in configs:hashes[str(p)]=hashlib.sha256(p.read_bytes()).hexdigest()
+  return hashes,census.metadata
+-before,scope=snapshot();write('inputs-before.json',before);write('capture-scope.json',scope);write('argv.json',{'argv':cmd,'cwd':str(root),'env_delta':{k:env[k] for k in ['PATH','PYTHONDONTWRITEBYTECODE']}})
++before,scope=snapshot();write('inputs-before.json',before);write('capture-scope.json',scope);write('argv.json',{'argv':cmd,'cwd':str(root),'env_delta':{k:env[k] for k in ['PATH','PYTHONDONTWRITEBYTECODE','GIT_OPTIONAL_LOCKS']}})
+ started=time.time();rc=None
+ try:
+  with (out/'command.log').open('x') as log:rc=subprocess.run(cmd,cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT).returncode

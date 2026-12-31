@@ -1,0 +1,28 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v1/test_reader.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-router-prefix-report-continuous-v2/test_reader.py
+@@ -1,6 +1,6 @@
+ import unittest,tempfile,json
+ from pathlib import Path
+-from raw_reader import read_stage,csv_rows,H
++from raw_reader import read_stage,csv_rows,H,NIC_CONTINUATIONS,NIC_HEAD,NIC_KINDS
+ from read_reports import target_exit
+ class ReaderTests(unittest.TestCase):
+  def setUp(self):
+@@ -20,6 +20,17 @@
+   p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nD\tf.c\t1\tf\tcomplete behaviors\tValid\tb\n c\nD\tf.c\t2\tf\tensures\tUnknown\tx\nD\tf.c\t2\tf\tensures\tUnknown\tx\n');rows,cont=csv_rows(p);self.assertEqual(len(rows),3);self.assertEqual(cont,[{'line':3,'literal':' c'}])
+  def test_csv_bad_short_rejected(self):
+   p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nshort\tbad\n');self.assertRaises(AssertionError,csv_rows,p)
++ def test_exact_nic_continuations(self):
++  p=self.d/'x.csv'
++  for function,kind in NIC_KINDS:
++   for continuation in NIC_CONTINUATIONS:
++    raw='\t'.join(H)+'\n'+'\t'.join(['D','project.acsl','7',function,kind,'Unknown',NIC_HEAD])+'\n'+continuation+'\n';p.write_text(raw);rows,cont=csv_rows(p);self.assertEqual(rows[0][6],NIC_HEAD+'\n'+continuation);self.assertEqual(cont,[{'line':3,'literal':continuation}])
++ def test_nic_changed_formula_rejected(self):
++  p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nD\tproject.acsl\t7\tnicGetLogicalInterface\tprecondition\tValid\t'+NIC_HEAD+'\n'+NIC_CONTINUATIONS[0]+' changed\n');self.assertRaises(AssertionError,csv_rows,p)
++ def test_nic_unrelated_function_rejected(self):
++  p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nD\tproject.acsl\t7\tother\tprecondition\tValid\t'+NIC_HEAD+'\n'+NIC_CONTINUATIONS[0]+'\n');self.assertRaises(AssertionError,csv_rows,p)
++ def test_nic_wrong_kind_rejected(self):
++  p=self.d/'x.csv';p.write_text('\t'.join(H)+'\nD\tproject.acsl\t7\tnicGetLogicalInterface\tensures\tValid\t'+NIC_HEAD+'\n'+NIC_CONTINUATIONS[0]+'\n');self.assertRaises(AssertionError,csv_rows,p)
+  def test_wrapped_exit(self):self.assertTrue(target_exit('[eva:final-states]\n  Values at end of function f:\n x = 0\n','f')[0])
+  def test_bottom_exit(self):self.assertFalse(target_exit('[eva:final-states] Values at end of function f:\n BOTTOM\n','f')[0])
+ if __name__=='__main__':unittest.main()

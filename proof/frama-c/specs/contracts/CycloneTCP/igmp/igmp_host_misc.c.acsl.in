@@ -453,3 +453,160 @@ function igmpHostFindSrcAddr:
 #endif
 
 // END CONTRACT 21
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function igmpHostChangeCompatibilityMode:
+  at __leanin_source_site_0:
+
+#if !defined(IGMP_TRACE_LEVEL)
+      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant states_initialized: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
+      loop invariant filter_modes: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].filterMode == \at(context->groups[k].filterMode,Pre);
+      loop invariant filter_modes_initialized: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].filterMode);
+      loop invariant filter_counts: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> context->groups[k].filter.numSources == \at(context->groups[k].filter.numSources,Pre);
+      loop invariant filter_counts_initialized: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) && \at(context->groups[k].filterMode,Pre) == IP_FILTER_MODE_INCLUDE ==> \initialized(&context->groups[k].filter.numSources);
+      loop invariant suffix: \forall integer k; i <= k < IPV4_MULTICAST_FILTER_SIZE ==> context->groups[k].state == \at(context->groups[k].state,Pre);
+      loop invariant prefix_state: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ? IGMP_HOST_GROUP_STATE_IDLE_MEMBER : IGMP_HOST_GROUP_STATE_NON_MEMBER);
+      loop invariant retransmitCount: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].retransmitCount == 0;
+      loop invariant retransmitCount_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].retransmitCount);
+      loop invariant timer_running: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].timer.running == 0;
+      loop invariant timer_running_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].timer.running);
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+      loop invariant allow_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].allow.numSources == 0;
+      loop invariant allow_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].allow.numSources);
+      loop invariant block_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].block.numSources == 0;
+      loop invariant block_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].block.numSources);
+      loop invariant queriedSources_numSources: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> context->groups[k].queriedSources.numSources == 0;
+      loop invariant queriedSources_numSources_initialized: \forall integer k; 0 <= k < i && \at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER,Pre) ==> \initialized(&context->groups[k].queriedSources.numSources);
+#endif
+      loop assigns i, group, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].retransmitCount, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].timer.running
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+         , context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].allow.numSources, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].block.numSources, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].queriedSources.numSources
+#endif
+         ;
+      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+#else
+      loop invariant \true;
+#endif
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function igmpHostGetRetransmitStatus:
+  at __leanin_source_site_1:
+
+      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant no_selection: status == FALSE;
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> !(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && (context->groups[k].retransmitCount > 0 || context->groups[k].allow.numSources > 0 || context->groups[k].block.numSources > 0));
+#else
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> !(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && context->groups[k].retransmitCount > 0);
+#endif
+      loop assigns i, status, group;
+      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function igmpHostDecGroupRetransmitCounters:
+  at __leanin_source_site_2:
+
+         loop invariant index: -1 <= i < group->allow.numSources;
+         loop invariant count_bound: group->allow.numSources <= \at(group->allow.numSources,Pre);
+         loop invariant count_initialized: \initialized(&group->allow.numSources);
+         loop invariant rows_initialized: \forall integer k; 0 <= k < group->allow.numSources ==> \initialized(&group->allow.sources[k]);
+         loop assigns i, group->allow.numSources, group->allow.sources[0 .. \at(group->allow.numSources,Pre)-1];
+         loop variant i+1;
+      
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function igmpHostDecGroupRetransmitCounters:
+  at __leanin_source_site_3:
+
+         loop invariant index: -1 <= i < group->block.numSources;
+         loop invariant count_bound: group->block.numSources <= \at(group->block.numSources,Pre);
+         loop invariant count_initialized: \initialized(&group->block.numSources);
+         loop invariant rows_initialized: \forall integer k; 0 <= k < group->block.numSources ==> \initialized(&group->block.sources[k]);
+         loop assigns i, group->block.numSources, group->block.sources[0 .. \at(group->block.numSources,Pre)-1];
+         loop variant i+1;
+      
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function igmpHostFindGroup:
+  at __leanin_source_site_4:
+
+      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant no_selection: group == \null;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> !(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && context->groups[k].addr == groupAddr);
+      loop assigns i, group;
+      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function igmpHostFlushUnusedGroups:
+  at __leanin_source_site_5:
+
+#if !defined(IGMP_TRACE_LEVEL)
+      loop invariant bounds: 0 <= i <= IPV4_MULTICAST_FILTER_SIZE;
+      loop invariant initialized_states: \forall integer k; 0 <= k < IPV4_MULTICAST_FILTER_SIZE ==> \initialized(&context->groups[k].state);
+      loop invariant suffix: \forall integer k; i <= k < IPV4_MULTICAST_FILTER_SIZE ==> context->groups[k].state == \at(context->groups[k].state,Pre);
+#if (IPV4_MAX_MULTICAST_SOURCES > 0)
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && context->groups[k].retransmitCount == 0 && context->groups[k].allow.numSources == 0 && context->groups[k].block.numSources == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE && context->groups[k].filter.numSources == 0,Pre) ? IGMP_HOST_GROUP_STATE_NON_MEMBER : \at(context->groups[k].state,Pre));
+#else
+      loop invariant prefix: \forall integer k; 0 <= k < i ==> context->groups[k].state == (\at(context->groups[k].state != IGMP_HOST_GROUP_STATE_NON_MEMBER && context->groups[k].retransmitCount == 0 && context->groups[k].filterMode == IP_FILTER_MODE_INCLUDE && context->groups[k].filter.numSources == 0,Pre) ? IGMP_HOST_GROUP_STATE_NON_MEMBER : \at(context->groups[k].state,Pre));
+#endif
+      loop assigns i, group, context->groups[0 .. IPV4_MULTICAST_FILTER_SIZE-1].state;
+      loop variant IPV4_MULTICAST_FILTER_SIZE-i;
+#else
+      loop invariant \true; // No proof claim for explicit tracing.
+#endif
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function igmpHostRemoveSrcAddr:
+  at __leanin_source_site_6:
+
+      loop invariant bounds: 0 <= i <= list->numSources;
+      loop invariant count: list->numSources == \at(list->numSources,Pre);
+      loop invariant initialized_count: \initialized(&list->numSources);
+      loop invariant unchanged: \forall integer k; 0 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
+      loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+      loop invariant earlier: \forall integer k; 0 <= k < i ==> list->sources[k].addr != srcAddr;
+      for absent: loop assigns i, j;
+      for remove: loop assigns i, j, list->numSources, list->sources[0 .. \at(list->numSources,Pre)-1];
+      loop variant list->numSources-i;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function igmpHostRemoveSrcAddr:
+  at __leanin_source_site_7:
+
+            loop invariant bounds: i+1 <= j <= list->numSources;
+            loop invariant count: list->numSources == \at(list->numSources,Pre);
+            loop invariant initialized_prefix: \forall integer k; 0 <= k < list->numSources ==> \initialized(&list->sources[k]);
+            loop invariant first_match: \forall integer k; k == i ==> \at(list->sources[k].addr,Pre) == srcAddr;
+            loop invariant earlier: \forall integer k; 0 <= k < i ==> \at(list->sources[k].addr,Pre) != srcAddr && list->sources[k] == \at(list->sources[k],Pre);
+            loop invariant shifted: \forall integer k; i <= k < j-1 ==> list->sources[k] == \at(list->sources[k+1],Pre);
+            loop invariant trailing: \forall integer k; j-1 <= k < list->numSources ==> list->sources[k] == \at(list->sources[k],Pre);
+            loop assigns j, list->sources[0 .. \at(list->numSources,Pre)-1];
+            loop variant list->numSources-j;
+         
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function igmpHostFindSrcAddr:
+  at __leanin_source_site_8:
+
+      loop invariant bounds: 0 <= i <= list->numSources;
+      loop invariant not_found: index == -1;
+      loop invariant scanned_prefix: \forall integer k; 0 <= k < i ==> list->sources[k].addr != srcAddr;
+      loop assigns i, index;
+      loop variant list->numSources - i;
+   
+// END ANNOTATION 8

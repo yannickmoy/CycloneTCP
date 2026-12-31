@@ -1,0 +1,30 @@
+{
+  "identity": "ipv4/arp.c:arpEnqueuePacket:1",
+  "status": "Second successor after active RemoveStatic and reserved Resolve. Source preparation only; requires fresh queue/history/cross-lane/profile dedup before claim.",
+  "source_bindings": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/ipv4/arp.c": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/ipv4/arp.h": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/ipv4/ipv4.c": "71333bbab50783da456a5ce322b5a809a8595ab4e93e301f0ccf3bbf3f0b8a4f",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/core/net_mem.c": "ee9931d057078535fb74e1bde1dbe03894105683c337ad28f6aa44d523034473",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-remove-static-entry/snapshot01/project/CycloneTCP/core/net_mem.h": "c7348fab6c18ec62ff578974406aae8e78ea495f285e4f1efa1275760dbfdc92"
+  },
+  "actual_order": [
+    "GetLength(buffer) occurs before FindEntry(interface,ipAddr), so buffer metadata is reached even on cache miss or non-INCOMPLETE returns. Do not treat all inputs as unused on those paths.",
+    "Only a matching INCOMPLETE entry reads queueSize and uses ancillary; other states return ERROR_UNEXPECTED_STATE, missing entry ERROR_NOT_FOUND.",
+    "At a full queue, actual first queued buffer is freed before queue elements are shifted and queueSize decremented; allocation occurs afterward. The allocation-failure path has already evicted/shifted an entry and returns ERROR_OUT_OF_MEMORY.",
+    "Successful allocation writes entry.queue[i].buffer, calls actual Copy for total length with its status ignored, then stores caller offset and ancillary, increments queueSize and returns NO_ERROR. No claim that every successful return establishes copied bytes without checking actual Copy obligations.",
+    "ipv4SendPacket is an ordinary call source at ipv4.c:1870; actual Resolve and locking/ownership/context must be audited rather than fabricated."
+  ],
+  "guard_and_alias_boundaries": [
+    "Avoid global ancillary readability or whole-table initialization on actual early paths. Full-buffer extent and pointer initialization requirements must come from actual GetLength/Copy accesses.",
+    "If the caller source buffer or ancillary storage aliases a queue item that is evicted/freed/shifted, preserve the actual reread order. Classify any observed lifetime violation against real caller ownership before alleging a valid-API defect.",
+    "Caller offset is stored here, not used to index the source packet; distinguish this body from later SendQueued access requirements.",
+    "Use actual allocation/free/copy helpers and an isolated resource-failure observation if useful; no guaranteed-success allocator, initialization bridge, accepted prior helper contract or callback frame assumption."
+  ],
+  "scope": "Functional return, memory, frame/dependency, queue update and cleanup only; no authenticity/delivery or security claim. No new proof or native execution.",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

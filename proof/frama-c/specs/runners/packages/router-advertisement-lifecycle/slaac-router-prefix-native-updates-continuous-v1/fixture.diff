@@ -1,0 +1,20 @@
+--- 
++++ 
+@@ -51,6 +51,17 @@
+ int main(int argc,char **argv) {
+  assert(argc==2);SlaacContext c;NetInterface i;NdpPrefixInfoOption o;init(&c,&i,&o);
+  if(!strcmp(argv[1],"early")){unsigned p=prefix_early(),r=router_early();printf("EARLY prefix=%u router=%u\n",p,r);}
++ else if(!strcmp(argv[1],"updates")) {
++  _Static_assert(SLAAC_LIFETIME_2_HOURS==7200000,"captured two-hour rule");
++  i.ipv6Context.addrList[0].state=IPV6_ADDR_STATE_TENTATIVE;
++  i.ipv6Context.addrList[0].preferredLifetime=12;i.ipv6Context.addrList[0].validLifetime=11;
++  for(unsigned k=1;k<IPV6_ADDR_LIST_SIZE;k++) {i.ipv6Context.addrList[k].permanent=FALSE;i.ipv6Context.addrList[k].state=k==1?IPV6_ADDR_STATE_PREFERRED:IPV6_ADDR_STATE_DEPRECATED;i.ipv6Context.addrList[k].validLifetime=INFINITE_DELAY;i.ipv6Context.addrList[k].timestamp=k;}
++  slaacParsePrefixInfoOption(&c,&o);
++  for(unsigned k=1;k<IPV6_ADDR_LIST_SIZE;k++) {assert(i.ipv6Context.addrList[k].preferredLifetime==300000);assert(i.ipv6Context.addrList[k].validLifetime==7200000);assert(i.ipv6Context.addrList[k].state==IPV6_ADDR_STATE_PREFERRED);assert(!i.ipv6Context.addrList[k].permanent);}
++  assert(i.ipv6Context.addrList[1].timestamp==i.ipv6Context.addrList[2].timestamp);
++  assert(i.ipv6Context.addrList[0].state==IPV6_ADDR_STATE_TENTATIVE&&i.ipv6Context.addrList[0].preferredLifetime==12&&i.ipv6Context.addrList[0].validLifetime==11);assert(!c.configUpdated);
++  puts("UPDATES primary=1 matching_rows=2 preferred=300000 valid=7200000");
++ }
+  else if(!strcmp(argv[1],"accepted")) {for(unsigned k=0;k<8;k++){init(&c,&i,&o);o.validLifetime=htonl(k?600:0xffffffffU);o.preferredLifetime=htonl(k?300:0xffffffffU);NetInterface before=i;slaacParsePrefixInfoOption(&c,&o);assert(memcmp(&i,&before,sizeof(i))==0);assert(!c.configUpdated);}puts("ACCEPTED prefix=8 duplicate_permanent_rows=2");}
+  else if(!strcmp(argv[1],"router")) {NdpRouterAdvMessage m={0};c.running=TRUE;i.ipv6Context.addrList[0].state=IPV6_ADDR_STATE_PREFERRED;for(unsigned k=0;k<2;k++){c.configUpdated=TRUE;c.manualDnsConfig=(bool_t)k;c.parseRouterAdvCallback=observe;slaacParseRouterAdv(&c,&m,sizeof(m));assert(!c.configUpdated&&c.manualDnsConfig); }assert(callbacks==2);puts("ROUTER empty=2 callbacks=2 reduced_length=0");}
+  else if(!strcmp(argv[1],"create-boundary")){memset(i.ipv6Context.addrList,0,sizeof(i.ipv6Context.addrList));slaacParsePrefixInfoOption(&c,&o);abort();}

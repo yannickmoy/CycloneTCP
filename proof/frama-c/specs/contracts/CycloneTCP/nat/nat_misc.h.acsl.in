@@ -272,3 +272,27 @@ function natDumpPacket:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 14
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   predicate proofNatInboundRuleMatch{L}(NatPortForwardingRule *rule, NatIpPacket *packet) =
+      rule->protocol == packet->protocol && packet->destPort >= rule->publicPortMin && packet->destPort <= rule->publicPortMax;
+   predicate proofNatOutboundRuleMatch{L}(NatPortForwardingRule *rule, NatIpPacket *packet) =
+      rule->privateInterface == packet->interface && rule->protocol == packet->protocol && rule->privateIpAddr == packet->srcIpAddr &&
+      packet->srcPort >= rule->privatePortMin && packet->srcPort <= rule->privatePortMax;
+
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+
+   predicate proofNatInboundSessionMatch{L}(NatSession *session, NatIpPacket *packet) =
+      session->protocol == packet->protocol && session->remoteIpAddr == packet->srcIpAddr && session->publicIpAddr == packet->destIpAddr &&
+      (((session->protocol == IPV4_PROTOCOL_TCP || session->protocol == IPV4_PROTOCOL_UDP) && session->remotePort == packet->srcPort && session->publicPort == packet->destPort) ||
+       (session->protocol == IPV4_PROTOCOL_ICMP && session->publicIcmpQueryId == packet->icmpQueryId && (packet->icmpType == 0 || packet->icmpType == 14 || packet->icmpType == 18)));
+   predicate proofNatOutboundSessionMatch{L}(NatSession *session, NatIpPacket *packet) =
+      session->privateInterface == packet->interface && session->protocol == packet->protocol && session->privateIpAddr == packet->srcIpAddr && session->remoteIpAddr == packet->destIpAddr &&
+      (((session->protocol == IPV4_PROTOCOL_TCP || session->protocol == IPV4_PROTOCOL_UDP) && session->privatePort == packet->srcPort && session->remotePort == packet->destPort) ||
+       (session->protocol == IPV4_PROTOCOL_ICMP && session->privateIcmpQueryId == packet->icmpQueryId && (packet->icmpType == 8 || packet->icmpType == 13 || packet->icmpType == 17)));
+
+// END ANNOTATION 1

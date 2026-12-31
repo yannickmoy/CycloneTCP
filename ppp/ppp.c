@@ -92,24 +92,24 @@ static const uint16_t fcsTable[256] =
  * @param[out] settings Structure that contains PPP settings
  **/
 
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->mru, settings->accm, settings->authProtocol, settings->randCallback, settings->authCallback \from indirect:settings;
-   ensures settings->interface == \null;
-   ensures \initialized(&settings->interface);
-   ensures settings->mru == PPP_DEFAULT_MRU;
-   ensures \initialized(&settings->mru);
-   ensures settings->accm == PPP_DEFAULT_ACCM;
-   ensures \initialized(&settings->accm);
-   ensures settings->authProtocol == (PPP_AUTH_PROTOCOL_PAP | PPP_AUTH_PROTOCOL_CHAP_MD5);
-   ensures \initialized(&settings->authProtocol);
-   ensures settings->randCallback == \null;
-   ensures \initialized(&settings->randCallback);
-   ensures settings->authCallback == \null;
-   ensures \initialized(&settings->authCallback);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void pppGetDefaultSettings(PppSettings *settings)
 {
    //Underlying network interface
@@ -136,12 +136,12 @@ void pppGetDefaultSettings(PppSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppInit(PppContext *context, const PppSettings *settings)
 {
    error_t error;
@@ -230,32 +230,32 @@ error_t pppInit(PppContext *context, const PppSettings *settings)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires interface == \null || \valid_read(interface);
-   requires interface != \null ==> \initialized(&interface->pppContext);
-   requires interface != \null && interface->pppContext != \null ==> \valid(interface->pppContext);
-   requires interface != \null && interface->pppContext != \null ==> \initialized(&interface->netContext);
-   requires interface != \null && interface->pppContext != \null ==> \valid(interface->netContext);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes interface == \null;
-      assigns \result \from indirect:interface;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior unconfigured:
-      assumes interface != \null && interface->pppContext == \null;
-      assigns \result \from indirect:interface, indirect:interface->pppContext;
-      ensures \result == ERROR_NOT_CONFIGURED;
-   behavior configured:
-      assumes interface != \null && interface->pppContext != \null;
-      assigns interface->pppContext->timeout \from timeout, indirect:interface, indirect:interface->pppContext;
-      assigns \result \from indirect:interface, indirect:interface->pppContext;
-      ensures \result == NO_ERROR;
-      ensures interface->pppContext->timeout == timeout;
-      ensures \initialized(&interface->pppContext->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t pppSetTimeout(NetInterface *interface, systime_t timeout)
 {
@@ -296,12 +296,12 @@ error_t pppSetTimeout(NetInterface *interface, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSetAuthInfo(NetInterface *interface, const char_t *username,
    const char_t *password)
 {
@@ -357,12 +357,12 @@ error_t pppSetAuthInfo(NetInterface *interface, const char_t *username,
  * @return TRUE if the password is valid, else FALSE
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t pppCheckPassword(NetInterface *interface, const char_t *password)
 {
    bool_t status;
@@ -410,12 +410,12 @@ bool_t pppCheckPassword(NetInterface *interface, const char_t *password)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendAtCommand(NetInterface *interface, const char_t *data)
 {
    error_t error;
@@ -486,12 +486,12 @@ error_t pppSendAtCommand(NetInterface *interface, const char_t *data)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppReceiveAtCommand(NetInterface *interface, char_t *data, size_t size)
 {
    error_t error;
@@ -577,12 +577,12 @@ error_t pppReceiveAtCommand(NetInterface *interface, char_t *data, size_t size)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppConnect(NetInterface *interface)
 {
    error_t error;
@@ -862,12 +862,12 @@ error_t pppConnect(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppClose(NetInterface *interface)
 {
    error_t error;
@@ -992,12 +992,12 @@ error_t pppClose(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppTick(NetInterface *interface)
 {
    PppContext *context;
@@ -1043,12 +1043,12 @@ void pppTick(NetInterface *interface)
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
    NetRxAncillary *ancillary)
 {
@@ -1177,12 +1177,12 @@ void pppProcessFrame(NetInterface *interface, uint8_t *frame, size_t length,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
    uint16_t protocol)
 {
@@ -1302,34 +1302,34 @@ error_t pppSendFrame(NetInterface *interface, NetBuffer *buffer, size_t offset,
  *   of the PPP header, in bytes. If a parsing error occurred, zero is returned
  **/
 
-/*@
-   requires length>0 ==> \valid_read(frame);
-   requires length>0 ==> \initialized(frame);
-   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \valid_read(frame+1);
-   requires length>=2 && (frame[0]==255 || (frame[0]&1)==0) ==> \initialized(frame+1);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \valid_read(frame+2);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=3 ==> \initialized(frame+2);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \valid_read(frame+3);
-   requires pppFrameHeaderOffset(frame,length)==2 && length>=4 && (frame[2]&1)==0 ==> \initialized(frame+3);
-   requires pppFrameHeaderSize(frame,length)>0 ==> \valid(protocol);
-   terminates \true;
-   exits \false;
-   ensures 0<=\result<=4 && \result<=length;
-   ensures \result==\old(pppFrameHeaderSize(frame,length));
-   behavior incomplete:
-      assumes pppFrameHeaderSize(frame,length)==0;
-      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
-      ensures \result==0;
-   behavior parsed:
-      assumes pppFrameHeaderSize(frame,length)>0;
-      assigns protocol[0..(pppFrameHeaderSize(frame,length)>0 ? 0 : -1)] \from frame[0..pppFrameHeaderReadCount(frame,length)-1],indirect:protocol,indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
-      assigns \result \from indirect:frame,indirect:length,indirect:frame[0..pppFrameHeaderReadCount(frame,length)-1];
-      ensures \result>0;
-      ensures \initialized(protocol);
-      ensures *protocol==\old(pppFrameHeaderValue(frame,length));
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protocol)
 {
    size_t n;
@@ -1351,8 +1351,8 @@ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protoc
       }
    }
 
-   /*@ assert ppp_header_offset: n==pppFrameHeaderOffset{Pre}(frame,length); */
-   /*@ assert ppp_header_bounds: n==0 || n==2; */
+
+
    //Check the length of the PPP frame
    if(length >= (n + 1))
    {
@@ -1374,9 +1374,9 @@ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protoc
          if(length >= (n + 2))
          {
             //The Protocol field is not compressed
-            /*@ assert ppp_shift: (frame[n] << 8)==256*(integer)frame[n]; */
-            /*@ assert ppp_shift_fits: (uint16_t)(frame[n]<<8)==(frame[n]<<8); */
-            /*@ assert ppp_next_byte_bounds: 0<=frame[n+1]<=255; */
+
+
+
             *protocol = (frame[n] << 8) | frame[n + 1];
 
             //Update the length of the header
@@ -1407,45 +1407,45 @@ size_t pppParseFrameHeader(const uint8_t *frame, size_t length, uint16_t *protoc
  * @return Resulting FCS value
  **/
 
-/*@
-   logic integer pppFcsFold{L}(uint8_t *data, integer n) =
-      n <= 0 ? 65535 : (uint16_t)((pppFcsFold(data,n-1) >> 8) ^
-         fcsTable[(pppFcsFold(data,n-1) & 255) ^ data[n-1]]);
-*/
 
-/*@
-   requires \valid_read(data + (0 .. length-1));
-   requires \initialized(data + (0 .. length-1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, data[0 .. length-1], fcsTable[0 .. 255],
-      indirect:data, indirect:length, indirect:data[0 .. length-1], indirect:fcsTable[0 .. 255];
-   ensures \result == (uint16_t)~pppFcsFold(data,length);
-   ensures length == 0 ==> \result == 0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint16_t pppCalcFcs(const uint8_t *data, size_t length)
 {
    size_t i;
    uint16_t fcs;
 
-   /*@ assert byte_xor_bound: \forall integer x,y;
-      0 <= x <= 255 && 0 <= y <= 255 ==> 0 <= (x ^ y) <= 255; */
+
+
 
    //FCS preset value
    fcs = 0xFFFF;
 
    //Loop through data
-   /*@
-      loop invariant 0 <= i <= length;
-      loop invariant fcs == pppFcsFold(data,i);
-      loop assigns i, fcs;
-      loop variant length-i;
-   */
+
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //The message is processed byte by byte
-      /*@ assert byte_mask: 0 <= (fcs & 255) <= 255; */
-      /*@ assert index_value: 0 <= ((fcs & 255) ^ data[i]) <= 255; */
+
+
       fcs = (fcs >> 8) ^ fcsTable[(fcs & 0xFF) ^ data[i]];
    }
 
@@ -1462,19 +1462,19 @@ uint16_t pppCalcFcs(const uint8_t *data, size_t length)
  * @return Resulting FCS value
  **/
 
-/*@
-   requires \valid_read(buffer);
-   requires \initialized(&buffer->chunkCount);
-   requires length > 0 ==> netBufferChunkMetadataReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length));
-   requires length > 0 ==> (\forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].address));
-   requires length > 0 ==> netBufferChunksReadable(&buffer->chunk[0],buffer->chunkCount);
-   requires length > 0 ==> netBufferRangeInitializedTail(&buffer->chunk[0],buffer->chunkCount,offset,length);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-   ensures \at(length,Pre) == 0 || buffer->chunkCount == 0 ==> \result == 0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -1482,25 +1482,25 @@ uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
    uint16_t fcs;
    uint8_t *p;
 
-   /*@ assert byte_xor_bound: \forall integer x,y;
-      0 <= x <= 255 && 0 <= y <= 255 ==> 0 <= (x ^ y) <= 255; */
+
+
 
    //FCS preset value
    fcs = 0xFFFF;
 
    //Loop through data chunks
-   /*@
-      loop invariant 0 <= i <= buffer->chunkCount;
-      loop invariant 0 <= length <= \at(length,Pre);
-      loop invariant i < buffer->chunkCount && length > 0 ==>
-         netBufferRangeInitializedTail(&buffer->chunk[i],buffer->chunkCount-i,offset,length);
-      loop assigns i,n,fcs,p,offset,length;
-      loop variant buffer->chunkCount-i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < buffer->chunkCount && length > 0; i++)
    {
-      /*@ assert current_slice:
-         netBufferChunkRangeInitialized(&buffer->chunk[i],offset,length); */
+
+
       //Is there any data to process in the current chunk?
       if(offset < buffer->chunk[i].length)
       {
@@ -1508,25 +1508,25 @@ uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
          p = (uint8_t *) buffer->chunk[i].address + offset;
          //Compute the number of bytes to process
          n = MIN(buffer->chunk[i].length - offset, length);
-         /*@ assert part_readable: \valid_read(p + (0 .. n-1)); */
-         /*@ assert part_initialized: \initialized(p + (0 .. n-1)); */
+
+
          //Adjust byte counter
          length -= n;
 
          //Process current chunk
-         /*@
-            loop invariant 0 <= n <= \at(n,LoopEntry);
-            loop invariant p == \at(p,LoopEntry) + (\at(n,LoopEntry)-n);
-            loop invariant \valid_read(p + (0 .. n-1));
-            loop invariant \initialized(p + (0 .. n-1));
-            loop assigns fcs,p,n;
-            loop variant n;
-         */
+
+
+
+
+
+
+
+
          while(n > 0)
          {
             //The message is processed byte by byte
-            /*@ assert byte_mask: 0 <= (fcs & 255) <= 255; */
-            /*@ assert index_value: 0 <= ((fcs & 255) ^ *p) <= 255; */
+
+
             fcs = (fcs >> 8) ^ fcsTable[(fcs & 0xFF) ^ *p];
 
             //Next byte
@@ -1557,12 +1557,12 @@ uint16_t pppCalcFcsEx(const NetBuffer *buffer, size_t offset, size_t length)
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NetBuffer *pppAllocBuffer(size_t length, size_t *offset)
 {
    NetBuffer *buffer;

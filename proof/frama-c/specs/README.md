@@ -44,8 +44,8 @@ python3 proof/frama-c/specs/tools/investigation_contracts.py lookup tftpClientRe
 Choose the exact profile/revision explicitly and use its package materializer and
 effective-interface checks. Lookup does not concatenate variants, certify a
 callee, replace the general compatibility contract, or resolve ambiguous static
-definitions. `.acsl.in` files still require profile resolution. Retained loop and
-logic files are classified separately. Older unreviewed packages remain eligible
+definitions. `.acsl.in` files still require profile resolution. Older unreviewed
+packages, including their private loop/logic sources, remain eligible
 for the already-authorized lazy migration at semantic review.
 
 ## Why templates need profile resolution
@@ -57,8 +57,10 @@ must not be passed directly to `-acsl-import`.
 
 `tools/import_contracts.py` uses Frama-C's ordinary frontend to resolve the actual
 configuration, preprocessing, types, declarations/definitions, and parameter
-renaming. Integrated runs extract the resolved project interfaces, remove their
-inline copies from disposable original C/H views, and invoke
+renaming. Production function contracts, loops, assertions, callback annotations
+and logic declarations live in the sidecars. Integrated
+runs reconstruct the pinned annotated frontend in a disposable directory, extract
+the resolved project interfaces, remove their temporary inline copies, and invoke
 `-acsl-import … -then …` with the original profile in a fresh process. Installed
 libc and project library-model paths are retained. The complete normalized dump
 is retained as resolution evidence; it is not the integrated analysis body.
@@ -66,10 +68,20 @@ is retained as resolution evidence; it is not the integrated analysis body.
 Repeated normalized function names, unresolved preprocessor directives, stale
 source/template bindings and empty imports are rejected. Kernel/default clauses
 visible in normalized C remain identifiable in the run-local specification; they
-are not newly proved user contracts. Loop/assertion/ghost annotations and global
-logic are retained in the normalized C, rather than being relocated using fragile
-statement numbers. This migration converts **function interfaces**; it does not
-claim every body annotation is an external Importer selector.
+are not newly proved user contracts. `body_annotations.py` resolves loop selectors
+from the normalized profile and creates checked assertion/callback labels only in
+disposable source views. It imports logic before its uses. Both the label insertion
+and the effective imported C/ACSL are compared against normalized references;
+changed bodies, formulas or attachments block analysis. The importer frontend's
+own loop transformations are applied to both sides of that comparison.
+
+This check is deliberately strict: an equivalent but differently printed AST may
+need a dedicated recipe. In particular, unbraced control arms and callback calls
+lowered into compound blocks can reject the generic label recipe. Do not disable
+the check. Ghost C remains an explicit bootstrap input; it is not claimed to be
+imported. Existing generated-candidate and historical package recipes still need
+their authorized review-time migration; the checked body path is the integrated
+original-body runner.
 
 ## Use
 
@@ -122,20 +134,70 @@ The runner migration manifest records the initial copy. Later approved
 source-baseline and source-census changes are bound separately in
 [runners/integration-revisions-20261230.json](runners/integration-revisions-20261230.json);
 its two listed revisions explain differences from the historical payload hashes.
+The [next revision](runners/integration-revisions-20261231.json) records recognition
+of empty annotation-only guards after function-contract externalization; it keeps
+executable content inside those guards subject to the source-token check.
 
-## Compatibility and publication
+## Sidecar-only production contracts and compatibility
 
-The original source annotations are retained as checked compatibility mirrors for
-old generators that inspect or patch C/H comments. An imported integrated run
-first checks the catalog and every template against its source binding, then
-reconstructs disposable C/H views from the sidecars. It does not import an external
-contract on top of the same inline contract. This preserves current native and
-legacy proof workflows without pretending archived commands use the new importer.
+Production C/H files no longer serve as inline function/body/logic mirrors. Catalog
+version 3 extends version 2's clean source hashes, `.acsl.in` files, insertion
+anchors and the previous annotated-source hashes. The materializer reconstructs
+those annotated frontends byte-for-byte only in disposable analysis directories.
+The original `contracts[].start/end` spans refer to that reconstructed frontend;
+`anchors[].start/end` refer to the interface-stripped view. Where present,
+`annotation_layer.sites[]` first restores that view from the current clean C/H;
+then the original interface anchors restore the complete annotated frontend.
+Never apply historical spans directly to clean source. The added template blocks
+use source-bound placeholder selectors, resolved to actual profile selectors
+before import. They are not directly importable `.acsl` files.
+Reconstruction checks executable token boundaries and exact bytes. Five production
+ghost-C blocks remain explicit; reusable proof fixtures and library models retain
+their existing compatibility annotations.
+Blank lines left by removed contracts preserve physical line numbers and
+preprocessor boundaries. Do not collapse them as part of this source-preserving
+migration. Contracts embedded in macro directives are rejected for separate review.
+See the [interface migration](migration/SIDECAR_ONLY_20261231.md) and
+[body/global migration](migration/BODY_SIDECARS_20261231.md) for counts, validation
+and preserved recovery data.
 
-`export` creates a deterministic migration catalog from those existing sites.
-Do not use it to silently overwrite a separately edited specification. A later
-contract change needs explicit publication, matching compatibility mirrors and
-consumer invalidation under LEANin. The catalog is not a universal proof cache.
+An imported run checks the catalog and every template, reconstructs the disposable
+frontend to resolve macros/guards and merged formals, then strips its function
+interfaces and supported body/global annotations before applying the concrete
+Importer file. Do not pass an unresolved
+`.acsl.in` directly to Frama-C or restore the mirrors in production. A direct legacy
+Frama-C command on clean C/H will not automatically load the external contracts.
+
+Old generators that inspect/patch source annotations can use a disposable view:
+
+```sh
+python3 proof/frama-c/specs/tools/import_contracts.py materialize \
+  --out /path/outside/specs/fresh-compatibility-view
+```
+
+The view contains production C/H, catalogued proof inputs and read-only symlinks for
+unchanged inputs. Use it as frontend input or copy needed files into a private
+candidate snapshot; it is not a complete runnable repository checkout. Do not
+mutate its symlink targets. Existing frozen investigator packages and historical
+evidence remain unchanged and keep their original recipes and qualifications.
+
+`export` inventories a new inline source set. It refuses to overwrite a sidecar-only
+catalog: doing so would lose external contracts. Publish a checked successor for a
+later interface/source change, updating its materialization bindings and affected
+consumers under LEANin. The catalog is not a universal proof cache.
+
+The externalization command creates a complete before/after recovery plan before
+replacing files, and checks all templates and executable token sequences:
+
+```sh
+python3 proof/frama-c/specs/tools/import_contracts.py externalize \
+  --out /path/outside/specs/fresh-migration
+```
+
+Use the same path with `--resume` after ordinary process interruption. It accepts only the recorded
+before/after hashes and refuses concurrent edits; it is not a filesystem-wide
+atomic transaction or a power-loss durability guarantee. The conversion changes source locations and does not recertify
+historical proofs. Keep its backups and validation evidence outside Git.
 
 ## Unreviewed investigations and archives
 

@@ -68,12 +68,12 @@ const NicDriver adin2111Driver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t adin2111Init(NetInterface *interface)
 {
    uint_t port;
@@ -244,12 +244,12 @@ error_t adin2111Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 __weak_func void adin2111InitHook(NetInterface *interface)
 {
 }
@@ -260,12 +260,12 @@ __weak_func void adin2111InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void adin2111Tick(NetInterface *interface)
 {
 #if (ADIN2111_OA_SPI_SUPPORT == ENABLED)
@@ -377,38 +377,38 @@ __weak_func void adin2111Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->enableIrq) &&
-       interface->extIntDriver->enableIrq == proofExtIntEnableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void adin2111EnableIrq(NetInterface *interface)
 {
    //Enable interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntEnableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->enableIrq();
    }
 }
@@ -419,38 +419,38 @@ void adin2111EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-   // Application callback unavailable: assume the named external device-only
-   // contract; actual backend effects and ISR concurrency are not proved.
-   requires \valid_read(interface);
-   requires \initialized(&interface->extIntDriver);
-   requires interface->extIntDriver == \null ||
-      (\valid_read(interface->extIntDriver) &&
-       \initialized(&interface->extIntDriver->disableIrq) &&
-       interface->extIntDriver->disableIrq == proofExtIntDisableIrq);
-   terminates \true;
-   exits \false;
-   assigns proofExtIntDeviceState;
-#else
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void adin2111DisableIrq(NetInterface *interface)
 {
    //Disable interrupts
    if(interface->extIntDriver != NULL)
    {
-      /*@
-#if defined(FRAMAC_EXT_INT_CALLBACK_MODEL)
-          calls proofExtIntDisableIrq;
-#else
-          assert \true;
-#endif
-      */
+
+
+
+
+
+
+
       interface->extIntDriver->disableIrq();
    }
 }
@@ -462,12 +462,12 @@ void adin2111DisableIrq(NetInterface *interface)
  * @return TRUE if a higher priority task must be woken. Else FALSE is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t adin2111IrqHandler(NetInterface *interface)
 {
 #if (ADIN2111_OA_SPI_SUPPORT == ENABLED)
@@ -582,12 +582,12 @@ bool_t adin2111IrqHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void adin2111EventHandler(NetInterface *interface)
 {
 #if (ADIN2111_OA_SPI_SUPPORT == ENABLED)
@@ -701,12 +701,12 @@ __weak_func void adin2111EventHandler(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111LinkChangeEventHandler(NetInterface *interface)
 {
    uint_t port;
@@ -817,12 +817,12 @@ void adin2111LinkChangeEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t adin2111SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -1049,12 +1049,12 @@ error_t adin2111SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t adin2111ReceivePacket(NetInterface *interface, uint8_t port)
 {
 #if (ADIN2111_OA_SPI_SUPPORT == ENABLED)
@@ -1259,12 +1259,12 @@ error_t adin2111ReceivePacket(NetInterface *interface, uint8_t port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t adin2111UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -1351,12 +1351,12 @@ error_t adin2111UpdateMacAddrFilter(NetInterface *interface)
  * @return Link state
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t adin2111GetLinkState(NetInterface *interface, uint8_t port)
 {
    uint16_t value;
@@ -1391,12 +1391,12 @@ bool_t adin2111GetLinkState(NetInterface *interface, uint8_t port)
  * @param[in] data System register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111WriteReg(NetInterface *interface, uint16_t address,
    uint32_t data)
 {
@@ -1489,12 +1489,12 @@ void adin2111WriteReg(NetInterface *interface, uint16_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t adin2111ReadReg(NetInterface *interface, uint16_t address)
 {
 #if (ADIN2111_OA_SPI_SUPPORT == ENABLED)
@@ -1593,12 +1593,12 @@ uint32_t adin2111ReadReg(NetInterface *interface, uint16_t address)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111DumpReg(NetInterface *interface)
 {
    uint16_t i;
@@ -1624,12 +1624,12 @@ void adin2111DumpReg(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111WritePhyReg(NetInterface *interface, uint8_t port,
    uint8_t address, uint16_t data)
 {
@@ -1666,12 +1666,12 @@ void adin2111WritePhyReg(NetInterface *interface, uint8_t port,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t adin2111ReadPhyReg(NetInterface *interface, uint8_t port,
    uint8_t address)
 {
@@ -1707,12 +1707,12 @@ uint16_t adin2111ReadPhyReg(NetInterface *interface, uint8_t port,
  * @param[in] port Port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111DumpPhyReg(NetInterface *interface, uint8_t port)
 {
    uint8_t i;
@@ -1739,12 +1739,12 @@ void adin2111DumpPhyReg(NetInterface *interface, uint8_t port)
  * @param[in] data MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111WriteMmdReg(NetInterface *interface, uint8_t port,
    uint8_t devAddr, uint16_t regAddr, uint16_t data)
 {
@@ -1794,12 +1794,12 @@ void adin2111WriteMmdReg(NetInterface *interface, uint8_t port,
  * @return MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t adin2111ReadMmdReg(NetInterface *interface, uint8_t port,
    uint8_t devAddr, uint16_t regAddr)
 {
@@ -1849,12 +1849,12 @@ uint16_t adin2111ReadMmdReg(NetInterface *interface, uint8_t port,
  * @param[in] length Number of data to write
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111WriteFifo(NetInterface *interface, uint16_t header,
    const uint8_t *data, size_t length)
 {
@@ -1900,12 +1900,12 @@ void adin2111WriteFifo(NetInterface *interface, uint16_t header,
  * @param[in] length Number of data to read
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void adin2111ReadFifo(NetInterface *interface, uint8_t port,
    uint16_t *header, uint8_t *data, size_t length)
 {
@@ -1968,12 +1968,12 @@ void adin2111ReadFifo(NetInterface *interface, uint8_t port,
  * @return Odd parity bit computed over the supplied data
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns \result \from data;
-   ensures bit_result: \result <= 1;
-*/
+
+
+
+
+
+
 uint32_t adin2111CalcParity(uint32_t data)
 {
    //Calculate the odd parity bit computed over the supplied bit stream
@@ -1997,15 +1997,15 @@ uint32_t adin2111CalcParity(uint32_t data)
  * @return Resulting CRC value
  **/
 
-/*@
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
 uint8_t adin2111CalcCrc(const uint8_t *data, size_t length)
 {
    size_t i;
@@ -2016,22 +2016,22 @@ uint8_t adin2111CalcCrc(const uint8_t *data, size_t length)
    crc = 0x00;
 
    //Loop through data
-   /*@ loop invariant 0 <= i <= length;
-       loop invariant \initialized(&crc);
-       loop assigns i, j, crc;
-       loop variant length - i;
-   */
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //Update CRC value
       crc ^= data[i];
 
       //The message is processed bit by bit
-      /*@ loop invariant 0 <= j <= 8;
-          loop invariant \initialized(&crc);
-          loop assigns j, crc;
-          loop variant 8 - j;
-      */
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          if((crc & 0x80) != 0)

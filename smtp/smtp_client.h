@@ -286,201 +286,201 @@ struct _SmtpClientContext
 typedef error_t (*SmtpReplyCallback)(SmtpClientContext *context, char_t *replyLine, uint_t replyCode);
 
 //SMTP related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientInit(SmtpClientContext *context);
 
 #if (SMTP_CLIENT_TLS_SUPPORT == ENABLED)
 
-/*@
-   requires context != \null && callback != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || callback == \null;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && callback != \null;
-      assigns context->tlsInitCallback \from callback, indirect:context, indirect:callback;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == NO_ERROR;
-      ensures context->tlsInitCallback == callback;
-      ensures \initialized(&context->tlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t smtpClientRegisterTlsInitCallback(SmtpClientContext *context,
    SmtpClientTlsInitCallback callback);
 
 #endif
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->timeout \from timeout,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-      ensures \initialized(&context->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t smtpClientSetTimeout(SmtpClientContext *context, systime_t timeout);
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t smtpClientBindToInterface(SmtpClientContext *context,
    NetInterface *interface);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientConnect(SmtpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort, SmtpConnectionMode mode);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientLogin(SmtpClientContext *context, const char_t *username,
    const char_t *password);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientSetContentType(SmtpClientContext *context,
    const char_t *contentType);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientSetMultipartBoundary(SmtpClientContext *context,
    const char_t *boundary);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientWriteMailHeader(SmtpClientContext *context,
    const SmtpMailAddr *from, const SmtpMailAddr *recipients,
    uint_t numRecipients, const char_t *subject);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientWriteMailBody(SmtpClientContext *context,
    const void *data, size_t length, size_t *written, uint_t flags);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientWriteMultipartHeader(SmtpClientContext *context,
    const char_t *filename, const char_t *contentType,
    const char_t *contentTransferEncoding, bool_t last);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientWriteMultipartBody(SmtpClientContext *context,
    const void *data, size_t length, size_t *written, uint_t flags);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientCloseMailBody(SmtpClientContext *context);
 
-/*@
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->replyCode);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == 0;
-   behavior read:
-      assumes context != \null;
-      assigns \result \from context->replyCode,indirect:context;
-      ensures \result == context->replyCode;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint_t smtpClientGetReplyCode(SmtpClientContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientDisconnect(SmtpClientContext *context);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t smtpClientClose(SmtpClientContext *context);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void smtpClientDeinit(SmtpClientContext *context);
 
 //C++ guard

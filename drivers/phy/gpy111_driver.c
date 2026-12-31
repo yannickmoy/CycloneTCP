@@ -57,12 +57,12 @@ const PhyDriver gpy111PhyDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t gpy111Init(NetInterface *interface)
 {
    //Debug message
@@ -110,17 +110,17 @@ error_t gpy111Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-#if !defined(USE_KIT_AURIX_TC265_TRB) && !defined(USE_KIT_AURIX_TC277_TFT) && !defined(USE_KIT_AURIX_TC297_TFT)
-   //Only the selected empty default hook; board overrides need their own frame.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-#else
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
 __weak_func void gpy111InitHook(NetInterface *interface)
 {
 //AURIX TC265 Starter Kit, AURIX TC277 TFT Application Kit or
@@ -146,12 +146,12 @@ __weak_func void gpy111InitHook(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gpy111Tick(NetInterface *interface)
 {
    uint16_t value;
@@ -186,12 +186,12 @@ void gpy111Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void gpy111EnableIrq(NetInterface *interface)
 {
 }
@@ -202,12 +202,12 @@ void gpy111EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void gpy111DisableIrq(NetInterface *interface)
 {
 }
@@ -218,12 +218,12 @@ void gpy111DisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gpy111EventHandler(NetInterface *interface)
 {
    uint16_t status;
@@ -293,12 +293,12 @@ void gpy111EventHandler(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gpy111WritePhyReg(NetInterface *interface, uint8_t address,
    uint16_t data)
 {
@@ -323,12 +323,12 @@ void gpy111WritePhyReg(NetInterface *interface, uint8_t address,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t gpy111ReadPhyReg(NetInterface *interface, uint8_t address)
 {
    uint16_t data;
@@ -355,12 +355,12 @@ uint16_t gpy111ReadPhyReg(NetInterface *interface, uint8_t address)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gpy111DumpPhyReg(NetInterface *interface)
 {
    uint8_t i;
@@ -386,12 +386,12 @@ void gpy111DumpPhyReg(NetInterface *interface)
  * @param[in] data MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void gpy111WriteMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr, uint16_t data)
 {
@@ -419,12 +419,12 @@ void gpy111WriteMmdReg(NetInterface *interface, uint8_t devAddr,
  * @return MMD register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t gpy111ReadMmdReg(NetInterface *interface, uint8_t devAddr,
    uint16_t regAddr)
 {

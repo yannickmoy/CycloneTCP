@@ -32,7 +32,8 @@ def output(cmd, **kwargs):
 
 
 def tokens(text):
-    # These narrowly recognized directives wrap only an ACSL comment. Removing
+    # These narrowly recognized directives wrap only an ACSL comment (or the
+    # empty space left by sidecar externalization). Removing
     # them cannot discard a declaration, statement, or executable conditional.
     hook = (r'!defined\((?:ARP_CHANGE_STATE_HOOK|NDP_CHANGE_STATE_HOOK|'
             r'IPV6_CHANGE_ADDR_STATE_HOOK)\)')
@@ -42,12 +43,12 @@ def tokens(text):
     condition = (r'(?:' + trace + '|' + hook + '|' + port
                  + r'(?:[ \t]+&&[ \t]+(?:' + hook + '|' + ethernet + r'))?)')
     guard = (r'^[ \t]*#if[ \t]+' + condition + r'[ \t]*\r?\n'
-             r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+             r'(?:[ \t]*\r?\n)*(?:[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n)?(?:[ \t]*\r?\n)*'
              r'[ \t]*#endif[ \t]*(?=\r?$)')
     text = re.sub(guard, '', text, flags=re.M)
     # NDP and LLC contracts have feature-specific frames or fallback results.
     # Both branches must consist solely of one ACSL comment; never strip code.
-    comment = r'[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n'
+    comment = r'(?:[ \t]*\r?\n)*(?:[ \t]*/\*@(?:(?!\*/)[\s\S])*\*/[ \t]*\r?\n)?(?:[ \t]*\r?\n)*'
     feature_contract = (r'^[ \t]*#if[ \t]+\((?:NDP_SUPPORT|ETH_LLC_SUPPORT)[ \t]*==[ \t]*ENABLED\)[ \t]*\r?\n'
                     + comment + r'[ \t]*#else[ \t]*\r?\n' + comment
                     + r'[ \t]*#endif[ \t]*(?=\r?$)')

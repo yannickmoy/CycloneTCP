@@ -73,12 +73,12 @@ const NicDriver pppHdlcDriver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverInit(NetInterface *interface)
 {
    PppContext *context;
@@ -118,12 +118,12 @@ error_t pppHdlcDriverInit(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void pppHdlcDriverTick(NetInterface *interface)
 {
 }
@@ -134,12 +134,12 @@ void pppHdlcDriverTick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppHdlcDriverEnableIrq(NetInterface *interface)
 {
    //Enable UART interrupts
@@ -152,12 +152,12 @@ void pppHdlcDriverEnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void pppHdlcDriverDisableIrq(NetInterface *interface)
 {
    //USART interrupts are always enabled
@@ -169,12 +169,12 @@ void pppHdlcDriverDisableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppHdlcDriverEventHandler(NetInterface *interface)
 {
    PppContext *context;
@@ -212,12 +212,12 @@ void pppHdlcDriverEventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverSendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -327,12 +327,12 @@ error_t pppHdlcDriverSendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverReceivePacket(NetInterface *interface)
 {
    size_t n;
@@ -420,12 +420,12 @@ error_t pppHdlcDriverReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverUpdateMacAddrFilter(NetInterface *interface)
 {
    //Not implemented
@@ -440,12 +440,12 @@ error_t pppHdlcDriverUpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverSendAtCommand(NetInterface *interface, const char_t *data)
 {
    size_t i;
@@ -483,12 +483,12 @@ error_t pppHdlcDriverSendAtCommand(NetInterface *interface, const char_t *data)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverReceiveAtCommand(NetInterface *interface, char_t *data,
    size_t size)
 {
@@ -587,12 +587,12 @@ error_t pppHdlcDriverReceiveAtCommand(NetInterface *interface, char_t *data,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverPurgeTxBuffer(PppContext *context)
 {
    //Enter critical section
@@ -617,12 +617,12 @@ error_t pppHdlcDriverPurgeTxBuffer(PppContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t pppHdlcDriverPurgeRxBuffer(PppContext *context)
 {
    //Enter critical section
@@ -648,12 +648,12 @@ error_t pppHdlcDriverPurgeRxBuffer(PppContext *context)
  * @param[in] c Character to be written
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void pppHdlcDriverWriteTxQueue(PppContext *context, uint8_t c)
 {
    //Enqueue the character
@@ -680,12 +680,12 @@ void pppHdlcDriverWriteTxQueue(PppContext *context, uint8_t c)
  * @return Character read from the queue
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint8_t pppHdlcDriverReadRxQueue(PppContext *context)
 {
    uint8_t c;
@@ -718,12 +718,12 @@ uint8_t pppHdlcDriverReadRxQueue(PppContext *context)
  * @return TRUE if a context switch is required
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t pppHdlcDriverReadTxQueue(NetInterface *interface, int_t *c)
 {
    bool_t flag;
@@ -773,12 +773,12 @@ bool_t pppHdlcDriverReadTxQueue(NetInterface *interface, int_t *c)
  * @return TRUE if a context switch is required
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t pppHdlcDriverWriteRxQueue(NetInterface *interface, uint8_t c)
 {
    bool_t flag;

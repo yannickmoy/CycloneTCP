@@ -48,31 +48,31 @@
  * @param[in] context Pointer to the NAT context
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->numSessions);
-   requires context != \null ==> \initialized(&systemTicks);
-   requires context != \null && context->numSessions > 0 ==> \initialized(&context->sessions);
-   requires context != \null && context->numSessions > 0 ==> \valid_read(context->sessions + (0 .. context->numSessions-1));
-   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions ==> \initialized(&context->sessions[j].protocol));
-   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol != 0 ==> \initialized(&context->sessions[j].timestamp));
-   requires context != \null ==> (\forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol != 0 ==> \valid(&context->sessions[j].protocol));
-   requires context != \null && context->numSessions > 0 ==> \separated(&context->numSessions, &context->sessions, &context->sessions[0 .. context->numSessions-1].protocol);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \nothing;
-   behavior present:
-      assumes context != \null;
-      assigns context->sessions[0 .. context->numSessions-1].protocol \from context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].timestamp,indirect:context->sessions,indirect:context->numSessions,indirect:context,indirect:systemTicks;
-      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \old(context->sessions)[j].protocol == \old(context->sessions[j].protocol) || \old(context->sessions)[j].protocol == IPV4_PROTOCOL_NONE;
-      ensures \forall integer j; 0 <= j < \old(context->numSessions) ==> \initialized(&\old(context->sessions)[j].protocol);
-   complete behaviors;
-   disjoint behaviors;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void natTick(NatContext *context)
 {
    uint_t i;
@@ -89,18 +89,18 @@ void natTick(NatContext *context)
    time = osGetSystemTime();
 
    //Loop through the NAT sessions
-   /*@
-      loop invariant 0 <= i <= \at(context->numSessions,Pre);
-      loop invariant context->numSessions == \at(context->numSessions,Pre);
-      loop invariant \initialized(&context->numSessions);
-      loop invariant context->numSessions > 0 ==> context->sessions == \at(context->sessions,Pre);
-      loop invariant context->numSessions > 0 ==> \initialized(&context->sessions);
-      loop invariant \forall integer j; 0 <= j < \at(context->numSessions,Pre) ==> \initialized(&\at(context->sessions,Pre)[j].protocol);
-      loop invariant \forall integer j; 0 <= j < i ==> \at(context->sessions,Pre)[j].protocol == \at(context->sessions[j].protocol,Pre) || \at(context->sessions,Pre)[j].protocol == IPV4_PROTOCOL_NONE;
-      loop invariant \forall integer j; i <= j < \at(context->numSessions,Pre) ==> \at(context->sessions,Pre)[j].protocol == \at(context->sessions[j].protocol,Pre);
-      loop assigns i, session, \at(context->sessions,Pre)[0 .. (i < \at(context->numSessions,Pre) ? i : \at(context->numSessions,Pre))-1].protocol;
-      loop variant \at(context->numSessions,Pre) - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < context->numSessions; i++)
    {
       //Point to the current session
@@ -146,28 +146,28 @@ void natTick(NatContext *context)
  * @return TRUE if the specified interface is the WAN interface, else FALSE
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->running);
-   requires context != \null && context->running != 0 ==> \initialized(&context->publicInterface);
-   requires context != \null && context->running != 0 ==> context->publicInterface == \null || \object_pointer(context->publicInterface);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == FALSE;
-   behavior inactive:
-      assumes context != \null && context->running == 0;
-      assigns \result \from indirect:context,indirect:context->running;
-      ensures \result == FALSE;
-   behavior active:
-      assumes context != \null && context->running != 0;
-      assigns \result \from indirect:context,indirect:context->running,indirect:interface,indirect:context->publicInterface;
-      ensures \result == (context->publicInterface == interface ? TRUE : FALSE);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t natIsPublicInterface(NatContext *context, NetInterface *interface)
 {
    bool_t res;
@@ -197,31 +197,31 @@ bool_t natIsPublicInterface(NatContext *context, NetInterface *interface)
  * @return TRUE if the specified interface is a LAN interface, else FALSE
  **/
 
-/*@
-   requires context != \null ==> \valid_read(context);
-   requires context != \null ==> \initialized(&context->running);
-   requires context != \null && context->running != 0 ==> \initialized(&context->numPrivateInterfaces);
-   requires context != \null && context->running != 0 ==> (context->numPrivateInterfaces <= NAT_MAX_PRIVATE_INTERFACES || (\exists integer k; 0 <= k < NAT_MAX_PRIVATE_INTERFACES && context->privateInterfaces[k] == interface));
-   requires context != \null && context->running != 0 ==> (\forall integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && (\forall integer j; 0 <= j < k ==> context->privateInterfaces[j] != interface) ==> \initialized(&context->privateInterfaces[k]));
-   requires context != \null && context->running != 0 ==> (\forall integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && (\forall integer j; 0 <= j < k ==> context->privateInterfaces[j] != interface) ==> context->privateInterfaces[k] == \null || \object_pointer(context->privateInterfaces[k]));
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == FALSE;
-   behavior inactive:
-      assumes context != \null && context->running == 0;
-      assigns \result \from indirect:context,indirect:context->running;
-      ensures \result == FALSE;
-   behavior active:
-      assumes context != \null && context->running != 0;
-      assigns \result \from indirect:context,indirect:context->running,indirect:interface,indirect:context->numPrivateInterfaces,
-         indirect:context->privateInterfaces[0 .. (context->numPrivateInterfaces < NAT_MAX_PRIVATE_INTERFACES ? context->numPrivateInterfaces : NAT_MAX_PRIVATE_INTERFACES)-1];
-      ensures \result == ((\exists integer k; 0 <= k < context->numPrivateInterfaces && k < NAT_MAX_PRIVATE_INTERFACES && context->privateInterfaces[k] == interface) ? TRUE : FALSE);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface)
 {
    uint_t i;
@@ -234,17 +234,17 @@ bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface)
    if(context != NULL && context->running)
    {
       //Loop through private interfaces
-      /*@
-         loop invariant bounds: 0 <= i <= context->numPrivateInterfaces;
-         loop invariant capacity: i <= NAT_MAX_PRIVATE_INTERFACES;
-         loop invariant not_found: res == FALSE;
-         loop invariant prefix: \forall integer k; 0 <= k < i ==> context->privateInterfaces[k] != interface;
-         loop assigns i,res;
-         loop variant context->numPrivateInterfaces-i;
-      */
+
+
+
+
+
+
+
+
       for(i = 0; i < context->numPrivateInterfaces; i++)
       {
-         /*@ assert readable_slot: i < NAT_MAX_PRIVATE_INTERFACES; */
+
          //Matching interface?
          if(context->privateInterfaces[i] == interface)
          {
@@ -271,12 +271,12 @@ bool_t natIsPrivateInterface(NatContext *context, NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t natProcessPacket(NatContext *context, NetInterface *inInterface,
    const Ipv4PseudoHeader *inPseudoHeader, const NetBuffer *inBuffer,
    size_t inOffset, NetRxAncillary *ancillary)
@@ -431,12 +431,12 @@ error_t natProcessPacket(NatContext *context, NetInterface *inInterface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t natTranslateInboundPacket(NatContext *context, NatIpPacket *packet)
 {
    error_t error;
@@ -502,12 +502,12 @@ error_t natTranslateInboundPacket(NatContext *context, NatIpPacket *packet)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t natTranslateOutboundPacket(NatContext *context, NatIpPacket *packet)
 {
    error_t error;
@@ -651,12 +651,12 @@ error_t natTranslateOutboundPacket(NatContext *context, NatIpPacket *packet)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t natForwardPacket(NatContext *context, const NatIpPacket *packet)
 {
    error_t error;
@@ -737,36 +737,36 @@ error_t natForwardPacket(NatContext *context, const NatIpPacket *packet)
  * @return Pointer to the matching port forwarding rule, if any
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \valid_read(packet);
-   requires \initialized(&context->publicInterface);
-   requires \initialized(&context->numPortForwardingRules);
-   requires \initialized(&packet->interface);
-   requires context->publicInterface == \null || \object_pointer(context->publicInterface);
-   requires packet->interface == \null || \object_pointer(packet->interface);
-   requires context->numPortForwardingRules > 0 ==> \initialized(&context->portForwardingRules);
-   requires packet->interface == context->publicInterface && context->numPortForwardingRules > 0 ==> \initialized(&packet->protocol);
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) ==> \valid_read(context->portForwardingRules+j));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> \valid_read(context->portForwardingRules+j));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) ==> \initialized(&context->portForwardingRules[j].protocol));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].protocol == packet->protocol ==> \initialized(&packet->destPort) && \initialized(&context->portForwardingRules[j].publicPortMin));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].protocol == packet->protocol && packet->destPort >= context->portForwardingRules[j].publicPortMin ==> \initialized(&context->portForwardingRules[j].publicPortMax));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> \initialized(&context->portForwardingRules[j].privateInterface));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) ==> context->portForwardingRules[j].privateInterface == \null || \object_pointer(context->portForwardingRules[j].privateInterface));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface ==> \initialized(&context->portForwardingRules[j].protocol) && \initialized(&packet->protocol));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol ==> \initialized(&context->portForwardingRules[j].privateIpAddr) && \initialized(&packet->srcIpAddr));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol && context->portForwardingRules[j].privateIpAddr == packet->srcIpAddr ==> \initialized(&context->portForwardingRules[j].privatePortMin) && \initialized(&packet->srcPort));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numPortForwardingRules && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet))) && context->portForwardingRules[j].privateInterface == packet->interface && context->portForwardingRules[j].protocol == packet->protocol && context->portForwardingRules[j].privateIpAddr == packet->srcIpAddr && packet->srcPort >= context->portForwardingRules[j].privatePortMin ==> \initialized(&context->portForwardingRules[j].privatePortMax));
-   terminates \true;
-   exits \false;
-   assigns \result \from context->portForwardingRules,indirect:context->portForwardingRules,indirect:context,indirect:packet,indirect:context->publicInterface,indirect:context->numPortForwardingRules,indirect:packet->interface,indirect:packet->protocol,indirect:packet->destPort,indirect:packet->srcPort,indirect:packet->srcIpAddr,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].protocol,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].publicPortMin,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].publicPortMax,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privateInterface,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privateIpAddr,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privatePortMin,indirect:context->portForwardingRules[0 .. context->numPortForwardingRules-1].privatePortMax;
-   ensures packet->interface == context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numPortForwardingRules ==> !proofNatInboundRuleMatch(context->portForwardingRules+j, packet));
-   ensures packet->interface == context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numPortForwardingRules && \result == context->portForwardingRules+j && proofNatInboundRuleMatch(context->portForwardingRules+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatInboundRuleMatch(context->portForwardingRules+k, packet)));
-   ensures packet->interface != context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numPortForwardingRules ==> !proofNatOutboundRuleMatch(context->portForwardingRules+j, packet));
-   ensures packet->interface != context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numPortForwardingRules && \result == context->portForwardingRules+j && proofNatOutboundRuleMatch(context->portForwardingRules+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatOutboundRuleMatch(context->portForwardingRules+k, packet)));
-   ensures \result != \null ==> \valid_read(\result);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
    const NatIpPacket *packet)
 {
@@ -777,12 +777,12 @@ NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
    if(packet->interface == context->publicInterface)
    {
       //Loop through the list of port redirection rules
-      /*@
-         loop invariant 0 <= i <= context->numPortForwardingRules;
-         loop invariant \forall integer j; 0 <= j < i ==> !proofNatInboundRuleMatch(context->portForwardingRules+j, packet);
-         loop assigns i, rule;
-         loop variant context->numPortForwardingRules - i;
-      */
+
+
+
+
+
+
       for(i = 0; i < context->numPortForwardingRules; i++)
       {
          //Point to the current rule
@@ -803,12 +803,12 @@ NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
    else
    {
       //Loop through the list of port redirection rules
-      /*@
-         loop invariant 0 <= i <= context->numPortForwardingRules;
-         loop invariant \forall integer j; 0 <= j < i ==> !proofNatOutboundRuleMatch(context->portForwardingRules+j, packet);
-         loop assigns i, rule;
-         loop variant context->numPortForwardingRules - i;
-      */
+
+
+
+
+
+
       for(i = 0; i < context->numPortForwardingRules; i++)
       {
          //Point to the current rule
@@ -841,43 +841,43 @@ NatPortForwardingRule *natMatchPortForwardingRule(NatContext *context,
  * @return Pointer to the matching session, if any
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \valid_read(packet);
-   requires \initialized(&context->publicInterface);
-   requires \initialized(&context->numSessions);
-   requires \initialized(&packet->interface);
-   requires context->publicInterface == \null || \object_pointer(context->publicInterface);
-   requires packet->interface == \null || \object_pointer(packet->interface);
-   requires context->numSessions > 0 ==> \initialized(&context->sessions);
-   requires packet->interface == context->publicInterface && context->numSessions > 0 ==> \initialized(&packet->protocol);
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) ==> \valid_read(context->sessions+j));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) ==> \initialized(&context->sessions[j].protocol));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol ==> \initialized(&context->sessions[j].remoteIpAddr) && \initialized(&packet->srcIpAddr));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr ==> \initialized(&context->sessions[j].publicIpAddr) && \initialized(&packet->destIpAddr));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->sessions[j].remotePort) && \initialized(&packet->srcPort));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) && context->sessions[j].remotePort == packet->srcPort ==> \initialized(&context->sessions[j].publicPort) && \initialized(&packet->destPort));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP ==> \initialized(&context->sessions[j].publicIcmpQueryId) && \initialized(&packet->icmpQueryId));
-   requires packet->interface == context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].protocol == packet->protocol && context->sessions[j].remoteIpAddr == packet->srcIpAddr && context->sessions[j].publicIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP && context->sessions[j].publicIcmpQueryId == packet->icmpQueryId ==> \initialized(&packet->icmpType));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> \valid_read(context->sessions+j));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> \initialized(&context->sessions[j].privateInterface));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) ==> context->sessions[j].privateInterface == \null || \object_pointer(context->sessions[j].privateInterface));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface ==> \initialized(&context->sessions[j].protocol) && \initialized(&packet->protocol));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol ==> \initialized(&context->sessions[j].privateIpAddr) && \initialized(&packet->srcIpAddr));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr ==> \initialized(&context->sessions[j].remoteIpAddr) && \initialized(&packet->destIpAddr));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) ==> \initialized(&context->sessions[j].privatePort) && \initialized(&packet->srcPort));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && (context->sessions[j].protocol == IPV4_PROTOCOL_TCP || context->sessions[j].protocol == IPV4_PROTOCOL_UDP) && context->sessions[j].privatePort == packet->srcPort ==> \initialized(&context->sessions[j].remotePort) && \initialized(&packet->destPort));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP ==> \initialized(&context->sessions[j].privateIcmpQueryId) && \initialized(&packet->icmpQueryId));
-   requires packet->interface != context->publicInterface ==> (\forall integer j; (0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet))) && context->sessions[j].privateInterface == packet->interface && context->sessions[j].protocol == packet->protocol && context->sessions[j].privateIpAddr == packet->srcIpAddr && context->sessions[j].remoteIpAddr == packet->destIpAddr && context->sessions[j].protocol == IPV4_PROTOCOL_ICMP && context->sessions[j].privateIcmpQueryId == packet->icmpQueryId ==> \initialized(&packet->icmpType));
-   terminates \true;
-   exits \false;
-   assigns \result \from context->sessions,indirect:context->sessions,indirect:context,indirect:packet,indirect:context->publicInterface,indirect:context->numSessions,indirect:packet->interface,indirect:packet->protocol,indirect:packet->srcIpAddr,indirect:packet->destIpAddr,indirect:packet->srcPort,indirect:packet->destPort,indirect:packet->icmpQueryId,indirect:packet->icmpType,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].remoteIpAddr,indirect:context->sessions[0 .. context->numSessions-1].publicIpAddr,indirect:context->sessions[0 .. context->numSessions-1].privateIpAddr,indirect:context->sessions[0 .. context->numSessions-1].privateInterface,indirect:context->sessions[0 .. context->numSessions-1].remotePort,indirect:context->sessions[0 .. context->numSessions-1].publicPort,indirect:context->sessions[0 .. context->numSessions-1].privatePort,indirect:context->sessions[0 .. context->numSessions-1].publicIcmpQueryId,indirect:context->sessions[0 .. context->numSessions-1].privateIcmpQueryId;
-   ensures packet->interface == context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numSessions ==> !proofNatInboundSessionMatch(context->sessions+j, packet));
-   ensures packet->interface == context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j && proofNatInboundSessionMatch(context->sessions+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatInboundSessionMatch(context->sessions+k, packet)));
-   ensures packet->interface != context->publicInterface && \result == \null ==> (\forall integer j; 0 <= j < context->numSessions ==> !proofNatOutboundSessionMatch(context->sessions+j, packet));
-   ensures packet->interface != context->publicInterface && \result != \null ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j && proofNatOutboundSessionMatch(context->sessions+j, packet) && (\forall integer k; 0 <= k < j ==> !proofNatOutboundSessionMatch(context->sessions+k, packet)));
-   ensures \result != \null ==> \valid_read(\result);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
 {
    uint_t i;
@@ -887,12 +887,12 @@ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
    if(packet->interface == context->publicInterface)
    {
       //Loop through the NAT sessions
-      /*@
-         loop invariant 0 <= i <= context->numSessions;
-         loop invariant \forall integer j; 0 <= j < i ==> !proofNatInboundSessionMatch(context->sessions+j, packet);
-         loop assigns i, session;
-         loop variant context->numSessions - i;
-      */
+
+
+
+
+
+
       for(i = 0; i < context->numSessions; i++)
       {
          //Point to the current session
@@ -936,12 +936,12 @@ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
    else
    {
       //Loop through the NAT sessions
-      /*@
-         loop invariant 0 <= i <= context->numSessions;
-         loop invariant \forall integer j; 0 <= j < i ==> !proofNatOutboundSessionMatch(context->sessions+j, packet);
-         loop assigns i, session;
-         loop variant context->numSessions - i;
-      */
+
+
+
+
+
+
       for(i = 0; i < context->numSessions; i++)
       {
          //Point to the current session
@@ -995,25 +995,25 @@ NatSession *natMatchSession(NatContext *context, const NatIpPacket *packet)
  * @return Pointer to the newly created session
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H)
-   requires \valid_read(context);
-   requires \initialized(&context->numSessions);
-   requires context->numSessions > 0 ==> \initialized(&context->sessions);
-   requires \forall integer j; 0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \valid_read(context->sessions+j);
-   requires \forall integer j; 0 <= j < context->numSessions && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \initialized(&context->sessions[j].protocol);
-   requires (\forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE) ==> \initialized(&systemTicks);
-   requires context->numSessions > 1 && (\forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE) ==> (\forall integer j; 0 <= j < context->numSessions ==> \initialized(&context->sessions[j].timestamp));
-   terminates \true;
-   exits \false;
-   assigns \result \from context->sessions,indirect:context->sessions,indirect:context,indirect:context->numSessions,indirect:context->sessions[0 .. context->numSessions-1].protocol,indirect:context->sessions[0 .. context->numSessions-1].timestamp,indirect:systemTicks;
-   ensures (\result == \null) <==> context->numSessions == 0;
-   ensures context->numSessions > 0 ==> (\exists integer j; 0 <= j < context->numSessions && \result == context->sessions+j);
-   ensures \forall integer j; 0 <= j < context->numSessions && context->sessions[j].protocol == IPV4_PROTOCOL_NONE && (\forall integer k; 0 <= k < j ==> context->sessions[k].protocol != IPV4_PROTOCOL_NONE) ==> \result == context->sessions+j;
-   ensures \result != \null ==> \valid_read(\result);
-   ensures \result != \null ==> \initialized(&\result->protocol);
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 NatSession *natCreateSession(NatContext *context)
 {
    uint_t i;
@@ -1022,12 +1022,12 @@ NatSession *natCreateSession(NatContext *context)
    NatSession *oldestSession;
 
    //Loop through the NAT sessions
-   /*@
-      loop invariant 0 <= i <= context->numSessions;
-      loop invariant \forall integer j; 0 <= j < i ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE;
-      loop assigns i, session;
-      loop variant context->numSessions - i;
-   */
+
+
+
+
+
+
    for(i = 0; i < context->numSessions; i++)
    {
       //Point to the current session
@@ -1046,14 +1046,14 @@ NatSession *natCreateSession(NatContext *context)
    oldestSession = NULL;
 
    //Loop through the NAT sessions
-   /*@
-      loop invariant 0 <= i <= context->numSessions;
-      loop invariant (i == 0) <==> oldestSession == \null;
-      loop invariant i > 0 ==> (\exists integer j; 0 <= j < i && oldestSession == context->sessions+j);
-      loop invariant \forall integer j; 0 <= j < context->numSessions ==> context->sessions[j].protocol != IPV4_PROTOCOL_NONE;
-      loop assigns i, session, oldestSession;
-      loop variant context->numSessions - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < context->numSessions; i++)
    {
       //Point to the current session
@@ -1084,12 +1084,12 @@ NatSession *natCreateSession(NatContext *context)
  * @return Port number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t natAllocatePort(NatContext *context)
 {
    uint_t i;
@@ -1136,12 +1136,12 @@ uint16_t natAllocatePort(NatContext *context)
  * @return ICMP query identifier
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t natAllocateIcmpQueryId(NatContext *context)
 {
    uint_t i;
@@ -1187,12 +1187,12 @@ uint16_t natAllocateIcmpQueryId(NatContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t natParseTransportHeader(NatIpPacket *packet)
 {
    error_t error;
@@ -1297,12 +1297,12 @@ error_t natParseTransportHeader(NatIpPacket *packet)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t natTranslateTransportHeader(const NatIpPacket *packet,
    const Ipv4PseudoHeader *pseudoHeader, const NetBuffer *buffer,
    size_t offset)
@@ -1392,12 +1392,12 @@ error_t natTranslateTransportHeader(const NatIpPacket *packet,
  * @param[in] packet IP packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void natDumpPacket(const NatIpPacket *packet)
 {
 #if (NAT_TRACE_LEVEL >= TRACE_LEVEL_DEBUG)

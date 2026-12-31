@@ -55,35 +55,35 @@
  * @param[out] settings Structure that contains DHCP server settings
  **/
 
-/*@
-   requires \valid(settings);
-   terminates \true;
-   exits \false;
-   assigns settings->interface, settings->ipAddrIndex, settings->rapidCommit, settings->leaseTime, settings->ipAddrRangeMin, settings->ipAddrRangeMax, settings->subnetMask, settings->defaultGateway, settings->addOptionsCallback, settings->parseOptionsCallback \from indirect:settings;
-   assigns settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1] \from settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1], indirect:settings;
-   ensures settings->interface == \null;
-   ensures \initialized(&settings->interface);
-   ensures settings->ipAddrIndex == 0;
-   ensures \initialized(&settings->ipAddrIndex);
-   ensures settings->rapidCommit == FALSE;
-   ensures \initialized(&settings->rapidCommit);
-   ensures settings->leaseTime == DHCP_SERVER_DEFAULT_LEASE_TIME;
-   ensures \initialized(&settings->leaseTime);
-   ensures settings->ipAddrRangeMin == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&settings->ipAddrRangeMin);
-   ensures settings->ipAddrRangeMax == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&settings->ipAddrRangeMax);
-   ensures settings->subnetMask == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&settings->subnetMask);
-   ensures settings->defaultGateway == IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(&settings->defaultGateway);
-   ensures settings->addOptionsCallback == \null;
-   ensures \initialized(&settings->addOptionsCallback);
-   ensures settings->parseOptionsCallback == \null;
-   ensures \initialized(&settings->parseOptionsCallback);
-   ensures \forall integer k;0<=k<DHCP_SERVER_MAX_DNS_SERVERS ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
-   ensures \initialized(settings->dnsServer + (0 .. DHCP_SERVER_MAX_DNS_SERVERS-1));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void dhcpServerGetDefaultSettings(DhcpServerSettings *settings)
 {
    uint_t i;
@@ -109,13 +109,13 @@ void dhcpServerGetDefaultSettings(DhcpServerSettings *settings)
    settings->defaultGateway = IPV4_UNSPECIFIED_ADDR;
 
    //DNS servers
-   /*@
-      loop invariant 0 <= i <= DHCP_SERVER_MAX_DNS_SERVERS;
-      loop invariant \forall integer k;0<=k<i ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
-      loop invariant \initialized(settings->dnsServer + (0 .. i-1));
-      loop assigns i, settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1];
-      loop variant DHCP_SERVER_MAX_DNS_SERVERS-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < DHCP_SERVER_MAX_DNS_SERVERS; i++)
    {
       settings->dnsServer[i] = IPV4_UNSPECIFIED_ADDR;
@@ -135,12 +135,12 @@ void dhcpServerGetDefaultSettings(DhcpServerSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpServerInit(DhcpServerContext *context,
    const DhcpServerSettings *settings)
 {
@@ -229,12 +229,12 @@ error_t dhcpServerInit(DhcpServerContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpServerStart(DhcpServerContext *context)
 {
    error_t error;
@@ -286,12 +286,12 @@ error_t dhcpServerStart(DhcpServerContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t dhcpServerStop(DhcpServerContext *context)
 {
    //Make sure the DHCP server context is valid
@@ -329,12 +329,12 @@ error_t dhcpServerStop(DhcpServerContext *context)
  * @param[in] context Pointer to the DHCP server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpServerDeinit(DhcpServerContext *context)
 {
    NetInterface *interface;

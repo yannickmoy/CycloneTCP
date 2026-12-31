@@ -110,3 +110,111 @@ function nbnsCompareName:
    disjoint behaviors;
 
 // END CONTRACT 4
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function nbnsEncodeName:
+  at __leanin_source_site_0:
+
+         loop invariant 1 <= i <= 15;
+         loop invariant j == 2*i+1;
+         loop invariant dest[0] == 32;
+         loop invariant \initialized(dest+(0..j-1));
+         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
+         loop invariant dest[1]=='C' && dest[2]=='K';
+         loop invariant \forall integer k;3<=k<j ==> dest[k]=='A';
+         loop assigns i,j,dest[3..30];
+         loop variant 15-i;
+      
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function nbnsEncodeName:
+  at __leanin_source_site_1:
+
+         loop invariant 0 <= i <= 15;
+         loop invariant i <= strlen{Pre}(src);
+         loop invariant i < 15 ==> \valid_read(src+i);
+         loop invariant i < 15 ==> \initialized(src+i);
+         loop invariant strlen{Pre}(src)<15 ==> (\forall integer k;0<=k<=strlen{Pre}(src) ==> src[k]==\at(src[k],Pre));
+         loop invariant j == 2*i+1;
+         loop invariant dest[0] == 32;
+         loop invariant \initialized(dest+(0..j-1));
+         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
+         loop assigns i,j,c,dest[1..30];
+         loop variant 15-i;
+      
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function nbnsEncodeName:
+  at __leanin_source_site_2:
+
+         loop invariant 0 <= i <= 15;
+         loop invariant j == 2*i+1;
+         loop invariant dest[0] == 32;
+         loop invariant \initialized(dest+(0..j-1));
+         loop invariant \forall integer k;1<=k<j ==> 'A'<=dest[k]<='P';
+         loop invariant strlen{Pre}(src)==0 ==> (\forall integer k;0<=k<i ==> dest[2*k+1]=='C' && dest[2*k+2]=='A');
+         loop assigns i,j,dest[1..30];
+         loop variant 15-i;
+      
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function nbnsParseName:
+  at __leanin_source_site_3:
+
+      loop invariant 0 <= i <= 15;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \initialized(&i) && \initialized(&pos) && \initialized(&dest) && \initialized(&src);
+      loop invariant \at(pos,Pre) <= SIZE_MAX - 34;
+      loop invariant \initialized(src + (\at(pos,Pre) .. \at(pos,Pre)+33));
+      loop invariant \at(dest,Pre) == \null ==> dest == \null;
+      loop invariant \at(dest,Pre) != \null ==> dest == \at(dest,Pre)+i;
+      loop invariant \at(dest,Pre) != \null ==> \initialized(\at(dest,Pre) + (0 .. i-1));
+      for skipped, scan_only: loop assigns i, pos, c, dest;
+      for decode: loop assigns i, pos, c, dest, \at(dest,Pre)[0 .. 15];
+      loop variant 15-i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function nbnsParseName:
+  at __leanin_source_site_4:
+
+      loop invariant 0 <= i <= 16;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \initialized(&i) && \initialized(&pos);
+      loop assigns i, pos;
+      loop variant 16-i;
+   
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function nbnsCompareName:
+  at __leanin_source_site_5:
+
+      loop invariant 0 <= i <= 15;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \forall integer k; 0 <= k < i ==> \at(name,Pre)[k] != 0;
+      loop invariant name == \at(name,Pre) + i;
+      loop invariant \initialized(&i) && \initialized(&pos) && \initialized(&name) && \initialized(&src);
+      loop invariant \at(pos,Pre) <= SIZE_MAX - 34;
+      loop invariant i > 0 ==> ('A' <= src[\at(pos,Pre)+1] <= 'P' && 'A' <= src[\at(pos,Pre)+2] <= 'P');
+      loop assigns i, pos, c, name;
+      loop variant 15-i;
+   
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function nbnsCompareName:
+  at __leanin_source_site_6:
+
+      loop invariant 0 <= i <= 16;
+      loop invariant pos == \at(pos,Pre) + 1 + 2*i;
+      loop invariant \initialized(&i) && \initialized(&pos);
+      loop assigns i, pos;
+      loop variant 16-i;
+   
+// END ANNOTATION 6

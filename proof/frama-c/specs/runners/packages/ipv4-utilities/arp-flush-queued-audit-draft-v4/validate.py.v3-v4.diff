@@ -1,0 +1,35 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-audit-draft-v3/validate.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-flush-queued-audit-draft-v4/validate.py
+@@ -43,8 +43,14 @@
+   result['parse_error']=repr(error)
+  return result
+ 
++def bind_goal_source(goal,cwd,inputs):
++ path=Path(goal['file']);path=path if path.is_absolute()else Path(cwd)/path;resolved=path.resolve();digest=h(resolved)
++ assert inputs.get(str(path),inputs.get(str(resolved)))==digest,('Goal source absent/changed from actual formal before-manifest',path)
++ lines=resolved.read_text(errors='replace').splitlines();number=goal['line'];physical=0<number<=len(lines)
++ return {'reported_file':goal['file'],'resolved':str(resolved),'sha256':digest,'reported_line':number,'physical_line_available':physical,'source_line':lines[number-1]if physical else None,'scope':'Exact file hash and raw reported location; unavailable/generated physical locations remain explicit, not reconstructed.'}
++
+ def main():
+- p=argparse.ArgumentParser();p.add_argument('--formal',type=Path,required=True);p.add_argument('--map',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--freeze',type=Path,action='append',default=[]);a=p.parse_args();assert not a.out.exists();mapping=json.loads(a.map.read_text());argv=mapping['inner_argv'];driver=Path(argv[2]);spec=importlib.util.spec_from_file_location('replay_bound',driver);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
++ p=argparse.ArgumentParser();p.add_argument('--formal',type=Path,required=True);p.add_argument('--map',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--freeze',type=Path,action='append',default=[]);a=p.parse_args();assert not a.out.exists();mapping=json.loads(a.map.read_text());argv=mapping['inner_argv'];capture_argv=mapping['argv'];capture_dir=Path(capture_argv[capture_argv.index('--out')+1]);formal_inputs=json.loads((capture_dir/'inputs-before.json').read_text());assert formal_inputs==json.loads((capture_dir/'inputs-after.json').read_text()) and json.loads((capture_dir/'freeze.json').read_text())['unchanged'];driver=Path(argv[2]);spec=importlib.util.spec_from_file_location('replay_bound',driver);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+  def opt(name):return Path(argv[argv.index(name)+1])
+  ns=argparse.Namespace(consumption=opt('--consumption'),why3=opt('--why3'),out=opt('--out'),contexts=driver.parent/'contexts.c');assert ns.out==a.formal;expected=m.schedule(ns);stages=json.loads((a.formal/'schedule.json').read_text());expected_count=mapping.get('expected_stage_count',len(expected));assert type(expected_count)is int and expected_count==len(expected);assert stages==expected and len(stages)==expected_count and len({r['name']for r in stages})==expected_count;assert mapping.get('planned_schedule',mapping.get('planned',stages))==stages
+  source=ns.contexts;lines=source.read_text().splitlines();negatives={}
+@@ -57,7 +63,7 @@
+  for match in re.finditer(r'/\*@ ensures negative_post: \\false; \*/\s*void (\w+)\(',source.read_text()):
+   fn=match[1];line=source.read_text()[:match.start()].count('\n')+1;negatives[fn]={'line':line,'text':source.read_text().splitlines()[line-1]}
+  assert set(negatives)==set(NEGATIVE_TARGETS)
+- result={'same_tu_call_scan_supplement':{'source':str(target_source),'sha256':h(target_source),'matches':same_tu,'scope':'Actual queue flush definition, final count store and netBufferFree call are source-bound. Own-target queueSize end-state recognizes an exit only when explicitly nonbottom; no caller-end inference. Actual call inventory is separately retained by canonical audit; no exhaustive caller proof claim.'},'driver':str(driver),'driver_sha256':h(driver),'stages':{},'overlaps':[],'capture_integrity':[],'scope':'Same final frozen input set; actual helper, finite contexts, constructed caller and independent targets remain separate. No whole-function sum or inherited closure.','reviewed':False,'accepted':False,'certified':False}
++ result={'formal_input_binding':{'capture':str(capture_dir),'before_sha256':h(capture_dir/'inputs-before.json'),'after_sha256':h(capture_dir/'inputs-after.json'),'count':len(formal_inputs),'scope':'Every completed WP goal source is rehashed against its actual pre-analysis input capture; raw reported file/line and missing generated locations retained.'},'same_tu_call_scan_supplement':{'source':str(target_source),'sha256':h(target_source),'matches':same_tu,'scope':'Actual queue flush definition, final count store and netBufferFree call are source-bound. Own-target queueSize end-state recognizes an exit only when explicitly nonbottom; no caller-end inference. Actual call inventory is separately retained by canonical audit; no exhaustive caller proof claim.'},'driver':str(driver),'driver_sha256':h(driver),'stages':{},'overlaps':[],'capture_integrity':[],'scope':'Same final frozen input set; actual helper, finite contexts, constructed caller and independent targets remain separate. No whole-function sum or inherited closure.','reviewed':False,'accepted':False,'certified':False}
+  for directory in a.freeze:
+   b=json.loads((directory/'inputs-before.json').read_text());assert b==json.loads((directory/'inputs-after.json').read_text());f=json.loads((directory/'freeze.json').read_text());assert f.get('stable',f.get('unchanged')) is True;result['capture_integrity'].append({'path':str(directory),'inputs':len(b),'before_sha256':h(directory/'inputs-before.json'),'after_sha256':h(directory/'inputs-after.json'),'historical_stable':True,'current_rehash':'not inferred'})
+  for row in stages:
+@@ -65,6 +71,7 @@
+   if 'wp' in row['kind']:item['wp']=wp(stage,status,row['argv'])
+   if item.get('wp',{}).get('completed'):
+    assert (stage/'properties.csv').is_file(), 'Completed WP lacks scheduled property export: '+row['name']
++   item['goal_source_bindings']=[bind_goal_source(g,row['cwd'],formal_inputs)for g in item['wp']['goals']]
+    item['wp_negative_controls']={}
+    for fn,decl in negatives.items():
+     selected=fn in row['argv'][row['argv'].index('-wp-fct')+1].split(',')

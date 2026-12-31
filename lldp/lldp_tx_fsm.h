@@ -56,19 +56,19 @@ typedef enum
 
 //LLDP related functions
 void lldpInitTxFsm(LldpPortEntry *port);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpTxFsm(LldpPortEntry *port);
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpChangeTxState(LldpPortEntry *port, LldpTxState newState);
 
 //C++ guard

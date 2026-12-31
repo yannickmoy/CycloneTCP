@@ -49,12 +49,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientInit(MqttSnClientContext *context)
 {
 #if (MQTT_SN_CLIENT_DTLS_SUPPORT == ENABLED)
@@ -108,24 +108,24 @@ error_t mqttSnClientInit(MqttSnClientContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->transportProtocol \from transportProtocol,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->transportProtocol == transportProtocol;
-      ensures \initialized(&context->transportProtocol);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
    MqttSnTransportProtocol transportProtocol)
 {
@@ -152,24 +152,24 @@ error_t mqttSnClientSetTransportProtocol(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null && callback != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || callback == \null;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && callback != \null;
-      assigns context->dtlsInitCallback \from callback, indirect:context, indirect:callback;
-      assigns \result \from indirect:context, indirect:callback;
-      ensures \result == NO_ERROR;
-      ensures context->dtlsInitCallback == callback;
-      ensures \initialized(&context->dtlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
    MqttSnClientDtlsInitCallback callback)
 {
@@ -197,24 +197,24 @@ error_t mqttSnClientRegisterDtlsInitCallback(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->publishCallback \from callback,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->publishCallback == callback;
-      ensures \initialized(&context->publishCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
    MqttSnClientPublishCallback callback)
 {
@@ -240,27 +240,27 @@ error_t mqttSnClientRegisterPublishCallback(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null && (predefinedTopics != \null || size == 0) ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || (predefinedTopics == \null && size != 0);
-      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && (predefinedTopics != \null || size == 0);
-      assigns context->predefinedTopicTable \from predefinedTopics,indirect:context,indirect:predefinedTopics,indirect:size;
-      assigns context->predefinedTopicTableSize \from size,indirect:context,indirect:predefinedTopics,indirect:size;
-      assigns \result \from indirect:context,indirect:predefinedTopics,indirect:size;
-      ensures \result == NO_ERROR;
-      ensures context->predefinedTopicTable == predefinedTopics;
-      ensures \initialized(&context->predefinedTopicTable);
-      ensures context->predefinedTopicTableSize == size;
-      ensures \initialized(&context->predefinedTopicTableSize);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
    MqttSnPredefinedTopic *predefinedTopics, uint_t size)
 {
@@ -292,24 +292,24 @@ error_t mqttSnClientSetPredefinedTopics(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->timeout \from timeout,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-      ensures \initialized(&context->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
 {
    //Make sure the MQTT-SN client context is valid
@@ -333,24 +333,24 @@ error_t mqttSnClientSetTimeout(MqttSnClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->keepAlive \from keepAlive,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->keepAlive == keepAlive;
-      ensures \initialized(&context->keepAlive);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context, systime_t keepAlive)
 {
    //Make sure the MQTT-SN client context is valid
@@ -374,12 +374,12 @@ error_t mqttSnClientSetKeepAlive(MqttSnClientContext *context, systime_t keepAli
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientSetIdentifier(MqttSnClientContext *context,
    const char_t *clientId)
 {
@@ -414,18 +414,18 @@ error_t mqttSnClientSetIdentifier(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-requires context != \null && topic != \null ==> \valid(context);
-   requires context != \null && topic != \null ==> valid_read_string(topic);
-   requires context != \null && topic != \null ==> \initialized(topic + (0 .. strlen(topic)));
-   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN ==>
-      \separated(context,topic + (0 .. strlen(topic)));
-   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN && message != \null && 0 < length <= MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN ==> \valid_read((const uint8_t *)message + (0 .. length-1));
-   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN && message != \null && 0 < length <= MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN ==> \initialized((const uint8_t *)message + (0 .. length-1));
-   requires context != \null && topic != \null && strlen(topic) <= MQTT_SN_CLIENT_MAX_WILL_TOPIC_LEN && message != \null && 0 < length <= MQTT_SN_CLIENT_MAX_WILL_PAYLOAD_LEN ==> \separated(context,(const uint8_t *)message + (0 .. length-1));
-   terminates \true; exits \false;
-   //The payload is binary; no string requirement applies to message.
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientSetWillMessage(MqttSnClientContext *context,
    const char_t *topic, const void *message, size_t length,
    MqttSnQosLevel qos, bool_t retain)
@@ -484,24 +484,24 @@ error_t mqttSnClientSetWillMessage(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
    NetInterface *interface)
 {
@@ -527,31 +527,31 @@ error_t mqttSnClientBindToInterface(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwIpAddr);
-   requires context!=\null && gwIpAddr!=\null ==> \valid(&context->gwPort);
-   requires context!=\null && gwIpAddr!=\null ==> \valid_read(gwIpAddr);
-   requires context!=\null && gwIpAddr!=\null ==> \initialized(gwIpAddr);
-   requires context!=\null && gwIpAddr!=\null ==> (gwIpAddr==&context->gwIpAddr || \separated(gwIpAddr,&context->gwIpAddr));
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context==\null || gwIpAddr==\null;
-      assigns \result \from indirect:context,indirect:gwIpAddr;
-      ensures \result==ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context!=\null && gwIpAddr!=\null;
-      assigns context->gwIpAddr \from *gwIpAddr,indirect:context,indirect:gwIpAddr;
-      assigns context->gwPort \from gwPort,indirect:context,indirect:gwIpAddr;
-      assigns \result \from indirect:context,indirect:gwIpAddr;
-      ensures \result==NO_ERROR;
-      ensures context->gwIpAddr==\old(*gwIpAddr);
-      ensures context->gwPort==gwPort;
-      ensures \initialized(&context->gwIpAddr);
-      ensures \initialized(&context->gwPort);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientSetGateway(MqttSnClientContext *context,
    const IpAddr *gwIpAddr, uint16_t gwPort)
 {
@@ -578,12 +578,12 @@ error_t mqttSnClientSetGateway(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientSearchGateway(MqttSnClientContext *context,
    const IpAddr *destIpAddr, uint16_t destPort)
 {
@@ -699,12 +699,12 @@ error_t mqttSnClientSearchGateway(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientConnect(MqttSnClientContext *context, bool_t cleanSession)
 {
    error_t error;
@@ -869,12 +869,12 @@ error_t mqttSnClientConnect(MqttSnClientContext *context, bool_t cleanSession)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientPublish(MqttSnClientContext *context,
    const char_t *topicName, const void *message, size_t length,
    MqttSnQosLevel qos, bool_t retain, bool_t dup, uint16_t *msgId)
@@ -1134,12 +1134,12 @@ error_t mqttSnClientPublish(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientSubscribe(MqttSnClientContext *context,
    const char_t *topicName, MqttSnQosLevel qos)
 {
@@ -1251,12 +1251,12 @@ error_t mqttSnClientSubscribe(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientUnsubscribe(MqttSnClientContext *context,
    const char_t *topicName)
 {
@@ -1349,12 +1349,12 @@ error_t mqttSnClientUnsubscribe(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientPing(MqttSnClientContext *context)
 {
    error_t error;
@@ -1455,12 +1455,12 @@ error_t mqttSnClientPing(MqttSnClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientUpdateWillMessage(MqttSnClientContext *context,
    const char_t *topic, const void *message, size_t length,
    MqttSnQosLevel qos, bool_t retain)
@@ -1613,26 +1613,26 @@ error_t mqttSnClientUpdateWillMessage(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null && returnCode != \null ==> \valid_read(&context->returnCode);
-   requires context != \null && returnCode != \null ==> \initialized(&context->returnCode);
-   requires context != \null && returnCode != \null ==> \valid(returnCode);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || returnCode == \null;
-      assigns \result \from indirect:context,indirect:returnCode;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && returnCode != \null;
-      assigns *returnCode \from context->returnCode,indirect:context,indirect:returnCode;
-      assigns \result \from indirect:context,indirect:returnCode;
-      ensures \result == NO_ERROR;
-      ensures *returnCode == \old(context->returnCode);
-      ensures \initialized(returnCode);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
    MqttSnReturnCode *returnCode)
 {
@@ -1657,12 +1657,12 @@ error_t mqttSnClientGetReturnCode(MqttSnClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientTask(MqttSnClientContext *context, systime_t timeout)
 {
    error_t error;
@@ -1699,12 +1699,12 @@ error_t mqttSnClientTask(MqttSnClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mqttSnClientDisconnect(MqttSnClientContext *context,
    systime_t duration)
 {
@@ -1801,12 +1801,12 @@ error_t mqttSnClientDisconnect(MqttSnClientContext *context,
  * @param[in] context Pointer to the MQTT-SN client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mqttSnClientDeinit(MqttSnClientContext *context)
 {
    //Make sure the MQTT-SN client context is valid

@@ -73,3 +73,16 @@ function dhcpServerDeinit:
    //Write effects remain unresolved; no bounded assigns guarantee.
 
 // END CONTRACT 4
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function dhcpServerGetDefaultSettings:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= DHCP_SERVER_MAX_DNS_SERVERS;
+      loop invariant \forall integer k;0<=k<i ==> settings->dnsServer[k]==IPV4_UNSPECIFIED_ADDR;
+      loop invariant \initialized(settings->dnsServer + (0 .. i-1));
+      loop assigns i, settings->dnsServer[0 .. DHCP_SERVER_MAX_DNS_SERVERS-1];
+      loop variant DHCP_SERVER_MAX_DNS_SERVERS-i;
+   
+// END ANNOTATION 0

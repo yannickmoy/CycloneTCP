@@ -41,62 +41,62 @@ extern "C" {
 #endif
 
 //MIB-II related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mib2Init(void);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mib2InitSysGroup(Mib2SysGroup *sysGroup);
-/*@
-   requires \valid(ipGroup);
-   terminates \true;
-   exits \false;
-   assigns ipGroup->ipForwarding \from indirect:ipGroup;
-   assigns ipGroup->ipDefaultTTL \from indirect:ipGroup;
-   assigns ipGroup->ipReasmTimeout \from indirect:ipGroup;
-   ensures ipGroup->ipForwarding == MIB2_IP_FORWARDING_DISABLED;
-   ensures \initialized(&ipGroup->ipForwarding);
-   ensures ipGroup->ipDefaultTTL == IPV4_DEFAULT_TTL;
-   ensures \initialized(&ipGroup->ipDefaultTTL);
-   ensures ipGroup->ipReasmTimeout == IPV4_FRAG_TIME_TO_LIVE / 1000;
-   ensures \initialized(&ipGroup->ipReasmTimeout);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void mib2InitIpGroup(Mib2IpGroup *ipGroup);
-/*@
-   requires \valid(tcpGroup);
-   terminates \true;
-   exits \false;
-   assigns tcpGroup->tcpRtoAlgorithm \from indirect:tcpGroup;
-   assigns tcpGroup->tcpRtoMin \from indirect:tcpGroup;
-   assigns tcpGroup->tcpRtoMax \from indirect:tcpGroup;
-   assigns tcpGroup->tcpMaxConn \from indirect:tcpGroup;
-   ensures tcpGroup->tcpRtoAlgorithm == MIB2_TCP_RTO_ALGORITHM_VANJ;
-   ensures \initialized(&tcpGroup->tcpRtoAlgorithm);
-   ensures tcpGroup->tcpRtoMin == TCP_MIN_RTO;
-   ensures \initialized(&tcpGroup->tcpRtoMin);
-   ensures tcpGroup->tcpRtoMax == TCP_MAX_RTO;
-   ensures \initialized(&tcpGroup->tcpRtoMax);
-   ensures tcpGroup->tcpMaxConn == SOCKET_MAX_COUNT;
-   ensures \initialized(&tcpGroup->tcpMaxConn);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void mib2InitTcpGroup(Mib2TcpGroup *tcpGroup);
-/*@
-   requires \valid(snmpGroup);
-   terminates \true;
-   exits \false;
-   assigns snmpGroup->snmpEnableAuthenTraps \from indirect:snmpGroup;
-   ensures snmpGroup->snmpEnableAuthenTraps == MIB2_AUTHEN_TRAPS_DISABLED;
-   ensures \initialized(&snmpGroup->snmpEnableAuthenTraps);
-*/
+
+
+
+
+
+
+
+
 void mib2InitSnmpGroup(Mib2SnmpGroup *snmpGroup);
 
 //C++ guard

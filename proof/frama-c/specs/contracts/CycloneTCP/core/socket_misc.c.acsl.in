@@ -65,3 +65,62 @@ function socketDeleteMulticastGroupEntry:
    ensures \initialized(&group->addr);
 
 // END CONTRACT 1
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function socketMulticastFilter:
+  at __leanin_source_site_0:
+ loop assigns i, group, acceptable;
+       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; 
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function socketMulticastFilter:
+  at __leanin_source_site_1:
+ loop assigns j, acceptable;
+                loop variant group->numSources - j; 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function socketMulticastFilter:
+  at __leanin_source_site_2:
+ loop assigns j, acceptable;
+                loop variant group->numSources - j; 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function socketCreateMulticastGroupEntry:
+  at __leanin_source_site_3:
+
+      loop invariant bounds: 0 <= i <= SOCKET_MAX_MULTICAST_GROUPS;
+      loop invariant no_result: group == \null;
+      loop invariant lengths: \forall integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS ==>
+         \initialized(&socket->multicastGroups[k].addr.length) && socket->multicastGroups[k].addr.length == \at(socket->multicastGroups[k].addr.length,Pre);
+      loop invariant scanned: \forall integer k; 0 <= k < i ==> socket->multicastGroups[k].addr.length != 0;
+      loop invariant input: (\exists integer k; 0 <= k < SOCKET_MAX_MULTICAST_GROUPS && socket->multicastGroups[k].addr.length == 0) ==>
+         \initialized(groupAddr) && *groupAddr == \at(*groupAddr,Pre);
+      for full: loop assigns i, group;
+      for available: loop assigns i, group, socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].addr
+#if (SOCKET_MAX_MULTICAST_SOURCES > 0)
+         , socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].filterMode,
+         socket->multicastGroups[0 .. SOCKET_MAX_MULTICAST_GROUPS-1].numSources
+#endif
+         ;
+      loop variant SOCKET_MAX_MULTICAST_GROUPS - i;
+   
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function socketFindMulticastGroupEntry:
+  at __leanin_source_site_4:
+ loop assigns i, group;
+       loop variant SOCKET_MAX_MULTICAST_GROUPS - i; 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function socketFindMulticastSrcAddr:
+  at __leanin_source_site_5:
+ loop invariant 0 <= i <= group->numSources;
+       loop assigns i, index;
+       loop variant group->numSources - i; 
+// END ANNOTATION 5

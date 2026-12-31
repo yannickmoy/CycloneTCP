@@ -1,0 +1,11 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-native-source-draft-v1/native.c.pre-review01
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-remove-static-entry-native-source-draft-v1/native.c
+@@ -76,7 +76,7 @@
+  if(m==1){void *p=malloc(1);assert(p);arpRemoveStaticEntry(p,777);}
+  else if(m==2){native_iface.netContext=NULL;arpRemoveStaticEntry(&native_iface,777);}
+  else if(m==3){long page=sysconf(_SC_PAGESIZE);assert(page>0);size_t extent=((sizeof(native_iface)+(size_t)page-1)/(size_t)page)*(size_t)page;void *p=mmap(NULL,extent,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);assert(p!=MAP_FAILED);memcpy(p,&native_iface,sizeof(native_iface));assert(mprotect(p,extent,PROT_READ)==0);arpRemoveStaticEntry(p,777);}
+- else if(m==4){NetInterface *p=malloc(sizeof(*p));assert(p);memcpy(p,&native_iface,sizeof(*p));free(p);arpRemoveStaticEntry(p,777);}
++ else if(m==4){NetInterface *p=malloc(sizeof(*p));assert(p);memcpy(p,&native_iface,sizeof(*p));osFreeMem(p);arpRemoveStaticEntry(p,777);}
+  else if(m==5){check(0,ARP_STATE_PERMANENT,777);assert(native_iface.arpCache[0].state==ARP_STATE_PERMANENT && "FALSE_PERMANENT_RETAINED");}
+  else if(m==6){check(0,ARP_STATE_REACHABLE,777);assert(clocks==1 && "FALSE_ALWAYS_CLOCK");}
+  else if(m==7){assert(arpRemoveStaticEntry(NULL,777)==NO_ERROR && "FALSE_NULL_SUCCESS");}

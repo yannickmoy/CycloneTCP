@@ -1,0 +1,11 @@
+"""Read-only plan comparison; never invokes compiler, program or Frama-C."""
+from pathlib import Path
+import argparse,hashlib,json,subprocess
+p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();a.out.mkdir();e=a.evidence.resolve();here=Path(__file__).resolve().parent
+rows=[]
+for phase,old_out,old_plan,headers in [('prepare',e/'native-prepared02',e/'native-prepared02/logical-schedule.json',None),('execute',e/'native02',e/'native02/schedule.json',e/'native-prepared02/headers.json')]:
+ out=a.out/('prospective-'+phase);capture=a.out/('prospective-'+phase+'-capture');mapping=a.out/(phase+'-map.json');argv=['python3','-B',str(here/'fresh_native_map.py'),'--evidence',str(e),'--phase',phase,'--phase-out',str(out),'--capture-out',str(capture),'--out',str(mapping)]
+ if headers:argv+=['--headers',str(headers)]
+ r=subprocess.run(argv,cwd=e/'snapshot01/project/CycloneTCP',text=True,capture_output=True,check=True);m=json.loads(mapping.read_text());old=json.loads(old_plan.read_text());expected=json.loads(json.dumps(old).replace(str(old_out),str(out.resolve())));assert m['planned_commands']==expected;assert not out.exists()and not capture.exists();rows.append({'phase':phase,'argv':argv,'stdout':r.stdout,'stderr':r.stderr,'returncode':r.returncode,'old_plan':str(old_plan),'old_sha256':hashlib.sha256(old_plan.read_bytes()).hexdigest(),'new_plan':str(mapping),'new_sha256':hashlib.sha256(mapping.read_bytes()).hexdigest(),'commands':len(expected),'only_difference':'prospective output object/binary paths','programs_or_compilers_executed':0})
+(a.out/'result.json').write_text(json.dumps({'scope':'Prospective recipe source test only. Fresh180/228 plans exactly match closed logical/native schedules after output path remapping. No historical failed preparation required by fresh generator; execution plan uses explicit caller-supplied headers. No compiler, native program, Frama process or proof rerun.','plans':rows,'reviewed':False,'accepted':False,'certified':False},indent=2)+'\n')
+print(json.dumps({'plans':len(rows),'commands':[x['commands']for x in rows],'analysis_execution':False}))

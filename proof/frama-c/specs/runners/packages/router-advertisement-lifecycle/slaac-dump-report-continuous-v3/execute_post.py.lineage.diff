@@ -1,0 +1,16 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-init-stop-report-continuous-v1/execute_post.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/slaac-dump-report-continuous-v3/execute_post.py
+@@ -5,10 +5,10 @@
+ for name in ['assess1','final1','controls1','callers1','native1']:
+  d=e/(name+'-full');assert json.loads((d/'freeze.json').read_text())['unchanged'] and json.loads((d/'status.json').read_text())['exit']==0,name
+ for step in a.steps.split(','):
+- assert step in ['tests1','reader1','audit1']
+- script={'tests1':'run_tests.py','reader1':'read_reports.py','audit1':'audit.py'}[step];inner=['python3','-B',str(here/script),'--out',str(e/step)]
++ assert step in ['tests1','reader1','nativecheck1','audit1']
++ script={'tests1':'run_tests.py','reader1':'read_reports.py','nativecheck1':'check_native.py','audit1':'audit.py'}[step];inner=['python3','-B',str(here/script),'--out',str(e/step)]
+  if step!='tests1':inner+=['--evidence',str(e)];inner=['python3','-B',str(here/'capture_post.py'),'--evidence',str(e),'--out',str(e/(step+'-raw')),'--',*inner]
+- cmd=['python3','-B',str(rp/'continuous-runtime-v3/capture.py'),'--root',str(root),'--out',str(e/(step+'-full')),'--input-root',str(here),'--input-root',str(rp/'original-body-adapter-continuous-v1'),'--input-root',str(e/'candidate2'),'--input-root',str(e/'baseline2/run'),'--config',str(e/'baseline2/run/why3.conf'),'--config',str(e/'baseline2/run/ipv6__slaac.c/config/net_config.h'),'--',*inner]
++ cmd=['python3','-B',str(rp/'continuous-runtime-v3/capture.py'),'--root',str(root),'--out',str(e/(step+'-full')),'--input-root',str(here),'--input-root',str(rp/'original-body-adapter-continuous-v3'),'--input-root',str(e/'generation2/prepared'),'--input-root',str(e/'baseline1/run'),'--config',str(e/'baseline1/run/why3.conf'),'--config',str(e/'baseline1/run/ipv6__slaac_misc.c/config/net_config.h'),'--',*inner]
+  plan=e/(step+'-plan.json');assert not plan.exists() and not (e/(step+'-full')).exists();plan.write_text(json.dumps({'argv':cmd,'cwd':str(root)},indent=2)+'\n');os.sync()
+  with (e/(step+'-wrapper.log')).open('x') as log:rc=subprocess.run(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT).returncode
+  (e/(step+'-wrapper-status.json')).write_text(json.dumps({'exit':rc})+'\n');os.sync();assert rc==0,(step,rc);assert json.loads((e/(step+'-full/freeze.json')).read_text())['unchanged'];print('CLOSED',step,flush=True)

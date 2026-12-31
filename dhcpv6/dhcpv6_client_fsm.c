@@ -56,12 +56,12 @@
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateInit(Dhcpv6ClientContext *context)
 {
    systime_t delay;
@@ -110,12 +110,12 @@ void dhcpv6ClientStateInit(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateSolicit(Dhcpv6ClientContext *context)
 {
    systime_t time;
@@ -204,12 +204,12 @@ void dhcpv6ClientStateSolicit(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateRequest(Dhcpv6ClientContext *context)
 {
    systime_t time;
@@ -289,12 +289,12 @@ void dhcpv6ClientStateRequest(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateInitConfirm(Dhcpv6ClientContext *context)
 {
    systime_t delay;
@@ -343,12 +343,12 @@ void dhcpv6ClientStateInitConfirm(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateConfirm(Dhcpv6ClientContext *context)
 {
    systime_t time;
@@ -439,12 +439,12 @@ void dhcpv6ClientStateConfirm(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateDad(Dhcpv6ClientContext *context)
 {
    uint_t i;
@@ -495,12 +495,12 @@ void dhcpv6ClientStateDad(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateBound(Dhcpv6ClientContext *context)
 {
    systime_t t1;
@@ -548,12 +548,12 @@ void dhcpv6ClientStateBound(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateRenew(Dhcpv6ClientContext *context)
 {
    systime_t t2;
@@ -649,12 +649,12 @@ void dhcpv6ClientStateRenew(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateRebind(Dhcpv6ClientContext *context)
 {
    uint_t i;
@@ -748,12 +748,12 @@ void dhcpv6ClientStateRebind(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateRelease(Dhcpv6ClientContext *context)
 {
    systime_t time;
@@ -825,12 +825,12 @@ void dhcpv6ClientStateRelease(Dhcpv6ClientContext *context)
  * @param[in] context Pointer to the DHCPv6 client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpv6ClientStateDecline(Dhcpv6ClientContext *context)
 {
    systime_t time;

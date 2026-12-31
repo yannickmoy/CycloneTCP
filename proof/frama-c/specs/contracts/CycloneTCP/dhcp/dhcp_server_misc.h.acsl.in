@@ -173,3 +173,14 @@ function dhcpServerIsIpAddrInPool:
    disjoint behaviors;
 
 // END CONTRACT 12
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+
+   predicate dhcpInitialAddressAvailable{L}(DhcpServerContext *context) =
+      (uint32_t)NTOHL(context->nextIpAddr)>=(uint32_t)NTOHL(context->ipAddrRangeMin) &&
+      (uint32_t)NTOHL(context->nextIpAddr)<=(uint32_t)NTOHL(context->ipAddrRangeMax) &&
+      (\forall integer k;0<=k<DHCP_SERVER_MAX_CLIENTS ==> context->clientBinding[k].state==DHCP_SERVER_BINDING_STATE_NONE || context->clientBinding[k].ipAddr!=context->nextIpAddr) &&
+      (\forall integer k;0<=k<IPV4_ADDR_LIST_SIZE ==> context->interface->ipv4Context.addrList[k].state==IPV4_ADDR_STATE_INVALID || context->interface->ipv4Context.addrList[k].addr!=context->nextIpAddr);
+
+// END ANNOTATION 0

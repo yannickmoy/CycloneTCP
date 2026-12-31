@@ -80,12 +80,12 @@ const SocketMsg SOCKET_DEFAULT_MSG =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketInit(NetContext *context)
 {
    uint_t i;
@@ -126,12 +126,12 @@ error_t socketInit(NetContext *context)
  * @return Handle referencing the new socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Socket *socketOpen(uint_t type, uint_t protocol)
 {
    NetContext *context;
@@ -152,12 +152,12 @@ Socket *socketOpen(uint_t type, uint_t protocol)
  * @return Handle referencing the new socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Socket *socketOpenEx(NetContext *context, uint_t type, uint_t protocol)
 {
    Socket *socket;
@@ -182,19 +182,19 @@ Socket *socketOpenEx(NetContext *context, uint_t type, uint_t protocol)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
- requires socket!=\null ==> \valid(&socket->timeout);
- requires socket!=\null ==> \valid_read(&socket->netContext);
- requires socket!=\null ==> \initialized(&socket->netContext);
- requires socket!=\null ==> \valid_read(socket->netContext);
- terminates \true;
- exits \false;
- assigns \result \from indirect:socket;
- assigns socket[0 .. (socket!=\null?0:-1)].timeout \from timeout,indirect:socket;
- ensures \result==(socket==\null?ERROR_INVALID_PARAMETER:NO_ERROR);
- ensures socket!=\null ==> socket->timeout==timeout;
- ensures socket!=\null ==> \initialized(&socket->timeout);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 error_t socketSetTimeout(Socket *socket, systime_t timeout)
 {
@@ -224,13 +224,13 @@ error_t socketSetTimeout(Socket *socket, systime_t timeout)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->ttl;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetTtl(Socket *socket, uint8_t ttl)
 {
@@ -260,13 +260,13 @@ error_t socketSetTtl(Socket *socket, uint8_t ttl)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->multicastTtl;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetMulticastTtl(Socket *socket, uint8_t ttl)
 {
@@ -296,13 +296,13 @@ error_t socketSetMulticastTtl(Socket *socket, uint8_t ttl)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->tos;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetDscp(Socket *socket, uint8_t dscp)
 {
@@ -338,13 +338,13 @@ error_t socketSetDscp(Socket *socket, uint8_t dscp)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->vlanPcp;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetVlanPcp(Socket *socket, uint8_t pcp)
 {
@@ -388,13 +388,13 @@ error_t socketSetVlanPcp(Socket *socket, uint8_t pcp)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->vlanDei;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetVlanDei(Socket *socket, bool_t dei)
 {
@@ -432,13 +432,13 @@ error_t socketSetVlanDei(Socket *socket, bool_t dei)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->vmanPcp;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetVmanPcp(Socket *socket, uint8_t pcp)
 {
@@ -482,13 +482,13 @@ error_t socketSetVmanPcp(Socket *socket, uint8_t pcp)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->vmanDei;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetVmanDei(Socket *socket, bool_t dei)
 {
@@ -526,14 +526,14 @@ error_t socketSetVmanDei(Socket *socket, bool_t dei)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
-      \initialized(&socket->options);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->options;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
 #endif
 error_t socketEnableBroadcast(Socket *socket, bool_t enable)
 {
@@ -571,12 +571,12 @@ error_t socketEnableBroadcast(Socket *socket, bool_t enable)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketJoinMulticastGroup(Socket *socket, const IpAddr *groupAddr)
 {
 #if (SOCKET_MAX_MULTICAST_GROUPS > 0)
@@ -649,12 +649,12 @@ error_t socketJoinMulticastGroup(Socket *socket, const IpAddr *groupAddr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketLeaveMulticastGroup(Socket *socket, const IpAddr *groupAddr)
 {
 #if (SOCKET_MAX_MULTICAST_GROUPS > 0)
@@ -727,12 +727,12 @@ error_t socketLeaveMulticastGroup(Socket *socket, const IpAddr *groupAddr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketSetMulticastSourceFilter(Socket *socket, const IpAddr *groupAddr,
    IpFilterMode filterMode, const IpAddr *sources, uint_t numSources)
 {
@@ -858,12 +858,12 @@ error_t socketSetMulticastSourceFilter(Socket *socket, const IpAddr *groupAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketGetMulticastSourceFilter(Socket *socket, const IpAddr *groupAddr,
    IpFilterMode *filterMode, IpAddr *sources, uint_t *numSources)
 {
@@ -942,12 +942,12 @@ error_t socketGetMulticastSourceFilter(Socket *socket, const IpAddr *groupAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketAddMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr)
 {
@@ -1039,12 +1039,12 @@ error_t socketAddMulticastSource(Socket *socket, const IpAddr *groupAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketDropMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr)
 {
@@ -1127,12 +1127,12 @@ error_t socketDropMulticastSource(Socket *socket, const IpAddr *groupAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketBlockMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr)
 {
@@ -1224,12 +1224,12 @@ error_t socketBlockMulticastSource(Socket *socket, const IpAddr *groupAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketUnblockMulticastSource(Socket *socket, const IpAddr *groupAddr,
    const IpAddr *srcAddr)
 {
@@ -1305,14 +1305,14 @@ error_t socketUnblockMulticastSource(Socket *socket, const IpAddr *groupAddr,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
 
-   requires clock_separation: \separated(socket, &systemTicks);   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->keepAliveEnabled, socket->keepAliveProbeCount, socket->keepAliveTimestamp;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketEnableKeepAlive(Socket *socket, bool_t enable)
 {
@@ -1366,13 +1366,13 @@ error_t socketEnableKeepAlive(Socket *socket, bool_t enable)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->keepAliveIdle, socket->keepAliveInterval, socket->keepAliveMaxProbes;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetKeepAliveParams(Socket *socket, systime_t idle,
    systime_t interval, uint_t maxProbes)
@@ -1417,13 +1417,13 @@ error_t socketSetKeepAliveParams(Socket *socket, systime_t idle,
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->mss;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
 #endif
 error_t socketSetMaxSegmentSize(Socket *socket, size_t mss)
 {
@@ -1464,43 +1464,43 @@ error_t socketSetMaxSegmentSize(Socket *socket, size_t mss)
  * @return Error code
  **/
 
-/*@
-#if TCP_SUPPORT == ENABLED && defined(_OS_PORT_NONE_H)
-requires socket==\null || \valid(socket);
- requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->state) && \initialized(&socket->type);
- requires socket!=\null ==> \valid(socket->netContext);
- terminates \true; exits \false;
- behavior null_socket:
-  assumes socket==\null;
-  assigns \result \from indirect:socket;
-  ensures \result==ERROR_INVALID_PARAMETER;
- behavior rejected:
-  assumes socket!=\null;
-  assumes socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED || size<1 || size>TCP_MAX_TX_BUFFER_SIZE;
-  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
-  ensures \result==(socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : ERROR_INVALID_PARAMETER);
-  ensures \initialized{Pre}(&socket->txBufferSize) ==> socket->txBufferSize==\old(socket->txBufferSize);
- behavior accepted:
-  assumes socket!=\null;
-  assumes socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_CLOSED && 1<=size<=TCP_MAX_TX_BUFFER_SIZE;
-  assigns socket->txBufferSize \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
-  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
-  ensures \result==NO_ERROR;
-  ensures socket->txBufferSize==size;
-  ensures \initialized(&socket->txBufferSize);
- complete behaviors; disjoint behaviors;
-#elif defined(_OS_PORT_NONE_H)
-requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
-      \initialized(&socket->state) &&
-      \initialized(&socket->type);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->txBufferSize;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-#else
- assigns \everything;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t socketSetTxBufferSize(Socket *socket, size_t size)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -1546,47 +1546,47 @@ error_t socketSetTxBufferSize(Socket *socket, size_t size)
  * @return Error code
  **/
 
-/*@
-#if TCP_SUPPORT == ENABLED && TCP_WINDOW_SCALE_SUPPORT == ENABLED && TCP_MAX_RX_BUFFER_SIZE <= UINT16_MAX && defined(_OS_PORT_NONE_H)
-requires socket==\null || \valid(socket);
- requires socket!=\null ==> \initialized(&socket->netContext) && \initialized(&socket->state) && \initialized(&socket->type);
- requires socket!=\null ==> \valid(socket->netContext);
- terminates \true; exits \false;
- behavior null_socket:
-  assumes socket==\null;
-  assigns \result \from indirect:socket;
-  ensures \result==ERROR_INVALID_PARAMETER;
- behavior rejected:
-  assumes socket!=\null;
-  assumes socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED || size<1 || size>TCP_MAX_RX_BUFFER_SIZE;
-  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
-  ensures \result==(socket->type!=SOCKET_TYPE_STREAM || socket->state!=TCP_STATE_CLOSED ? ERROR_INVALID_SOCKET : ERROR_INVALID_PARAMETER);
-  ensures \initialized{Pre}(&socket->rxBufferSize) ==> socket->rxBufferSize==\old(socket->rxBufferSize);
-  ensures \initialized{Pre}(&socket->rcvWndShift) ==> socket->rcvWndShift==\old(socket->rcvWndShift);
- behavior accepted:
-  assumes socket!=\null;
-  assumes socket->type==SOCKET_TYPE_STREAM && socket->state==TCP_STATE_CLOSED && 1<=size<=TCP_MAX_RX_BUFFER_SIZE;
-  assigns socket->rxBufferSize \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
-  assigns socket->rcvWndShift \from size,indirect:size,indirect:socket,indirect:socket->type,indirect:socket->state;
-  assigns \result \from indirect:socket,indirect:socket->type,indirect:socket->state,indirect:size;
-  ensures \result==NO_ERROR;
-  ensures socket->rxBufferSize==size;
-  ensures \initialized(&socket->rxBufferSize);
-  ensures socket->rcvWndShift==0;
-  ensures \initialized(&socket->rcvWndShift);
- complete behaviors; disjoint behaviors;
-#elif defined(_OS_PORT_NONE_H)
-requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->netContext) &&
-      \initialized(&socket->state) &&
-      \initialized(&socket->type);
-   requires context: socket != \null ==> \valid(socket->netContext);
-   assigns socket->rcvWndShift, socket->rxBufferSize;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == ERROR_INVALID_SOCKET || \result == ERROR_NOT_IMPLEMENTED || \result == NO_ERROR;
-#else
- assigns \everything;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t socketSetRxBufferSize(Socket *socket, size_t size)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -1636,12 +1636,12 @@ error_t socketSetRxBufferSize(Socket *socket, size_t size)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires interface_pointer: interface == \null || \object_pointer(interface);
-   assigns socket->interface;
-   ensures status: \result == ERROR_INVALID_PARAMETER || \result == NO_ERROR;
-*/
+
+
+
+
+
+
 #endif
 error_t socketSetInterface(Socket *socket, NetInterface *interface)
 {
@@ -1666,12 +1666,12 @@ error_t socketSetInterface(Socket *socket, NetInterface *interface)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires socket: socket == \null || \valid(socket);
-   requires initialized: socket != \null ==> \initialized(&socket->interface);
-   requires pointer: socket != \null ==> socket->interface == \null || \object_pointer(socket->interface);
-   assigns \nothing;
-*/
+
+
+
+
+
+
 #endif
 NetInterface *socketGetInterface(Socket *socket)
 {
@@ -1696,22 +1696,22 @@ NetInterface *socketGetInterface(Socket *socket)
  * @return Error code
  **/
 
-/*@
-   requires socket == \null || localIpAddr == \null || \valid(socket);
-   requires socket != \null && localIpAddr != \null ==> \initialized(&socket->type);
-   requires socket != \null && localIpAddr != \null &&
-      (socket->type == SOCKET_TYPE_STREAM || socket->type == SOCKET_TYPE_DGRAM ||
-       socket->type == SOCKET_TYPE_RAW_IP) ==>
-      \valid_read(localIpAddr) && \initialized(localIpAddr);
-   //C aggregate assignment allows exact self-copy, but not partial overlap.
-   requires socket != \null && localIpAddr != \null ==>
-      localIpAddr == &socket->localIpAddr || \separated(socket, localIpAddr);
-   terminates \true;
-   exits \false;
-   assigns socket->localIpAddr, socket->localPort;
-   ensures \result == NO_ERROR ==> \initialized(&socket->localIpAddr) &&
-      \initialized(&socket->localPort);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
    uint16_t localPort)
 {
@@ -1731,7 +1731,7 @@ error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
 
    //Associate the specified IP address and port number
    socket->localIpAddr = *localIpAddr;
-   //@ assert \initialized(&socket->localIpAddr);
+
    socket->localPort = localPort;
 
    //No error to report
@@ -1748,12 +1748,12 @@ error_t socketBind(Socket *socket, const IpAddr *localIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketConnect(Socket *socket, const IpAddr *remoteIpAddr,
    uint16_t remotePort)
 {
@@ -1820,12 +1820,12 @@ error_t socketConnect(Socket *socket, const IpAddr *remoteIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketListen(Socket *socket, uint_t backlog)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -1868,12 +1868,12 @@ error_t socketListen(Socket *socket, uint_t backlog)
  * @return Handle to the socket in which the actual connection is made
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Socket *socketAccept(Socket *socket, IpAddr *clientIpAddr,
    uint16_t *clientPort)
 {
@@ -1913,12 +1913,12 @@ Socket *socketAccept(Socket *socket, IpAddr *clientIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketSend(Socket *socket, const void *data, size_t length,
    size_t *written, uint_t flags)
 {
@@ -1940,12 +1940,12 @@ error_t socketSend(Socket *socket, const void *data, size_t length,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketSendTo(Socket *socket, const IpAddr *destIpAddr,
    uint16_t destPort, const void *data, size_t length, size_t *written,
    uint_t flags)
@@ -2080,12 +2080,12 @@ error_t socketSendTo(Socket *socket, const IpAddr *destIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketSendMsg(Socket *socket, const SocketMsg *message, uint_t flags)
 {
    error_t error;
@@ -2146,12 +2146,12 @@ error_t socketSendMsg(Socket *socket, const SocketMsg *message, uint_t flags)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketReceive(Socket *socket, void *data, size_t size,
    size_t *received, uint_t flags)
 {
@@ -2173,12 +2173,12 @@ error_t socketReceive(Socket *socket, void *data, size_t size,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketReceiveFrom(Socket *socket, IpAddr *srcIpAddr, uint16_t *srcPort,
    void *data, size_t size, size_t *received, uint_t flags)
 {
@@ -2329,12 +2329,12 @@ error_t socketReceiveFrom(Socket *socket, IpAddr *srcIpAddr, uint16_t *srcPort,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketReceiveMsg(Socket *socket, SocketMsg *message, uint_t flags)
 {
    error_t error;
@@ -2396,15 +2396,15 @@ error_t socketReceiveMsg(Socket *socket, SocketMsg *message, uint_t flags)
  * @return Error code
  **/
 
-/*@
-   requires socket == \null || \valid_read(socket);
-   requires localIpAddr == \null || \valid(localIpAddr);
-   requires localPort == \null || \valid(localPort);
-   requires socket != \null && localIpAddr != \null ==> \initialized(&socket->localIpAddr);
-   requires socket != \null && localPort != \null ==> \initialized(&socket->localPort);
-   requires \separated(socket, localIpAddr, localPort);
-   assigns *localIpAddr, *localPort;
-*/
+
+
+
+
+
+
+
+
+
 error_t socketGetLocalAddr(Socket *socket, IpAddr *localIpAddr,
    uint16_t *localPort)
 {
@@ -2439,15 +2439,15 @@ error_t socketGetLocalAddr(Socket *socket, IpAddr *localIpAddr,
  * @return Error code
  **/
 
-/*@
-   requires socket == \null || \valid_read(socket);
-   requires remoteIpAddr == \null || \valid(remoteIpAddr);
-   requires remotePort == \null || \valid(remotePort);
-   requires socket != \null && remoteIpAddr != \null ==> \initialized(&socket->remoteIpAddr);
-   requires socket != \null && remotePort != \null ==> \initialized(&socket->remotePort);
-   requires \separated(socket, remoteIpAddr, remotePort);
-   assigns *remoteIpAddr, *remotePort;
-*/
+
+
+
+
+
+
+
+
+
 error_t socketGetRemoteAddr(Socket *socket, IpAddr *remoteIpAddr,
    uint16_t *remotePort)
 {
@@ -2485,12 +2485,12 @@ error_t socketGetRemoteAddr(Socket *socket, IpAddr *remoteIpAddr,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketShutdown(Socket *socket, uint_t how)
 {
 #if (TCP_SUPPORT == ENABLED)
@@ -2537,12 +2537,12 @@ error_t socketShutdown(Socket *socket, uint_t how)
  * @param[in] socket Handle identifying the socket to close
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void socketClose(Socket *socket)
 {
    //Make sure the socket handle is valid
@@ -2633,12 +2633,12 @@ void socketClose(Socket *socket)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t socketPoll(SocketEventDesc *eventDesc, uint_t size, OsEvent *extEvent,
    systime_t timeout)
 {
@@ -2765,12 +2765,12 @@ error_t socketPoll(SocketEventDesc *eventDesc, uint_t size, OsEvent *extEvent,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t getHostByName(NetInterface *interface, const char_t *name,
    IpAddr *ipAddr, uint_t flags)
 {

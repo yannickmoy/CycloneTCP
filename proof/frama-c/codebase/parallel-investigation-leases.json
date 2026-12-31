@@ -1657,42 +1657,73 @@
   },
   "current_restart": {
     "recorded_unix": 1798603951.7115448,
-    "authorization": "User: restart integration of pending work and investigators",
+    "authorization": "User: Restart investigators, and make sure they never stay idle.",
     "guidance_sha256": "aad8ec40886abc52623da5f1f0fc74bfa93f4151a956fb4b155a218a3158cbed",
     "shared_integration_owner": "/root",
     "evidence_root": "/home/moy/framac-proof-evidence",
     "source_root": "proof/frama-c/specs",
     "workers": {
       "dhcp": {
-        "scope": "TFTP server Init/Start",
-        "status": "Integration complete: lane audit, combined native/formal TFTP evidence and corrected alias supplement registered. ServerInit/Start checkpoint remains unfinished; no successor started.",
+        "scope": [
+          "tftp/tftp_server.c:tftpServerInit:1",
+          "tftp/tftp_server.c:tftpServerStart:1"
+        ],
+        "status": "Restart dispatched; continuous local successor activation; lane state is authoritative for live phase",
         "next": [
-          "tftpServerStop",
-          "eligible server connection function after dedup"
+          [
+            "tftp/tftp_server.c:tftpServerStop:1"
+          ],
+          [
+            "tftp/tftp_server_misc.c:tftpServerCloseConnection:1",
+            "tftp/tftp_server_misc.c:tftpServerOpenConnection:1"
+          ]
         ],
         "completed_integration_validation": "DHCPv6 combined native matrix complete; coordinator validator passed",
-        "latest_completed": "Client ProcessPacket 100/123; Retransmit 49/73; unresolved and unaccepted"
+        "latest_completed": "Client ProcessPacket 100/123; Retransmit 49/73; unresolved and unaccepted",
+        "continuous_reservation": "continuous-dispatch-20261230.json",
+        "state": "continuous-dispatch-state/dhcp.json"
       },
       "igmp": {
-        "scope": "SLAAC LinkChangeEvent/GenerateLinkLocalAddr",
-        "status": "Integration complete, including default/extra config and driver-list capture correction; final110shared tests pass",
-        "next": [
-          "two eligible SLAAC successors after dedup"
+        "scope": [
+          "ipv6/slaac.c:slaacInit:1",
+          "ipv6/slaac.c:slaacStop:1"
         ],
-        "latest_completed": "Start 136/136 restricted; Deinit 38/46; unaccepted"
+        "status": "Restart dispatched; continuous local successor activation; lane state is authoritative for live phase",
+        "next": [
+          [
+            "ipv6/slaac_misc.c:slaacDumpConfig:1"
+          ],
+          [
+            "ipv6/slaac_misc.c:slaacParsePrefixInfoOption:1",
+            "ipv6/slaac_misc.c:slaacParseRouterAdv:1"
+          ]
+        ],
+        "latest_completed": "Start 136/136 restricted; Deinit 38/46; unaccepted",
+        "continuous_reservation": "continuous-dispatch-20261230.json",
+        "state": "continuous-dispatch-state/igmp.json"
       },
       "sntp": {
-        "scope": "Repaired NTP DumpExtensions/DumpPacket",
-        "status": "Integration complete: NTP seal and lane audit supplements registered; no successor activated",
+        "scope": [
+          "ntp/ntp_debug.c:ntpDumpTimestamp:1",
+          "ntp/ntp_debug.c:ntpDumpExtension:1"
+        ],
+        "status": "Restart dispatched; continuous local successor activation; lane state is authoritative for live phase",
         "next": [
-          "two eligible noncryptographic NTP utilities after dedup"
+          [
+            "ntp/ntp_debug.c:ntpDumpNtsAeadExtension:1"
+          ],
+          [
+            "ipv4/ipv4.c:ipv4DumpHeader:1"
+          ]
         ],
         "completed_integration_validation": "ChangeInstanceName sealed; combined formatter native package sealed and integrated",
-        "latest_completed": "ParseAnRecord sealed: 16 WP exports, 8 timeouts, 51 Eva; general proof unresolved"
+        "latest_completed": "ParseAnRecord sealed: 16 WP exports, 8 timeouts, 51 Eva; general proof unresolved",
+        "continuous_reservation": "continuous-dispatch-20261230.json",
+        "state": "continuous-dispatch-state/sntp.json"
       }
     },
     "proof_acceptance": false,
-    "status_updated_unix": 1798655893.6386778
+    "status_updated_unix": 1798661386.0047672
   },
   "pending_integrations": [],
   "integration_priority": {
@@ -1753,5 +1784,32 @@
       "private_source_record": "/home/moy/framac_parallel_repaired_20261228_082231/worker-dhcp/CycloneTCP/fixes/tftp-read-file-counter-alias",
       "validation": "fixes/tftp-combined-20261230/validation.json"
     }
-  ]
+  ],
+  "continuous_dispatch": {
+    "status": "active",
+    "authorization": "User: Restart investigators, and make sure they never stay idle.",
+    "reservation": "continuous-dispatch-20261230.json",
+    "started_utc": "2026-12-30T20:09:46.004460+00:00",
+    "prior_integration_snapshot": {
+      "path": "/home/moy/framac-proof-evidence/continuous-dispatch-20261230/before-parallel-investigation-leases.json",
+      "sha256": "ab74d47cc5c8995ac2f0b234668137a41c4d8bb178c7351df4aaf8020066834e"
+    },
+    "reserved_functions": {
+      "dhcp": 115,
+      "igmp": 110,
+      "sntp": 69
+    },
+    "automatic_successor_activation": true,
+    "wait_for_coordinator_review": false,
+    "minimum_prepared_successors": 2,
+    "exhaustion_policy": "Notify coordinator when two pools remain and continue reserved work; replenishment must be disjoint and recorded.",
+    "worker_state_directory": "continuous-dispatch-state",
+    "coordinator_guard": {
+      "on_each_main_turn": "Inspect all three live agents. Restart any unexpectedly completed/idle lane immediately on its next eligible reserved pool using followup_task; do not merely report idle.",
+      "on_handoff": "Register/review asynchronously while the worker starts its successor. Do not make routine review a worker barrier.",
+      "on_near_exhaustion": "Replenish disjoint ownership before the last two pools finish.",
+      "on_status_request": "Answer briefly and continue the active campaign; status alone is not a pause.",
+      "pause_authority": "A later explicit user pause or incompatible priority overrides continuous dispatch. Genuine execution/resource failures remain explicit; choose independent work when possible."
+    }
+  }
 }

@@ -1,0 +1,43 @@
+{
+  "id": "IPV6-OPTION-HEADER-POINTER-INTERMEDIATE",
+  "status": "source-level repair candidate; unapplied and runtime/formal regression pending",
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "targets": [
+    "ipv6/ipv6.c:ipv6ParseHopByHopOptHeader:1",
+    "ipv6/ipv6.c:ipv6ParseDestOptHeader:1"
+  ],
+  "source": "/home/moy/framac-proof-evidence/worker-igmp/continuous-20261230/source-11/CycloneTCP/ipv6/ipv6.c",
+  "source_sha256": "23fea6ead0f4385f27a1d549123eec9a344b16cbbeacfe31692170588313a910",
+  "patch_sha256": "014c1eef360451942216c2a8b852e33ee5cab220961c92f14bee76d16d9b81b9",
+  "original_expression": "*nextHeaderOffset = *headerOffset + &header->nextHeader - (uint8_t *) header;",
+  "finding": "Left-associative integer-plus-pointer followed by pointer subtraction first adds the absolute header offset to the member pointer. A header at byte40 of an exactly64-byte allocation forms a byte80 pointer before subtraction. This exceeds the allocated byte backing even though all preceding reached reads can fit.",
+  "input_scope": "Constructed direct C calls: one initialized descriptor of logical length64 backed by exactly64 bytes; headerOffset40,8-byte header with hdrExtLen0 and six PAD1 bytes; writable separated size_t output objects. No protocol-valid packet or network reachability claim.",
+  "observed_evidence": "Actual source/operator evaluation audit only. No actual-body64-byte execution or sanitizer/formal defect certificate yet. UBSan alone is insufficient to establish pointer-formation safety.",
+  "original_unexecuted_fixture": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-native-continuous-v1/native.c",
+    "sha256": "d406be084b1af70ec17dba242672ee681f9fc323d7c405f3370c1c3619d32fb5",
+    "modes": [
+      "active",
+      "aliases"
+    ],
+    "strict_compilation": "setup2 strict native syntax passed; no native program execution"
+  },
+  "candidate_repair": "Use offsetof of the actual header type so field-offset calculation is integer arithmetic; no out-of-object intermediate pointer. Patch is not applied to production or proof candidate.",
+  "current_proof_scope": "Early first/second-capacity failures only; successful paths are excluded and cannot certify this expression.",
+  "positive_fixture_qualification": "Upcoming128-byte allocation backing with logical length64 is narrower finite GCC/ABI observation. It removes the concrete beyond-allocation intermediate for tested offsets but gives no safety claim for64-byte backing or universal C subobject/provenance semantics.",
+  "adjacent_uninvestigated_occurrence": {
+    "function": "ipv6ParseRoutingHeader",
+    "line": 1887,
+    "same_expression": true,
+    "patch_includes": false,
+    "status": "Reserved successor; source-level audit/runtime validation pending"
+  },
+  "validation_plan": [
+    "Apply isolated patch to an exact private source view only; verify executable diff is limited to these two expressions.",
+    "Strict native builds of actual original/patched definitions and same64-byte fixture; compare intended offsets/frames, with actual At/Options/noRTOS helpers and real logging.",
+    "Use actual-body memory analysis of the64-byte success case to assess the pointer-formation obligation; retain any model or initialization cuts.",
+    "Include asymmetric offsets, shared output pointer ordering and segmented backing cases; no successful network provider."
+  ]
+}

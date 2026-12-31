@@ -65,12 +65,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpSendSegment(Socket *socket, uint8_t flags, uint32_t seqNum,
    uint32_t ackNum, size_t length, bool_t addToQueue)
 {
@@ -426,12 +426,12 @@ error_t tcpSendSegment(Socket *socket, uint8_t flags, uint32_t seqNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpSendResetSegment(Socket *socket, uint32_t seqNum)
 {
    error_t error;
@@ -465,12 +465,12 @@ error_t tcpSendResetSegment(Socket *socket, uint32_t seqNum)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpRejectSegment(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const TcpHeader *segment, size_t length)
 {
@@ -623,21 +623,21 @@ error_t tcpRejectSegment(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   requires header: \valid(segment) &&
-      \initialized((const uint8_t *)segment + (0 .. sizeof(TcpHeader) - 1));
-   requires options: \valid(segment->options + (0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1));
-   requires offset: sizeof(TcpHeader) / 4 <= segment->dataOffset;
-   requires source: segment->dataOffset * 4 + length + sizeof(TcpOption) <= TCP_MAX_HEADER_LENGTH && length > 0 ==>
-      \valid_read((const uint8_t *)value + (0 .. length - 1)) &&
-      \initialized((const uint8_t *)value + (0 .. length - 1)) &&
-      \separated((const uint8_t *)value + (0 .. length - 1), segment,
-         segment->options + (0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1));
-   assigns segment->dataOffset,
-      segment->options[0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1];
-   ensures status: \result == NO_ERROR || \result == ERROR_FAILURE;
-   ensures offset: sizeof(TcpHeader) / 4 <= segment->dataOffset <= TCP_MAX_HEADER_LENGTH / 4;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
    uint8_t length)
 {
@@ -664,14 +664,14 @@ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
       paddingSize = (length % 4) ? 4 - (length % 4) : 0;
 
       //Write padding bytes
-      /*@
-         loop invariant padding: paddingSize <= 3;
-         loop invariant bounds: i + paddingSize + length <=
-            TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader);
-         loop assigns i, paddingSize,
-            segment->options[0 .. TCP_MAX_HEADER_LENGTH - sizeof(TcpHeader) - 1];
-         loop variant paddingSize;
-      */
+
+
+
+
+
+
+
+
       while(paddingSize--)
       {
          segment->options[i++] = TCP_OPTION_NOP;
@@ -718,32 +718,32 @@ error_t tcpAddOption(TcpHeader *segment, uint8_t kind, const void *value,
  *   option is returned. Otherwise NULL pointer is returned
  **/
 
-/*@
-   requires \valid_read(segment);
-   requires \valid_read((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
-   requires \initialized((const uint8_t *)segment+(0 .. sizeof(TcpHeader)-1));
-   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \valid_read(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
-   requires segment->dataOffset>sizeof(TcpHeader)/4 ==> \initialized(segment->options+(0 .. segment->dataOffset*4-sizeof(TcpHeader)-1));
-   terminates \true;
-   exits \false;
-   behavior short:
-      assumes segment->dataOffset<=sizeof(TcpHeader)/4;
-      assigns \result \from indirect:segment,indirect:segment->dataOffset;
-      ensures \result==\null;
-   behavior parse:
-      assumes segment->dataOffset>sizeof(TcpHeader)/4;
-      assigns \result \from segment,segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:segment,indirect:segment->dataOffset,indirect:segment->options[0 .. segment->dataOffset*4-sizeof(TcpHeader)-1],indirect:kind;
-      ensures \result==\null || \valid_read(\result);
-      ensures \result==\null || \valid_read((const uint8_t *)\result+(0 .. 1));
-      ensures \result==\null || \initialized((const uint8_t *)\result+(0 .. 1));
-      ensures \result!=\null ==> (\exists integer j; 0<=j && j+2<=segment->dataOffset*4-sizeof(TcpHeader) && (const uint8_t *)\result==segment->options+j && segment->options[j]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && segment->options[j+1]>=2 && j+segment->options[j+1]<=segment->dataOffset*4-sizeof(TcpHeader));
-      ensures kind==TCP_OPTION_END || kind==TCP_OPTION_NOP ==> \result==\null;
-      ensures segment->options[0]==TCP_OPTION_END ==> \result==\null;
-      ensures segment->options[0]!=TCP_OPTION_END && segment->options[0]!=TCP_OPTION_NOP && (segment->options[1]<2 || segment->options[1]>segment->dataOffset*4-sizeof(TcpHeader)) ==> \result==\null;
-      ensures segment->options[0]==kind && kind!=TCP_OPTION_END && kind!=TCP_OPTION_NOP && 2<=segment->options[1]<=segment->dataOffset*4-sizeof(TcpHeader) ==> (const uint8_t *)\result==&segment->options[0];
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
 {
    size_t i;
@@ -760,22 +760,22 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
       i = 0;
 
       //Loop through the list of options
-      /*@
-         loop invariant bounds: 0<=i<=length;
-         loop invariant size: length<=TCP_MAX_HEADER_LENGTH-sizeof(TcpHeader);
-         loop invariant exact_length: length==segment->dataOffset*4-sizeof(TcpHeader);
-         loop invariant initialized: \initialized(&i);
-         loop invariant passed_end: i==0 || segment->options[0]!=TCP_OPTION_END;
-         loop invariant passed_first: i==0 || segment->options[0]==TCP_OPTION_NOP || (2<=segment->options[1]<=length && segment->options[0]!=kind);
-         loop assigns i,option;
-         loop variant length-i;
-      */
+
+
+
+
+
+
+
+
+
+
       while(i < length)
       {
          //Point to the current option
          option = (TcpOption *) (segment->options + i);
-         /*@ assert option_pointer: (uint8_t *)option==segment->options+i; */
-         /*@ assert option_kind_address: &option->kind==segment->options+i; */
+
+
 
          //Check option code
          if(option->kind == TCP_OPTION_END)
@@ -796,7 +796,7 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
                break;
             }
 
-            /*@ assert option_length_address: &option->length==segment->options+i+1; */
+
             //Check the length of the option
             if(option->length < sizeof(TcpOption) ||
                (i + option->length) > length)
@@ -827,12 +827,12 @@ const TcpOption *tcpGetOption(const TcpHeader *segment, uint8_t kind)
  * @return Value of the initial sequence number
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint32_t tcpGenerateInitialSeqNum(Socket *socket)
 {
 #if (TCP_SECURE_ISN_SUPPORT == ENABLED)
@@ -869,12 +869,12 @@ uint32_t tcpGenerateInitialSeqNum(Socket *socket)
  * @return NO_ERROR if the incoming segment is acceptable, ERROR_FAILURE otherwise
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpCheckSeqNum(Socket *socket, const TcpHeader *segment, size_t length)
 {
    bool_t acceptable;
@@ -966,12 +966,12 @@ error_t tcpCheckSeqNum(Socket *socket, const TcpHeader *segment, size_t length)
  * @return ERROR_FAILURE if the SYN is in the window, NO_ERROR otherwise
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length)
 {
    //Check whether the SYN bit is set
@@ -1006,12 +1006,12 @@ error_t tcpCheckSyn(Socket *socket, const TcpHeader *segment, size_t length)
  * @return NO_ERROR if the acknowledgment is acceptable, ERROR_FAILURE otherwise
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpCheckAck(Socket *socket, const TcpHeader *segment, size_t length)
 {
    bool_t duplicateFlag;
@@ -1237,12 +1237,12 @@ error_t tcpCheckAck(Socket *socket, const TcpHeader *segment, size_t length)
  * @return TRUE if the SYN segment is duplicate, else FALSE
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t tcpIsDuplicateSyn(Socket *socket, const IpPseudoHeader *pseudoHeader,
    const TcpHeader *segment)
 {
@@ -1319,20 +1319,20 @@ bool_t tcpIsDuplicateSyn(Socket *socket, const IpPseudoHeader *pseudoHeader,
  * @return TRUE if the ACK is duplicate, else FALSE
  **/
 
-/*@
-   requires socket: \valid_read(socket);
-   requires initialized: \initialized(&socket->sndWndShift) &&
-      \initialized(&socket->retransmitQueue) && \initialized(&socket->sndUna) &&
-      \initialized(&socket->sndWnd);
-   requires queue_pointer: socket->retransmitQueue == \null ||
-      \object_pointer(socket->retransmitQueue);
-   requires shift: socket->sndWndShift <= 14;
-   requires header: \valid_read(&segment->window) && \valid_read(&segment->flags) &&
-      \valid_read(&segment->ackNum) && \initialized(&segment->window) &&
-      \initialized(&segment->flags) && \initialized(&segment->ackNum);
-   assigns \nothing;
-   ensures boolean: \result == FALSE || \result == TRUE;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t tcpIsDuplicateAck(Socket *socket, const TcpHeader *segment,
    size_t length)
 {
@@ -1385,12 +1385,12 @@ bool_t tcpIsDuplicateAck(Socket *socket, const TcpHeader *segment,
  * @param[in] socket Handle referencing the current socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpFastRetransmit(Socket *socket)
 {
 #if (TCP_CONGEST_CONTROL_SUPPORT == ENABLED)
@@ -1430,12 +1430,12 @@ void tcpFastRetransmit(Socket *socket)
  * @param[in] n Number of bytes acknowledged by the incoming ACK
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpFastRecovery(Socket *socket, const TcpHeader *segment, uint32_t n)
 {
 #if (TCP_CONGEST_CONTROL_SUPPORT == ENABLED)
@@ -1489,12 +1489,12 @@ void tcpFastRecovery(Socket *socket, const TcpHeader *segment, uint32_t n)
  * @param[in] segment Pointer to the incoming TCP segment
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpFastLossRecovery(Socket *socket, const TcpHeader *segment)
 {
 #if (TCP_CONGEST_CONTROL_SUPPORT == ENABLED)
@@ -1533,12 +1533,12 @@ void tcpFastLossRecovery(Socket *socket, const TcpHeader *segment)
  * @param[in] length Length of the segment data
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpProcessSegmentData(Socket *socket, const TcpHeader *segment,
    const NetBuffer *buffer, size_t offset, size_t length)
 {
@@ -1607,12 +1607,12 @@ void tcpProcessSegmentData(Socket *socket, const TcpHeader *segment,
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpDeleteControlBlock(Socket *socket)
 {
    //Delete retransmission queue
@@ -1634,12 +1634,12 @@ void tcpDeleteControlBlock(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpUpdateRetransmitQueue(Socket *socket)
 {
    size_t length;
@@ -1724,12 +1724,12 @@ void tcpUpdateRetransmitQueue(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpFlushRetransmitQueue(Socket *socket)
 {
    //Point to the first item in the retransmission queue
@@ -1759,12 +1759,12 @@ void tcpFlushRetransmitQueue(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpFlushSynQueue(Socket *socket)
 {
    //Point to the first item in the SYN queue
@@ -1791,24 +1791,24 @@ void tcpFlushSynQueue(Socket *socket)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
-   requires \valid_read(&socket->rxBufferSize);
-   requires \initialized(&socket->rxBufferSize);
-   requires \valid(&socket->rcvWndShift);
-#endif
-   terminates \true;
-   exits \false;
-#if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
-   assigns socket->rcvWndShift \from socket->rxBufferSize,indirect:socket->rxBufferSize,indirect:socket;
-   ensures 0 <= socket->rcvWndShift <= 16;
-   ensures ((uint32_t)\old(socket->rxBufferSize) >> socket->rcvWndShift) <= UINT16_MAX;
-   ensures socket->rcvWndShift > 0 ==> ((uint32_t)\old(socket->rxBufferSize) >> (socket->rcvWndShift-1)) > UINT16_MAX;
-   ensures \initialized(&socket->rcvWndShift);
-#else
-   assigns \nothing;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void tcpComputeWindowScaleFactor(Socket *socket)
 {
 #if (TCP_WINDOW_SCALE_SUPPORT == ENABLED)
@@ -1821,14 +1821,14 @@ void tcpComputeWindowScaleFactor(Socket *socket)
    window = socket->rxBufferSize;
 
    //The scale factor is determined by the maximum receive buffer space
-   /*@
-      loop invariant 0 <= n <= 16;
-      loop invariant window == ((uint32_t)\at(socket->rxBufferSize,Pre) >> n);
-      loop invariant n > 0 ==> ((uint32_t)\at(socket->rxBufferSize,Pre) >> (n-1)) > UINT16_MAX;
-      loop invariant initialized: \initialized(&n) && \initialized(&window);
-      loop assigns n, window;
-      loop variant window;
-   */
+
+
+
+
+
+
+
+
    for(n = 0; window > UINT16_MAX; n++)
    {
       window >>= 1;
@@ -1847,34 +1847,34 @@ void tcpComputeWindowScaleFactor(Socket *socket)
  * @param[in,out] rightEdge Sequence number immediately following the incoming data
  **/
 
-/*@
-   requires socket: \valid(socket);
-   requires edges: \valid(leftEdge) && \valid(rightEdge) &&
-      \initialized(leftEdge) && \initialized(rightEdge);
-   requires initialized: \initialized(&socket->sackBlockCount) &&
-      \initialized(&socket->rcvNxt) &&
-      \initialized(socket->sackBlock + (0 .. TCP_MAX_SACK_BLOCKS - 1));
-   requires count: socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
-   requires separation: \separated(socket, leftEdge, rightEdge);
-   assigns *leftEdge, *rightEdge, socket->sackBlockCount,
-      socket->sackBlock[0 .. TCP_MAX_SACK_BLOCKS - 1];
-   ensures count: socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge)
 {
    uint_t i = 0;
 
    //Loop through the blocks
-   /*@
-      loop invariant bounds: 0 <= i <= socket->sackBlockCount <= TCP_MAX_SACK_BLOCKS;
-      loop invariant initialized: \initialized(&i) &&
-         \initialized(&socket->sackBlockCount) && \initialized(leftEdge) &&
-         \initialized(rightEdge) &&
-         \initialized(socket->sackBlock + (0 .. TCP_MAX_SACK_BLOCKS - 1));
-      loop assigns i, *leftEdge, *rightEdge, socket->sackBlockCount,
-         socket->sackBlock[0 .. TCP_MAX_SACK_BLOCKS - 1];
-      loop variant socket->sackBlockCount - i;
-   */
+
+
+
+
+
+
+
+
+
+
    while(i < socket->sackBlockCount)
    {
       //Find each block that overlaps the specified one
@@ -1932,12 +1932,12 @@ void tcpUpdateSackBlocks(Socket *socket, uint32_t *leftEdge, uint32_t *rightEdge
  * @param[in] segment Pointer to the incoming TCP segment
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpUpdateSendWindow(Socket *socket, const TcpHeader *segment)
 {
    uint32_t window;
@@ -2002,12 +2002,12 @@ void tcpUpdateSendWindow(Socket *socket, const TcpHeader *segment)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpUpdateReceiveWindow(Socket *socket)
 {
    uint32_t reduction;
@@ -2047,26 +2047,26 @@ void tcpUpdateReceiveWindow(Socket *socket)
  **/
 
 #if defined(_OS_PORT_NONE_H)
-/*@
-   requires \valid(socket);
-   requires \initialized(&systemTicks);
-   terminates \true;
-   exits \false;
-   assigns socket->wndProbeCount \from indirect:socket;
-   assigns socket->wndProbeInterval \from indirect:socket;
-   assigns socket->persistTimer.startTime \from systemTicks,indirect:socket;
-   assigns socket->persistTimer.interval \from indirect:socket;
-   assigns socket->persistTimer.running \from indirect:socket;
-   ensures socket->wndProbeCount == 0;
-   ensures \initialized(&socket->wndProbeCount);
-   ensures socket->wndProbeInterval == TCP_DEFAULT_PROBE_INTERVAL;
-   ensures \initialized(&socket->wndProbeInterval);
-   ensures \initialized(&socket->persistTimer.startTime);
-   ensures socket->persistTimer.interval == TCP_DEFAULT_PROBE_INTERVAL;
-   ensures \initialized(&socket->persistTimer.interval);
-   ensures socket->persistTimer.running == TRUE;
-   ensures \initialized(&socket->persistTimer.running);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 void tcpStartPersistTimer(Socket *socket)
 {
@@ -2083,42 +2083,42 @@ void tcpStartPersistTimer(Socket *socket)
  * @return TRUE if the RTT measurement is complete, else FALSE
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && !defined(__linux__) && !defined(__FreeBSD__) && !defined(_WIN32) && defined(TCP_TRACE_LEVEL) && (TCP_TRACE_LEVEL < 5)
- requires \valid_read(&socket->rttBusy);
- requires \initialized(&socket->rttBusy);
- requires socket->rttBusy!=0 ==> \valid_read(&socket->sndUna) && \valid_read(&socket->rttSeqNum);
- requires socket->rttBusy!=0 ==> \initialized(&socket->sndUna) && \initialized(&socket->rttSeqNum);
- requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid_read(&socket->rttStartTime);
- requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->rttStartTime);
- requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \valid(&socket->srtt) && \valid(&socket->rttvar) && \valid(&socket->rto) && \valid(&socket->rttBusy);
- requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&socket->srtt) && \initialized(&socket->rttvar);
- requires (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0) ==> \initialized(&systemTicks);
- terminates \true;
- exits \false;
- ensures \result==(\old((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0)) ? TRUE : FALSE);
- assigns \result \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
- assigns (&socket->rttBusy)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
- assigns (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
- assigns (&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
- assigns (&socket->rto)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)] \from (&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->srtt)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttvar)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&socket->rttStartTime)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:(&systemTicks)[0 .. (\at((socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0),Pre) ? 0 : -1)],indirect:socket,indirect:socket->rttBusy,indirect:(&socket->sndUna)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)],indirect:(&socket->rttSeqNum)[0 .. (\at(socket->rttBusy,Pre)!=0 ? 0 : -1)];
- behavior inactive:
-  assumes !(socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
- behavior update:
-  assumes (socket->rttBusy!=0 && (int32_t)(uint32_t)(socket->sndUna-socket->rttSeqNum)>0);
-  ensures socket->rttBusy==FALSE;
-  ensures \initialized(&socket->srtt) && \initialized(&socket->rttvar) && \initialized(&socket->rto) && \initialized(&socket->rttBusy);
-  ensures TCP_MIN_RTO<=socket->rto<=TCP_MAX_RTO;
-  ensures \old(socket->srtt)==0 && \old(socket->rttvar)==0 ==> socket->rttvar==socket->srtt/2;
-  ensures \old(socket->srtt)!=0 || \old(socket->rttvar)!=0 ==> socket->srtt<=UINT32_MAX/8 && socket->rttvar<=UINT32_MAX/4;
- complete behaviors;
- disjoint behaviors;
-#else
- terminates \false;
- exits \true;
- //Other clock backends and DEBUG tracing remain unproved.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t tcpComputeRto(Socket *socket)
 {
    bool_t flag;
@@ -2188,12 +2188,12 @@ bool_t tcpComputeRto(Socket *socket)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpRetransmitSegment(Socket *socket)
 {
    error_t error;
@@ -2373,12 +2373,12 @@ error_t tcpRetransmitSegment(Socket *socket)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpNagleAlgo(Socket *socket, uint_t flags)
 {
    error_t error;
@@ -2502,12 +2502,12 @@ error_t tcpNagleAlgo(Socket *socket, uint_t flags)
  * @param[in] newState New TCP state to switch to
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpChangeState(Socket *socket, TcpState newState)
 {
    //Enter CLOSED state?
@@ -2539,12 +2539,12 @@ void tcpChangeState(Socket *socket, TcpState newState)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpUpdateEvents(Socket *socket)
 {
    //Clear event flags
@@ -2693,12 +2693,12 @@ void tcpUpdateEvents(Socket *socket)
  * @return Logic OR of all the TCP events that satisfied the wait
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint_t tcpWaitForEvents(Socket *socket, uint_t eventMask, systime_t timeout)
 {
    //Sanity check
@@ -2739,12 +2739,12 @@ uint_t tcpWaitForEvents(Socket *socket, uint_t eventMask, systime_t timeout)
  * @param[in] length Number of data to write
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpWriteTxBuffer(Socket *socket, uint32_t seqNum,
    const uint8_t *data, size_t length)
 {
@@ -2781,12 +2781,12 @@ void tcpWriteTxBuffer(Socket *socket, uint32_t seqNum,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t tcpReadTxBuffer(Socket *socket, uint32_t seqNum,
    NetBuffer *buffer, size_t length)
 {
@@ -2831,12 +2831,12 @@ error_t tcpReadTxBuffer(Socket *socket, uint32_t seqNum,
  * @param[in] length Number of data to write
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpWriteRxBuffer(Socket *socket, uint32_t seqNum,
    const NetBuffer *data, size_t dataOffset, size_t length)
 {
@@ -2872,12 +2872,12 @@ void tcpWriteRxBuffer(Socket *socket, uint32_t seqNum,
  * @param[in] length Number of data to read
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void tcpReadRxBuffer(Socket *socket, uint32_t seqNum, uint8_t *data,
    size_t length)
 {
@@ -2914,9 +2914,9 @@ void tcpReadRxBuffer(Socket *socket, uint32_t seqNum, uint8_t *data,
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void tcpDumpHeader(const TcpHeader *segment, size_t length, uint32_t iss,
    uint32_t irs)

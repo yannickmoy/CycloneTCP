@@ -1,0 +1,33 @@
+function ipv6ParseOptions:
+  contract:
+   requires count_storage: \valid_read(&ipPacket->chunkCount);
+   requires count_initialized: \initialized(&ipPacket->chunkCount);
+   requires single_chunk: ipPacket->chunkCount <= 1;
+   requires first_storage: ipPacket->chunkCount == 1 ==> \valid_read(&ipPacket->chunk[0]);
+   requires first_length_initialized: ipPacket->chunkCount == 1 ==> \initialized(&ipPacket->chunk[0].length);
+   requires guarded_no_wrap: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length ==> optionsLen <= SIZE_MAX-optionsOffset;
+   requires reached_address: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset ==> \initialized(&ipPacket->chunk[0].address);
+   requires reached_payload: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset ==> \valid_read((uint8_t *)ipPacket->chunk[0].address+(0..ipPacket->chunk[0].length-1));
+   requires reached_bytes_initialized: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset && optionsLen > 0 ==> \initialized((uint8_t *)ipPacket->chunk[0].address+(0..ipPacket->chunk[0].length-1));
+   requires no_icmp_actions: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset ==> \forall integer k; 0 <= k < optionsLen ==> ((uint8_t *)ipPacket->chunk[0].address)[optionsOffset+k] < 128;
+   requires ancillary_output: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset && optionsLen > 0 && ancillary != \null ==> \valid(&ancillary->routerAlert);
+   requires ancillary_separation: ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset && optionsLen > 0 && ancillary != \null ==> \separated(&ancillary->routerAlert,(uint8_t *)ipPacket->chunk[0].address+(0..ipPacket->chunk[0].length-1),&ipPacket->chunkCount,&ipPacket->chunk[0]);
+   terminates \true;
+   exits \false;
+   ensures return_domain: \result == NO_ERROR || \result == ERROR_FAILURE || \result == ERROR_INVALID_LENGTH || \result == ERROR_INVALID_OPTION;
+   behavior unavailable:
+      assumes !(ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset);
+      assigns \result;
+      ensures failed: \result == ERROR_FAILURE;
+   behavior empty:
+      assumes ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset && optionsLen == 0;
+      assigns \result;
+      ensures success: \result == NO_ERROR;
+   behavior active_null:
+      assumes ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset && optionsLen > 0 && ancillary == \null;
+      assigns \result;
+   behavior active_output:
+      assumes ipPacket->chunkCount == 1 && optionsOffset < ipPacket->chunk[0].length && optionsLen <= ipPacket->chunk[0].length-optionsOffset && optionsLen > 0 && ancillary != \null;
+      assigns ancillary->routerAlert,\result;
+   complete behaviors;
+   disjoint behaviors;

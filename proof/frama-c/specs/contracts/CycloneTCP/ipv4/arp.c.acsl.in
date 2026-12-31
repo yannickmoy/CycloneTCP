@@ -205,3 +205,36 @@ function arpDumpPacket:
    assigns \nothing;
 
 // END CONTRACT 15
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function arpEnable:
+  at __leanin_source_site_0:
+ assert net_context_initialized: \initialized(&interface->netContext);
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function arpEnable:
+  at __leanin_source_site_1:
+ assert net_context_preserved: interface->netContext == \at(interface->netContext, Pre);
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function arpSetReachableTime:
+  at __leanin_source_site_2:
+ loop invariant 0 <= i <= ARP_CACHE_SIZE;
+       loop invariant \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].timeout);
+       loop assigns i, entry, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
+       loop variant ARP_CACHE_SIZE - i;
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function arpSetProbeTimout:
+  at __leanin_source_site_3:
+ loop invariant 0 <= i <= ARP_CACHE_SIZE;
+       loop invariant \forall integer k; 0 <= k < ARP_CACHE_SIZE ==> \initialized(&interface->arpCache[k].timeout);
+       loop assigns i, entry, interface->arpCache[0 .. ARP_CACHE_SIZE - 1].timeout;
+       loop variant ARP_CACHE_SIZE - i;
+   
+// END ANNOTATION 3

@@ -1,0 +1,14 @@
+--- audit.initial-draft.py
++++ audit.py
+@@ -46,7 +46,10 @@
+ for path,digest in after.items():assert sha(path)==digest,path
+ scope=json.loads((f/'capture-scope.json').read_text());assert len(scope['share_roots'])==3 and len(scope['native_header_roots'])>=3
+ assert any(x.endswith('/why3/why3.cmxs') for x in plugins) and any(x.endswith('/qed/qed.cmxs') for x in plugins)
+-assert any('/gcc/' in x for x in scope['runtime_roots']) and any('python' in x for x in scope['runtime_roots'])
++assert any('python' in x for x in scope['runtime_roots'])
++for name in ['cc1','collect2','as','ld','lto-wrapper']:
++ hit=[x for x in scope['compiler'] if x['kind']=='program' and x['name']==name];assert len(hit)==1 and hit[0]['resolved'] in before
++ assert any(pathlib.Path(hit[0]['resolved']).is_relative_to(pathlib.Path(x)) for x in scope['runtime_roots'])
+ assert any(x.endswith('.pyc') and 'python' in x for x in before)
+ # Native bodies/prefixes/full preprocessing are reconstructed without trusting flags.
+ n=e/'native1';identity=json.loads((n/'native-identity.json').read_text());native=[]

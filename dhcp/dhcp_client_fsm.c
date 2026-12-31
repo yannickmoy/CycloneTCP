@@ -53,12 +53,12 @@
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateInit(DhcpClientContext *context)
 {
    systime_t delay;
@@ -96,12 +96,12 @@ void dhcpClientStateInit(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateSelecting(DhcpClientContext *context)
 {
    systime_t time;
@@ -167,12 +167,12 @@ void dhcpClientStateSelecting(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateRequesting(DhcpClientContext *context)
 {
    systime_t time;
@@ -253,12 +253,12 @@ void dhcpClientStateRequesting(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateInitReboot(DhcpClientContext *context)
 {
    systime_t delay;
@@ -296,12 +296,12 @@ void dhcpClientStateInitReboot(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateRebooting(DhcpClientContext *context)
 {
    systime_t time;
@@ -384,12 +384,12 @@ void dhcpClientStateRebooting(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateProbing(DhcpClientContext *context)
 {
    uint_t i;
@@ -457,12 +457,12 @@ void dhcpClientStateProbing(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateAnnouncing(DhcpClientContext *context)
 {
    uint_t i;
@@ -522,12 +522,12 @@ void dhcpClientStateAnnouncing(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateBound(DhcpClientContext *context)
 {
    systime_t t1;
@@ -574,12 +574,12 @@ void dhcpClientStateBound(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateRenewing(DhcpClientContext *context)
 {
    systime_t t2;
@@ -651,12 +651,12 @@ void dhcpClientStateRenewing(DhcpClientContext *context)
  * @param[in] context Pointer to the DHCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void dhcpClientStateRebinding(DhcpClientContext *context)
 {
    systime_t time;

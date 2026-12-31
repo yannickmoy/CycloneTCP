@@ -174,3 +174,151 @@ function ndpCheckOptions:
    disjoint behaviors;
 
 // END CONTRACT 10
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function ndpSelectDefaultRouter:
+  at __leanin_source_site_0:
+ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
+          loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+          loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
+             \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
+             \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
+          loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
+             \initialized(&interface->ndpContext.neighborCache[n].state) &&
+             \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
+          loop assigns j, i, routerEntry;
+          loop variant IPV6_ROUTER_LIST_SIZE - j;
+      
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function ndpSelectDefaultRouter:
+  at __leanin_source_site_1:
+ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
+          \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
+          \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
+       loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
+          \initialized(&interface->ndpContext.neighborCache[n].state) &&
+          \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
+       loop assigns j, k, routerEntry, neighborCacheEntry, *addr;
+       loop variant IPV6_ROUTER_LIST_SIZE - j;
+   
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function ndpSelectDefaultRouter:
+  at __leanin_source_site_2:
+ loop invariant 0 <= j <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
+       loop invariant \forall integer n; 0 <= n < IPV6_ROUTER_LIST_SIZE ==>
+          \initialized(&interface->ipv6Context.routerList[n].lifetime) &&
+          \initialized(interface->ipv6Context.routerList[n].addr.b + (0 .. 15));
+       loop invariant \forall integer n; 0 <= n < NDP_NEIGHBOR_CACHE_SIZE ==>
+          \initialized(&interface->ndpContext.neighborCache[n].state) &&
+          \initialized(interface->ndpContext.neighborCache[n].ipAddr.b + (0 .. 15));
+       loop assigns j, k, routerEntry, neighborCacheEntry, *addr;
+       loop variant IPV6_ROUTER_LIST_SIZE - j;
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function ndpAddOption:
+  at __leanin_source_site_3:
+ assert \initialized(messageLen); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function ndpAddOption:
+  at __leanin_source_site_4:
+ assert \initialized(messageLen); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function ndpAddOption:
+  at __leanin_source_site_5:
+ assert 0 < paddingLen <= 7; 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function ndpAddOption:
+  at __leanin_source_site_6:
+ assert \separated(messageLen, option->value + length + (0 .. paddingLen - 1));
+         
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function ndpAddOption:
+  at __leanin_source_site_7:
+ assert \initialized(messageLen); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function ndpGetOption:
+  at __leanin_source_site_8:
+
+      loop invariant 0 <= i <= length;
+      loop invariant i % 8 == 0;
+      loop invariant i == 0 || (options[1] > 0 && 8*options[1] <= length && options[0] != type && type != NDP_OPT_ANY);
+      loop invariant i == 0 || 8*options[1] <= i;
+      loop assigns i,option;
+      loop variant length-i;
+   
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function ndpGetOption:
+  at __leanin_source_site_9:
+ assert i + sizeof(NdpOption) <= length;
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function ndpGetOption:
+  at __leanin_source_site_10:
+ assert \initialized(options + i);
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function ndpGetOption:
+  at __leanin_source_site_11:
+ assert \initialized(options + i + 1);
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function ndpGetOption:
+  at __leanin_source_site_12:
+ assert &option->length == options + i + 1;
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function ndpCheckOptions:
+  at __leanin_source_site_13:
+
+      loop invariant 0 <= i <= length + 2040;
+      loop invariant i % 8 == 0;
+      loop invariant i == 0 || (length >= 2 && \at(options[1],Pre) > 0);
+      loop invariant i == 0 || 8*\at(options[1],Pre) <= i;
+      loop assigns i,option;
+      loop variant length + 2040-i;
+   
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function ndpCheckOptions:
+  at __leanin_source_site_14:
+ assert i + sizeof(NdpOption) <= length;
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function ndpCheckOptions:
+  at __leanin_source_site_15:
+ assert length_byte: \initialized(options+i+1); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function ndpCheckOptions:
+  at __leanin_source_site_16:
+ assert &option->length == options + i + 1;
+// END ANNOTATION 16

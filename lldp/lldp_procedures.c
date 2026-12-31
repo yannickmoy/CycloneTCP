@@ -49,12 +49,12 @@
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpMibConstrInfoLldpdu(LldpPortEntry *port)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -166,12 +166,12 @@ void lldpMibConstrInfoLldpdu(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpMibConstrShutdownLldpdu(LldpPortEntry *port)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -226,12 +226,12 @@ void lldpMibConstrShutdownLldpdu(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpTxFrame(LldpPortEntry *port)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -289,20 +289,20 @@ void lldpTxFrame(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   requires \valid(&port->somethingChangedLocal);
-#endif
-   terminates \true;
-   exits \false;
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   assigns port->somethingChangedLocal \from indirect:port;
-   ensures port->somethingChangedLocal == FALSE;
-   ensures \initialized(&port->somethingChangedLocal);
-#else
-   assigns \nothing;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void lldpTxInitializeLLDP(LldpPortEntry *port)
 {
 #if (LLDP_TX_MODE_SUPPORT == ENABLED)
@@ -317,12 +317,12 @@ void lldpTxInitializeLLDP(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpMibDeleteObjects(LldpPortEntry *port)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -380,12 +380,12 @@ void lldpMibDeleteObjects(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpMibUpdateObjects(LldpPortEntry *port)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -470,12 +470,12 @@ void lldpMibUpdateObjects(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpRxInitializeLLDP(LldpPortEntry *port)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)
@@ -523,12 +523,12 @@ void lldpRxInitializeLLDP(LldpPortEntry *port)
  * @param[in] port Pointer to the port context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void lldpRxProcessFrame(LldpPortEntry *port)
 {
 #if (LLDP_RX_MODE_SUPPORT == ENABLED)

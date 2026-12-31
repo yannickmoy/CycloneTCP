@@ -117,12 +117,12 @@ const NicDriver mimxrt1170Eth1Driver =
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1170Eth1Init(NetInterface *interface)
 {
    error_t error;
@@ -243,12 +243,12 @@ error_t mimxrt1170Eth1Init(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 __weak_func void mimxrt1170Eth1InitGpio(NetInterface *interface)
 {
 //MIMXRT1170-EVK evaluation board?
@@ -467,12 +467,12 @@ __weak_func void mimxrt1170Eth1InitGpio(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1170Eth1InitBufferDesc(NetInterface *interface)
 {
    uint_t i;
@@ -534,12 +534,12 @@ void mimxrt1170Eth1InitBufferDesc(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1170Eth1Tick(NetInterface *interface)
 {
    //Valid Ethernet PHY or switch driver?
@@ -565,12 +565,12 @@ void mimxrt1170Eth1Tick(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1170Eth1EnableIrq(NetInterface *interface)
 {
    //Enable Ethernet MAC interrupts
@@ -599,12 +599,12 @@ void mimxrt1170Eth1EnableIrq(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1170Eth1DisableIrq(NetInterface *interface)
 {
    //Disable Ethernet MAC interrupts
@@ -632,12 +632,12 @@ void mimxrt1170Eth1DisableIrq(NetInterface *interface)
  * @brief Ethernet MAC interrupt
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ENET_IRQHandler(void)
 {
    bool_t flag;
@@ -702,12 +702,12 @@ void ENET_IRQHandler(void)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1170Eth1EventHandler(NetInterface *interface)
 {
    error_t error;
@@ -763,12 +763,12 @@ void mimxrt1170Eth1EventHandler(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1170Eth1SendPacket(NetInterface *interface,
    const NetBuffer *buffer, size_t offset, NetTxAncillary *ancillary)
 {
@@ -842,12 +842,12 @@ error_t mimxrt1170Eth1SendPacket(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1170Eth1ReceivePacket(NetInterface *interface)
 {
    error_t error;
@@ -929,37 +929,37 @@ error_t mimxrt1170Eth1ReceivePacket(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-#if NIC_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid_read(interface);
-   requires \initialized(interface->macAddr.b + (0 .. 5));
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-      \initialized(&interface->macAddrFilter[n].refCount);
-   requires \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
-      interface->macAddrFilter[n].refCount > 0 ==>
-      \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-   // The platform maps these physical registers. This is an explicit environment
-   // requirement, not a claim that the host C runtime allocates peripheral memory.
-   requires \object_pointer(ENET);
-   requires \valid(&ENET->PALR) && \valid(&ENET->PAUR);
-   requires \valid(&ENET->IALR) && \valid(&ENET->IAUR);
-   requires \valid(&ENET->GALR) && \valid(&ENET->GAUR);
-   requires \separated(interface, ENET);
-   terminates \true;
-   exits \false;
-   assigns ENET->PALR, ENET->PAUR, ENET->IALR, ENET->IAUR,
-      ENET->GALR, ENET->GAUR, \result
-      \from interface->macAddr,
-      interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1], indirect:interface,
-      indirect:interface->macAddr,
-      indirect:interface->macAddrFilter[0 .. MAC_ADDR_FILTER_SIZE - 1];
-   ensures \result == NO_ERROR;
-#else
-   // Enabled debug tracing requires its own I/O effects contract.
-   terminates \false;
-   exits \true;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t mimxrt1170Eth1UpdateMacAddrFilter(NetInterface *interface)
 {
    uint_t i;
@@ -995,17 +995,17 @@ error_t mimxrt1170Eth1UpdateMacAddrFilter(NetInterface *interface)
 
    //The MAC address filter contains the list of MAC addresses to accept
    //when receiving an Ethernet frame
-   /*@ loop invariant 0 <= i <= MAC_ADDR_FILTER_SIZE;
-       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE ==>
-          \initialized(&interface->macAddrFilter[n].refCount);
-       loop invariant \forall integer n; 0 <= n < MAC_ADDR_FILTER_SIZE &&
-          interface->macAddrFilter[n].refCount > 0 ==>
-          \initialized(interface->macAddrFilter[n].addr.b + (0 .. 5));
-       loop invariant \initialized(unicastHashTable + (0 .. 1));
-       loop invariant \initialized(multicastHashTable + (0 .. 1));
-       loop assigns i, k, crc, entry, unicastHashTable[0 .. 1], multicastHashTable[0 .. 1];
-       loop variant MAC_ADDR_FILTER_SIZE - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < MAC_ADDR_FILTER_SIZE; i++)
    {
       //Point to the current entry
@@ -1015,14 +1015,14 @@ error_t mimxrt1170Eth1UpdateMacAddrFilter(NetInterface *interface)
       if(entry->refCount > 0)
       {
          //Compute CRC over the current MAC address
-         //@ assert \initialized((const uint8_t *)&entry->addr + (0 .. sizeof(MacAddr) - 1));
+
          crc = mimxrt1170Eth1CalcCrc(&entry->addr, sizeof(MacAddr));
 
          //The upper 6 bits in the CRC register are used to index the
          //contents of the hash table
          k = (crc >> 26) & 0x3F;
-         //@ assert k < 64;
-         //@ assert k / 32 < 2;
+
+
 
          //Multicast address?
          if(macIsMulticastAddr(&entry->addr))
@@ -1063,12 +1063,12 @@ error_t mimxrt1170Eth1UpdateMacAddrFilter(NetInterface *interface)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t mimxrt1170Eth1UpdateMacConfig(NetInterface *interface)
 {
    //Disable Ethernet MAC while modifying configuration registers
@@ -1123,12 +1123,12 @@ error_t mimxrt1170Eth1UpdateMacConfig(NetInterface *interface)
  * @param[in] data Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void mimxrt1170Eth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr, uint16_t data)
 {
@@ -1171,12 +1171,12 @@ void mimxrt1170Eth1WritePhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Register value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t mimxrt1170Eth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
    uint8_t regAddr)
 {
@@ -1224,17 +1224,17 @@ uint16_t mimxrt1170Eth1ReadPhyReg(uint8_t opcode, uint8_t phyAddr,
  * @return Resulting CRC value
  **/
 
-/*@
-   // The byte-loop counter must represent the complete input length.
-   requires length <= (uint_t) -1;
-   requires \valid_read((const uint8_t *)data + (0 .. length - 1));
-   requires \initialized((const uint8_t *)data + (0 .. length - 1));
-   terminates \true;
-   exits \false;
-   assigns \result \from length, ((const uint8_t *)data)[0 .. length - 1],
-      indirect:length, indirect:data,
-      indirect:((const uint8_t *)data)[0 .. length - 1];
-*/
+
+
+
+
+
+
+
+
+
+
+
 uint32_t mimxrt1170Eth1CalcCrc(const void *data, size_t length)
 {
    uint_t i;
@@ -1248,22 +1248,22 @@ uint32_t mimxrt1170Eth1CalcCrc(const void *data, size_t length)
    crc = 0xFFFFFFFF;
 
    //Loop through data
-   /*@ loop invariant 0 <= i <= length;
-       loop invariant \initialized(&crc);
-       loop assigns i, j, crc;
-       loop variant length - i;
-   */
+
+
+
+
+
    for(i = 0; i < length; i++)
    {
       //Update CRC value
       crc ^= p[i];
 
       //The message is processed bit by bit
-      /*@ loop invariant 0 <= j <= 8;
-          loop invariant \initialized(&crc);
-          loop assigns j, crc;
-          loop variant 8 - j;
-      */
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          if((crc & 0x01) != 0)

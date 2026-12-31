@@ -52,16 +52,16 @@
  **/
 
 #if !defined(IPV6_CHANGE_ADDR_STATE_HOOK)
-/*@
-   requires \valid_read(entry);
-   requires \initialized(&entry->state);
-   requires newState != entry->state ==> \valid(&entry->state);
-   terminates \true;
-   exits \false;
-   assigns (&entry->state)[0 .. (newState != entry->state ? 0 : -1)] \from newState,indirect:entry,indirect:entry->state;
-   ensures entry->state == newState;
-   ensures \initialized(&entry->state);
-*/
+
+
+
+
+
+
+
+
+
+
 #endif
 void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
 {
@@ -85,26 +85,26 @@ void ipv6ChangeAddrState(Ipv6AddrEntry *entry, Ipv6AddrState newState)
  * @return Address state
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(addr);
-   requires \initialized(addr->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
-   terminates \true;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
 Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Loop through the list of IPv6 addresses assigned to the interface
-   /*@
-      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
-      loop assigns i, entry;
-      loop variant IPV6_ADDR_LIST_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -139,12 +139,12 @@ Ipv6AddrState ipv6GetAddrState(NetInterface *interface, const Ipv6Addr *addr)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv6SetAddr(NetInterface *interface, uint_t index,
    const Ipv6Addr *addr, Ipv6AddrState state, systime_t validLifetime,
    systime_t preferredLifetime, bool_t permanent)
@@ -276,12 +276,12 @@ error_t ipv6SetAddr(NetInterface *interface, uint_t index,
  * @param[in] preferredLifetime Preferred lifetime, in seconds
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6AddAddr(NetInterface *interface, const Ipv6Addr *addr,
    uint32_t validLifetime, uint32_t preferredLifetime)
 {
@@ -400,25 +400,25 @@ void ipv6AddAddr(NetInterface *interface, const Ipv6Addr *addr,
  * @param[in] addr IPv6 address
  **/
 
-/*@
-   requires \valid(interface);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
-   requires \valid_read(addr);
-   requires \initialized(addr->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
-   terminates \true;
-*/
+
+
+
+
+
+
+
+
+
 void ipv6RemoveAddr(NetInterface *interface, const Ipv6Addr *addr)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Loop through the list of IPv6 addresses assigned to the interface
-   /*@
-      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
-      loop variant IPV6_ADDR_LIST_SIZE - i;
-   */
+
+
+
+
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -454,12 +454,12 @@ void ipv6RemoveAddr(NetInterface *interface, const Ipv6Addr *addr)
  * @param[in] preferredLifetime Preferred lifetime, in seconds
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6AddPrefix(NetInterface *interface, const Ipv6Addr *prefix,
    uint_t length, bool_t onLinkFlag, bool_t autonomousFlag,
    uint32_t validLifetime, uint32_t preferredLifetime)
@@ -579,21 +579,21 @@ void ipv6AddPrefix(NetInterface *interface, const Ipv6Addr *prefix,
  * @param[in] length The number of leading bits in the prefix that are valid
  **/
 
-/*@
-   requires \valid(interface);
-   requires \valid_read(prefix);
-   requires \initialized(prefix->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
-      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
-      \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
-      \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
-      \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
-   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
-   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
-   terminates \true;
-   exits \false;
-   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
    uint_t length)
 {
@@ -601,16 +601,16 @@ void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
    Ipv6PrefixEntry *entry;
 
    //Loop through the Prefix List
-   /*@
-      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
-      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
-         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
-         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
-         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
-         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
-      loop assigns i, entry, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
-      loop variant IPV6_PREFIX_LIST_SIZE - i;
-   */
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -649,12 +649,12 @@ void ipv6RemovePrefix(NetInterface *interface, const Ipv6Addr *prefix,
  * @param[in] preference Preference value
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
    uint16_t lifetime, uint8_t preference)
 {
@@ -727,60 +727,60 @@ void ipv6AddDefaultRouter(NetInterface *interface, const Ipv6Addr *addr,
  **/
 
 #if (NDP_SUPPORT == ENABLED)
-/*@
-   requires \valid(interface);
-   requires \valid_read(addr);
-   requires \initialized(addr->b + (0 .. 15));
-   //Match the bytewise memcmp requirement across the union representation.
-   requires \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
-   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
-      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
-      \initialized(&interface->ipv6Context.routerList[k].permanent);
-   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
-      interface->ipv6Context.routerList[k].lifetime != 0 ==>
-      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
-   requires \separated(addr, interface->ipv6Context.routerList + (0 .. IPV6_ROUTER_LIST_SIZE - 1));
-   terminates \true;
-   exits \false;
-   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
-      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime
-      \from interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
-      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
-      IPV6_UNSPECIFIED_ADDR, indirect:interface, indirect:addr,
-      indirect:addr->b[0 .. 15],
-      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
 
-   assigns ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1]
-      \from ((uint8_t *)interface->ndpContext.destCache)[0 .. sizeof(interface->ndpContext.destCache) - 1],
-      indirect:interface, indirect:addr, indirect:addr->b[0 .. 15],
-      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
-      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
-      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-/*@
-   requires \valid(interface);
-   requires \valid_read(addr);
-   requires \initialized(addr->b + (0 .. 15));
-   //Match the bytewise memcmp requirement across the union representation.
-   requires \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
-   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
-      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
-      \initialized(&interface->ipv6Context.routerList[k].permanent);
-   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
-      interface->ipv6Context.routerList[k].lifetime != 0 ==>
-      \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
-   requires \separated(addr, interface->ipv6Context.routerList + (0 .. IPV6_ROUTER_LIST_SIZE - 1));
-   terminates \true;
-   exits \false;
-   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
-      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime
-      \from interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
-      interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime,
-      IPV6_UNSPECIFIED_ADDR, indirect:interface, indirect:addr,
-      indirect:addr->b[0 .. 15],
-      indirect:interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].permanent;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif
 void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
 {
@@ -793,19 +793,19 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
    flag = FALSE;
 
    //Loop through the Default Router List
-   /*@ loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
-       loop invariant \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
-       loop invariant \forall integer k; i <= k < IPV6_ROUTER_LIST_SIZE ==>
-          \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
-          \initialized(&interface->ipv6Context.routerList[k].permanent);
-       loop invariant \forall integer k; i <= k < IPV6_ROUTER_LIST_SIZE ==>
-          interface->ipv6Context.routerList[k].lifetime != 0 ==>
-          \initialized(interface->ipv6Context.routerList[k].addr.b + (0 .. 15));
-       loop assigns i, flag, entry,
-          interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr,
-          interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
-       loop variant IPV6_ROUTER_LIST_SIZE - i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_ROUTER_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -815,9 +815,9 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
       if(entry->lifetime)
       {
          //Check whether the current entry matches the specified router address
-         /*@ assert compared_address_initialized:
-            \initialized((const char *)addr + (0 .. sizeof(Ipv6Addr) - 1));
-         */
+
+
+
          if(ipv6CompAddr(&entry->addr, addr))
          {
             //The router address should be preserved if it has been manually assigned
@@ -852,22 +852,22 @@ void ipv6RemoveDefaultRouter(NetInterface *interface, const Ipv6Addr *addr)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   requires \valid(interface);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].validLifetime);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].permanent);
-   terminates \true;
-*/
+
+
+
+
+
+
 void ipv6FlushAddrList(NetInterface *interface)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Go through the list of IPv6 addresses
-   /*@
-      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
-      loop variant IPV6_ADDR_LIST_SIZE - i;
-   */
+
+
+
+
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -893,31 +893,31 @@ void ipv6FlushAddrList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   requires \valid(interface);
-   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
-      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
-      \initialized(&interface->ipv6Context.prefixList[k].permanent);
-   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
-   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
-   terminates \true;
-   exits \false;
-   assigns interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
-*/
+
+
+
+
+
+
+
+
+
+
+
 void ipv6FlushPrefixList(NetInterface *interface)
 {
    uint_t i;
    Ipv6PrefixEntry *entry;
 
    //Go through the Prefix List
-   /*@
-      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
-      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
-         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
-         \initialized(&interface->ipv6Context.prefixList[k].permanent);
-      loop assigns i, entry, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefix, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].prefixLen, interface->ipv6Context.prefixList[0 .. IPV6_PREFIX_LIST_SIZE - 1].validLifetime;
-      loop variant IPV6_PREFIX_LIST_SIZE - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -944,31 +944,31 @@ void ipv6FlushPrefixList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   requires \valid(interface);
-   requires \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
-      \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
-      \initialized(&interface->ipv6Context.routerList[k].permanent);
-   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
-   requires \separated(interface + (..), &IPV6_UNSPECIFIED_ADDR);
-   terminates \true;
-   exits \false;
-   assigns interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
-*/
+
+
+
+
+
+
+
+
+
+
+
 void ipv6FlushDefaultRouterList(NetInterface *interface)
 {
    uint_t i;
    Ipv6RouterEntry *entry;
 
    //Go through the Default Router List
-   /*@
-      loop invariant 0 <= i <= IPV6_ROUTER_LIST_SIZE;
-      loop invariant \forall integer k; 0 <= k < IPV6_ROUTER_LIST_SIZE ==>
-         \initialized(&interface->ipv6Context.routerList[k].lifetime) &&
-         \initialized(&interface->ipv6Context.routerList[k].permanent);
-      loop assigns i, entry, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].addr, interface->ipv6Context.routerList[0 .. IPV6_ROUTER_LIST_SIZE - 1].lifetime;
-      loop variant IPV6_ROUTER_LIST_SIZE - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_ROUTER_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -995,10 +995,10 @@ void ipv6FlushDefaultRouterList(NetInterface *interface)
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   requires \valid(interface);
-   assigns interface->ipv6Context.dnsServerList[0 .. IPV6_DNS_SERVER_LIST_SIZE - 1];
-*/
+
+
+
+
 void ipv6FlushDnsServerList(NetInterface *interface)
 {
    //Clear the list of DNS servers
@@ -1015,11 +1015,11 @@ void ipv6FlushDnsServerList(NetInterface *interface)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_WARNING
-/*@
-   requires \valid_read(ipAddr);
-   requires \initialized(&ipAddr->b[0]);
-   assigns \nothing;
-*/
+
+
+
+
+
 #endif
 error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
@@ -1044,17 +1044,17 @@ error_t ipv6CheckSourceAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
-   terminates \true;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    error_t error;
@@ -1064,11 +1064,11 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
    error = ERROR_INVALID_ADDRESS;
 
    //Loop through the list of IPv6 unicast addresses
-   /*@
-      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
-      loop assigns i, error;
-      loop variant IPV6_ADDR_LIST_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       Ipv6AddrEntry *entry;
@@ -1100,11 +1100,11 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
       anycastAddrList = interface->ipv6Context.anycastAddrList;
 
       //Loop through the list of IPv6 anycast addresses
-      /*@
-         loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
-         loop assigns i, error;
-         loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
-      */
+
+
+
+
+
       for(i = 0; i < IPV6_ANYCAST_ADDR_LIST_SIZE; i++)
       {
          //Valid entry?
@@ -1142,22 +1142,22 @@ error_t ipv6CheckDestAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \initialized(&context->numInterfaces) && \initialized(&context->interfaces);
-   requires \valid_read(context->interfaces + (0 .. context->numInterfaces-1));
-   requires \forall integer k; 0 <= k < context->numInterfaces ==>
-    \initialized(&context->interfaces[k].linkState) && \initialized(&context->interfaces[k].ipv6Context.addrList);
-   requires \valid(interface) && \initialized(interface);
-   requires \valid_read(destAddr) && \initialized(destAddr);
-   requires \valid(srcAddr);
-   requires \initialized(&IPV6_LOOPBACK_ADDR);
-   requires \separated(interface,srcAddr,destAddr,context,context->interfaces + (0 .. context->numInterfaces-1));
-   terminates \true;
-   exits \false;
-   assigns *interface, *srcAddr;
-   ensures \result == NO_ERROR ==> \initialized(interface) && \initialized(srcAddr);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    const Ipv6Addr *destAddr, Ipv6Addr *srcAddr)
 {
@@ -1174,13 +1174,13 @@ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
    bestAddr = NULL;
 
    //Loop through network interfaces
-   /*@
-      loop invariant i <= context->numInterfaces;
-      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
-      loop invariant bestAddr == \null || \valid_read(bestInterface);
-      loop assigns i, j, currentInterface, currentAddr, bestAddr, bestInterface;
-      loop variant context->numInterfaces-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < context->numInterfaces; i++)
    {
       //Point to the current interface
@@ -1202,13 +1202,13 @@ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
 
       //A sort of the candidate source addresses is being performed, where a
       //set of rules define the ordering among addresses (refer to RFC 6724)
-      /*@
-      loop invariant j <= IPV6_ADDR_LIST_SIZE;
-      loop invariant bestAddr == \null || (\valid_read(bestAddr) && \initialized(bestAddr));
-      loop invariant bestAddr == \null || \valid_read(bestInterface);
-      loop assigns j, currentAddr, bestAddr, bestInterface;
-      loop variant IPV6_ADDR_LIST_SIZE-j;
-   */
+
+
+
+
+
+
+
       for(j = 0; j < IPV6_ADDR_LIST_SIZE; j++)
       {
          //Point to the current entry
@@ -1329,19 +1329,19 @@ error_t ipv6SelectSourceAddr(NetContext *context, NetInterface **interface,
  * @return TRUE if the IPv6 address is on-link, else FALSE
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
-      \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
-      \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
-      \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
-      \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    uint_t i;
@@ -1357,16 +1357,16 @@ bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr)
    }
 
    //Loop through the Prefix List
-   /*@
-      loop invariant 0 <= i <= IPV6_PREFIX_LIST_SIZE;
-      loop invariant \forall integer k; 0 <= k < IPV6_PREFIX_LIST_SIZE ==>
-         \initialized(&interface->ipv6Context.prefixList[k].validLifetime) &&
-         \initialized(&interface->ipv6Context.prefixList[k].prefixLen) &&
-         \initialized(&interface->ipv6Context.prefixList[k].permanent) &&
-         \initialized(interface->ipv6Context.prefixList[k].prefix.b + (0 .. 15));
-      loop assigns i, entry;
-      loop variant IPV6_PREFIX_LIST_SIZE - i;
-   */
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < IPV6_PREFIX_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -1396,15 +1396,15 @@ bool_t ipv6IsOnLink(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return TRUE if the IPv6 address is an anycast address, else FALSE
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \initialized(IPV6_UNSPECIFIED_ADDR.b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_ANYCAST_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.anycastAddrList[k].b + (0 .. 15));
-   terminates \true;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
 bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    uint_t i;
@@ -1414,11 +1414,11 @@ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
    anycastAddrList = interface->ipv6Context.anycastAddrList;
 
    //Loop through the list of IPv6 anycast addresses
-   /*@
-      loop invariant 0 <= i <= IPV6_ANYCAST_ADDR_LIST_SIZE;
-      loop assigns i;
-      loop variant IPV6_ANYCAST_ADDR_LIST_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < IPV6_ANYCAST_ADDR_LIST_SIZE; i++)
    {
       //Valid entry?
@@ -1446,26 +1446,26 @@ bool_t ipv6IsAnycastAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  * @return TRUE if the IPv6 address is a tentative address, else FALSE
  **/
 
-/*@
-   requires \valid_read(interface);
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(&interface->ipv6Context.addrList[k].state);
-   requires \forall integer k; 0 <= k < IPV6_ADDR_LIST_SIZE ==> \initialized(interface->ipv6Context.addrList[k].addr.b + (0 .. 15));
-   terminates \true;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
 bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
 {
    uint_t i;
    Ipv6AddrEntry *entry;
 
    //Loop through the list of IPv6 unicast addresses
-   /*@
-      loop invariant 0 <= i <= IPV6_ADDR_LIST_SIZE;
-      loop assigns i, entry;
-      loop variant IPV6_ADDR_LIST_SIZE - i;
-   */
+
+
+
+
+
    for(i = 0; i < IPV6_ADDR_LIST_SIZE; i++)
    {
       //Point to the current entry
@@ -1497,19 +1497,19 @@ bool_t ipv6IsTentativeAddr(NetInterface *interface, const Ipv6Addr *ipAddr)
  *   else FALSE
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \initialized(&context->numInterfaces);
-   requires \initialized(&context->interfaces);
-   requires \valid_read(context->interfaces + (0 .. context->numInterfaces - 1));
-   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(&context->interfaces[k].ipv6Context.addrList[j].state);
-   requires \forall integer k; 0 <= k < context->numInterfaces ==> \forall integer j; 0 <= j < IPV6_ADDR_LIST_SIZE ==> \initialized(context->interfaces[k].ipv6Context.addrList[j].addr.b + (0 .. 15));
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \initialized(IPV6_LOOPBACK_ADDR.b + (0 .. 15));
-   terminates \true;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
 {
    uint_t i;
@@ -1531,22 +1531,22 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
    else
    {
       //Loop through network interfaces
-      /*@
-         loop invariant 0 <= i <= context->numInterfaces;
-         loop assigns i, j, flag, interface, entry;
-         loop variant context->numInterfaces - i;
-      */
+
+
+
+
+
       for(i = 0; i < context->numInterfaces && !flag; i++)
       {
          //Point to the current interface
          interface = &context->interfaces[i];
 
          //Iterate through the list of addresses assigned to the interface
-         /*@
-            loop invariant 0 <= j <= IPV6_ADDR_LIST_SIZE;
-            loop assigns j, flag, entry;
-            loop variant IPV6_ADDR_LIST_SIZE - j;
-         */
+
+
+
+
+
          for(j = 0; j < IPV6_ADDR_LIST_SIZE && !flag; j++)
          {
             //Point to the current entry
@@ -1580,18 +1580,18 @@ bool_t ipv6IsLocalHostAddr(NetContext *context, const Ipv6Addr *ipAddr)
  * @return TRUE if the prefixes match each other, else FALSE
  **/
 
-/*@
-   requires 0 < length <= 128 ==> \valid_read(ipAddr1) && \valid_read(ipAddr2);
-   requires 0 < length <= 128 ==>
-      \initialized(ipAddr1->b + (0 .. (length+7)/8-1)) &&
-      \initialized(ipAddr2->b + (0 .. (length+7)/8-1));
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-   ensures \result == FALSE || \result == TRUE;
-   ensures length == 0 ==> \result == TRUE;
-   ensures length > 128 ==> \result == FALSE;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
    size_t length)
 {
@@ -1623,30 +1623,30 @@ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
    if(m > 0)
    {
       //Expose the seven possible shift counts to the prover.
-      //@ assert prefix_shift_count: 1 <= m <= 7;
-      /*@ assert prefix_shift_case_1: m == 1 ==>
-            (1 << m) == 2 &&
-            (((1 << m) - 1) << (8 - m)) == 128; */
-      /*@ assert prefix_shift_case_2: m == 2 ==>
-            (1 << m) == 4 &&
-            (((1 << m) - 1) << (8 - m)) == 192; */
-      /*@ assert prefix_shift_case_3: m == 3 ==>
-            (1 << m) == 8 &&
-            (((1 << m) - 1) << (8 - m)) == 224; */
-      /*@ assert prefix_shift_case_4: m == 4 ==>
-            (1 << m) == 16 &&
-            (((1 << m) - 1) << (8 - m)) == 240; */
-      /*@ assert prefix_shift_case_5: m == 5 ==>
-            (1 << m) == 32 &&
-            (((1 << m) - 1) << (8 - m)) == 248; */
-      /*@ assert prefix_shift_case_6: m == 6 ==>
-            (1 << m) == 64 &&
-            (((1 << m) - 1) << (8 - m)) == 252; */
-      /*@ assert prefix_shift_case_7: m == 7 ==>
-            (1 << m) == 128 &&
-            (((1 << m) - 1) << (8 - m)) == 254; */
-      //@ assert prefix_power_bounds: 2 <= (1 << m) <= 128;
-      //@ assert prefix_mask_bounds: 0 <= (((1 << m) - 1) << (8 - m)) <= 254;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
       //Calculate the mask to be applied
       mask = ((1 << m) - 1) << (8 - m);
@@ -1669,14 +1669,14 @@ bool_t ipv6CompPrefix(const Ipv6Addr *ipAddr1, const Ipv6Addr *ipAddr2,
  * @return IPv6 address scope
  **/
 
-/*@
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr);
-   requires \initialized(&IPV6_LOOPBACK_ADDR);
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
+
+
 uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr)
 {
    uint_t scope;
@@ -1724,15 +1724,15 @@ uint_t ipv6GetAddrScope(const Ipv6Addr *ipAddr)
  * @return IPv6 address scope
  **/
 
-/*@
-   requires \valid_read(&ipAddr->b[1]);
-   requires \initialized(&ipAddr->b[1]);
-   terminates \true;
-   exits \false;
-   assigns \result \from ipAddr->b[1], indirect: ipAddr, indirect: ipAddr->b[1];
-   ensures \result == ((ipAddr->b[1] & 15) == 15 ? IPV6_ADDR_SCOPE_GLOBAL : (ipAddr->b[1] & 15));
-   ensures 0 <= \result <= IPV6_ADDR_SCOPE_GLOBAL;
-*/
+
+
+
+
+
+
+
+
+
 uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr)
 {
    uint_t scope;
@@ -1760,17 +1760,17 @@ uint_t ipv6GetMulticastAddrScope(const Ipv6Addr *ipAddr)
  * @return The length of the longest common prefix, in bits
  **/
 
-/*@
-   requires \valid_read(ipAddr1);
-   requires \valid_read(ipAddr2);
-   requires \forall integer k; 0 <= k < 16 && (\forall integer j; 0 <= j < k ==> ipAddr1->b[j] == ipAddr2->b[j]) ==> \initialized(&ipAddr1->b[k]) && \initialized(&ipAddr2->b[k]);
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:ipAddr1,indirect:ipAddr2,indirect:ipAddr1->b[0 .. 15],indirect:ipAddr2->b[0 .. 15];
-   ensures 0 <= \result <= 128;
-   ensures equal_prefix: \forall integer k; 0 <= k < \result ==> (ipAddr1->b[k/8] & (1 << (7-k%8))) == (ipAddr2->b[k/8] & (1 << (7-k%8)));
-   ensures first_difference: \result < 128 ==> (ipAddr1->b[\result/8] & (1 << (7-\result%8))) != (ipAddr2->b[\result/8] & (1 << (7-\result%8)));
-*/
+
+
+
+
+
+
+
+
+
+
+
 uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    const Ipv6Addr *ipAddr2)
 {
@@ -1782,12 +1782,12 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    j = 0;
 
    //Perform a byte-for-byte comparison
-   /*@
-      loop invariant bounds: 0 <= i <= 16;
-      loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
-      loop assigns i;
-      loop variant 16-i;
-   */
+
+
+
+
+
+
    for(i = 0; i < sizeof(Ipv6Addr); i++)
    {
       //Loop as long as prefixes match
@@ -1801,29 +1801,29 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
    if(i < sizeof(Ipv6Addr))
    {
       //Perform a bit-for-bit comparison
-      /*@
-         loop invariant bit_bounds: 0 <= j <= 8;
-         loop invariant byte_index: 0 <= i < 16;
-         loop invariant different_byte: ipAddr1->b[i] != ipAddr2->b[i];
-         loop invariant byte_prefix: \forall integer k; 0 <= k < i ==> ipAddr1->b[k] == ipAddr2->b[k];
-         loop invariant bit_prefix: \forall integer k; 0 <= k < j ==> (ipAddr1->b[i] & (1 << (7-k))) == (ipAddr2->b[i] & (1 << (7-k)));
-         loop assigns j,mask;
-         loop variant 8-j;
-      */
+
+
+
+
+
+
+
+
+
       for(j = 0; j < 8; j++)
       {
          //Calculate the mask to be applied
-         //@ assert 0 <= 7 - j < 8;
+
          //Expose each possible shift count to the prover.
-         //@ assert shift_case_0: j == 0 ==> (1 << (7 - j)) == 128;
-         //@ assert shift_case_1: j == 1 ==> (1 << (7 - j)) == 64;
-         //@ assert shift_case_2: j == 2 ==> (1 << (7 - j)) == 32;
-         //@ assert shift_case_3: j == 3 ==> (1 << (7 - j)) == 16;
-         //@ assert shift_case_4: j == 4 ==> (1 << (7 - j)) == 8;
-         //@ assert shift_case_5: j == 5 ==> (1 << (7 - j)) == 4;
-         //@ assert shift_case_6: j == 6 ==> (1 << (7 - j)) == 2;
-         //@ assert shift_case_7: j == 7 ==> (1 << (7 - j)) == 1;
-         //@ assert 0 <= 1 << (7 - j) < 256;
+
+
+
+
+
+
+
+
+
          mask = 1 << (7 - j);
 
          //Loop as long as prefixes match
@@ -1847,17 +1847,17 @@ uint_t ipv6GetCommonPrefixLength(const Ipv6Addr *ipAddr1,
  * @return Error code
  **/
 
-/*@
-   requires \initialized(IPV6_SOLICITED_NODE_ADDR_PREFIX.b + (0 .. 15));
-   requires \separated(solicitedNodeAddr + (..), &IPV6_SOLICITED_NODE_ADDR_PREFIX);
-   requires \valid_read(ipAddr);
-   requires \initialized(ipAddr->b + (0 .. 15));
-   requires \valid(solicitedNodeAddr);
-   terminates \true;
-   exits \false;
-   assigns solicitedNodeAddr->b[0 .. 15];
-   ensures \result == NO_ERROR ==> \initialized(solicitedNodeAddr->b + (0 .. 15));
-*/
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
    Ipv6Addr *solicitedNodeAddr)
 {
@@ -1895,12 +1895,12 @@ error_t ipv6ComputeSolicitedNodeAddr(const Ipv6Addr *ipAddr,
  * @param[out] ipAddr Corresponding IPv6 link-local address
  **/
 
-/*@
-   requires \valid_read(interfaceId) && \valid(ipAddr);
-   requires \initialized(interfaceId->w + (0 .. 3));
-   requires \separated(interfaceId, ipAddr);
-   assigns ipAddr->w[0 .. 7];
-*/
+
+
+
+
+
+
 void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr)
 {
    //A link-local address is formed by combining the well-known link-local
@@ -1910,9 +1910,9 @@ void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr)
    ipAddr->w[2] = HTONS(0x0000);
    ipAddr->w[3] = HTONS(0x0000);
    ipAddr->w[4] = interfaceId->w[0];
-   //@ assert \initialized(interfaceId->w + (0 .. 3));
+
    ipAddr->w[5] = interfaceId->w[1];
-   //@ assert \initialized(interfaceId->w + (0 .. 3));
+
    ipAddr->w[6] = interfaceId->w[2];
    ipAddr->w[7] = interfaceId->w[3];
 }
@@ -1925,37 +1925,37 @@ void ipv6GenerateLinkLocalAddr(const Eui64 *interfaceId, Ipv6Addr *ipAddr)
  * @param[in] length Length of the incoming IP packet
  **/
 
-/*@
-   requires \valid_read(destIpAddr);
-   requires \initialized(destIpAddr->b + (0 .. 15));
-#if (IPV6_STATS_SUPPORT == ENABLED)
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \valid(interface);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \valid(interface->netContext);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \separated(interface, interface->netContext);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext->ipv6SystemStats.inMcastPkts);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->netContext->ipv6SystemStats.inMcastOctets);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->ipv6IfStats.inMcastPkts);
-   requires ipv6IsMulticastAddr(destIpAddr) ==> \initialized(&interface->ipv6IfStats.inMcastOctets);
-   terminates \true;
-   exits \false;
-   behavior multicast:
-      assumes ipv6IsMulticastAddr(destIpAddr);
-   assigns interface->netContext->ipv6SystemStats.inMcastPkts,
-      interface->netContext->ipv6SystemStats.inMcastOctets,
-      interface->ipv6IfStats.inMcastPkts,
-      interface->ipv6IfStats.inMcastOctets;
-   behavior unicast:
-      assumes !ipv6IsMulticastAddr(destIpAddr);
-      assigns \nothing;
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
    size_t length)
 {
@@ -1980,38 +1980,38 @@ void ipv6UpdateInStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
  * @param[in] length Length of the outgoing IP packet
  **/
 
-/*@
-   requires \valid_read(destIpAddr);
-   requires \initialized(destIpAddr->b + (0 .. 15));
-#if (IPV6_STATS_SUPPORT == ENABLED)
-   requires \valid(interface);
-   requires \initialized(&interface->netContext);
-   requires \valid(interface->netContext);
-   requires \separated(interface, interface->netContext);
-   requires \initialized(&interface->netContext->ipv6SystemStats.outMcastPkts);
-   requires \initialized(&interface->netContext->ipv6SystemStats.outMcastOctets);
-   requires \initialized(&interface->netContext->ipv6SystemStats.outTransmits);
-   requires \initialized(&interface->netContext->ipv6SystemStats.outOctets);
-   requires \initialized(&interface->ipv6IfStats.outMcastPkts);
-   requires \initialized(&interface->ipv6IfStats.outMcastOctets);
-   requires \initialized(&interface->ipv6IfStats.outTransmits);
-   requires \initialized(&interface->ipv6IfStats.outOctets);
-   terminates \true;
-   exits \false;
-   assigns interface->netContext->ipv6SystemStats.outMcastPkts,
-      interface->netContext->ipv6SystemStats.outMcastOctets,
-      interface->netContext->ipv6SystemStats.outTransmits,
-      interface->netContext->ipv6SystemStats.outOctets,
-      interface->ipv6IfStats.outMcastPkts,
-      interface->ipv6IfStats.outMcastOctets,
-      interface->ipv6IfStats.outTransmits,
-      interface->ipv6IfStats.outOctets;
-#else
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void ipv6UpdateOutStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
    size_t length)
 {
@@ -2027,21 +2027,21 @@ void ipv6UpdateOutStats(NetInterface *interface, const Ipv6Addr *destIpAddr,
       IPV6_IF_STATS_INC_COUNTER64(outMcastOctets, length);
    }
 
-   /*@
-#if (IPV6_STATS_SUPPORT == ENABLED)
-      assert context_after_multicast: interface->netContext == \at(interface->netContext, Pre);
-#endif
-   */
+
+
+
+
+
    //Total number of IP datagrams that this entity supplied to the lower layers
    //for transmission
    IPV6_SYSTEM_STATS_INC_COUNTER64(outTransmits, 1);
    IPV6_IF_STATS_INC_COUNTER64(outTransmits, 1);
 
-   /*@
-#if (IPV6_STATS_SUPPORT == ENABLED)
-      assert context_after_transmits: interface->netContext == \at(interface->netContext, Pre);
-#endif
-   */
+
+
+
+
+
    //Total number of octets in IP datagrams delivered to the lower layers for
    //transmission
    IPV6_SYSTEM_STATS_INC_COUNTER64(outOctets, length);

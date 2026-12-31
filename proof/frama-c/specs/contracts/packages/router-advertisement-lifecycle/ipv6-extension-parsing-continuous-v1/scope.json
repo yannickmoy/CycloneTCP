@@ -1,0 +1,27 @@
+{
+  "reviewed": false,
+  "accepted": false,
+  "certified": false,
+  "profile": {
+    "IPV6_TRACE_LEVEL": 5,
+    "IPV6_SUPPORT": 1,
+    "hop_header": 2,
+    "router_alert": 4,
+    "option": 2,
+    "fragment_header": 8,
+    "net_buffer": 8,
+    "chunk_desc": 16,
+    "size_t": 8,
+    "chunk_count": 4,
+    "chunk_length": 2,
+    "little_endian": true,
+    "cpu_big_endian_macro": false
+  },
+  "profile_sha256": "fa17ad844e956ef9b7d7d79fb2601b558c0ea86a05c5d7bd513ed223ef230ad4",
+  "domain": "Empty or one chunk. Empty admits arbitrary offsets/lengths and NULL unused storage. One chunk requires containing descriptor readable, only length initialized unless payload is actually returned. Full payload readability, and full-byte initialization on active parsing, are stronger domains; metadata maxChunkCount/size and unused address need not initialize.",
+  "skip": "All extension chains in single uint16-length chunk, including actual fragment/AH length handling, fresh termination/progress. Active outputs must be valid and mutually separated even on later errors; output aliases with packet/descriptor admitted because writes follow all reads. No exact chain semantics, later-error unchanged-output or full segmented API theorem.",
+  "options": "Active bytes all <128 is stronger than reached option types and excludes ICMP-producing actions. Includes PAD1/PADN/RouterAlert and unknown skip/discard, real second At and length rereads. Active nonNULL ancillary requires field writable/separated even when no RouterAlert is reached. Missing guarded loop frame remains explicit.",
+  "helpers": "Fresh restricted count0/1 At/GetLength replace original broader interfaces; original helper loops and returned-range assertion unchanged and independently checked. No success/initialization bridge.",
+  "ordinary": "Actual icmpv6SendErrorMessage and IPv6 HopByHop/Dest callers separately assessed; no inherited closure.",
+  "native": "Broader segmented, ICMP-boundary, inactive bytes and aliases will be separate finite actual-body observations, not candidate satisfiability or portable alias theorem."
+}

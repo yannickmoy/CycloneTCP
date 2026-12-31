@@ -1,0 +1,101 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/header-preparation-v1/prepare.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/icmp-preparation-v1/prepare.py
+@@ -1,10 +1,12 @@
+-"""Original-body enabled IPv4 header logger candidate; preserve all active helper interfaces."""
++"""Original-body enabled ICMP logger pair with source-bound empty noRTOS helper candidates."""
+ from pathlib import Path
+ import argparse,hashlib,importlib.util,json,os,re,shlex,subprocess,sys
+ HERE=Path(__file__).resolve().parent
+-TARGETS=['ipv4DumpHeader']
++PRIMARY=['icmpDumpEchoMessage','icmpDumpErrorMessage']
++HELPER_CANDIDATES=['osSuspendAllTasks','osResumeAllTasks']
++TARGETS=PRIMARY+HELPER_CANDIDATES
+ RETURNS={name:'void' for name in TARGETS}
+-UNITS=['ipv4/ipv4.c', '../Common/os_port_none.c', '../Common/cpu_endian.c']
++UNITS=['ipv4/icmp.c', '../Common/os_port_none.c', '../Common/cpu_endian.c']
+ def h(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ def save(p,x):
+  p.parent.mkdir(parents=True,exist_ok=True)
+@@ -32,28 +34,34 @@
+     rel=Path(repo)/src.relative_to(origin);files[str(rel)]=h(src)
+     for variant in ['reference','candidate']:
+      dst=a.out/variant/rel;dst.parent.mkdir(parents=True,exist_ok=True);dst.symlink_to(src)
+- # The original target C contract is guarded by trace<DEBUG and the H declaration
+- # has no annotation. Keep that inactive compatibility mirror unchanged; insert
+- # only the reference candidate immediately at the actual definition. The bare
+- # and imported candidate C/H are original source bytes under the checked profile.
+- rel='CycloneTCP/ipv4/ipv4.c';original=(a.out/'reference'/rel).read_text()
+- matches=list(re.finditer(r'^void ipv4DumpHeader\s*\([^;{}]*\)\s*\{',original,re.M));assert len(matches)==1
+- pos=matches[0].start();prefix=original[:pos];assert re.search(r'#if TRACE_LEVEL < TRACE_LEVEL_DEBUG\s*/\*@.*?\*/\s*#endif\s*$',prefix,re.S)
+- header=(a.out/'reference/CycloneTCP/ipv4/ipv4.h').read_text();assert not [x for x in m.extract(header) if x['function']=='ipv4DumpHeader']
+- reference=original[:pos]+blocks['ipv4DumpHeader']+'\n'+original[pos:];assert m.c_tokens(reference)==m.c_tokens(original)
+- dst=a.out/'reference'/rel;dst.unlink();dst.write_text(reference)
+- changes.append({'path':rel,'original_sha256':hashlib.sha256(original.encode()).hexdigest(),'reference_sha256':h(dst),'candidate_sha256':h(a.out/'candidate'/rel),'insertion_offset':pos,'reference_contract':blocks['ipv4DumpHeader'],'scope':'Original trace-off guarded C comment and unannotated public H remain byte-identical in the imported candidate. Enabled profile must make the old comment inactive. Only reference C gains the target interface at its actual definition; every helper clause and executable token remains original.'})
+- baseline_profile=a.baseline/'ipv4__ipv4.c';profile=a.out/'profile';(profile/'config').mkdir(parents=True)
+- old_config=(baseline_profile/'config/net_config.h').read_text();new_config=old_config+'\n#undef IPV4_TRACE_LEVEL\n#define IPV4_TRACE_LEVEL 5\n'
++ # Preserve original production C/H. Reference inserts four candidate contracts
++ # at the exact selected definitions; public headers and source executable tokens unchanged.
++ for rel,header_rel,names in [('CycloneTCP/ipv4/icmp.c','CycloneTCP/ipv4/icmp.h',PRIMARY),('Common/os_port_none.c','Common/os_port_none.h',HELPER_CANDIDATES)]:
++  original=(a.out/'reference'/rel).read_text();header=(a.out/'reference'/header_rel).read_text();edits=[]
++  for name in names:
++   matches=list(re.finditer(r'^void '+name+r'\s*\([^;{}]*\)\s*\{',original,re.M));assert len(matches)==1;pos=matches[0].start()
++   assert not[x for x in m.extract(header)if x['function']==name]
++   if name in PRIMARY:assert re.search(r'#if TRACE_LEVEL < TRACE_LEVEL_DEBUG\s*/\*@.*?\*/\s*#endif\s*$',original[:pos],re.S)
++   else:
++    assert not[x for x in m.extract(original)if x['function']==name]
++    body=original[matches[0].end()-1:original.index('}',matches[0].end())+1];assert m.c_tokens(body)==m.c_tokens('{}'),('Nonempty OS body',name)
++   edits.append((pos,name,blocks[name]+'\n'))
++  reference=original
++  for pos,name,block in sorted(edits,reverse=True):reference=reference[:pos]+block+reference[pos:]
++  assert m.c_tokens(reference)==m.c_tokens(original);dst=a.out/'reference'/rel;dst.unlink();dst.write_text(reference)
++  changes.append({'path':rel,'original_sha256':hashlib.sha256(original.encode()).hexdigest(),'reference_sha256':h(dst),'candidate_sha256':h(a.out/'candidate'/rel),'insertions':[{'offset':pos,'function':name,'contract':block}for pos,name,block in edits],'scope':'Reference-only matched candidate additions; imported original C/H and all executable tokens unchanged. Two helper interfaces apply only to the independently checked empty noRTOS bodies.'})
++ baseline_profile=a.baseline/'ipv4__icmp.c';profile=a.out/'profile';(profile/'config').mkdir(parents=True)
++ old_config=(baseline_profile/'config/net_config.h').read_text();new_config=old_config+'\n#undef ICMP_TRACE_LEVEL\n#define ICMP_TRACE_LEVEL 5\n'
+  (profile/'config/net_config.h').write_text(new_config);profile_commands={}
+  for name in ['parse-command.txt','native-command.txt']:
+   old_command=(baseline_profile/name).read_text();new_command=old_command.replace(str(baseline_profile),str(profile));(profile/name).write_text(new_command)
+   profile_commands[name]={'original':shlex.split(old_command),'enabled':shlex.split(new_command)}
+- save(profile/'profile-delta.json',{'original_config':str(baseline_profile/'config/net_config.h'),'original_sha256':h(baseline_profile/'config/net_config.h'),'enabled_config':str(profile/'config/net_config.h'),'enabled_sha256':h(profile/'config/net_config.h'),'exact_suffix':'\n#undef IPV4_TRACE_LEVEL\n#define IPV4_TRACE_LEVEL 5\n','commands':profile_commands,'scope':'Explicit separate DEBUG profile; original ambient diagnostic and all other configuration bytes remain unchanged.'})
+- baseline_parsed=(baseline_profile/'parsed.c').read_text();baseline_matches=list(re.finditer(r'^void ipv4DumpHeader\s*\([^;{}]*\)\s*\{',baseline_parsed,re.M));assert len(baseline_matches)==1
+- begin=baseline_matches[0].end()-1;finish=baseline_parsed.index('}',begin)+1;baseline_body=baseline_parsed[begin:finish]
+- assert m.c_tokens(baseline_body)==m.c_tokens('{ return; }'),'Original ambient logger no longer inert; inspect and preserve fresh baseline'
+- save(profile/'baseline-observation.json',{'parsed_sha256':h(baseline_profile/'parsed.c'),'target_body':baseline_body,'original_status':json.loads((a.baseline.parent/'status.json').read_text()),'command_log_sha256':h(a.baseline.parent/'command.log'),'unreviewed_gate_observed':'unreviewed_target' in (a.baseline.parent/'command.log').read_text(),'scope':'Actual original diagnostic stopped at the unreviewed-target gate and parsed a trace-off return-only body. It is not a timeout or target proof. Enabled DEBUG source is a separate profile.'})
++ save(profile/'profile-delta.json',{'original_config':str(baseline_profile/'config/net_config.h'),'original_sha256':h(baseline_profile/'config/net_config.h'),'enabled_config':str(profile/'config/net_config.h'),'enabled_sha256':h(profile/'config/net_config.h'),'exact_suffix':'\n#undef ICMP_TRACE_LEVEL\n#define ICMP_TRACE_LEVEL 5\n','commands':profile_commands,'scope':'Explicit separate DEBUG profile; original ambient diagnostic and all other configuration bytes remain unchanged.'})
++ baseline_parsed=(baseline_profile/'parsed.c').read_text();baseline_bodies={}
++ for name in PRIMARY:
++  matches=list(re.finditer(r'^void '+name+r'\s*\([^;{}]*\)\s*\{',baseline_parsed,re.M));assert len(matches)==1
++  begin=matches[0].end()-1;finish=baseline_parsed.index('}',begin)+1;body=baseline_parsed[begin:finish];assert m.c_tokens(body)==m.c_tokens('{ return; }'),'Ambient body not inert; inspect fresh baseline';baseline_bodies[name]=body
++ save(profile/'baseline-observation.json',{'parsed_sha256':h(baseline_profile/'parsed.c'),'target_bodies':baseline_bodies,'original_status':json.loads((a.baseline.parent/'status.json').read_text()),'command_log_sha256':h(a.baseline.parent/'command.log'),'unreviewed_gate_observed':'unreviewed_target'in(a.baseline.parent/'command.log').read_text(),'scope':'Original ambient trace-off bodies only. Actual baseline status retained; no enabled-body proof or inferred timeout.'})
+ 
+  (a.out/'contracts.acsl').write_text(raw)
+  def generated_inputs():
+@@ -63,7 +71,7 @@
+   return {str(x):{'resolved':str(x.resolve()),'sha256':h(x)} for x in sorted(set(paths))}
+  generated_before=generated_inputs();save(a.out/'generated-inputs-before.json',generated_before);native_headers={};outer=json.loads(a.runtime_before.read_text());outer_resolved={str(Path(x).resolve()):v for x,v in outer.items()};inner_resolved={v['resolved']:v['sha256'] for v in generated_before.values()}
+  try:
+-  old=shlex.split((a.out/'profile/parse-command.txt').read_text());frontend=old[1:old.index('ipv4/ipv4.c')]
++  old=shlex.split((a.out/'profile/parse-command.txt').read_text());frontend=old[1:old.index('ipv4/icmp.c')]
+   def flags(forest):
+    output=[]
+    for flag in frontend:
+@@ -120,7 +128,8 @@
+   save(a.out/'profile-body-audit.json',{'direct_prefix_calls':[],'body_tokens':body_tokens['imported'],'normalization':rule,'normalized_body_tokens':normalized,'body_token_sha256':{k:hashlib.sha256(v.encode()).hexdigest() for k,v in body_tokens['imported'].items()},'scope':'All selected normalized body tokens must match exactly. Explicit DEBUG body and original helper interfaces separately checked; no helper/provider replacement.'})
+   assert set(effective['reference'])==set(TARGETS)
+   for label in body_tokens:
+-   assert 'ipv4AddrToString' in body_tokens[label]['ipv4DumpHeader'] and body_tokens[label]['ipv4DumpHeader'].count('fprintf')==12,('Trace-enabled body missing',label)
++   assert body_tokens[label]['icmpDumpEchoMessage'].count('fprintf')==5 and body_tokens[label]['icmpDumpErrorMessage'].count('fprintf')==4,('Trace-enabled body missing',label)
++   for name in HELPER_CANDIDATES:assert body_tokens[label][name]==m.c_tokens('{ return; }'),('Unexpected normalized OS body',label,name)
+   assert all(h(a.out/'candidate'/path)==digest for path,digest in files.items()),'Candidate original C/H source changed'
+   assert effective['reference']==effective['imported'] and not effective['bare']
+   def norm(d,v):return sorted(str(Path(p)).replace(str(a.out/v),'PRIVATE') for p in d)
+@@ -129,8 +138,8 @@
+   allrows={x:{r['function']:re.sub(r'\s+',' ',r['body']).strip() for r in m.extract((a.out/(x+'.c')).read_text())} for x in ['reference','bare','imported']}
+   assert allrows['reference']==allrows['imported']
+   assert {k:v for k,v in allrows['bare'].items() if k not in TARGETS}=={k:v for k,v in allrows['reference'].items() if k not in TARGETS}
+-  save(a.out/'consumption.json',{'source_inputs':files,'changes':changes,'matched_effective_contracts':effective['imported'],'comparison_effective_contracts':allrows['reference'],'all_effective_interfaces':len(allrows['imported']),'unchanged_interfaces_equal':True,'candidate_functions':TARGETS,'frontend':flags(a.out/'candidate'),'sources':[str(a.out/'candidate/CycloneTCP'/u) for u in UNITS],'cwd':str(a.out/'candidate/CycloneTCP'),'sidecar':str(a.out/'contracts.acsl'),'sidecar_sha256':h(a.out/'contracts.acsl'),'dependencies':deps,'root':str(a.root),'view':str(a.out),'original':str(a.out/'reference/CycloneTCP'),'reviewed':False,'accepted':False,'certified':False})
+-  print(json.dumps({'interfaces':len(allrows['imported']),'units':len(UNITS),'scope':'Enabled IPv4 header logger candidate;3 actual units; actual formatter/endian/noRTOS and unchanged ordinary callers. Logging/packed/static-buffer/helper closure remains open.'}))
++  save(a.out/'consumption.json',{'source_inputs':files,'changes':changes,'matched_effective_contracts':effective['imported'],'comparison_effective_contracts':allrows['reference'],'all_effective_interfaces':len(allrows['imported']),'unchanged_interfaces_equal':True,'candidate_functions':TARGETS,'primary_functions':PRIMARY,'helper_candidate_functions':HELPER_CANDIDATES,'frontend':flags(a.out/'candidate'),'sources':[str(a.out/'candidate/CycloneTCP'/u) for u in UNITS],'cwd':str(a.out/'candidate/CycloneTCP'),'sidecar':str(a.out/'contracts.acsl'),'sidecar_sha256':h(a.out/'contracts.acsl'),'dependencies':deps,'root':str(a.root),'view':str(a.out),'original':str(a.out/'reference/CycloneTCP'),'reviewed':False,'accepted':False,'certified':False})
++  print(json.dumps({'interfaces':len(allrows['imported']),'units':len(UNITS),'scope':'Enabled ICMP logger pair;3 actual units, two new empty noRTOS candidate interfaces, original endian/library/ordinary-caller boundaries retained. No inherited helper acceptance.'}))
+  finally:
+   if native_headers:
+    native_after={name:h(name) for name in native_headers};save(a.out/'native-profile-headers-after.json',native_after);assert native_headers==native_after,'Native consumed profile headers changed'

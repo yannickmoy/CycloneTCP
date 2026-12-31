@@ -1,0 +1,12 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-byte-refinement-continuous-v1/preflight.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-text-header-byte-preflight-continuous-v2/preflight.py
+@@ -19,7 +19,8 @@
+ assert set(old) == set(new)
+ assert {k for k in old if old[k]['contract'] != new[k]['contract']} == {'ipv6DumpHeader'}
+ assert 'header_storage' in new['ipv6DumpHeader']['contract'] and 'initialized_header' in new['ipv6DumpHeader']['contract']
+-assert 'uint8' in new['ipv6DumpHeader']['contract']
++assert new['ipv6DumpHeader']['contract'].count('(unsigned char const *)ipHeader') == 2
++assert new['ipv6DumpHeader']['contract'].count('(0 .. sizeof(struct _Ipv6Header) - 1)') == 2
+ assert json.loads((e / 'byte-setup1/parse/analysis.status.json').read_text()) == {'returncode': 0}
+ 
+ def load(name, file):

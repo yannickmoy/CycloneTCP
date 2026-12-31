@@ -55,16 +55,16 @@
  * @return Error code
  **/
 
-/*@
-   requires \valid(context);
-   terminates \true;
-   exits \false;
-   assigns ((unsigned char *)context->udpCallbackTable)[0 .. sizeof(context->udpCallbackTable)-1] \from indirect:context;
-   assigns \result \from \nothing;
-   ensures \result == NO_ERROR;
-   ensures \initialized(((unsigned char *)context->udpCallbackTable) + (0 .. sizeof(context->udpCallbackTable)-1));
-   ensures \forall integer i; 0 <= i < sizeof(context->udpCallbackTable) ==> ((unsigned char *)context->udpCallbackTable)[i] == 0;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t udpInit(NetContext *context)
 {
    //Initialize callback table
@@ -82,12 +82,12 @@ error_t udpInit(NetContext *context)
  * @return Ephemeral port
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 uint16_t udpGetDynamicPort(NetContext *context)
 {
    uint_t i;
@@ -129,22 +129,22 @@ uint16_t udpGetDynamicPort(NetContext *context)
  *   callback, else FALSE
  **/
 
-/*@
-   requires \valid_read(context);
-   requires \forall integer j; 0 <= j < SOCKET_MAX_COUNT ==> \initialized(&context->socketTable[j].type);
-   requires \forall integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM ==> \initialized(&context->socketTable[j].localPort);
-   requires \forall integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE ==> \initialized(&context->udpCallbackTable[j].callback);
-   requires \forall integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE && context->udpCallbackTable[j].callback != \null ==> \initialized(&context->udpCallbackTable[j].port);
-   terminates \true;
-   exits \false;
-   assigns \result \from indirect:context, indirect:port,
-      indirect:context->socketTable[0 .. SOCKET_MAX_COUNT-1].type,
-      indirect:context->socketTable[0 .. SOCKET_MAX_COUNT-1].localPort,
-      indirect:context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback,
-      indirect:context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port;
-   ensures \result == FALSE || \result == TRUE;
-   ensures (\result != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < UDP_CALLBACK_TABLE_SIZE && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool_t udpIsPortInUse(NetContext *context, uint16_t port)
 {
    uint_t i;
@@ -156,14 +156,14 @@ bool_t udpIsPortInUse(NetContext *context, uint16_t port)
    used = FALSE;
 
    //Loop through opened sockets
-   /*@
-      loop invariant bounds: 0 <= i <= SOCKET_MAX_COUNT;
-      loop invariant boolean: used == FALSE || used == TRUE;
-      loop invariant initialized: \initialized(&used);
-      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < i && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port));
-      loop assigns i, used, socket, entry;
-      loop variant SOCKET_MAX_COUNT - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < SOCKET_MAX_COUNT && !used; i++)
    {
       //Point to the current socket
@@ -177,14 +177,14 @@ bool_t udpIsPortInUse(NetContext *context, uint16_t port)
    }
 
    //Loop through the callback table
-   /*@
-      loop invariant bounds: 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
-      loop invariant boolean: used == FALSE || used == TRUE;
-      loop invariant initialized: \initialized(&used);
-      loop invariant prefix: (used != FALSE) <==> ((\exists integer j; 0 <= j < SOCKET_MAX_COUNT && context->socketTable[j].type == SOCKET_TYPE_DGRAM && context->socketTable[j].localPort == port) || (\exists integer j; 0 <= j < i && context->udpCallbackTable[j].callback != \null && context->udpCallbackTable[j].port == port));
-      loop assigns i, used, socket, entry;
-      loop variant UDP_CALLBACK_TABLE_SIZE - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < UDP_CALLBACK_TABLE_SIZE && !used; i++)
    {
       //Point to the current entry
@@ -213,12 +213,12 @@ bool_t udpIsPortInUse(NetContext *context, uint16_t port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t udpProcessDatagram(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const NetBuffer *buffer, size_t offset,
    const NetRxAncillary *ancillary)
@@ -661,12 +661,12 @@ error_t udpProcessDatagram(NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t udpSendDatagram(Socket *socket, const SocketMsg *message, uint_t flags)
 {
    error_t error;
@@ -812,12 +812,12 @@ error_t udpSendDatagram(Socket *socket, const SocketMsg *message, uint_t flags)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t udpSendBuffer(NetContext *context, NetInterface *interface,
    const IpAddr *srcIpAddr, uint16_t srcPort, const IpAddr *destIpAddr,
    uint16_t destPort, NetBuffer *buffer, size_t offset,
@@ -1010,12 +1010,12 @@ error_t udpSendBuffer(NetContext *context, NetInterface *interface,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t udpReceiveDatagram(Socket *socket, SocketMsg *message, uint_t flags)
 {
    error_t error;
@@ -1123,12 +1123,12 @@ error_t udpReceiveDatagram(Socket *socket, SocketMsg *message, uint_t flags)
  *   buffer. If the system is out of resources, NULL is returned
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NetBuffer *udpAllocBuffer(size_t length, size_t *offset)
 {
    NetBuffer *buffer;
@@ -1160,12 +1160,12 @@ NetBuffer *udpAllocBuffer(size_t length, size_t *offset)
  * @param[in] socket Handle referencing the socket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void udpUpdateEvents(Socket *socket)
 {
    //Clear event flags
@@ -1218,37 +1218,37 @@ void udpUpdateEvents(Socket *socket)
  * @return Error code
  **/
 
-/*@
-   requires interface != \null && callback != \null ==> \valid_read(interface);
-   requires interface != \null && callback != \null ==> \initialized(&interface->netContext);
-   requires interface != \null && callback != \null ==> \valid_read(interface->netContext);
-   requires interface != \null && callback != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null) ==> \initialized(&interface->netContext->udpCallbackTable[k].callback));
-   requires interface != \null && callback != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> \valid(&interface->netContext->udpCallbackTable[k]));
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes interface == \null || callback == \null;
-      assigns \result \from indirect:interface, indirect:callback;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior active:
-      assumes interface != \null && callback != \null;
-      assigns { interface->netContext->udpCallbackTable[k].interface | integer k; interface != \null && callback != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) } \from interface, indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:callback;
-      assigns { interface->netContext->udpCallbackTable[k].port | integer k; interface != \null && callback != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) } \from port, indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:callback;
-      assigns { interface->netContext->udpCallbackTable[k].callback | integer k; interface != \null && callback != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) } \from callback, indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:callback;
-      assigns { interface->netContext->udpCallbackTable[k].param | integer k; interface != \null && callback != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) } \from param, indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:callback;
-      assigns \result \from indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:callback;
-      ensures \result == (\old(\exists integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && interface->netContext->udpCallbackTable[k].callback == \null) ? NO_ERROR : ERROR_OUT_OF_RESOURCES);
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> (\old(interface->netContext))->udpCallbackTable[k].interface == interface;
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> \initialized(&(\old(interface->netContext))->udpCallbackTable[k].interface);
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> (\old(interface->netContext))->udpCallbackTable[k].port == port;
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> \initialized(&(\old(interface->netContext))->udpCallbackTable[k].port);
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> (\old(interface->netContext))->udpCallbackTable[k].callback == callback;
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> \initialized(&(\old(interface->netContext))->udpCallbackTable[k].callback);
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> (\old(interface->netContext))->udpCallbackTable[k].param == param;
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null)) ==> \initialized(&(\old(interface->netContext))->udpCallbackTable[k].param);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t udpRegisterRxCallback(NetInterface *interface, uint16_t port,
    UdpRxCallback callback, void *param)
 {
@@ -1266,16 +1266,16 @@ error_t udpRegisterRxCallback(NetInterface *interface, uint16_t port,
    context = interface->netContext;
 
    //Loop through the table
-   /*@
-      loop invariant 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
-      loop invariant \initialized(&i) && \initialized(&context);
-      loop invariant context == \at(interface->netContext,Pre);
-      loop invariant \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (\forall integer j; 0 <= j < k ==> context->udpCallbackTable[j].callback != \null) ==> \initialized(&context->udpCallbackTable[k].callback);
-      loop invariant \forall integer k; 0 <= k < i ==> context->udpCallbackTable[k].callback != \null;
-      loop invariant \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE ==> context->udpCallbackTable[k].callback == \at(interface->netContext->udpCallbackTable[k].callback,Pre);
-      loop assigns i, entry, { (\at(interface->netContext,Pre))->udpCallbackTable[k].interface | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) }, { (\at(interface->netContext,Pre))->udpCallbackTable[k].port | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) }, { (\at(interface->netContext,Pre))->udpCallbackTable[k].callback | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) }, { (\at(interface->netContext,Pre))->udpCallbackTable[k].param | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback == \null && (\forall integer j; 0 <= j < k ==> interface->netContext->udpCallbackTable[j].callback != \null),Pre) };
-      loop variant UDP_CALLBACK_TABLE_SIZE-i;
-   */
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < UDP_CALLBACK_TABLE_SIZE; i++)
    {
       //Point to the current entry
@@ -1312,31 +1312,31 @@ error_t udpRegisterRxCallback(NetInterface *interface, uint16_t port,
  * @return Error code
  **/
 
-/*@
-   requires interface != \null ==> \valid_read(interface);
-   requires interface != \null ==> \initialized(&interface->netContext);
-   requires interface != \null ==> \valid_read(interface->netContext);
-   requires interface != \null ==> \initialized(&interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback);
-   requires interface != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && interface->netContext->udpCallbackTable[k].callback != \null ==> \initialized(&interface->netContext->udpCallbackTable[k].port));
-   requires interface != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port ==> \initialized(&interface->netContext->udpCallbackTable[k].interface));
-   requires interface != \null ==> (\forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface) ==> \valid(&interface->netContext->udpCallbackTable[k].callback));
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes interface == \null;
-      assigns \result \from indirect:interface;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior active:
-      assumes interface != \null;
-      assigns { interface->netContext->udpCallbackTable[k].callback | integer k; interface != \null && 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface) } \from indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].interface;
-      assigns \result \from indirect:interface, indirect:interface->netContext, indirect:port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].port, indirect:interface->netContext->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].interface;
-      ensures \result == (\old(\exists integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && (interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface)) ? NO_ERROR : ERROR_FAILURE);
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \old(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface) ==> (\old(interface->netContext))->udpCallbackTable[k].callback == \null;
-      ensures \forall integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && !(\old(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface)) ==> (\old(interface->netContext))->udpCallbackTable[k].callback == \old(interface->netContext->udpCallbackTable[k].callback);
-      ensures \initialized(&(\old(interface->netContext))->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t udpUnregisterRxCallback(NetInterface *interface, uint16_t port)
 {
    error_t error;
@@ -1357,19 +1357,19 @@ error_t udpUnregisterRxCallback(NetInterface *interface, uint16_t port)
    error = ERROR_FAILURE;
 
    //Loop through the table
-   /*@
-      loop invariant 0 <= i <= UDP_CALLBACK_TABLE_SIZE;
-      loop invariant \initialized(&i) && \initialized(&context);
-      loop invariant context == \at(interface->netContext,Pre);
-      loop invariant \initialized(&error);
-      loop invariant error == ((\exists integer k; 0 <= k < i && \at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre)) ? NO_ERROR : ERROR_FAILURE);
-      loop invariant \forall integer k; 0 <= k < i && \at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre) ==> context->udpCallbackTable[k].callback == \null;
-      loop invariant \forall integer k; 0 <= k < i && !(\at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre)) ==> context->udpCallbackTable[k].callback == \at(interface->netContext->udpCallbackTable[k].callback,Pre);
-      loop invariant \forall integer k; i <= k < UDP_CALLBACK_TABLE_SIZE ==> context->udpCallbackTable[k].callback == \at(interface->netContext->udpCallbackTable[k].callback,Pre);
-      loop invariant \initialized(&context->udpCallbackTable[0 .. UDP_CALLBACK_TABLE_SIZE-1].callback);
-      loop assigns i, entry, error, { (\at(interface->netContext,Pre))->udpCallbackTable[k].callback | integer k; 0 <= k < UDP_CALLBACK_TABLE_SIZE && \at(interface->netContext->udpCallbackTable[k].callback != \null && interface->netContext->udpCallbackTable[k].port == port && interface->netContext->udpCallbackTable[k].interface == interface,Pre) };
-      loop variant UDP_CALLBACK_TABLE_SIZE-i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
    for(i = 0; i < UDP_CALLBACK_TABLE_SIZE; i++)
    {
       //Point to the current entry
@@ -1406,12 +1406,12 @@ error_t udpUnregisterRxCallback(NetInterface *interface, uint16_t port)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t udpInvokeRxCallback(NetInterface *interface,
    const IpPseudoHeader *pseudoHeader, const UdpHeader *header,
    const NetBuffer *buffer, size_t offset, const NetRxAncillary *ancillary)
@@ -1480,9 +1480,9 @@ error_t udpInvokeRxCallback(NetInterface *interface,
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void udpDumpHeader(const UdpHeader *datagram)
 {

@@ -63,12 +63,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientInit(HttpClientContext *context)
 {
 #if (HTTP_CLIENT_TLS_SUPPORT == ENABLED)
@@ -128,27 +128,27 @@ error_t httpClientInit(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->tlsInitCallback \from callback, indirect:context;
-      assigns context->tlsInitParam \from param, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->tlsInitCallback == callback;
-      ensures \initialized(&context->tlsInitCallback);
-      ensures context->tlsInitParam == param;
-      ensures \initialized(&context->tlsInitParam);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
    HttpClientTlsInitCallback callback, void *param)
 {
@@ -177,31 +177,31 @@ error_t httpClientRegisterTlsInitCallback(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-#if (HTTP_CLIENT_DIGEST_AUTH_SUPPORT == ENABLED)
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior store:
-      assumes context != \null;
-      assigns context->randCallback \from callback,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->randCallback == callback;
-      ensures \initialized(&context->randCallback);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_NOT_IMPLEMENTED;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientRegisterRandCallback(HttpClientContext *context,
    HttpClientRandCallback callback)
 {
@@ -231,28 +231,28 @@ error_t httpClientRegisterRandCallback(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1) ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior unsupported:
-      assumes context != \null && version != HTTP_VERSION_1_0 && version != HTTP_VERSION_1_1;
-      assigns \result \from indirect:context, indirect:version;
-      ensures \result == ERROR_INVALID_VERSION;
-   behavior supported:
-      assumes context != \null && (version == HTTP_VERSION_1_0 || version == HTTP_VERSION_1_1);
-      assigns context->version \from version, indirect:context, indirect:version;
-      assigns \result \from indirect:context, indirect:version;
-      ensures \result == NO_ERROR;
-      ensures context->version == version;
-      ensures \initialized(&context->version);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
 {
    //Make sure the HTTP client context is valid
@@ -282,24 +282,24 @@ error_t httpClientSetVersion(HttpClientContext *context, HttpVersion version)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->timeout \from timeout, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-      ensures \initialized(&context->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout)
 {
    //Make sure the HTTP client context is valid
@@ -324,47 +324,47 @@ error_t httpClientSetTimeout(HttpClientContext *context, systime_t timeout)
  **/
 
 
-/*@
-#if (HTTP_CLIENT_AUTH_SUPPORT == ENABLED)
-   requires context != \null ==> \valid(context);
-   requires context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC ==>
-      \initialized(&context->authParams.username[0]);
-   terminates \true;
-   exits \false;
-   assigns \result,
-      (&context->authParams.allowedModes)[0 .. (context == \null ? -1 : 0)],
-      (&context->authParams.selectedMode)[0 ..
-         (context == \null || allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0 ? -1 : 0)];
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior select_basic:
-      assumes context != \null && allowedAuthModes == HTTP_AUTH_MODE_BASIC && context->authParams.username[0] != 0;
-      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
-      assigns context->authParams.selectedMode \from indirect:context,indirect:allowedAuthModes,indirect:context->authParams.username[0];
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->authParams.allowedModes == allowedAuthModes;
-      ensures \initialized(&context->authParams.allowedModes);
-      ensures context->authParams.selectedMode == HTTP_AUTH_MODE_BASIC;
-      ensures \initialized(&context->authParams.selectedMode);
-   behavior preserve_selection:
-      assumes context != \null && (allowedAuthModes != HTTP_AUTH_MODE_BASIC || context->authParams.username[0] == 0);
-      assigns context->authParams.allowedModes \from allowedAuthModes,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->authParams.allowedModes == allowedAuthModes;
-      ensures \initialized(&context->authParams.allowedModes);
-   complete behaviors;
-   disjoint behaviors;
-#else
-   terminates \true;
-   exits \false;
-   assigns \result \from \nothing;
-   ensures \result == ERROR_NOT_IMPLEMENTED;
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
    uint_t allowedAuthModes)
 {
@@ -402,12 +402,12 @@ error_t httpClientSetAllowedAuthModes(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientSetAuthInfo(HttpClientContext *context,
    const char_t *username, const char_t *password)
 {
@@ -458,24 +458,24 @@ error_t httpClientSetAuthInfo(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface,indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t httpClientBindToInterface(HttpClientContext *context,
    NetInterface *interface)
 {
@@ -501,12 +501,12 @@ error_t httpClientBindToInterface(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientConnect(HttpClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -605,12 +605,12 @@ error_t httpClientConnect(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientCreateRequest(HttpClientContext *context)
 {
    error_t error;
@@ -650,12 +650,12 @@ error_t httpClientCreateRequest(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientSetMethod(HttpClientContext *context, const char_t *method)
 {
    size_t m;
@@ -726,12 +726,12 @@ error_t httpClientSetMethod(HttpClientContext *context, const char_t *method)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientSetUri(HttpClientContext *context, const char_t *uri)
 {
    size_t m;
@@ -817,12 +817,12 @@ error_t httpClientSetUri(HttpClientContext *context, const char_t *uri)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientSetHost(HttpClientContext *context, const char_t *host,
    uint16_t port)
 {
@@ -892,12 +892,12 @@ error_t httpClientSetHost(HttpClientContext *context, const char_t *host,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientSetQueryString(HttpClientContext *context,
    const char_t *queryString)
 {
@@ -1009,12 +1009,12 @@ error_t httpClientSetQueryString(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientAddQueryParam(HttpClientContext *context,
    const char_t *name, const char_t *value)
 {
@@ -1150,12 +1150,12 @@ error_t httpClientAddQueryParam(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientAddHeaderField(HttpClientContext *context,
    const char_t *name, const char_t *value)
 {
@@ -1246,12 +1246,12 @@ error_t httpClientAddHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientFormatHeaderField(HttpClientContext *context,
    const char_t *name, const char_t *format, ...)
 {
@@ -1360,14 +1360,14 @@ error_t httpClientFormatHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires writable_context: context == \null || \valid(context);
-   requires initialized_state: context == \null || \initialized(&context->requestState);
-   requires initialized_length: context == \null || \initialized(&context->bufferLen);
-   requires initialized_encoding: context == \null || \initialized(&context->chunkedEncoding);
-   ensures null_context: context == \null ==> \result == ERROR_INVALID_PARAMETER;
-   ensures wrong_state: context != \null && \old(context->requestState) != HTTP_REQ_STATE_FORMAT_HEADER ==> \result == ERROR_WRONG_STATE;
-*/
+
+
+
+
+
+
+
+
 error_t httpClientSetContentLength(HttpClientContext *context, size_t length)
 {
    //One decimal digit per value bit is a conservative bound, plus the NUL.
@@ -1400,12 +1400,12 @@ error_t httpClientSetContentLength(HttpClientContext *context, size_t length)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientWriteHeader(HttpClientContext *context)
 {
    error_t error;
@@ -1531,12 +1531,12 @@ error_t httpClientWriteHeader(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientWriteBody(HttpClientContext *context, const void *data,
    size_t length, size_t *written, uint_t flags)
 {
@@ -1699,12 +1699,12 @@ error_t httpClientWriteBody(HttpClientContext *context, const void *data,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientWriteTrailer(HttpClientContext *context)
 {
    error_t error;
@@ -1788,12 +1788,12 @@ error_t httpClientWriteTrailer(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientReadHeader(HttpClientContext *context)
 {
    error_t error;
@@ -1938,22 +1938,22 @@ error_t httpClientReadHeader(HttpClientContext *context)
  * @return HTTP status code
  **/
 
-/*@
-   requires context == \null || \valid_read(context);
-   requires context != \null ==> \initialized(&context->statusCode);
-   terminates \true;
-   exits \false;
-   behavior absent:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == 0;
-   behavior present:
-      assumes context != \null;
-      assigns \result \from context->statusCode, indirect:context;
-      ensures \result == context->statusCode;
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 uint_t httpClientGetStatus(HttpClientContext *context)
 {
    uint_t status;
@@ -1981,12 +1981,12 @@ uint_t httpClientGetStatus(HttpClientContext *context)
  * @return Value of the header field
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 const char_t *httpClientGetHeaderField(HttpClientContext *context,
    const char_t *name)
 {
@@ -2046,12 +2046,12 @@ const char_t *httpClientGetHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns context->bufferPos, ((char *)name)[..], ((char *)value)[..];
-*/
+
+
+
+
+
+
 error_t httpClientGetNextHeaderField(HttpClientContext *context,
    const char_t **name, const char_t **value)
 {
@@ -2104,12 +2104,12 @@ error_t httpClientGetNextHeaderField(HttpClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientReadBody(HttpClientContext *context, void *data,
    size_t size, size_t *received, uint_t flags)
 {
@@ -2354,12 +2354,12 @@ error_t httpClientReadBody(HttpClientContext *context, void *data,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientReadTrailer(HttpClientContext *context)
 {
    error_t error;
@@ -2490,12 +2490,12 @@ error_t httpClientReadTrailer(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientCloseBody(HttpClientContext *context)
 {
    error_t error;
@@ -2635,12 +2635,12 @@ error_t httpClientCloseBody(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientDisconnect(HttpClientContext *context)
 {
    error_t error;
@@ -2718,12 +2718,12 @@ error_t httpClientDisconnect(HttpClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpClientClose(HttpClientContext *context)
 {
    //Make sure the HTTP client context is valid
@@ -2747,12 +2747,12 @@ error_t httpClientClose(HttpClientContext *context)
  * @param[in] context Pointer to the HTTP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpClientDeinit(HttpClientContext *context)
 {
    //Make sure the HTTP client context is valid

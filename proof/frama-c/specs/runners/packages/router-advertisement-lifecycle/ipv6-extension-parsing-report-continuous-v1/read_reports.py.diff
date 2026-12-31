@@ -1,0 +1,90 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-header-format-report-continuous-v3/read_reports.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v1/read_reports.py
+@@ -21,21 +21,24 @@
+     first = first_alarm(log)
+     rows = stage['reports'].get('eva-properties.csv', {}).get('selected_rows', [])
+     common = {'phase': phase, 'name': name, 'log_sha256': stage['analysis_log_sha256']}
+-    labels = {'negativeOffsetPointer': ('offset_storage','ipv6FormatHopByHopOptHeader'),
+-              'negativeOffsetInitialized': ('offset_initialized','ipv6FormatHopByHopOptHeader'),
+-              'negativeNext': ('active_outputs','ipv6FormatFragmentHeader'),
+-              'negativeExtent': ('active_first_extent','ipv6FormatHopByHopOptHeader'),
+-              'negativePayload': ('active_payload','ipv6FormatHopByHopOptHeader'),
+-              'negativeSeparation': ('active_separation','ipv6FormatFragmentHeader'),
+-              'negativeAtNonempty': ('nonempty','netBufferAt')}
++    labels = {'negativeCountPointer': ('count_storage','ipv6SkipExtensionHeaders'),
++              'negativeCountInit': ('count_initialized','ipv6ParseOptions'),
++              'negativeSingle': ('single_chunk','ipv6SkipExtensionHeaders'),
++              'negativePayload': ('reached_payload','ipv6SkipExtensionHeaders'),
++              'negativeInitialized': ('reached_bytes_initialized','ipv6SkipExtensionHeaders'),
++              'negativeOutputs': ('reached_outputs','ipv6SkipExtensionHeaders'),
++              'negativeOutputSeparation': ('output_separation','ipv6SkipExtensionHeaders'),
++              'negativeAction': ('no_icmp_actions','ipv6ParseOptions'),
++              'negativeAncillarySeparation': ('ancillary_separation','ipv6ParseOptions'),
++              'negativeWrap': ('guarded_no_wrap','netBufferAt')}
+     if name in labels:
+         label,callee=labels[name]
+         intended=[r for r in rows if r['function']==name and r['property kind']=='precondition of '+callee and label+':' in r['property']]
+         bad=[r for r in intended if r['status']=='Invalid or unreachable']
+-        source_bound=any(r['file']=='ipv6-header-format-entry.c' and r['file']+':'+r['line']+':' in first for r in bad)
++        source_bound=any(r['file']=='ipv6-extension-parsing-entry.c' and r['file']+':'+r['line']+':' in first for r in bad)
+         effective=stage['analysis_status']=={'returncode':0} and bool(bad) and source_bound and ('function '+callee+': precondition') in first and label in first
+         return common | {'label':label,'effective':bool(effective),'intended_rows':intended,'first_alarm':first,
+-            'qualification':'Only intended first source-bound requirement rejection is effective. Empty At and larger/later/alias domain exclusions are not automatically C defects.'}
++            'qualification':'Only intended first source-bound requirement rejection is effective. Single-chunk, full-byte initialization, no-ICMP and alias scope exclusions are not automatically required-storage or C defects.'}
+     if name.startswith('false-wp-'):
+         goals = [key for key in stage['wp']['keys'] if 'false_control' in key[0] or 'false_control' in key[2]]
+         opened = [g for g in stage['wp']['open'] if 'false_control' in g['goal'] or 'false_control' in g['property']]
+@@ -46,7 +49,7 @@
+     function = name[len('false-eva-'):]
+     bad = [r for r in rows if r['function'] == function and r['property kind'] == 'postcondition' and 'false_control' in r['property'] and r['status'] == 'Invalid or unreachable']
+     reachable, block = target_exit(log, function)
+-    source_bound = any(r['file'] == 'project.acsl' and str(e / 'setup1/parse/resolved/project.acsl') + ':' + r['line'] + ':' in first for r in bad)
++    source_bound = any(r['file'] == 'project.acsl' and str(e / 'setup3/parse/resolved/project.acsl') + ':' + r['line'] + ':' in first for r in bad)
+     effective = stage['analysis_status'] == {'returncode': 0} and bool(bad) and 'false_control' in first and ('function ' + function + ':') in first and source_bound and reachable
+     return common | {'effective': bool(effective), 'intended_rows': bad, 'first_alarm': first,
+         'own_final_state': block, 'nonbottom_target_exit': bool(reachable),
+@@ -54,11 +57,11 @@
+ 
+ def exact_command(e,phase,row,planned):
+     directory=e/phase/row['name']
+-    setup=json.loads((e/'setup1/parse/analysis.argv.json').read_text())
++    setup=json.loads((e/'setup3/parse/analysis.argv.json').read_text())
+     prefix=setup['argv'][:setup['argv'].index('-then')]
+     for flag,name in [('-cache','cache'),('-state','state'),('-audit-prepare','analysis-audit.json')]:
+         assert prefix.count(flag)==1; prefix[prefix.index(flag)+1]=str(directory/name)
+-    args=json.loads((e/'plans3'/planned['analysis']).read_text()); transformed=[];i=0
++    args=json.loads((e/'plans2'/planned['analysis']).read_text()); transformed=[];i=0
+     output={'-report-csv','-wp-report-json','-wp-session','-wp-out','-ocode'}
+     while i<len(args):
+         flag=args[i]
+@@ -78,7 +81,7 @@
+     a = p.parse_args()
+     e = a.evidence.resolve()
+     a.out.mkdir()
+-    expected = {'assess1':10,'final1':10,'controls1':13,'callers1':8}
++    expected = {'assess1':11,'final1':11,'controls1':18,'callers1':10}
+     result = {'reviewed': False, 'accepted': False, 'certified': False,
+               'phases': {}, 'controls': [], 'no_aggregate_proof_claim': True}
+     for phase, count in expected.items():
+@@ -89,7 +92,7 @@
+         assert all(r['wrapper_exit'] == 0 for r in stages), phase
+         result['phases'][phase] = [read_stage(e / phase / r['name'], r) for r in stages]
+         key={'assess1':'assessment','final1':'final','controls1':'controls','callers1':'callers'}[phase]
+-        planned=json.loads((e/'plans3/schedule.json').read_text())['phases'][key]
++        planned=json.loads((e/'plans2/schedule.json').read_text())['phases'][key]
+         assert [x['name'] for x in planned]==[x['name'] for x in stages]
+         for row,recipe in zip(result['phases'][phase],planned): exact_command(e,phase,row,recipe)
+ 
+@@ -114,9 +117,9 @@
+                             'ineffective': sum(not c['effective'] for c in result['controls'] if c['phase'] == phase)}
+                      for phase in ['controls1']},
+         'qualification': 'Counts are stage-scoped controls, not proof counts or universal contract consistency.'}
+-    result['final_primary_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in ['context','independent']} for name in ['ipv6FormatHopByHopOptHeader','ipv6FormatFragmentHeader']}
+-    result['helper_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in ['context','independent']} for name in ['netBufferAt','swapInt16','swapInt32']}
+-    result['refinement_qualification']='No substantive refinement. Initial preparation had two pre-analysis replay guards and metadata-only corrections; no target/helper proof was rerun for those failures.'
++    result['final_primary_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in ['context','independent']} for name in ['ipv6SkipExtensionHeaders','ipv6ParseOptions']}
++    result['helper_modes']={name:{mode:next(row for row in result['phases']['final1'] if row['name']==mode+'-'+name)['wp'] for mode in (['independent'] if name=='swapInt32' else ['context','independent'])} for name in ['netBufferAt','netBufferGetLength','swapInt16','swapInt32']}
++    result['refinement_qualification']='No substantive refinement in this draft plan. Initial setup1 incomplete public ancillary type and setup2 undeclared swap32 original-body override were rejected before analysis; fresh setup3 passed. Definition requirements/posts and two original candidate loop annotations retained. Options public-header propagation is not installed; effective C-definition import checked.'
+     (a.out / 'reports.json').write_text(json.dumps(result, indent=2) + '\n')
+     os.sync()
+     print(json.dumps({'summary': result['summary'], 'controls': result['control_summary']}, indent=2))

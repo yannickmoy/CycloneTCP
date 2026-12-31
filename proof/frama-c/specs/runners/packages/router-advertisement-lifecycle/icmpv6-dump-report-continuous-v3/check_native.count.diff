@@ -1,0 +1,12 @@
+--- unexecuted predicted count52
++++ actual enumerated46
+@@ -38,7 +38,8 @@
+    d=n/(label+'-'+mode);assert json.loads((d/'status.json').read_text())=={'exit':-6};assert marker in (d/'stderr.log').read_text();observations.append({'name':d.name,'marker':marker,'stderr_sha256':sha(d/'stderr.log')})
+   runtime=json.loads((n/(label+'-native-runtime.json')).read_text());assert sha(n/(label+'-native'))==runtime['binary_sha256']
+   for item in runtime['dependencies']:assert capture[item['path']]==item['sha256']==sha(item['path'])
+- stages=json.loads((n/'stages.json').read_text());assert len(stages)==52 and len({s['name'] for s in stages})==52
++ stages=json.loads((n/'stages.json').read_text());expected_names={label+'-'+part+source.replace('/','_') for label in ['original','candidate'] for source in identity['selection'] for part in ['pp-','deps-','whole-strict-','selected-strict-','compile-']} | {label+'-'+part for label in ['original','candidate'] for part in ['fixture-deps','build','binary-ldd','matrix','readonly','error','false-message','false-echo']}
++ assert len(stages)==46 and {s['name'] for s in stages}==expected_names
+  result={'reviewed':False,'accepted':False,'certified':False,'reconstructed_definitions':count,'unique_selected_definitions':5,'source_prefixes':3,'original_candidate_full_PP_tokens_equal':True,'native_commands':len(stages),'primary_calls_per_view':18,'aborts_per_view':2,'observations':observations,'qualifications':['Native real fprintf/stdio/noRTOS/endian bodies; no logger replacement.','Finite GCC/Linux/UBSan observations with initialized reached fields and readonly storage; no universal alias/padding/effective-type or physical I/O termination theorem.','Three extracted source prefixes and five selected bodies are linkage inventory, not universal execution coverage.','Six whole-TU strict and six selected-definition strict checks retain only unused-parameter warning exception.','native1 source guard failed before any compilation or native program; native2 checker admits exact whole-source byte equality, with candidate guard and PP-token checks retained.','No ordinary ICMPv6 processing caller executed.']}
+  (a.out/'native.json').write_text(json.dumps(result,indent=2)+'\n');os.sync();print('Native audit passed')
+ if __name__=='__main__':main()

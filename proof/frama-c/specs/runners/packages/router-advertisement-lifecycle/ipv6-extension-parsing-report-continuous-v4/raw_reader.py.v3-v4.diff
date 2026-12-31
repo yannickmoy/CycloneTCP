@@ -1,0 +1,13 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v3/raw_reader.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-extension-parsing-report-continuous-v4/raw_reader.py
+@@ -38,6 +38,10 @@
+  if log.exists():
+   text=log.read_text(errors='replace');s['warnings']=[x for x in text.splitlines() if re.search(r'\[(?:wp|kernel|eva)[^]]*\].*(?:Warning|Failure|Error)',x)]
+  else:text=''
++ receipt=d/'reuse-run.json';before=d/'reuse-inputs-before.json';after=d/'reuse-inputs-after.json'
++ s['inner_capture']={'receipt_present':receipt.is_file(),'before_sha256':sha(before) if before.exists() else None,'after_sha256':sha(after) if after.exists() else None,'unchanged':json.loads(before.read_text())==json.loads(after.read_text()) if before.exists() and after.exists() else None}
++ if wrapper['wrapper_exit']==0:
++  assert s['inner_capture']['receipt_present'] and s['inner_capture']['unchanged'] is True,(d,'completed wrapper missing stable inner capture')
+  s['announced_goal_counts']=[int(n) for n in re.findall(r'\[wp\] (\d+) goals? scheduled',text)]
+  p=d/'report.json';s['wp_export_sha256']=sha(p) if p.exists() else None
+  if p.exists():

@@ -59,12 +59,12 @@
  * @param[out] settings Structure that contains HTTP server settings
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpServerGetDefaultSettings(HttpServerSettings *settings)
 {
    uint_t i;
@@ -132,12 +132,12 @@ void httpServerGetDefaultSettings(HttpServerSettings *settings)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpServerInit(HttpServerContext *context, const HttpServerSettings *settings)
 {
    error_t error;
@@ -282,12 +282,12 @@ error_t httpServerInit(HttpServerContext *context, const HttpServerSettings *set
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpServerStart(HttpServerContext *context)
 {
    uint_t i;
@@ -339,12 +339,12 @@ error_t httpServerStart(HttpServerContext *context)
  * @param[in] param Pointer to the HTTP server context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpListenerTask(void *param)
 {
    uint_t i;
@@ -426,12 +426,12 @@ void httpListenerTask(void *param)
  * @param[in] param Structure representing an HTTP connection with a client
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void httpConnectionTask(void *param)
 {
    error_t error;
@@ -754,12 +754,12 @@ void httpConnectionTask(void *param)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpWriteHeader(HttpConnection *connection)
 {
    error_t error;
@@ -799,12 +799,12 @@ error_t httpWriteHeader(HttpConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpReadStream(HttpConnection *connection,
    void *data, size_t size, size_t *received, uint_t flags)
 {
@@ -923,12 +923,12 @@ error_t httpReadStream(HttpConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpWriteStream(HttpConnection *connection,
    const void *data, size_t length)
 {
@@ -998,12 +998,12 @@ error_t httpWriteStream(HttpConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpCloseStream(HttpConnection *connection)
 {
    error_t error;
@@ -1032,12 +1032,12 @@ error_t httpCloseStream(HttpConnection *connection)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpSendResponse(HttpConnection *connection, const char_t *uri)
 {
 #if (HTTP_SERVER_FS_SUPPORT == ENABLED)
@@ -1259,12 +1259,12 @@ error_t httpSendResponse(HttpConnection *connection, const char_t *uri)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpSendErrorResponse(HttpConnection *connection,
    uint_t statusCode, const char_t *message)
 {
@@ -1335,12 +1335,12 @@ error_t httpSendErrorResponse(HttpConnection *connection,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t httpSendRedirectResponse(HttpConnection *connection,
    uint_t statusCode, const char_t *uri)
 {
@@ -1410,12 +1410,12 @@ error_t httpSendRedirectResponse(HttpConnection *connection,
  * @return TRUE if the WebSocket handshake is valid, else FALSE
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 bool_t httpCheckWebSocketHandshake(HttpConnection *connection)
 {
 #if (HTTP_SERVER_WEB_SOCKET_SUPPORT == ENABLED)
@@ -1475,12 +1475,12 @@ bool_t httpCheckWebSocketHandshake(HttpConnection *connection)
  * @return Handle referencing the new WebSocket
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 WebSocket *httpUpgradeToWebSocket(HttpConnection *connection)
 {
    WebSocket *webSocket;

@@ -41,38 +41,38 @@ extern "C" {
 #endif
 
 //WebSocket related functions
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t webSocketParseAuthenticateField(WebSocket *webSocket, char_t *value);
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 size_t webSocketAddAuthorizationField(WebSocket *webSocket, char_t *output);
 
-/*@
-   requires bounded_length: inputLen <= (SIZE_MAX - 1) / 2;
-   requires readable_input: \valid_read(input + (0 .. inputLen - 1));
-   requires initialized_input: \initialized(input + (0 .. inputLen - 1));
-   requires writable_output: \valid(output + (0 .. 2 * inputLen));
-   requires separate_buffers: \separated(input + (0 .. inputLen - 1), output + (0 .. 2 * inputLen));
-   terminates \true;
-   exits \false;
-   assigns output[0 .. 2 * inputLen] \from output[0 .. 2 * inputLen],input[0 .. inputLen-1],inputLen,indirect:input,indirect:output,indirect:inputLen,indirect:input[0 .. inputLen-1];
-   ensures terminated: output[2 * inputLen] == 0;
-   ensures initialized_output: \initialized(output + (0 .. 2 * inputLen));
-   ensures alphabet: \forall integer k; 0<=k<2*inputLen ==> ('0'<=output[k]<='9') || ('a'<=output[k]<='f');
-   ensures hexadecimal: \forall integer k; 0<=k<inputLen ==>
-      output[2*k] == (\old(input[k])/16 < 10 ? '0'+\old(input[k])/16 : 'a'+\old(input[k])/16-10) &&
-      output[2*k+1] == (\old(input[k])%16 < 10 ? '0'+\old(input[k])%16 : 'a'+\old(input[k])%16-10);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void webSocketConvertArrayToHexString(const uint8_t *input,
    size_t inputLen, char_t *output);
 

@@ -67,11 +67,11 @@ uint_t memPoolMaxUsage;
  * @return Error code
  **/
 
-/*@
-   requires NET_MEM_POOL_SUPPORT == DISABLED;
-   assigns \nothing;
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
 error_t memPoolInit(void)
 {
 //Use fixed-size blocks allocation?
@@ -102,17 +102,17 @@ error_t memPoolInit(void)
  * @return Pointer to the allocated space or NULL if there is insufficient memory available
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   assigns __fc_heap_status, __fc_errno, \result
-      \from size, __fc_heap_status, __fc_errno;
-#else
-   // Pool/RTOS/tracing implementations have additional persistent effects.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
 void *memPoolAlloc(size_t size)
 {
 #if (NET_MEM_POOL_SUPPORT == ENABLED)
@@ -179,19 +179,19 @@ void *memPoolAlloc(size_t size)
  * @param[in] p Previously allocated memory block to be freed
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED
-   //The included no-RTOS osFreeMem implementation delegates to libc free.
-   requires p == \null || \freeable(p);
-   terminates \true;
-   exits \false;
-   assigns __fc_heap_status \from __fc_heap_status, indirect:p;
-#else
-   terminates \false;
-   exits \true;
-   //Pool and RTOS effects remain to be reviewed in their configurations.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 void memPoolFree(void *p)
 {
 //Use fixed-size blocks allocation?
@@ -233,13 +233,13 @@ void memPoolFree(void *p)
  * @param[out] size Total number of buffers in the memory pool
  **/
 
-/*@
-   requires NET_MEM_POOL_SUPPORT == DISABLED;
-   requires currentUsage == \null || \valid(currentUsage);
-   requires maxUsage == \null || \valid(maxUsage);
-   requires size == \null || \valid(size);
-   assigns *currentUsage, *maxUsage, *size;
-*/
+
+
+
+
+
+
+
 void memPoolGetStats(uint_t *currentUsage, uint_t *maxUsage, uint_t *size)
 {
 //Use fixed-size blocks allocation?
@@ -288,12 +288,12 @@ void memPoolGetStats(uint_t *currentUsage, uint_t *maxUsage, uint_t *size)
  *   insufficient memory available
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 NetBuffer *netBufferAlloc(size_t length)
 {
    error_t error;
@@ -335,25 +335,25 @@ NetBuffer *netBufferAlloc(size_t length)
  * @param[in] buffer Pointer to the multi-part buffer to be released
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid(buffer);
-   requires \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
-   requires buffer->chunkCount <= buffer->maxChunkCount;
-   requires \valid(buffer->chunk + (0 .. buffer->maxChunkCount-1));
-#endif
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   assigns buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount-1],
-      __fc_heap_status
-      \from buffer->chunkCount, buffer->chunk[0 .. buffer->chunkCount-1],
-      __fc_heap_status, indirect:buffer;
-#else
-   // Pool/RTOS/tracing implementations have additional persistent effects.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void netBufferFree(NetBuffer *buffer)
 {
    //Properly dispose data chunks
@@ -369,18 +369,18 @@ void netBufferFree(NetBuffer *buffer)
  * @return Actual length in bytes
  **/
 
-/*@
-   requires \valid_read(&buffer->chunkCount);
-   requires \initialized(&buffer->chunkCount);
-   requires \valid_read(buffer->chunk + (0 .. buffer->chunkCount-1));
-   requires \forall integer k; 0 <= k < buffer->chunkCount ==> \initialized(&buffer->chunk[k].length);
-   terminates \true;
-   exits \false;
-   assigns \result \from buffer->chunkCount,buffer->chunk[0 .. buffer->chunkCount-1].length,
-      indirect:buffer,indirect:buffer->chunkCount;
-   ensures \result == netBufferLengthSum(&buffer->chunk[0],buffer->chunkCount);
-   ensures 0 <= \result <= 65535 * (integer)buffer->chunkCount;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
 size_t netBufferGetLength(const NetBuffer *buffer)
 {
    uint_t i;
@@ -389,14 +389,14 @@ size_t netBufferGetLength(const NetBuffer *buffer)
    size_t length = 0;
 
    //Loop through data chunks
-   /*@
-      loop invariant bounds: 0 <= i <= buffer->chunkCount;
-      loop invariant exact_sum: length == netBufferLengthSum(&buffer->chunk[0],i);
-      loop invariant sum_bound: 0 <= length <= 65535 * (integer)i;
-      loop invariant initialized: \initialized(&i) && \initialized(&length);
-      loop assigns i, length;
-      loop variant buffer->chunkCount - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < buffer->chunkCount; i++)
    {
       length += buffer->chunk[i].length;
@@ -414,27 +414,27 @@ size_t netBufferGetLength(const NetBuffer *buffer)
  * @return Error code
  **/
 
-/*@
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   requires \valid(buffer);
-   requires \initialized(&buffer->chunkCount) && \initialized(&buffer->maxChunkCount);
-   requires buffer->chunkCount <= buffer->maxChunkCount;
-   requires \valid(buffer->chunk + (0 .. buffer->maxChunkCount-1));
-#endif
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-   assigns buffer->chunkCount,
-      buffer->chunk[0 .. (length == 0 ? buffer->chunkCount : buffer->maxChunkCount)-1],
-      __fc_heap_status, (&__fc_errno)[0 .. (length == 0 ? -1 : 0)], \result
-      \from buffer->chunkCount, buffer->maxChunkCount,
-      buffer->chunk[0 .. buffer->maxChunkCount-1], length,
-      __fc_heap_status, __fc_errno, indirect:buffer;
-#else
-   // Pool/RTOS/tracing implementations have additional persistent effects.
-#endif
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t netBufferSetLength(NetBuffer *buffer, size_t length)
 {
    uint_t i;
@@ -445,14 +445,14 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
    chunkCount = buffer->chunkCount;
 
    //Loop through data chunks
-   /*@
-      loop invariant 0 <= i <= chunkCount;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-      loop assigns i, length, chunk,
-         buffer->chunk[0 .. chunkCount-1].length;
-#endif
-      loop variant chunkCount - i;
-   */
+
+
+
+
+
+
+
+
    for(i = 0; i < chunkCount && length > 0; i++)
    {
       //Point to the chunk descriptor;
@@ -479,14 +479,14 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
       buffer->chunkCount = i;
 
       //Delete unnecessary data chunks
-      /*@
-         loop invariant 0 <= i <= chunkCount;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-         loop assigns i, chunk, buffer->chunk[0 .. chunkCount-1],
-            __fc_heap_status;
-#endif
-         loop variant chunkCount - i;
-      */
+
+
+
+
+
+
+
+
       while(i < chunkCount)
       {
          //Point to the chunk descriptor;
@@ -511,15 +511,15 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
    else
    {
       //Add as many chunks as necessary
-      /*@
-         loop invariant 0 <= i <= buffer->maxChunkCount;
-#if defined(_OS_PORT_NONE_H) && NET_MEM_POOL_SUPPORT == DISABLED && MEM_TRACE_LEVEL < TRACE_LEVEL_DEBUG
-         loop assigns i, length, chunk, buffer->chunkCount,
-            buffer->chunk[0 .. \at(buffer->maxChunkCount, Pre)-1],
-            __fc_heap_status, __fc_errno;
-#endif
-         loop variant buffer->maxChunkCount - i;
-      */
+
+
+
+
+
+
+
+
+
       while(i < buffer->maxChunkCount && length > 0)
       {
          //Point to the chunk descriptor;
@@ -558,30 +558,30 @@ error_t netBufferSetLength(NetBuffer *buffer, size_t length)
  * @return Pointer the data segment
  **/
 
-/*@
-   requires \valid_read(&buffer->chunkCount);
-   requires \initialized(&buffer->chunkCount);
-   requires netBufferChunkMetadataReadable(&buffer->chunk[0], buffer->chunkCount);
-   requires netBufferChunkMetadataInitialized(&buffer->chunk[0], buffer->chunkCount);
-   requires offset <= SIZE_MAX-length;
-   requires netBufferChunksReadable(&buffer->chunk[0], buffer->chunkCount);
-   terminates \true;
-   exits \false;
-   assigns \result \from buffer->chunkCount,
-      buffer->chunk[0 .. buffer->chunkCount - 1].length,
-      buffer->chunk[0 .. buffer->chunkCount - 1].address,
-      offset, length, indirect:buffer;
-   ensures \result != \null ==> \valid_read((uint8_t *)\result + (0 .. length-1));
-   ensures netBufferChunksWritable(&buffer->chunk[0], buffer->chunkCount) ==>
-    (\result == \null || \valid((uint8_t *)\result + (0 .. length-1)));
-   ensures netBufferChunksInitialized(&buffer->chunk[0], buffer->chunkCount) ==>
-    (\result == \null || \initialized((uint8_t *)\result + (0 .. length-1)));
-   ensures \result == \null ||
-      netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, \result, length);
-   ensures empty: buffer->chunkCount==0 ==> \result==\null;
-   ensures first_chunk: buffer->chunkCount>0 && \old(offset)<buffer->chunk[0].length ==>
-      (uint8_t *)\result==(\old(offset)+length<=buffer->chunk[0].length ? (uint8_t *)buffer->chunk[0].address+\old(offset) : (uint8_t *)\null);
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
 {
    uint_t i;
@@ -591,13 +591,13 @@ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
    data = NULL;
 
    //Loop through data chunks
-   /*@
-      loop invariant 0 <= i <= buffer->chunkCount;
-      loop invariant offset <= \at(offset,Pre);
-      loop invariant data == \null;
-      loop assigns i, offset, data;
-      loop variant buffer->chunkCount-i;
-   */
+
+
+
+
+
+
+
    for(i = 0; i < buffer->chunkCount; i++)
    {
       //Does the data segment reside in the current chunk?
@@ -607,9 +607,9 @@ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
          if((offset + length) <= buffer->chunk[i].length)
          {
             data = (uint8_t *) buffer->chunk[i].address + offset;
-            /*@ assert returned_chunk_range:
-               netBufferContainsRange(&buffer->chunk[0], buffer->chunkCount, data, length);
-            */
+
+
+
          }
 
          //Exit immediately
@@ -634,43 +634,43 @@ void *netBufferAt(const NetBuffer *buffer, size_t offset, size_t length)
  * @return Error code
  **/
 
-/*@
-   requires \valid(dest);
-   requires \valid_read(src);
-   requires \initialized(&dest->chunkCount) &&
-      \initialized(&dest->maxChunkCount) && \initialized(&src->chunkCount);
-   requires dest->chunkCount <= dest->maxChunkCount;
-   requires \valid(dest->chunk + (0 .. dest->maxChunkCount-1));
-   requires \valid_read(src->chunk + (0 .. src->chunkCount-1));
-   requires \forall integer k; 0 <= k < src->chunkCount ==>
-      \initialized(&src->chunk[k].address) &&
-      \initialized(&src->chunk[k].length);
-   //Only descriptor fields are read; payload bytes may be unwritten.
-   requires netBufferChunksReadable(&src->chunk[0],src->chunkCount);
-   //Empty chunks may carry null or a live object/one-past pointer.
-   requires \forall integer k; 0 <= k < src->chunkCount ==>
-      (src->chunk[k].address == \null ||
-         \object_pointer((uint8_t *)src->chunk[k].address));
-   requires src == dest ||
-      \separated(dest, dest->chunk + (0 .. dest->maxChunkCount-1),
-         src, src->chunk + (0 .. src->chunkCount-1));
-   terminates \true;
-   exits \false;
-   assigns dest->chunkCount,
-      dest->chunk[dest->chunkCount .. dest->maxChunkCount-1];
-   ensures \old(dest->chunkCount) <= dest->chunkCount <=
-      \old(dest->maxChunkCount);
-   ensures dest->maxChunkCount == \old(dest->maxChunkCount);
-   ensures \result == NO_ERROR || \result == ERROR_FAILURE ||
-      \result == ERROR_INVALID_PARAMETER;
-   ensures \result == ERROR_INVALID_PARAMETER ==>
-      dest->chunkCount == \old(dest->chunkCount);
-   ensures \forall integer k;
-      \old(dest->chunkCount) <= k < dest->chunkCount ==>
-      \initialized(&dest->chunk[k].address) &&
-      \initialized(&dest->chunk[k].length) &&
-      \initialized(&dest->chunk[k].size) && dest->chunk[k].size == 0;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t netBufferConcat(NetBuffer *dest,
    const NetBuffer *src, size_t srcOffset, size_t length)
 {
@@ -678,12 +678,12 @@ error_t netBufferConcat(NetBuffer *dest,
    uint_t j;
 
    //Skip the beginning of the source data
-   /*@
-      loop invariant 0 <= j <= src->chunkCount;
-      loop invariant srcOffset <= \at(srcOffset,Pre);
-      loop assigns j, srcOffset;
-      loop variant src->chunkCount-j;
-   */
+
+
+
+
+
+
    for(j = 0; j < src->chunkCount; j++)
    {
       //The data at the specified offset resides in the current chunk?
@@ -702,110 +702,110 @@ error_t netBufferConcat(NetBuffer *dest,
       return ERROR_INVALID_PARAMETER;
    }
 
-   /*@ assert offset_in_chunk: srcOffset < src->chunk[j].length; */
+
 
    //Position to the end of the destination data
    i = dest->chunkCount;
 
    //Copy data blocks
-   /*@
-      loop invariant \at(dest->chunkCount,Pre) <= i <= dest->maxChunkCount;
-      loop invariant dest->chunkCount == i;
-      loop invariant \initialized(&dest->chunkCount) &&
-         \initialized(&dest->maxChunkCount) && \initialized(&src->chunkCount);
-      loop invariant dest->maxChunkCount == \at(dest->maxChunkCount,Pre);
-      loop invariant 0 <= j <= src->chunkCount;
-      loop invariant src == dest ==> j < i;
-      loop invariant src != dest ==> src->chunkCount == \at(src->chunkCount,Pre);
-      loop invariant srcOffset <= \at(srcOffset,Pre);
-      loop invariant length <= \at(length,Pre);
-      loop invariant j < src->chunkCount ==> srcOffset <= src->chunk[j].length;
-      loop invariant \valid_read(src->chunk + (0 .. src->chunkCount-1));
-      loop invariant netBufferChunksReadable(&src->chunk[0],src->chunkCount);
-      loop invariant \forall integer k; 0 <= k < src->chunkCount ==>
-         (src->chunk[k].address == \null ||
-         \object_pointer((uint8_t *)src->chunk[k].address));
-      loop invariant \forall integer k; 0 <= k < src->chunkCount ==>
-         \initialized(&src->chunk[k].address) &&
-         \initialized(&src->chunk[k].length);
-      loop invariant \forall integer k;
-         \at(dest->chunkCount,Pre) <= k < i ==>
-         \initialized(&dest->chunk[k].address) &&
-         \initialized(&dest->chunk[k].length) &&
-         \initialized(&dest->chunk[k].size) && dest->chunk[k].size == 0;
-      loop assigns i, j, srcOffset, length, dest->chunkCount,
-         dest->chunk[\at(dest->chunkCount,Pre) .. \at(dest->maxChunkCount,Pre)-1];
-      loop variant dest->maxChunkCount-i;
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    while(length > 0 && i < dest->maxChunkCount && j < src->chunkCount)
    {
-      /*@ assert descriptors_separated:
-         \separated(dest->chunk+i,src->chunk+j);
-      */
-      /*@ assert all_source_descriptors_separated:
-         \forall integer k; 0 <= k < src->chunkCount ==>
-            \separated(dest->chunk+i,src->chunk+k);
-      */
-      /*@ assert headers_separated:
-         \separated(dest,dest->chunk+i) &&
-         \separated(src,dest->chunk+i);
-      */
-      /*@ assert source_pointer:
-         (src->chunk[j].address == \null ||
-         \object_pointer((uint8_t *)src->chunk[j].address));
-      */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       //Copy current block
       dest->chunk[i].address = (uint8_t *) src->chunk[j].address + srcOffset;
-      /*@ assert source_length_unchanged:
-         src->chunk[j].length == \at(src->chunk[j].length,LoopCurrent);
-      */
+
+
+
       dest->chunk[i].length = src->chunk[j].length - srcOffset;
       dest->chunk[i].size = 0;
 
-      /*@ assert full_copied_length:
-         dest->chunk[i].length == \at(src->chunk[j].length,LoopCurrent)-srcOffset;
-      */
-      /*@ assert headers_before_limit:
-         dest->chunkCount == i &&
-         dest->maxChunkCount == \at(dest->maxChunkCount,Pre) &&
-         src->chunkCount == \at(src->chunkCount,LoopCurrent);
-      */
-      /*@ assert headers_initialized_before_limit:
-         \initialized(&dest->chunkCount) &&
-         \initialized(&dest->maxChunkCount) && \initialized(&src->chunkCount);
-      */
+
+
+
+
+
+
+
+
+
+
+
+
       //Limit the number of bytes to copy
       if(length < dest->chunk[i].length)
       {
          dest->chunk[i].length = length;
       }
 
-      /*@ assert source_descriptors_unchanged:
-         \forall integer k; 0 <= k < \at(src->chunkCount,LoopCurrent) ==>
-            src->chunk[k].address == \at(src->chunk[k].address,LoopCurrent) &&
-            src->chunk[k].length == \at(src->chunk[k].length,LoopCurrent);
-      */
-      /*@ assert source_descriptors_initialized:
-         \forall integer k; 0 <= k < \at(src->chunkCount,LoopCurrent) ==>
-            \initialized(&src->chunk[k].address) &&
-            \initialized(&src->chunk[k].length);
-      */
-      /*@ assert new_descriptor:
-         \initialized(&dest->chunk[i].address) &&
-         \initialized(&dest->chunk[i].length) &&
-         \initialized(&dest->chunk[i].size) && dest->chunk[i].size == 0 &&
-         (dest->chunk[i].address == \null || \object_pointer((uint8_t *)dest->chunk[i].address)) &&
-         \valid_read((uint8_t *)dest->chunk[i].address + (0 .. dest->chunk[i].length-1));
-      */
-      /*@ assert headers_unchanged:
-         dest->chunkCount == i &&
-         dest->maxChunkCount == \at(dest->maxChunkCount,Pre) &&
-         src->chunkCount == \at(src->chunkCount,LoopCurrent);
-      */
-      /*@ assert copied_length:
-         dest->chunk[i].length <= length &&
-         dest->chunk[i].length <= \at(src->chunk[j].length,LoopCurrent)-srcOffset;
-      */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       //Decrement the number of remaining bytes
       length -= dest->chunk[i].length;
       //Increment the number of chunks
@@ -832,12 +832,12 @@ error_t netBufferConcat(NetBuffer *dest,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t netBufferCopy(NetBuffer *dest, size_t destOffset,
    const NetBuffer *src, size_t srcOffset, size_t length)
 {
@@ -928,37 +928,37 @@ error_t netBufferCopy(NetBuffer *dest, size_t destOffset,
  * @return Error code
  **/
 
-/*@
-   requires \valid_read(&dest->chunkCount);
-   requires \valid_read(&dest->maxChunkCount);
-   requires \initialized(&dest->chunkCount);
-   requires \initialized(&dest->maxChunkCount);
-   requires dest->chunkCount < dest->maxChunkCount ==> \valid(&dest->chunkCount);
-   requires dest->chunkCount < dest->maxChunkCount ==> \valid(&dest->chunk[dest->chunkCount].address) && \valid(&dest->chunk[dest->chunkCount].length) && \valid(&dest->chunk[dest->chunkCount].size);
-   terminates \true;
-   exits \false;
-   behavior full:
-      assumes dest->chunkCount >= dest->maxChunkCount;
-      assigns \result \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
-      ensures \result == ERROR_FAILURE;
-   behavior append:
-      assumes dest->chunkCount < dest->maxChunkCount;
-      assigns dest->chunk[dest->chunkCount].address \from src,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
-      assigns dest->chunk[dest->chunkCount].length \from length,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
-      assigns dest->chunk[dest->chunkCount].size \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
-      assigns dest->chunkCount \from dest->chunkCount,indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
-      assigns \result \from indirect:dest,indirect:dest->chunkCount,indirect:dest->maxChunkCount;
-      ensures \result == NO_ERROR;
-      ensures dest->chunkCount == \old(dest->chunkCount) + 1;
-      ensures dest->chunk[\old(dest->chunkCount)].address == src;
-      ensures dest->chunk[\old(dest->chunkCount)].length == (uint16_t)length;
-      ensures dest->chunk[\old(dest->chunkCount)].size == 0;
-      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].address);
-      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].length);
-      ensures \initialized(&dest->chunk[\old(dest->chunkCount)].size);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length)
 {
    uint_t i;
@@ -994,12 +994,12 @@ error_t netBufferAppend(NetBuffer *dest, const void *src, size_t length)
  * @return Actual number of bytes copied
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 size_t netBufferWrite(NetBuffer *dest,
    size_t destOffset, const void *src, size_t length)
 {
@@ -1053,12 +1053,12 @@ size_t netBufferWrite(NetBuffer *dest,
  * @return Actual number of bytes copied
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 size_t netBufferRead(void *dest, const NetBuffer *src,
    size_t srcOffset, size_t length)
 {

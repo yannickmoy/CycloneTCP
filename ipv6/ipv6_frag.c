@@ -57,12 +57,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv6FragmentDatagram(NetInterface *interface,
    const Ipv6PseudoHeader *pseudoHeader, const NetBuffer *payload,
    size_t payloadOffset, size_t pathMtu, NetTxAncillary *ancillary)
@@ -187,12 +187,12 @@ error_t ipv6FragmentDatagram(NetInterface *interface,
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6ParseFragmentHeader(NetInterface *interface, const NetBuffer *ipPacket,
    size_t ipPacketOffset, size_t fragHeaderOffset, size_t nextHeaderOffset,
    NetRxAncillary *ancillary)
@@ -612,12 +612,12 @@ void ipv6ParseFragmentHeader(NetInterface *interface, const NetBuffer *ipPacket,
  *   the packet
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6ProcessAtomicFragment(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t fragHeaderOffset,
    size_t nextHeaderOffset, size_t length, NetRxAncillary *ancillary)
@@ -749,12 +749,12 @@ void ipv6ProcessAtomicFragment(NetInterface *interface,
  *   fragmentable part, ERROR_INVALID_PACKET if the packet is malformed)
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t ipv6CheckFragHeaderChain(NetInterface *interface,
    const NetBuffer *ipPacket, size_t ipPacketOffset, size_t fragHeaderOffset)
 {
@@ -928,12 +928,12 @@ error_t ipv6CheckFragHeaderChain(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6FragTick(NetInterface *interface)
 {
    error_t error;
@@ -1003,12 +1003,12 @@ void ipv6FragTick(NetInterface *interface)
  * @return Matching fragment descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 Ipv6FragDesc *ipv6SearchFragQueue(NetInterface *interface,
    const Ipv6Header *packet, const Ipv6FragmentHeader *header)
 {
@@ -1176,12 +1176,12 @@ Ipv6FragDesc *ipv6SearchFragQueue(NetInterface *interface,
  * @param[in] interface Underlying network interface
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6FlushFragQueue(NetInterface *interface)
 {
    uint_t i;
@@ -1201,12 +1201,12 @@ void ipv6FlushFragQueue(NetInterface *interface)
  * @param[in] frag IPv6 fragment descriptor
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag)
 {
    //Number of failures detected by the IP reassembly algorithm
@@ -1227,23 +1227,23 @@ void ipv6DropFragDatagram(NetInterface *interface, Ipv6FragDesc *frag)
  * @return Error code
  **/
 
-/*@
-   requires \valid(frag);
-   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
-   requires \initialized(&frag->buffer);
-   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
-   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \valid(interface);
-   requires \initialized(interface);
-   terminates \true;
-   //Drop/deallocation effects and hole-list termination remain explicit obligations.
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
    uint16_t dataFirst, uint16_t dataLast)
 {
@@ -1255,10 +1255,10 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
    hole = ipv6FindHole(frag, frag->firstHole);
 
    //Search for a hole the fragment interacts with
-   /*@
-      loop invariant hole == \null || (\valid_read(hole) && \initialized(hole));
-      loop assigns hole;
-   */
+
+
+
+
    while(hole != NULL && (dataFirst >= hole->last ||
       dataLast <= hole->first))
    {
@@ -1307,32 +1307,32 @@ error_t ipv6CheckFragOverlap(NetInterface *interface, Ipv6FragDesc *frag,
  * @return Pointer to the newly created hole descriptor
  **/
 
-/*@
-   requires \valid(frag);
-   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
-   requires \initialized(&frag->buffer);
-   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
-   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires prevHole == \null || (\valid(prevHole) && \initialized(&prevHole->next));
-   requires prevHole == \null || \separated(frag,prevHole);
-   terminates \true;
-   exits \false;
-   assigns frag->firstHole, prevHole->next,
-      { *(Ipv6HoleDesc *)((uint8_t *)frag->buffer.chunk[k].address + j) |
-        integer k, j; 0 <= k < frag->buffer.chunkCount && 0 <= j &&
-        j + sizeof(Ipv6HoleDesc) <= frag->buffer.chunk[k].length };
-   assigns \result \from first, frag->unfragPartLen, frag->buffer.chunkCount,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
-      indirect:frag;
-   ensures \result == \null || (\valid(\result) && \initialized(\result));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
    uint16_t first, uint16_t last)
 {
@@ -1341,15 +1341,15 @@ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
    //Point to the location of the new hole descriptor
    hole = ipv6FindHole(frag, first);
 
-   /*@ assert returned_pointer_initialized: \initialized(&hole); */
-   /*@ assert returned_hole_initialized:
-      hole == \null || \initialized(hole);
-   */
 
-   /*@ assert returned_hole_range:
-      hole == \null || netBufferContainsRange(&frag->buffer.chunk[0],
-         frag->buffer.chunkCount, hole, sizeof(Ipv6HoleDesc));
-   */
+
+
+
+
+
+
+
+
 
    //Make sure the hole descriptor is valid
    if(hole != NULL)
@@ -1384,29 +1384,29 @@ Ipv6HoleDesc *ipv6InsertHole(Ipv6FragDesc *frag, Ipv6HoleDesc *prevHole,
  *   specified offset is valid. Otherwise NULL is returned
  **/
 
-/*@
-   requires \valid(frag);
-   requires \initialized(&frag->unfragPartLen) && \initialized(&frag->firstHole);
-   requires \initialized(&frag->buffer);
-   requires frag->buffer.chunkCount <= sizeof(frag->buffer.chunk)/sizeof(ChunkDesc);
-   requires frag->unfragPartLen <= SIZE_MAX-UINT16_MAX-sizeof(Ipv6HoleDesc);
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \valid((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \initialized((uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   requires \forall integer k; 0 <= k < frag->buffer.chunkCount ==>
-    \separated(frag, (uint8_t *)frag->buffer.chunk[k].address + (0 .. frag->buffer.chunk[k].length-1));
-   terminates \true;
-   exits \false;
-   assigns \result \from offset, frag->unfragPartLen, frag->buffer.chunkCount,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].address,
-      frag->buffer.chunk[0 .. frag->buffer.chunkCount-1].length,
-      indirect:frag;
-   ensures \result == \null || (\valid(\result) && \initialized(\result));
-   ensures \result == \null ||
-      netBufferContainsRange(&frag->buffer.chunk[0], frag->buffer.chunkCount,
-         \result, sizeof(Ipv6HoleDesc));
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset)
 {
    //Return a pointer to the hole descriptor
@@ -1421,9 +1421,9 @@ Ipv6HoleDesc *ipv6FindHole(Ipv6FragDesc *frag, uint16_t offset)
  **/
 
 #if TRACE_LEVEL < TRACE_LEVEL_DEBUG
-/*@
-   assigns \nothing;
-*/
+
+
+
 #endif
 void ipv6DumpHoleList(Ipv6FragDesc *frag)
 {

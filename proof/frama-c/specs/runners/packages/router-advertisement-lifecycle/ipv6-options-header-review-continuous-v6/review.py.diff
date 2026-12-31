@@ -1,0 +1,21 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v5/review.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/router-advertisement-lifecycle/ipv6-options-header-review-continuous-v6/review.py
+@@ -36,6 +36,9 @@
+ assert json.loads((e/'review2-full/freeze.json').read_text())['unchanged']
+ assert json.loads((e/'review2-full/status.json').read_text())['exit']==1
+ assert 'native_replay.py.diff' in (e/'review2-full/command.log').read_text()
++assert json.loads((e/'review3-full/freeze.json').read_text())['unchanged']
++assert json.loads((e/'review3-full/status.json').read_text())['exit']==1
++assert 'UnicodeDecodeError' in (e/'review3-full/command.log').read_text()
+ prepared=e/'generation2/prepared';record=json.loads((prepared/'preparation.json').read_text())
+ root=Path(record['original_root']);snapshot=json.loads((root.parent/'SOURCE_SNAPSHOT.json').read_text())
+ raw_root=Path(snapshot['raw_snapshot']).parent
+@@ -51,7 +54,7 @@
+  assert h(src)==row['sha256'];exact=src.read_bytes()==dst.read_bytes()
+  if not exact:assert u.c_tokens(src.read_text())==u.c_tokens(dst.read_text()),rel
+  raw=raw_root/rel
+- assert raw.is_file() and u.c_tokens(raw.read_text())==u.c_tokens(src.read_text()),rel
++ assert raw.is_file() and (raw.read_bytes()==src.read_bytes() or u.c_tokens(raw.read_text())==u.c_tokens(src.read_text())),rel
+  checks.append({'path':rel,'raw_production_sha256':h(raw),'frontend_sha256':h(src),
+   'candidate_sha256':h(dst),'candidate_comparison':'exact_bytes' if exact else 'strict_executable_tokens',
+   'raw_to_frontend_tokens_equal':True})

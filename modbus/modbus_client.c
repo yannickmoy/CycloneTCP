@@ -48,12 +48,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientInit(ModbusClientContext *context)
 {
 #if (MODBUS_CLIENT_TLS_SUPPORT == ENABLED)
@@ -108,24 +108,24 @@ error_t modbusClientInit(ModbusClientContext *context)
  * @return Error code
  **/
 
-/*@
-   requires context != \null ==> \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->tlsInitCallback \from callback, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->tlsInitCallback == callback;
-      ensures \initialized(&context->tlsInitCallback);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
    ModbusClientTlsInitCallback callback)
 {
@@ -152,24 +152,24 @@ error_t modbusClientRegisterTlsInitCallback(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->timeout \from timeout, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->timeout == timeout;
-      ensures \initialized(&context->timeout);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
 {
    //Make sure the Modbus/TCP client context is valid
@@ -193,24 +193,24 @@ error_t modbusClientSetTimeout(ModbusClientContext *context, systime_t timeout)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->unitId \from unitId, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->unitId == unitId;
-      ensures \initialized(&context->unitId);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
 {
    //Make sure the Modbus/TCP client context is valid
@@ -234,24 +234,24 @@ error_t modbusClientSetUnitId(ModbusClientContext *context, uint8_t unitId)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \valid(context);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null;
-      assigns \result \from indirect:context;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null;
-      assigns context->interface \from interface, indirect:context;
-      assigns \result \from indirect:context;
-      ensures \result == NO_ERROR;
-      ensures context->interface == interface;
-      ensures \initialized(&context->interface);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t modbusClientBindToInterface(ModbusClientContext *context,
    NetInterface *interface)
 {
@@ -277,12 +277,12 @@ error_t modbusClientBindToInterface(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientConnect(ModbusClientContext *context,
    const IpAddr *serverIpAddr, uint16_t serverPort)
 {
@@ -377,12 +377,12 @@ error_t modbusClientConnect(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientReadCoils(ModbusClientContext *context,
    uint16_t address, uint_t quantity, uint8_t *value)
 {
@@ -455,12 +455,12 @@ error_t modbusClientReadCoils(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientReadDiscreteInputs(ModbusClientContext *context,
    uint16_t address, uint_t quantity, uint8_t *value)
 {
@@ -533,12 +533,12 @@ error_t modbusClientReadDiscreteInputs(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientReadHoldingRegs(ModbusClientContext *context,
    uint16_t address, uint_t quantity, uint16_t *value)
 {
@@ -611,12 +611,12 @@ error_t modbusClientReadHoldingRegs(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientReadInputRegs(ModbusClientContext *context,
    uint16_t address, uint_t quantity, uint16_t *value)
 {
@@ -688,12 +688,12 @@ error_t modbusClientReadInputRegs(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientWriteSingleCoil(ModbusClientContext *context,
    uint16_t address, bool_t value)
 {
@@ -757,12 +757,12 @@ error_t modbusClientWriteSingleCoil(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientWriteSingleReg(ModbusClientContext *context,
    uint16_t address, uint16_t value)
 {
@@ -827,12 +827,12 @@ error_t modbusClientWriteSingleReg(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientWriteMultipleCoils(ModbusClientContext *context,
    uint16_t address, uint_t quantity, const uint8_t *value)
 {
@@ -905,12 +905,12 @@ error_t modbusClientWriteMultipleCoils(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientWriteMultipleRegs(ModbusClientContext *context,
    uint16_t address, uint_t quantity, const uint16_t *value)
 {
@@ -984,12 +984,12 @@ error_t modbusClientWriteMultipleRegs(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientMaskWriteReg(ModbusClientContext *context,
    uint16_t address, uint16_t andMask, uint16_t orMask)
 {
@@ -1059,12 +1059,12 @@ error_t modbusClientMaskWriteReg(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
    uint16_t readAddress, uint_t readQuantity, uint16_t *readValue,
    uint16_t writeAddress, uint_t writeQuantity, const uint16_t *writeValue)
@@ -1137,26 +1137,26 @@ error_t modbusClientReadWriteMultipleRegs(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   requires context != \null && exceptionCode != \null ==> \valid_read(context);
-   requires context != \null && exceptionCode != \null ==> \initialized(&context->exceptionCode);
-   requires context != \null && exceptionCode != \null ==> \valid(exceptionCode);
-   terminates \true;
-   exits \false;
-   behavior invalid:
-      assumes context == \null || exceptionCode == \null;
-      assigns \result \from indirect:context,indirect:exceptionCode;
-      ensures \result == ERROR_INVALID_PARAMETER;
-   behavior success:
-      assumes context != \null && exceptionCode != \null;
-      assigns *exceptionCode \from context->exceptionCode,indirect:context,indirect:exceptionCode;
-      assigns \result \from indirect:context,indirect:exceptionCode;
-      ensures \result == NO_ERROR;
-      ensures *exceptionCode == \old(context->exceptionCode);
-      ensures \initialized(exceptionCode);
-   complete behaviors;
-   disjoint behaviors;
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 error_t modbusClientGetExceptionCode(ModbusClientContext *context,
    ModbusExceptionCode *exceptionCode)
 {
@@ -1180,12 +1180,12 @@ error_t modbusClientGetExceptionCode(ModbusClientContext *context,
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientDisconnect(ModbusClientContext *context)
 {
    error_t error;
@@ -1265,12 +1265,12 @@ error_t modbusClientDisconnect(ModbusClientContext *context)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t modbusClientClose(ModbusClientContext *context)
 {
    //Make sure the Modbus/TCP client context is valid
@@ -1294,12 +1294,12 @@ error_t modbusClientClose(ModbusClientContext *context)
  * @param[in] context Pointer to the Modbus/TCP client context
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 void modbusClientDeinit(ModbusClientContext *context)
 {
    //Make sure the Modbus/TCP client context is valid

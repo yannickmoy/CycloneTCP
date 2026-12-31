@@ -215,3 +215,22 @@ function webSocketCheckUtf8Stream:
    disjoint behaviors;
 
 // END CONTRACT 17
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function webSocketCheckUtf8Stream:
+  at __leanin_source_site_0:
+
+      loop invariant 0 <= i <= length;
+      loop invariant valid == TRUE || valid == FALSE;
+      loop invariant length == 0 ==> valid == TRUE;
+      loop invariant \initialized(&i) && \initialized(&valid);
+      loop invariant length > 0 ==> \initialized(&context->utf8CharIndex) && \initialized(&context->utf8CharSize);
+      loop invariant length > 0 && valid ==> context->utf8CharIndex <= 3;
+      loop invariant length > 0 ==> \initialized(data + (0 .. length-1));
+      loop invariant length > 0 && valid && (i > 0 || (context->utf8CharIndex > 0 && (data[0] & 0xC0) == 0x80)) ==> \initialized(&context->utf8CodePoint);
+      for empty: loop assigns i, valid;
+      for nonempty: loop assigns i, valid, context->utf8CharIndex, context->utf8CharSize, context->utf8CodePoint;
+      loop variant length - i;
+   
+// END ANNOTATION 0

@@ -1,0 +1,9 @@
+from pathlib import Path
+import argparse,json,hashlib,os
+p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;root=e/'snapshot01/project/CycloneTCP';wrapper=here.parents[1]/'ntp-utilities/runtime-v5/capture.py';candidate=here.parents[3]/'contracts/packages/ipv4-utilities/icmp-v1/dump.acsl';full=e/'consumption-full01';inner=['python3','-B',str(here/'consume.py'),'--root',str(root),'--view',str(e/'prepared01'),'--candidate',str(candidate),'--out',str(e/'consumption01'),'--runtime-before',str(full/'inputs-before.json')];inputs=[here,here.parent/'icmp-preparation-v1',wrapper.parent,candidate.parent,e/'prepared01',e/'baseline01',e/'preparation-full01'];argv=['python3','-B',str(wrapper),'--root',str(root),'--out',str(full)]
+for x in inputs:argv+=['--input-root',str(x)]
+argv+=['--config',str(a.out.resolve()),'--why3-config',str(e/'baseline01/run/why3.conf'),'--',*inner];h=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();pins={str(p):h(p)for d in inputs for p in d.rglob('*')if p.is_file()}
+assert json.loads((e/'preparation-full01/freeze.json').read_text())['unchanged']and json.loads((e/'preparation-full01/status.json').read_text())['exit']==1
+for p in here.glob('*.py'):compile(p.read_text(),str(p),'exec')
+with a.out.open('x')as f:json.dump({'argv':argv,'inner_argv':inner,'pins':pins,'scope':'Read-only completion of closed successful parser/strict outputs after explicit path-multiplicity comparison failure; no executable/source/model/contract edits and no compiler or analyzer retry. Full actual path hashes and selected normalized body identity retained.'},f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+print(json.dumps({'map':str(a.out),'sha256':h(a.out),'pins':len(pins)}))

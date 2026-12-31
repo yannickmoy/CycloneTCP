@@ -1,0 +1,22 @@
+{
+  "identity": "ipv4/arp.c:arpAddStaticEntry:1",
+  "status": "Second successor source preparation only; requires fresh dedup and source binding before any claim",
+  "source_hashes": {
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp.c": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp.h": "8eab9133ec0579676572892f96cf0d4fb6d1aac0d4985d30e501eb1d22c6e5bb",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.c": "ccb0b8832e03433ec74b213f71458c517f2f2af069f6aee95d6b9d1f406da25a",
+    "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-send-queued/snapshot01/project/CycloneTCP/ipv4/arp_cache.h": "ceddb59ede34dd84f8407f59ce1ede50c94f3462034c94659d06430a75c5cb40"
+  },
+  "prior_plan": {
+    "path": "/home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-add-static-entry-source-v1/SOURCE_PLAN.json",
+    "sha256": "3a17db27714f04b1c2c3506d03b91e48fb030bad73eca218a9c8b490acf12e33"
+  },
+  "new_source_observations": [
+    "Actual interface==NULL || macAddr==NULL check returns before lock/context/cache/MAC reads. Existing original interface/context requirements are guarded only by interface==NULL, so they exclude a legitimate NULL-MAC error path with uninitialized unused context. Preserve this distinction; additive importer requirements cannot weaken the existing clauses. Any future matched contract correction must be explicit, source-bound and replay callers.",
+    "Existing matching INCOMPLETE entry stores MAC before actual queued send. New-slot path calls Create before writing ipAddr and rereading/copying MAC. MAC alias into selected cleared entry can change its later copied value; do not assume source preservation or separation.",
+    "Borrowed Create slots, last unlock context reread, all-permanent error, callback/queue mutations and current helper/initialization gaps remain explicit. No network-delivery/ownership or previous formatter proof transfer."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

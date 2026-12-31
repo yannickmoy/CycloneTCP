@@ -1,0 +1,18 @@
+{
+  "identity": "ipv4/arp.c:arpAddStaticEntry:1",
+  "status": "Source-only later reserved successor; no activation, analysis or proof",
+  "source": "/home/moy/framac-proof-evidence/ipv4-utilities-20261230/arp-flush-cache/snapshot01/project/CycloneTCP/ipv4/arp.c",
+  "source_sha256": "5bdf0f1a154d5ddd5449e29861346d61cfbcd94f1fbf67678418ad62eeb55e50",
+  "actual_body": "error_t arpAddStaticEntry(NetInterface *interface, Ipv4Addr ipAddr,\n   const MacAddr *macAddr)\n{\n   error_t error;\n   ArpCacheEntry *entry;\n\n   //Check parameters\n   if(interface == NULL || macAddr == NULL)\n   {\n      return ERROR_INVALID_PARAMETER;\n   }\n\n   //Get exclusive access\n   netLock(interface->netContext);\n\n   //Search the ARP cache for the specified IPv4 address\n   entry = arpFindEntry(interface, ipAddr);\n\n   //Check whether a matching entry exists\n   if(entry != NULL)\n   {\n      //Check the state of the ARP entry\n      if(entry->state == ARP_STATE_INCOMPLETE)\n      {\n         //Record the corresponding MAC address\n         entry->macAddr = *macAddr;\n         //Send all the packets that are pending for transmission\n         arpSendQueuedPackets(interface, entry);\n      }\n   }\n   else\n   {\n      //Create a new entry in the ARP cache\n      entry = arpCreateEntry(interface);\n   }\n\n   //ARP cache entry successfully created?\n   if(entry != NULL)\n   {\n      //Record the IPv4 address and the corresponding MAC address\n      entry->ipAddr = ipAddr;\n      entry->macAddr = *macAddr;\n\n      //Unused parameters\n      entry->timeout = 0;\n      entry->retransmitCount = 0;\n      entry->queueSize = 0;\n\n      //Update entry state\n      arpChangeState(entry, ARP_STATE_PERMANENT);\n\n      //Successful processing\n      error = NO_ERROR;\n   }\n   else\n   {\n      //Failed to create ARP cache entry\n      error = ERROR_OUT_OF_RESOURCES;\n   }\n\n   //Release exclusive access\n   netUnlock(interface->netContext);\n\n   //Return status code\n   return error;\n}",
+  "observations": [
+    "Either NULL interface or NULL MAC returns before lock/cache reads; inherited input contract is stronger for nonNULL interface even if MAC isNULL, so preserve source early path separately rather than assume unused context initialized.",
+    "Actual lock -> FindEntry -> existing INCOMPLETE MAC copy then actual queued send, or actual borrowed-slot CreateEntry. No allocation provider, packet-delivery or successful send assumptions.",
+    "On successful slot, ipAddr store precedes second MAC dereference/copy; then timeout/retransmitCount/queueSize zero -> actual ChangeState(PERMANENT) -> unlock rereads interface context. Preserve source/MAC/cache/interface alias effects and callback/free lifetimes.",
+    "All permanent/no matching slot produces OUT_OF_RESOURCES after actual CreateEntry clock; no checked nullable heap allocator fiction.",
+    "Real SendQueuedPackets introduces actual network/logging/update-stats effects and helper limitations; abort-only excluded native boundaries cannot establish this general branch.",
+    "Fresh main/history/cross-lane dedup and profile/header/runtime capture required before claiming; no historical helper result transfer. Functional return/memory/frame only."
+  ],
+  "reviewed": false,
+  "accepted": false,
+  "certified": false
+}

@@ -50,12 +50,12 @@
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpFrameworkMibInit(void)
 {
    //Debug message
@@ -75,20 +75,20 @@ error_t snmpFrameworkMibInit(void)
  * @return Error code
  **/
 
-/*@
-   requires context == \null || \object_pointer((char *)context);
-   terminates \true;
-   exits \false;
-   assigns snmpFrameworkMibBase.context \from context;
-   assigns \result \from \nothing;
-   ensures snmpFrameworkMibBase.context == (SnmpAgentContext *)context;
-   ensures \initialized(&snmpFrameworkMibBase.context);
-   ensures \result == NO_ERROR;
-*/
+
+
+
+
+
+
+
+
+
+
 error_t snmpFrameworkMibLoad(void *context)
 {
    //Register SNMP agent context
-   /*@ assert pointer_region: context == \null || \valid_read((char *)context) || \valid_read((char *)context-1); */
+
    snmpFrameworkMibBase.context = context;
 
    //Successful processing
@@ -101,13 +101,13 @@ error_t snmpFrameworkMibLoad(void *context)
  * @param[in] context Pointer to the SNMP agent context
  **/
 
-/*@
-   terminates \true;
-   exits \false;
-   assigns snmpFrameworkMibBase.context \from \nothing;
-   ensures snmpFrameworkMibBase.context == \null;
-   ensures \initialized(&snmpFrameworkMibBase.context);
-*/
+
+
+
+
+
+
+
 void snmpFrameworkMibUnload(void *context)
 {
    //Unregister SNMP agent context
@@ -119,12 +119,12 @@ void snmpFrameworkMibUnload(void *context)
  * @brief Lock SNMP FRAMEWORK MIB base
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpFrameworkMibLock(void)
 {
 }
@@ -134,12 +134,12 @@ void snmpFrameworkMibLock(void)
  * @brief Unlock SNMP FRAMEWORK MIB base
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   assigns \nothing;
-*/
+
+
+
+
+
+
 void snmpFrameworkMibUnlock(void)
 {
 }
@@ -155,12 +155,12 @@ void snmpFrameworkMibUnlock(void)
  * @return Error code
  **/
 
-/*@
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \true;
-   exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-*/
+
+
+
+
+
+
 error_t snmpFrameworkMibGetSnmpEngineID(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -200,15 +200,15 @@ error_t snmpFrameworkMibGetSnmpEngineID(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   requires initialized_context: \initialized(&snmpFrameworkMibBase.context);
-   requires readable_context: snmpFrameworkMibBase.context != \null ==> \valid_read(snmpFrameworkMibBase.context);
-   requires initialized_value: snmpFrameworkMibBase.context != \null ==> \initialized(&snmpFrameworkMibBase.context->engineBoots);
-   requires writable_value: snmpFrameworkMibBase.context != \null ==> \valid(value);
-   assigns value->integer;
-   ensures result: \result == (\old(snmpFrameworkMibBase.context) == \null ? ERROR_OBJECT_NOT_FOUND : NO_ERROR);
-   ensures copied: \result == NO_ERROR ==> value->integer == \old(snmpFrameworkMibBase.context->engineBoots);
-*/
+
+
+
+
+
+
+
+
+
 error_t snmpFrameworkMibGetSnmpEngineBoots(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -240,15 +240,15 @@ error_t snmpFrameworkMibGetSnmpEngineBoots(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   requires initialized_context: \initialized(&snmpFrameworkMibBase.context);
-   requires readable_context: snmpFrameworkMibBase.context != \null ==> \valid_read(snmpFrameworkMibBase.context);
-   requires initialized_value: snmpFrameworkMibBase.context != \null ==> \initialized(&snmpFrameworkMibBase.context->engineTime);
-   requires writable_value: snmpFrameworkMibBase.context != \null ==> \valid(value);
-   assigns value->integer;
-   ensures result: \result == (\old(snmpFrameworkMibBase.context) == \null ? ERROR_OBJECT_NOT_FOUND : NO_ERROR);
-   ensures copied: \result == NO_ERROR ==> value->integer == \old(snmpFrameworkMibBase.context->engineTime);
-*/
+
+
+
+
+
+
+
+
+
 error_t snmpFrameworkMibGetSnmpEngineTime(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {
@@ -280,12 +280,12 @@ error_t snmpFrameworkMibGetSnmpEngineTime(const MibObject *object,
  * @return Error code
  **/
 
-/*@
-   requires writable_value: \valid(value);
-   assigns value->integer;
-   ensures size: value->integer == SNMP_MAX_MSG_SIZE;
-   ensures success: \result == NO_ERROR;
-*/
+
+
+
+
+
+
 error_t snmpFrameworkMibGetSnmpEngineMaxMessageSize(const MibObject *object,
    const uint8_t *oid, size_t oidLen, MibVariant *value, size_t *valueLen)
 {

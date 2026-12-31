@@ -1,0 +1,19 @@
+--- /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-publication-v1/map_final.py
++++ /home/moy/framac_by_llm_project/CycloneTCP/proof/frama-c/specs/runners/packages/ipv4-utilities/arp-enable-publication-v2/map_final.py
+@@ -1,14 +1,14 @@
+ """Pin read-only reporting, contemporaneous tests and one-shot local publication."""
+ from pathlib import Path
+ import argparse,json,hashlib,os
+-p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--phase',choices=['anchors','tests','report','seal'],required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--delivery',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;P=here.parent;root=e/'snapshot01/project/CycloneTCP';wrapper=P.parent/'ntp-utilities/runtime-v5/capture.py';report=P/'arp-enable-report-v1'
++p=argparse.ArgumentParser();p.add_argument('--evidence',type=Path,required=True);p.add_argument('--phase',choices=['anchors','tests','report','seal'],required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--delivery',type=Path,required=True);a=p.parse_args();e=a.evidence.resolve();here=Path(__file__).resolve().parent;P=here.parent;root=e/'snapshot01/project/CycloneTCP';wrapper=P.parent/'ntp-utilities/runtime-v5/capture.py';report=P/'arp-enable-report-v2'
+ assets=sorted(x for x in P.glob('arp-enable-*')if x.is_dir());assets += [P.parent/'ntp-utilities'/x for x in ['runtime-v5','snapshot-v3','structural-dump-consumption-v1']];assets += [P.parent/'dns-sd-lifecycle/start-stop-audit-v1',P/'snapshot-v1'];assets += sorted((here.parents[3]/'contracts/packages/ipv4-utilities').glob('arp-enable-v*'));assets += [here.parents[3]/'contracts/packages/ipv4-utilities/arp-flush-cache-v2'];assert all(x.is_dir()for x in assets)
+ if a.phase=='anchors':
+  prior=Path(json.loads((e/'ACTIVATION01.json').read_text())['predecessor']['publication']);inner=['python3','-B',str(here/'anchors.py'),'--evidence',str(e),'--out',str(e/'PREDECESSOR_ANCHORS.json')];inputs=[here,wrapper.parent,prior];extra=[e/'ACTIVATION01.json',prior.parent/'PREDECESSOR_ANCHORS.json'];extra += [Path(x)for x in json.loads((prior.parent/'PREDECESSOR_ANCHORS.json').read_text())['files']];full=e/'anchors-full01'
+ elif a.phase=='tests':
+  inner=['python3','-B',str(here/'publish.py'),'tests','--root',str(root),'--evidence',str(e),'--out',str(e/'tests01')];inputs=[here,wrapper.parent];extra=[e/'ACTIVATION01.json'];full=e/'tests-full01'
+ elif a.phase=='report':
+- inner=['python3','-B',str(report/'report.py'),'--evidence',str(e),'--out',str(e/'final-report01')];inputs=[here,report,wrapper.parent,e/'validation01',e/'native-audit01',e/'prepared01',e/'consumption01',e/'formal-full01',e/'formal01',e/'formal-readiness02',e/'selection-audit01',P/'arp-enable-native-source-v1'];extra=[e/'FORMAL_MAP01.json'];full=e/'final-report-full01'
++ inner=['python3','-B',str(report/'report.py'),'--evidence',str(e),'--out',str(e/'final-report01')];inputs=[here,report,wrapper.parent,e/'validation01',e/'native-audit01',e/'prepared01',e/'consumption01',e/'formal-full01',e/'formal01',e/'formal-readiness02',e/'selection-audit01',e/'provenance01',e/'consumption02',P/'arp-enable-native-source-v1'];extra=[e/'FORMAL_MAP01.json'];full=e/'final-report-full01'
+ else:
+  inner=['python3','-B',str(here/'publish.py'),'seal','--root',str(root),'--evidence',str(e),'--out',str(e/'publication01'),'--scope',str(e/'final-report01/SCOPE.md'),'--delivery',str(a.delivery.resolve())]
+  for x in assets:inner+=['--assets',str(x)]
