@@ -1,0 +1,16 @@
+// Checked arithmetic for CMSG_ALIGN (64-bit size_t), in ACSL Importer syntax.
+// Both lemmas are proof obligations; nothing is admitted. The y*y slack keeps
+// the rewritten subgoal from collapsing to literal "true", which the WP 33
+// strategy runner records as an unproved child. The importer declares
+// lemmas in reverse file order, so the helper comes last.
+\wp::strategy MaskSMT: \prover("alt-ergo", "z3", "cvc5", 5);
+\wp::strategy MaskRevert:
+   \tactic("Wp.modmask", \ingoal(x: (_ % 8)), \select(x),
+      \param("Wp.modmask.revert", \true), \children(MaskSMT)),
+   MaskSMT;
+lemma cmsg_mask_aligned: \forall integer x;
+   0 <= x <= 18446744073709551615 ==> (x & 18446744073709551608) % 8 == 0;
+lemma cmsg_mask_slack: \forall integer x, y;
+   0 <= x <= 18446744073709551615 ==> 0 <= y ==>
+   (x & 18446744073709551608) % 8 <= y * y;
+\wp::proof MaskRevert: cmsg_mask_slack;
