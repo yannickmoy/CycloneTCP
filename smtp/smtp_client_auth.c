@@ -41,6 +41,10 @@
 //Check TCP/IP stack configuration
 #if (SMTP_CLIENT_SUPPORT == ENABLED)
 
+//Maximum number of bytes that can be encoded with Base64 and terminated with
+//a CRLF sequence in a buffer of the specified size
+#define SMTP_CLIENT_MAX_BASE64_INPUT_LEN(size) ((((size) - 2) / 4) * 3)
+
 /**
  * @brief Perform LOGIN authentication
  * @param[in] context Pointer to the SMTP client context
@@ -64,6 +68,14 @@ error_t smtpClientLoginAuth(SmtpClientContext *context,
 
    //Initialize status code
    error = NO_ERROR;
+
+   //The encoded credentials must fit in the buffer
+   if(osStrlen(username) > SMTP_CLIENT_MAX_BASE64_INPUT_LEN(SMTP_CLIENT_BUFFER_SIZE) ||
+      osStrlen(password) > SMTP_CLIENT_MAX_BASE64_INPUT_LEN(SMTP_CLIENT_BUFFER_SIZE))
+   {
+      //Report an error
+      error = ERROR_INVALID_LENGTH;
+   }
 
    //Execute SMTP command sequence
    while(!error)
@@ -237,6 +249,14 @@ error_t smtpClientPlainAuth(SmtpClientContext *context,
    //Initialize status code
    error = NO_ERROR;
 
+   //The encoded credentials must fit in the buffer
+   if((2 * osStrlen(username) + osStrlen(password) + 2) >
+      SMTP_CLIENT_MAX_BASE64_INPUT_LEN(SMTP_CLIENT_BUFFER_SIZE - 11))
+   {
+      //Report an error
+      error = ERROR_INVALID_LENGTH;
+   }
+
    //Execute SMTP command sequence
    while(!error)
    {
@@ -354,6 +374,14 @@ error_t smtpClientCramMd5Auth(SmtpClientContext *context,
 
    //Initialize status code
    error = NO_ERROR;
+
+   //The encoded credentials must fit in the buffer
+   if((osStrlen(username) + 2 * MD5_DIGEST_SIZE + 1) >
+      SMTP_CLIENT_MAX_BASE64_INPUT_LEN(SMTP_CLIENT_BUFFER_SIZE))
+   {
+      //Report an error
+      error = ERROR_INVALID_LENGTH;
+   }
 
    //Execute SMTP command sequence
    while(!error)

@@ -4,10 +4,20 @@
 function lldpSetTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(lldpdu);
+   requires \initialized(&lldpdu->length);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires \initialized(lldpdu->data+(0..lldpdu->length-1));
+   requires length>0 ==> \valid_read(value+(0..length-1)) && \initialized(value+(0..length-1));
+   requires length>0 ==> \separated(lldpdu,value+(0..length-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns *lldpdu \from *lldpdu,value[0..length-1],type,index,length,replace,indirect:lldpdu,indirect:value;
+   assigns \result \from indirect:lldpdu,indirect:*lldpdu,indirect:type,indirect:index,indirect:length,indirect:replace;
+   ensures bounded: lldpdu->length <= sizeof(lldpdu->data);
+   ensures unit_initialized: \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+   ensures fits: \result==NO_ERROR ==> 2+length<=lldpdu->length;
+   ensures unchanged: \result!=NO_ERROR ==> lldpdu->length==\old(lldpdu->length);
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
@@ -15,15 +25,19 @@ function lldpGetTlv:
   contract:
 
    requires \valid(lldpdu);
-   requires \initialized(lldpdu);
+   requires \initialized(&lldpdu->length);
    requires lldpdu->length <= sizeof(lldpdu->data);
-   requires lldpdu->pos <= lldpdu->length;
+   requires \initialized(lldpdu->data+(0..lldpdu->length-1));
    requires \valid(value) && \valid(length);
    requires \separated(lldpdu,value,length);
    terminates \true;
    exits \false;
-   assigns lldpdu->pos, *value, *length;
-   ensures \result == NO_ERROR ==> \initialized(value) && \initialized(length);
+   assigns lldpdu->pos, *length, \result \from *lldpdu,indirect:lldpdu,indirect:*lldpdu,indirect:type,indirect:index;
+   assigns *value \from lldpdu,indirect:lldpdu,indirect:*lldpdu,indirect:type,indirect:index;
+   ensures status: \result==NO_ERROR || \result==ERROR_NOT_FOUND;
+   ensures found: \result==NO_ERROR ==> \initialized(value) && \initialized(length);
+   ensures inside: \result==NO_ERROR ==>
+      \exists integer o; 2<=o && o+*length<=lldpdu->length && *value==lldpdu->data+o;
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
@@ -51,6 +65,10 @@ function lldpGetFirstTlv:
    ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,0) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,0);
    ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+0+2 && lldpdu->pos==0+2+tlv->length && lldpdu->pos<=lldpdu->length;
    ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
+   ensures cursor_initialized: \initialized(&lldpdu->pos);
+   ensures length_kept: lldpdu->length==\old(lldpdu->length) && \initialized(&lldpdu->length);
+   ensures bytes_kept: \forall integer i; 0<=i<sizeof(lldpdu->data) ==>
+      \initialized{Pre}(lldpdu->data+i) ==> \initialized(lldpdu->data+i);
 
 // END CONTRACT 2
 // BEGIN CONTRACT 3
@@ -77,18 +95,31 @@ function lldpGetNextTlv:
    ensures tlv->pos==\old(lldpdu->pos);
    ensures \result!=NO_ERROR ==> lldpdu->pos==\old(lldpdu->pos) && tlv->type==0 && tlv->length==0 && tlv->value==\null;
    ensures \result==NO_ERROR ==> tlv->type==lldpTlvWireType{Pre}(lldpdu->data+0,\old(lldpdu->pos)) && tlv->length==lldpTlvWireLength{Pre}(lldpdu->data+0,\old(lldpdu->pos));
-   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && tlv->value==lldpdu->data+\old(lldpdu->pos)+2 && lldpdu->pos==\old(lldpdu->pos)+2+tlv->length && lldpdu->pos<=lldpdu->length;
+   ensures \result==NO_ERROR ==> 1<=tlv->type<=127 && tlv->length<=511 && lldpdu->pos==\old(lldpdu->pos)+2+tlv->length && lldpdu->pos<=lldpdu->length;
+   ensures value_place: \result==NO_ERROR ==> tlv->value==lldpdu->data+\old(lldpdu->pos)+2;
    ensures \result==NO_ERROR ==> \valid_read(tlv->value+(0..tlv->length-1));
+   ensures cursor_initialized: \initialized(&lldpdu->pos);
+   ensures length_kept: lldpdu->length==\old(lldpdu->length) && \initialized(&lldpdu->length);
+   ensures bytes_kept: \forall integer i; 0<=i<sizeof(lldpdu->data) ==>
+      \initialized{Pre}(lldpdu->data+i) ==> \initialized(lldpdu->data+i);
 
 // END CONTRACT 3
 // BEGIN CONTRACT 4
 function lldpDeleteTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(lldpdu);
+   requires \initialized(&lldpdu->length);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires \initialized(lldpdu->data+(0..lldpdu->length-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns lldpdu->pos, lldpdu->length, lldpdu->data[0..\old(lldpdu->length)-1] \from *lldpdu,indirect:lldpdu,indirect:*lldpdu,indirect:type,indirect:index;
+   assigns \result \from indirect:lldpdu,indirect:*lldpdu,indirect:type,indirect:index;
+   ensures bounded: lldpdu->length <= sizeof(lldpdu->data);
+   ensures unit_initialized: \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+   ensures shorter: \result==NO_ERROR ==> lldpdu->length+2<=\old(lldpdu->length);
+   ensures unchanged: \result!=NO_ERROR ==> lldpdu->length==\old(lldpdu->length);
 
 // END CONTRACT 4
 // BEGIN CONTRACT 5
@@ -117,41 +148,895 @@ function lldpDecodeMgmtAddrTlv:
 function lldpSetOrgDefTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(lldpdu);
+   requires \initialized(&lldpdu->length);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires \initialized(lldpdu->data+(0..lldpdu->length-1));
+   requires length>0 ==> \valid_read(value+(0..length-1)) && \initialized(value+(0..length-1));
+   requires length>0 ==> \separated(lldpdu,value+(0..length-1));
+   terminates \true;
+   exits \false;
+   assigns *lldpdu \from *lldpdu,value[0..length-1],oui,subtype,index,length,replace,indirect:lldpdu,indirect:value;
+   assigns \result \from indirect:lldpdu,indirect:*lldpdu,indirect:oui,indirect:subtype,indirect:index,indirect:length,indirect:replace;
+   ensures bounded: lldpdu->length <= sizeof(lldpdu->data);
+   ensures unit_initialized: \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+   ensures fits: \result==NO_ERROR ==> 6+length<=lldpdu->length;
+   ensures unchanged: \result!=NO_ERROR ==> lldpdu->length==\old(lldpdu->length);
 
 // END CONTRACT 6
 // BEGIN CONTRACT 7
 function lldpGetOrgDefTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(lldpdu);
+   requires \initialized(&lldpdu->length);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires \initialized(lldpdu->data+(0..lldpdu->length-1));
+   requires \valid(value) && \valid(length);
+   requires \separated(lldpdu,value,length);
+   terminates \true;
    exits \false;
-   assigns lldpdu->pos, ((char *)value)[..], ((char *)length)[..];
+   assigns lldpdu->pos, *length, \result \from *lldpdu,indirect:lldpdu,indirect:*lldpdu,indirect:oui,indirect:subtype,indirect:index;
+   assigns *value \from lldpdu,indirect:lldpdu,indirect:*lldpdu,indirect:oui,indirect:subtype,indirect:index;
+   ensures status: \result==NO_ERROR || \result==ERROR_NOT_FOUND;
+   ensures found: \result==NO_ERROR ==> \initialized(value) && \initialized(length);
+   ensures inside: \result==NO_ERROR ==>
+      \exists integer o; 2<=o && o+*length<=lldpdu->length && *value==lldpdu->data+o;
+   ensures rank: \result==NO_ERROR ==> 6*index+6<=lldpdu->length;
+   ensures length_kept: lldpdu->length==\old(lldpdu->length);
 
 // END CONTRACT 7
 // BEGIN CONTRACT 8
 function lldpDeleteOrgDefTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(lldpdu);
+   requires \initialized(&lldpdu->length);
+   requires lldpdu->length <= sizeof(lldpdu->data);
+   requires \initialized(lldpdu->data+(0..lldpdu->length-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns lldpdu->pos, lldpdu->length, lldpdu->data[0..\old(lldpdu->length)-1] \from *lldpdu,indirect:lldpdu,indirect:*lldpdu,indirect:oui,indirect:subtype,indirect:index;
+   assigns \result \from indirect:lldpdu,indirect:*lldpdu,indirect:oui,indirect:subtype,indirect:index;
+   ensures bounded: lldpdu->length <= sizeof(lldpdu->data);
+   ensures unit_initialized: \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+   ensures shorter: \result==NO_ERROR ==> lldpdu->length+2<=\old(lldpdu->length);
+   ensures unchanged: \result!=NO_ERROR ==> lldpdu->length==\old(lldpdu->length);
 
 // END CONTRACT 8
 
 // SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
 // BEGIN ANNOTATION 0
-function lldpGetTlv:
+function lldpSetTlv:
   at __leanin_source_site_0:
 
-      loop invariant lldpdu->pos <= lldpdu->length;
-      loop invariant \initialized(&tlv);
-      loop assigns error, k, tlv, lldpdu->pos, *value, *length;
-      loop variant lldpdu->length-lldpdu->pos;
+      loop invariant cursor: lldpdu->pos <= lldpdu->length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error) && \initialized(&k);
+      loop invariant bytes: lldpdu->length<=sizeof(lldpdu->data) && \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, k, tlv, lldpdu->pos, replace;
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
    
 // END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpSetTlv:
+  at __leanin_source_site_1:
+ assert value_start: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpSetTlv:
+  at __leanin_source_site_2:
+ assert position: tlv.pos<=lldpdu->length && (replace!=0 ==> tlv.pos+2+tlv.length<=lldpdu->length); 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function lldpSetTlv:
+  at __leanin_source_site_3:
+ assert whole: lldpdu->length<=sizeof(lldpdu->data) && \initialized(lldpdu->data+(0..lldpdu->length-1)); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function lldpSetTlv:
+  at __leanin_source_site_4:
+ assert move_fits: tlv.pos+oldLen<=lldpdu->length && tlv.pos+newLen+(lldpdu->length-tlv.pos-oldLen)<=sizeof(lldpdu->data); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function lldpSetTlv:
+  at __leanin_source_site_5:
+ assert src_ready: \forall integer i; 0<=i<lldpdu->length-tlv.pos-oldLen ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+oldLen))+i); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function lldpSetTlv:
+  at __leanin_source_site_6:
+ assert value_moved: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function lldpSetTlv:
+  at __leanin_source_site_7:
+ assert move_kept: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function lldpSetTlv:
+  at __leanin_source_site_8:
+ assert move_bytes: \forall integer i; 0<=i<lldpdu->length-tlv.pos-oldLen ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+newLen))+i); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function lldpSetTlv:
+  at __leanin_source_site_9:
+ assert move_done: \initialized(lldpdu->data+(tlv.pos+newLen..tlv.pos+newLen+(lldpdu->length-tlv.pos-oldLen)-1)); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function lldpSetTlv:
+  at __leanin_source_site_10:
+ assert ready_replace: tlv.pos<=lldpdu->length && lldpdu->length+newLen<=sizeof(lldpdu->data); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function lldpSetTlv:
+  at __leanin_source_site_11:
+ assert init_replace: \initialized(&lldpdu->length) && \initialized(&tlv.pos); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function lldpSetTlv:
+  at __leanin_source_site_12:
+ assert head_replace: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function lldpSetTlv:
+  at __leanin_source_site_13:
+ assert tail_replace: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function lldpSetTlv:
+  at __leanin_source_site_14:
+ assert move_fits: tlv.pos+0<=lldpdu->length && tlv.pos+newLen+(lldpdu->length-tlv.pos)<=sizeof(lldpdu->data); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function lldpSetTlv:
+  at __leanin_source_site_15:
+ assert src_ready: \forall integer i; 0<=i<lldpdu->length-tlv.pos ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+0))+i); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function lldpSetTlv:
+  at __leanin_source_site_16:
+ assert value_moved: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function lldpSetTlv:
+  at __leanin_source_site_17:
+ assert move_kept: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function lldpSetTlv:
+  at __leanin_source_site_18:
+ assert move_bytes: \forall integer i; 0<=i<lldpdu->length-tlv.pos ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+newLen))+i); 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function lldpSetTlv:
+  at __leanin_source_site_19:
+ assert move_done: \initialized(lldpdu->data+(tlv.pos+newLen..tlv.pos+newLen+(lldpdu->length-tlv.pos)-1)); 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function lldpSetTlv:
+  at __leanin_source_site_20:
+ assert ready_insert: tlv.pos<=lldpdu->length && lldpdu->length+newLen<=sizeof(lldpdu->data); 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function lldpSetTlv:
+  at __leanin_source_site_21:
+ assert init_insert: \initialized(&lldpdu->length) && \initialized(&tlv.pos); 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function lldpSetTlv:
+  at __leanin_source_site_22:
+ assert head_insert: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function lldpSetTlv:
+  at __leanin_source_site_23:
+ assert tail_insert: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function lldpSetTlv:
+  at __leanin_source_site_24:
+ assert room: tlv.pos+newLen<=sizeof(lldpdu->data); 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function lldpSetTlv:
+  at __leanin_source_site_25:
+ assert size_new: newLen==2+length; 
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function lldpSetTlv:
+  at __leanin_source_site_26:
+ assert value_mid: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function lldpSetTlv:
+  at __leanin_source_site_27:
+ assert prefix: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 27
+
+// BEGIN ANNOTATION 28
+function lldpSetTlv:
+  at __leanin_source_site_28:
+ assert suffix: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 28
+
+// BEGIN ANNOTATION 29
+function lldpSetTlv:
+  at __leanin_source_site_29:
+ assert header_writable: \valid(&header->lengthL) && \valid(((uint8_t *)header)+(0..1)); 
+// END ANNOTATION 29
+
+// BEGIN ANNOTATION 30
+function lldpSetTlv:
+  at __leanin_source_site_30:
+ assert header_scalars: \initialized(&lldpdu->length) && \initialized(&tlv.pos); 
+// END ANNOTATION 30
+
+// BEGIN ANNOTATION 31
+function lldpSetTlv:
+  at __leanin_source_site_31:
+ assert header_prefix: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 31
+
+// BEGIN ANNOTATION 32
+function lldpSetTlv:
+  at __leanin_source_site_32:
+ assert header_suffix: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 32
+
+// BEGIN ANNOTATION 33
+function lldpSetTlv:
+  at __leanin_source_site_33:
+ assert header_value: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 33
+
+// BEGIN ANNOTATION 34
+function lldpSetTlv:
+  at __leanin_source_site_34:
+ assert header_written: \initialized(lldpdu->data+(tlv.pos..tlv.pos+1)); 
+// END ANNOTATION 34
+
+// BEGIN ANNOTATION 35
+function lldpSetTlv:
+  at __leanin_source_site_35:
+ assert value_ready: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 35
+
+// BEGIN ANNOTATION 36
+function lldpSetTlv:
+  at __leanin_source_site_36:
+ assert value_apart: \separated(lldpdu,value+(0..length-1)); 
+// END ANNOTATION 36
+
+// BEGIN ANNOTATION 37
+function lldpSetTlv:
+  at __leanin_source_site_37:
+ assert payload_bytes: \forall integer i; 0<=i<length ==> \initialized(((unsigned char *)header->value)+i); 
+// END ANNOTATION 37
+
+// BEGIN ANNOTATION 38
+function lldpSetTlv:
+  at __leanin_source_site_38:
+ assert payload_each: \forall integer i; 0<=i<length ==> \initialized(lldpdu->data+(tlv.pos+2+i)); 
+// END ANNOTATION 38
+
+// BEGIN ANNOTATION 39
+function lldpSetTlv:
+  at __leanin_source_site_39:
+ assert payload_k: \forall integer k; tlv.pos+2<=k<tlv.pos+newLen ==> \initialized(lldpdu->data+k); 
+// END ANNOTATION 39
+
+// BEGIN ANNOTATION 40
+function lldpSetTlv:
+  at __leanin_source_site_40:
+ assert payload_written: \initialized(lldpdu->data+(tlv.pos+2..tlv.pos+newLen-1)); 
+// END ANNOTATION 40
+
+// BEGIN ANNOTATION 41
+function lldpGetTlv:
+  at __leanin_source_site_41:
+
+      loop invariant cursor: lldpdu->pos <= lldpdu->length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error) && \initialized(&k);
+      loop invariant bytes: lldpdu->length<=sizeof(lldpdu->data) && \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, k, tlv, lldpdu->pos;
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 41
+
+// BEGIN ANNOTATION 42
+function lldpGetNextTlv:
+  at __leanin_source_site_42:
+ assert header_readable: \valid_read(&header->lengthL) && \valid_read(((uint8_t *)header)+(0..1)); 
+// END ANNOTATION 42
+
+// BEGIN ANNOTATION 43
+function lldpGetNextTlv:
+  at __leanin_source_site_43:
+ assert header_initialized: \initialized(&header->lengthH) && \initialized(&header->type) && \initialized(&header->lengthL); 
+// END ANNOTATION 43
+
+// BEGIN ANNOTATION 44
+function lldpGetNextTlv:
+  at __leanin_source_site_44:
+ assert header_type: header->type==lldpTlvWireType(lldpdu->data+0,lldpdu->pos) && header->type<=127; 
+// END ANNOTATION 44
+
+// BEGIN ANNOTATION 45
+function lldpGetNextTlv:
+  at __leanin_source_site_45:
+ assert header_high: header->lengthH==(lldpdu->data[lldpdu->pos]&1) && header->lengthH<=1; 
+// END ANNOTATION 45
+
+// BEGIN ANNOTATION 46
+function lldpGetNextTlv:
+  at __leanin_source_site_46:
+ assert header_low: header->lengthL==lldpdu->data[lldpdu->pos+1]; 
+// END ANNOTATION 46
+
+// BEGIN ANNOTATION 47
+function lldpGetNextTlv:
+  at __leanin_source_site_47:
+ assert high_bit: header->lengthH==0 || header->lengthH==1; 
+// END ANNOTATION 47
+
+// BEGIN ANNOTATION 48
+function lldpGetNextTlv:
+  at __leanin_source_site_48:
+ assert combined: n==256*header->lengthH+header->lengthL; 
+// END ANNOTATION 48
+
+// BEGIN ANNOTATION 49
+function lldpGetNextTlv:
+  at __leanin_source_site_49:
+ assert decoded: n==lldpTlvWireLength(lldpdu->data+0,lldpdu->pos) && n<=511; 
+// END ANNOTATION 49
+
+// BEGIN ANNOTATION 50
+function lldpGetNextTlv:
+  at __leanin_source_site_50:
+ assert unchanged: \forall integer i; 0<=i<sizeof(lldpdu->data) ==> lldpdu->data[i]==\at(lldpdu->data[i],Pre); 
+// END ANNOTATION 50
+
+// BEGIN ANNOTATION 51
+function lldpDeleteTlv:
+  at __leanin_source_site_51:
+
+      loop invariant cursor: lldpdu->pos <= lldpdu->length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error) && \initialized(&k);
+      loop invariant bytes: lldpdu->length<=sizeof(lldpdu->data) && \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, k, tlv, lldpdu->pos;
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 51
+
+// BEGIN ANNOTATION 52
+function lldpDeleteTlv:
+  at __leanin_source_site_52:
+ assert moved: \initialized(lldpdu->data+(tlv.pos..tlv.pos+(lldpdu->length-lldpdu->pos)-1)); 
+// END ANNOTATION 52
+
+// BEGIN ANNOTATION 53
+function lldpDeleteTlv:
+  at __leanin_source_site_53:
+ assert kept: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 53
+
+// BEGIN ANNOTATION 54
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_54:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert refused_1: lldpMgmtStatus{Pre}(value,length)==ERROR_INVALID_SYNTAX;
+#else
+ assert refused_1: \true;
+#endif
+
+// END ANNOTATION 54
+
+// BEGIN ANNOTATION 55
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_55:
+ assert first_len: part1->mgmtAddrLen==value[0]; 
+// END ANNOTATION 55
+
+// BEGIN ANNOTATION 56
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_56:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert refused_2: lldpMgmtStatus{Pre}(value,length)==ERROR_INVALID_SYNTAX;
+#else
+ assert refused_2: \true;
+#endif
+
+// END ANNOTATION 56
+
+// BEGIN ANNOTATION 57
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_57:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert refused_3: lldpMgmtStatus{Pre}(value,length)==ERROR_INVALID_SYNTAX;
+#else
+ assert refused_3: \true;
+#endif
+
+// END ANNOTATION 57
+
+// BEGIN ANNOTATION 58
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_58:
+ assert reads_oid: lldpMgmtReadsOid(value,length); 
+// END ANNOTATION 58
+
+// BEGIN ANNOTATION 59
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_59:
+ assert oid_ready: \valid_read(value+(value[0]+6)) && \initialized(value+(value[0]+6)); 
+// END ANNOTATION 59
+
+// BEGIN ANNOTATION 60
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_60:
+ assert second_at: (uint8_t *)part2==value+(value[0]+1); 
+// END ANNOTATION 60
+
+// BEGIN ANNOTATION 61
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_61:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert oid_at: &part2->oidLen==value+(value[0]+6);
+#else
+ assert oid_at: \true;
+#endif
+
+// END ANNOTATION 61
+
+// BEGIN ANNOTATION 62
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_62:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert oid_value: part2->oidLen==value[value[0]+6];
+#else
+ assert oid_value: \true;
+#endif
+
+// END ANNOTATION 62
+
+// BEGIN ANNOTATION 63
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_63:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert refused_4: lldpMgmtStatus{Pre}(value,length)==ERROR_INVALID_SYNTAX;
+#else
+ assert refused_4: \true;
+#endif
+
+// END ANNOTATION 63
+
+// BEGIN ANNOTATION 64
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_64:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert refused_5: lldpMgmtStatus{Pre}(value,length)==ERROR_INVALID_SYNTAX;
+#else
+ assert refused_5: \true;
+#endif
+
+// END ANNOTATION 64
+
+// BEGIN ANNOTATION 65
+function lldpDecodeMgmtAddrTlv:
+  at __leanin_source_site_65:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert status_ok: lldpMgmtStatus{Pre}(value,length)==NO_ERROR;
+#else
+ assert status_ok: \true;
+#endif
+
+// END ANNOTATION 65
+
+// BEGIN ANNOTATION 66
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_66:
+
+      loop invariant cursor: lldpdu->pos <= lldpdu->length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error) && \initialized(&k);
+      loop invariant bytes: lldpdu->length<=sizeof(lldpdu->data) && \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, k, tlv, lldpdu->pos, replace, orgDefTlv;
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 66
+
+// BEGIN ANNOTATION 67
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_67:
+ assert org_readable: \valid_read(((uint8_t *)orgDefTlv)+(0..3)) && \valid_read(&orgDefTlv->subtype) && \valid_read(&orgDefTlv->oui[0..2]); 
+// END ANNOTATION 67
+
+// BEGIN ANNOTATION 68
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_68:
+ assert org_initialized: \initialized(&orgDefTlv->subtype) && \initialized(&orgDefTlv->oui[0..2]); 
+// END ANNOTATION 68
+
+// BEGIN ANNOTATION 69
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_69:
+ assert value_start: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 69
+
+// BEGIN ANNOTATION 70
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_70:
+ assert position: tlv.pos<=lldpdu->length && (replace!=0 ==> tlv.pos+2+tlv.length<=lldpdu->length); 
+// END ANNOTATION 70
+
+// BEGIN ANNOTATION 71
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_71:
+ assert whole: lldpdu->length<=sizeof(lldpdu->data) && \initialized(lldpdu->data+(0..lldpdu->length-1)); 
+// END ANNOTATION 71
+
+// BEGIN ANNOTATION 72
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_72:
+ assert move_fits: tlv.pos+oldLen<=lldpdu->length && tlv.pos+newLen+(lldpdu->length-tlv.pos-oldLen)<=sizeof(lldpdu->data); 
+// END ANNOTATION 72
+
+// BEGIN ANNOTATION 73
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_73:
+ assert src_ready: \forall integer i; 0<=i<lldpdu->length-tlv.pos-oldLen ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+oldLen))+i); 
+// END ANNOTATION 73
+
+// BEGIN ANNOTATION 74
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_74:
+ assert value_moved: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 74
+
+// BEGIN ANNOTATION 75
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_75:
+ assert move_kept: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 75
+
+// BEGIN ANNOTATION 76
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_76:
+ assert move_bytes: \forall integer i; 0<=i<lldpdu->length-tlv.pos-oldLen ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+newLen))+i); 
+// END ANNOTATION 76
+
+// BEGIN ANNOTATION 77
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_77:
+ assert move_done: \initialized(lldpdu->data+(tlv.pos+newLen..tlv.pos+newLen+(lldpdu->length-tlv.pos-oldLen)-1)); 
+// END ANNOTATION 77
+
+// BEGIN ANNOTATION 78
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_78:
+ assert ready_replace: tlv.pos<=lldpdu->length && lldpdu->length+newLen<=sizeof(lldpdu->data); 
+// END ANNOTATION 78
+
+// BEGIN ANNOTATION 79
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_79:
+ assert init_replace: \initialized(&lldpdu->length) && \initialized(&tlv.pos); 
+// END ANNOTATION 79
+
+// BEGIN ANNOTATION 80
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_80:
+ assert head_replace: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 80
+
+// BEGIN ANNOTATION 81
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_81:
+ assert tail_replace: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 81
+
+// BEGIN ANNOTATION 82
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_82:
+ assert move_fits: tlv.pos+0<=lldpdu->length && tlv.pos+newLen+(lldpdu->length-tlv.pos)<=sizeof(lldpdu->data); 
+// END ANNOTATION 82
+
+// BEGIN ANNOTATION 83
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_83:
+ assert src_ready: \forall integer i; 0<=i<lldpdu->length-tlv.pos ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+0))+i); 
+// END ANNOTATION 83
+
+// BEGIN ANNOTATION 84
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_84:
+ assert value_moved: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 84
+
+// BEGIN ANNOTATION 85
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_85:
+ assert move_kept: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 85
+
+// BEGIN ANNOTATION 86
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_86:
+ assert move_bytes: \forall integer i; 0<=i<lldpdu->length-tlv.pos ==> \initialized(((unsigned char *)(lldpdu->data+tlv.pos+newLen))+i); 
+// END ANNOTATION 86
+
+// BEGIN ANNOTATION 87
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_87:
+ assert move_done: \initialized(lldpdu->data+(tlv.pos+newLen..tlv.pos+newLen+(lldpdu->length-tlv.pos)-1)); 
+// END ANNOTATION 87
+
+// BEGIN ANNOTATION 88
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_88:
+ assert ready_insert: tlv.pos<=lldpdu->length && lldpdu->length+newLen<=sizeof(lldpdu->data); 
+// END ANNOTATION 88
+
+// BEGIN ANNOTATION 89
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_89:
+ assert init_insert: \initialized(&lldpdu->length) && \initialized(&tlv.pos); 
+// END ANNOTATION 89
+
+// BEGIN ANNOTATION 90
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_90:
+ assert head_insert: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 90
+
+// BEGIN ANNOTATION 91
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_91:
+ assert tail_insert: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 91
+
+// BEGIN ANNOTATION 92
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_92:
+ assert room: tlv.pos+newLen<=sizeof(lldpdu->data); 
+// END ANNOTATION 92
+
+// BEGIN ANNOTATION 93
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_93:
+ assert size_new: newLen==6+length; 
+// END ANNOTATION 93
+
+// BEGIN ANNOTATION 94
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_94:
+ assert value_mid: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 94
+
+// BEGIN ANNOTATION 95
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_95:
+ assert prefix: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 95
+
+// BEGIN ANNOTATION 96
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_96:
+ assert suffix: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 96
+
+// BEGIN ANNOTATION 97
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_97:
+ assert header_writable: \valid(&header->lengthL) && \valid(((uint8_t *)header)+(0..1)); 
+// END ANNOTATION 97
+
+// BEGIN ANNOTATION 98
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_98:
+ assert header_scalars: \initialized(&lldpdu->length) && \initialized(&tlv.pos); 
+// END ANNOTATION 98
+
+// BEGIN ANNOTATION 99
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_99:
+ assert header_prefix: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 99
+
+// BEGIN ANNOTATION 100
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_100:
+ assert header_suffix: \initialized(lldpdu->data+(tlv.pos+newLen..lldpdu->length+newLen-1)); 
+// END ANNOTATION 100
+
+// BEGIN ANNOTATION 101
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_101:
+ assert header_value: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 101
+
+// BEGIN ANNOTATION 102
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_102:
+ assert header_written: \initialized(lldpdu->data+(tlv.pos..tlv.pos+5)); 
+// END ANNOTATION 102
+
+// BEGIN ANNOTATION 103
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_103:
+ assert org_at_before: (unsigned char *)orgDefTlv==(unsigned char *)header->value && (unsigned char *)orgDefTlv->value==(unsigned char *)header->value+4; 
+// END ANNOTATION 103
+
+// BEGIN ANNOTATION 104
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_104:
+ assert value_ready: \forall integer i; 0<=i<length ==> \initialized(value+i); 
+// END ANNOTATION 104
+
+// BEGIN ANNOTATION 105
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_105:
+ assert value_apart: \separated(lldpdu,value+(0..length-1)); 
+// END ANNOTATION 105
+
+// BEGIN ANNOTATION 106
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_106:
+ assert payload_bytes: \forall integer i; 0<=i<length ==> \initialized(((unsigned char *)orgDefTlv->value)+i); 
+// END ANNOTATION 106
+
+// BEGIN ANNOTATION 107
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_107:
+ assert org_at_after: (unsigned char *)orgDefTlv==(unsigned char *)header->value && (unsigned char *)orgDefTlv->value==(unsigned char *)header->value+4; 
+// END ANNOTATION 107
+
+// BEGIN ANNOTATION 108
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_108:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert org_dest: (unsigned char *)orgDefTlv->value==lldpdu->data+tlv.pos+6;
+#else
+ assert org_dest: \true;
+#endif
+
+// END ANNOTATION 108
+
+// BEGIN ANNOTATION 109
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_109:
+ assert payload_each: \forall integer i; 0<=i<length ==> \initialized(lldpdu->data+(tlv.pos+6+i)); 
+// END ANNOTATION 109
+
+// BEGIN ANNOTATION 110
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_110:
+ assert payload_k: \forall integer k; tlv.pos+6<=k<tlv.pos+newLen ==> \initialized(lldpdu->data+k); 
+// END ANNOTATION 110
+
+// BEGIN ANNOTATION 111
+function lldpSetOrgDefTlv:
+  at __leanin_source_site_111:
+ assert payload_written: \initialized(lldpdu->data+(tlv.pos+6..tlv.pos+newLen-1)); 
+// END ANNOTATION 111
+
+// BEGIN ANNOTATION 112
+function lldpGetOrgDefTlv:
+  at __leanin_source_site_112:
+
+      loop invariant cursor: lldpdu->pos <= lldpdu->length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error) && \initialized(&k);
+      loop invariant bytes: lldpdu->length<=sizeof(lldpdu->data) && \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant rank: 6*k<=tlv.pos && k<=index && lldpdu->length==\at(lldpdu->length,Pre);
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, k, tlv, lldpdu->pos, orgDefTlv;
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 112
+
+// BEGIN ANNOTATION 113
+function lldpGetOrgDefTlv:
+  at __leanin_source_site_113:
+ assert org_readable: \valid_read(((uint8_t *)orgDefTlv)+(0..3)) && \valid_read(&orgDefTlv->subtype) && \valid_read(&orgDefTlv->oui[0..2]); 
+// END ANNOTATION 113
+
+// BEGIN ANNOTATION 114
+function lldpGetOrgDefTlv:
+  at __leanin_source_site_114:
+ assert org_initialized: \initialized(&orgDefTlv->subtype) && \initialized(&orgDefTlv->oui[0..2]); 
+// END ANNOTATION 114
+
+// BEGIN ANNOTATION 115
+function lldpGetOrgDefTlv:
+  at __leanin_source_site_115:
+ assert located: *value==lldpdu->data+(tlv.pos+6) && tlv.pos+6+*length<=lldpdu->length; 
+// END ANNOTATION 115
+
+// BEGIN ANNOTATION 116
+function lldpDeleteOrgDefTlv:
+  at __leanin_source_site_116:
+
+      loop invariant cursor: lldpdu->pos <= lldpdu->length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error) && \initialized(&k);
+      loop invariant bytes: lldpdu->length<=sizeof(lldpdu->data) && \initialized(&lldpdu->length) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, k, tlv, lldpdu->pos, orgDefTlv;
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 116
+
+// BEGIN ANNOTATION 117
+function lldpDeleteOrgDefTlv:
+  at __leanin_source_site_117:
+ assert org_readable: \valid_read(((uint8_t *)orgDefTlv)+(0..3)) && \valid_read(&orgDefTlv->subtype) && \valid_read(&orgDefTlv->oui[0..2]); 
+// END ANNOTATION 117
+
+// BEGIN ANNOTATION 118
+function lldpDeleteOrgDefTlv:
+  at __leanin_source_site_118:
+ assert org_initialized: \initialized(&orgDefTlv->subtype) && \initialized(&orgDefTlv->oui[0..2]); 
+// END ANNOTATION 118
+
+// BEGIN ANNOTATION 119
+function lldpDeleteOrgDefTlv:
+  at __leanin_source_site_119:
+ assert moved: \initialized(lldpdu->data+(tlv.pos..tlv.pos+(lldpdu->length-lldpdu->pos)-1)); 
+// END ANNOTATION 119
+
+// BEGIN ANNOTATION 120
+function lldpDeleteOrgDefTlv:
+  at __leanin_source_site_120:
+ assert kept: \initialized(lldpdu->data+(0..tlv.pos-1)); 
+// END ANNOTATION 120

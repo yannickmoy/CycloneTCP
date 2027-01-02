@@ -192,6 +192,8 @@ error_t lldpDot3SetLocalPowerViaMdi(LldpAgentContext *context,
       ext->powerType = dllClassExt->powerType;
       ext->powerSource = dllClassExt->powerSource;
       ext->powerPriority = dllClassExt->powerPriority;
+      ext->pd4pid = dllClassExt->pd4pid;
+      ext->reserved = 0;
       ext->pdRequestedPower = htons(dllClassExt->pdRequestedPower);
       ext->pseAllocatedPower = htons(dllClassExt->pseAllocatedPower);
 

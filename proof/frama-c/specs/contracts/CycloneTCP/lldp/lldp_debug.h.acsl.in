@@ -4,20 +4,36 @@
 function lldpDumpDataUnit:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \initialized(&(*lldpdu).length) && (*lldpdu).length<=sizeof((*lldpdu).data) && \initialized((*lldpdu).data+(0..(*lldpdu).length-1));
+#if (LLDP_TRACE_LEVEL >= 6)
+   requires \valid(stderr) && \separated(lldpdu,stderr);
+#endif
+   terminates \true;
+   exits \false;
+   assigns lldpdu->pos \from *lldpdu;
+#if (LLDP_TRACE_LEVEL >= 6)
+   assigns *stderr \from indirect:*lldpdu, *stderr;
+#endif
+   ensures \initialized(&(*lldpdu).length) && (*lldpdu).length<=sizeof((*lldpdu).data) && \initialized((*lldpdu).data+(0..(*lldpdu).length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpDumpTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(tlv) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
+   requires tlv->length>0 ==> \valid_read(tlv->value+(0..tlv->length-1)) && \initialized(tlv->value+(0..tlv->length-1));
+#if (LLDP_TRACE_LEVEL >= 6)
+   requires \valid(stderr) && \separated(tlv,stderr) && (tlv->length>0 ==> \separated(tlv->value+(0..tlv->length-1),stderr));
+#endif
+   terminates \true;
+   exits \false;
+
+#if (LLDP_TRACE_LEVEL >= 6)
+   assigns *stderr \from indirect:*tlv, *stderr;
+#else
+   assigns \nothing;
+#endif
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2

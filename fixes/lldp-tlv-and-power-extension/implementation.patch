@@ -1,0 +1,39 @@
+--- a/lldp/lldp_tlv.c	2027-01-01 08:25:20.855185889 +0100
++++ b/lldp/lldp_tlv.c	2027-01-01 08:25:20.875185973 +0100
+@@ -69,6 +69,12 @@
+    LldpTlv tlv;
+    LldpTlvHeader *header;
+ 
++   //Check the length of the TLV information string
++   if(length > LLDP_MAX_TLV_INFO_LEN)
++   {
++      return ERROR_INVALID_LENGTH;
++   }
++
+    //Initialize occurrence index
+    k = 0;
+ 
+@@ -572,6 +578,12 @@
+    LldpTlvHeader *header;
+    LldpOrgDefTlv *orgDefTlv;
+ 
++   //Check the length of the organizationally defined information string
++   if(length > LLDP_MAX_ORG_SPECIFIC_INFO_LEN)
++   {
++      return ERROR_INVALID_LENGTH;
++   }
++
+    //Initialize occurrence index
+    k = 0;
+ 
+--- a/lldp/lldp_ext_dot3.c
++++ b/lldp/lldp_ext_dot3.c
+@@ -192,6 +192,8 @@
+       ext->powerType = dllClassExt->powerType;
+       ext->powerSource = dllClassExt->powerSource;
+       ext->powerPriority = dllClassExt->powerPriority;
++      ext->pd4pid = dllClassExt->pd4pid;
++      ext->reserved = 0;
+       ext->pdRequestedPower = htons(dllClassExt->pdRequestedPower);
+       ext->pseAllocatedPower = htons(dllClassExt->pseAllocatedPower);
+ 

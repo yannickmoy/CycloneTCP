@@ -701,7 +701,7 @@ error_t mpfsxxxEth1SendPacket(NetInterface *interface,
 
 error_t mpfsxxxEth1ReceivePacket(NetInterface *interface)
 {
-   static uint32_t temp[ETH_MAX_FRAME_SIZE / 4];
+   static uint32_t temp[(ETH_MAX_FRAME_SIZE + 3) / 4];
    error_t error;
    uint_t i;
    uint_t j;

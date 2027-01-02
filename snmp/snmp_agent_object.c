@@ -344,8 +344,9 @@ error_t snmpGetObjectValue(SnmpAgentContext *context,
          object->objType == MIB_TYPE_TIME_TICKS ||
          object->objType == MIB_TYPE_COUNTER64)
       {
-         //Make sure the buffer is large enough
-         if(n < object->valueSize)
+         //Make sure the buffer is large enough. The ASN.1 encoding of an
+         //unsigned value may require an extra leading byte
+         if(n < (object->valueSize + 1))
          {
             return ERROR_BUFFER_OVERFLOW;
          }

@@ -4,49 +4,72 @@
 function lldpDot1SetLocalPortVlanId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpDot1SetLocalPortProtoVlanId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
 function lldpDot1SetLocalVlanName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && vlanName!=\null ==> valid_read_string(vlanName);
+   requires context!=\null && vlanName!=\null ==> \separated(context,vlanName+(0..strlen(vlanName)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 2
 // BEGIN CONTRACT 3
 function lldpDot1SetLocalProtocolId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && protocolId!=\null && LLDP_DOT1_MIN_PROTOCOL_ID_LEN<=protocolIdLen<=LLDP_DOT1_MAX_PROTOCOL_ID_LEN ==> \valid_read(protocolId+(0..protocolIdLen-1)) && \initialized(protocolId+(0..protocolIdLen-1)) && \separated(context,protocolId+(0..protocolIdLen-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 3
 // BEGIN CONTRACT 4
 function lldpDot1DeleteLocalTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
+   terminates \true;
+   exits \false;
+   assigns context->ports[0..context->numPorts-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures units_kept: context!=\null ==> (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
 
 // END CONTRACT 4

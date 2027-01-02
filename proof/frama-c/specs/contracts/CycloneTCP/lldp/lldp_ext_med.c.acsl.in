@@ -4,119 +4,713 @@
 function lldpMedSetLocalCap:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpMedSetLocalNetworkPolicy:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
 function lldpMedSetLocalLocationId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && locationId!=\null && 6<=locationIdLen<=256 ==> \valid_read(((uint8_t *)locationId)+(0..locationIdLen-1)) && \initialized(((uint8_t *)locationId)+(0..locationIdLen-1)) && \separated(context,((uint8_t *)locationId)+(0..locationIdLen-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 2
 // BEGIN CONTRACT 3
 function lldpMedSetLocalExtPowerViaMdi:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 3
 // BEGIN CONTRACT 4
 function lldpMedSetLocalHardwareRevision:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && hardwareRevision!=\null ==> valid_read_string(hardwareRevision);
+   requires context!=\null && hardwareRevision!=\null ==> \separated(context,hardwareRevision+(0..strlen(hardwareRevision)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 4
 // BEGIN CONTRACT 5
 function lldpMedSetLocalFirmwareRevision:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && firmwareRevision!=\null ==> valid_read_string(firmwareRevision);
+   requires context!=\null && firmwareRevision!=\null ==> \separated(context,firmwareRevision+(0..strlen(firmwareRevision)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 5
 // BEGIN CONTRACT 6
 function lldpMedSetLocalSoftwareRevision:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && softwareRevision!=\null ==> valid_read_string(softwareRevision);
+   requires context!=\null && softwareRevision!=\null ==> \separated(context,softwareRevision+(0..strlen(softwareRevision)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 6
 // BEGIN CONTRACT 7
 function lldpMedSetLocalSerialNumber:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && serialNumber!=\null ==> valid_read_string(serialNumber);
+   requires context!=\null && serialNumber!=\null ==> \separated(context,serialNumber+(0..strlen(serialNumber)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 7
 // BEGIN CONTRACT 8
 function lldpMedSetLocalManufacturerName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && manufacturerName!=\null ==> valid_read_string(manufacturerName);
+   requires context!=\null && manufacturerName!=\null ==> \separated(context,manufacturerName+(0..strlen(manufacturerName)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 8
 // BEGIN CONTRACT 9
 function lldpMedSetLocalModelName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && modelName!=\null ==> valid_read_string(modelName);
+   requires context!=\null && modelName!=\null ==> \separated(context,modelName+(0..strlen(modelName)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 9
 // BEGIN CONTRACT 10
 function lldpMedSetLocalAssetId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && assetId!=\null ==> valid_read_string(assetId);
+   requires context!=\null && assetId!=\null ==> \separated(context,assetId+(0..strlen(assetId)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 10
 // BEGIN CONTRACT 11
 function lldpMedDeleteLocalTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->ports[0..context->numPorts-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal, context->txInfo;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures units_kept: context!=\null ==> (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
+   ensures agent_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 11
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function lldpMedSetLocalCap:
+  at __leanin_source_site_0:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpMedSetLocalCap:
+  at __leanin_source_site_1:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpMedSetLocalCap:
+  at __leanin_source_site_2:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function lldpMedSetLocalCap:
+  at __leanin_source_site_3:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function lldpMedSetLocalCap:
+  at __leanin_source_site_4:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function lldpMedSetLocalCap:
+  at __leanin_source_site_5:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_6:
+
+      loop invariant count: 0<=6*k<=port->txInfo.length+6;
+      loop invariant running: error==NO_ERROR ==> 6*k<=port->txInfo.length;
+      loop invariant known: error==NO_ERROR || error==ERROR_NOT_FOUND;
+      loop invariant replace_init: \initialized(&replace) && \initialized(&error) && \initialized(&k);
+      loop assigns error, k, n, tlv, replace, port->txInfo.pos;
+      loop variant port->txInfo.length+12-6*k;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_7:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_8:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_9:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_10:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_11:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function lldpMedSetLocalNetworkPolicy:
+  at __leanin_source_site_12:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_13:
+
+      loop invariant count: 0<=6*k<=port->txInfo.length+6;
+      loop invariant running: error==NO_ERROR ==> 6*k<=port->txInfo.length;
+      loop invariant known: error==NO_ERROR || error==ERROR_NOT_FOUND;
+      loop invariant replace_init: \initialized(&replace) && \initialized(&error) && \initialized(&k);
+      loop assigns error, k, n, tlv, replace, port->txInfo.pos;
+      loop variant port->txInfo.length+12-6*k;
+   
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_14:
+ assert found_init: \initialized(&tlv) && \initialized(&n); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_15:
+ assert source_ready: \forall integer i; 0<=i<locationIdLen ==> \initialized(((unsigned char *)locationId)+i); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_16:
+ assert copy_done: \forall integer i; 0<=i<locationIdLen ==> \initialized(((unsigned char *)tlv->locationId)+i); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_17:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert copy_at: \forall integer k; context->lldpdu.data+k==((unsigned char *)tlv->locationId)+(k-sizeof(LldpMedLocationIdTlv));
+#else
+ assert copy_at: \true;
+#endif
+
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_18:
+ assert copy_k: \forall integer k; sizeof(LldpMedLocationIdTlv)<=k<sizeof(LldpMedLocationIdTlv)+locationIdLen ==> \initialized(context->lldpdu.data+k); 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_19:
+ assert payload_ready: locationIdLen<=256 && \initialized(context->lldpdu.data+(sizeof(LldpMedLocationIdTlv)..sizeof(LldpMedLocationIdTlv)+locationIdLen-1)); 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_20:
+ assert head_ready: \initialized(context->lldpdu.data+(0..sizeof(LldpMedLocationIdTlv)-1)); 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_21:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_22:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_23:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_24:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_25:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function lldpMedSetLocalLocationId:
+  at __leanin_source_site_26:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function lldpMedSetLocalExtPowerViaMdi:
+  at __leanin_source_site_27:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 27
+
+// BEGIN ANNOTATION 28
+function lldpMedSetLocalExtPowerViaMdi:
+  at __leanin_source_site_28:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 28
+
+// BEGIN ANNOTATION 29
+function lldpMedSetLocalExtPowerViaMdi:
+  at __leanin_source_site_29:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 29
+
+// BEGIN ANNOTATION 30
+function lldpMedSetLocalExtPowerViaMdi:
+  at __leanin_source_site_30:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 30
+
+// BEGIN ANNOTATION 31
+function lldpMedSetLocalExtPowerViaMdi:
+  at __leanin_source_site_31:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 31
+
+// BEGIN ANNOTATION 32
+function lldpMedSetLocalExtPowerViaMdi:
+  at __leanin_source_site_32:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 32
+
+// BEGIN ANNOTATION 33
+function lldpMedSetLocalHardwareRevision:
+  at __leanin_source_site_33:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)hardwareRevision)+(0..n-1)) && \initialized(((uint8_t *)hardwareRevision)+(0..n-1))); 
+// END ANNOTATION 33
+
+// BEGIN ANNOTATION 34
+function lldpMedSetLocalHardwareRevision:
+  at __leanin_source_site_34:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 34
+
+// BEGIN ANNOTATION 35
+function lldpMedSetLocalHardwareRevision:
+  at __leanin_source_site_35:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 35
+
+// BEGIN ANNOTATION 36
+function lldpMedSetLocalHardwareRevision:
+  at __leanin_source_site_36:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 36
+
+// BEGIN ANNOTATION 37
+function lldpMedSetLocalHardwareRevision:
+  at __leanin_source_site_37:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 37
+
+// BEGIN ANNOTATION 38
+function lldpMedSetLocalHardwareRevision:
+  at __leanin_source_site_38:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 38
+
+// BEGIN ANNOTATION 39
+function lldpMedSetLocalFirmwareRevision:
+  at __leanin_source_site_39:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)firmwareRevision)+(0..n-1)) && \initialized(((uint8_t *)firmwareRevision)+(0..n-1))); 
+// END ANNOTATION 39
+
+// BEGIN ANNOTATION 40
+function lldpMedSetLocalFirmwareRevision:
+  at __leanin_source_site_40:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 40
+
+// BEGIN ANNOTATION 41
+function lldpMedSetLocalFirmwareRevision:
+  at __leanin_source_site_41:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 41
+
+// BEGIN ANNOTATION 42
+function lldpMedSetLocalFirmwareRevision:
+  at __leanin_source_site_42:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 42
+
+// BEGIN ANNOTATION 43
+function lldpMedSetLocalFirmwareRevision:
+  at __leanin_source_site_43:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 43
+
+// BEGIN ANNOTATION 44
+function lldpMedSetLocalFirmwareRevision:
+  at __leanin_source_site_44:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 44
+
+// BEGIN ANNOTATION 45
+function lldpMedSetLocalSoftwareRevision:
+  at __leanin_source_site_45:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)softwareRevision)+(0..n-1)) && \initialized(((uint8_t *)softwareRevision)+(0..n-1))); 
+// END ANNOTATION 45
+
+// BEGIN ANNOTATION 46
+function lldpMedSetLocalSoftwareRevision:
+  at __leanin_source_site_46:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 46
+
+// BEGIN ANNOTATION 47
+function lldpMedSetLocalSoftwareRevision:
+  at __leanin_source_site_47:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 47
+
+// BEGIN ANNOTATION 48
+function lldpMedSetLocalSoftwareRevision:
+  at __leanin_source_site_48:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 48
+
+// BEGIN ANNOTATION 49
+function lldpMedSetLocalSoftwareRevision:
+  at __leanin_source_site_49:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 49
+
+// BEGIN ANNOTATION 50
+function lldpMedSetLocalSoftwareRevision:
+  at __leanin_source_site_50:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 50
+
+// BEGIN ANNOTATION 51
+function lldpMedSetLocalSerialNumber:
+  at __leanin_source_site_51:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)serialNumber)+(0..n-1)) && \initialized(((uint8_t *)serialNumber)+(0..n-1))); 
+// END ANNOTATION 51
+
+// BEGIN ANNOTATION 52
+function lldpMedSetLocalSerialNumber:
+  at __leanin_source_site_52:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 52
+
+// BEGIN ANNOTATION 53
+function lldpMedSetLocalSerialNumber:
+  at __leanin_source_site_53:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 53
+
+// BEGIN ANNOTATION 54
+function lldpMedSetLocalSerialNumber:
+  at __leanin_source_site_54:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 54
+
+// BEGIN ANNOTATION 55
+function lldpMedSetLocalSerialNumber:
+  at __leanin_source_site_55:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 55
+
+// BEGIN ANNOTATION 56
+function lldpMedSetLocalSerialNumber:
+  at __leanin_source_site_56:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 56
+
+// BEGIN ANNOTATION 57
+function lldpMedSetLocalManufacturerName:
+  at __leanin_source_site_57:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)manufacturerName)+(0..n-1)) && \initialized(((uint8_t *)manufacturerName)+(0..n-1))); 
+// END ANNOTATION 57
+
+// BEGIN ANNOTATION 58
+function lldpMedSetLocalManufacturerName:
+  at __leanin_source_site_58:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 58
+
+// BEGIN ANNOTATION 59
+function lldpMedSetLocalManufacturerName:
+  at __leanin_source_site_59:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 59
+
+// BEGIN ANNOTATION 60
+function lldpMedSetLocalManufacturerName:
+  at __leanin_source_site_60:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 60
+
+// BEGIN ANNOTATION 61
+function lldpMedSetLocalManufacturerName:
+  at __leanin_source_site_61:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 61
+
+// BEGIN ANNOTATION 62
+function lldpMedSetLocalManufacturerName:
+  at __leanin_source_site_62:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 62
+
+// BEGIN ANNOTATION 63
+function lldpMedSetLocalModelName:
+  at __leanin_source_site_63:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)modelName)+(0..n-1)) && \initialized(((uint8_t *)modelName)+(0..n-1))); 
+// END ANNOTATION 63
+
+// BEGIN ANNOTATION 64
+function lldpMedSetLocalModelName:
+  at __leanin_source_site_64:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 64
+
+// BEGIN ANNOTATION 65
+function lldpMedSetLocalModelName:
+  at __leanin_source_site_65:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 65
+
+// BEGIN ANNOTATION 66
+function lldpMedSetLocalModelName:
+  at __leanin_source_site_66:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 66
+
+// BEGIN ANNOTATION 67
+function lldpMedSetLocalModelName:
+  at __leanin_source_site_67:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 67
+
+// BEGIN ANNOTATION 68
+function lldpMedSetLocalModelName:
+  at __leanin_source_site_68:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 68
+
+// BEGIN ANNOTATION 69
+function lldpMedSetLocalAssetId:
+  at __leanin_source_site_69:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && (n>0 ==> \valid_read(((uint8_t *)assetId)+(0..n-1)) && \initialized(((uint8_t *)assetId)+(0..n-1))); 
+// END ANNOTATION 69
+
+// BEGIN ANNOTATION 70
+function lldpMedSetLocalAssetId:
+  at __leanin_source_site_70:
+ assert set_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 70
+
+// BEGIN ANNOTATION 71
+function lldpMedSetLocalAssetId:
+  at __leanin_source_site_71:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 71
+
+// BEGIN ANNOTATION 72
+function lldpMedSetLocalAssetId:
+  at __leanin_source_site_72:
+ assert still_length_init: \initialized(&context->txInfo.length); 
+// END ANNOTATION 72
+
+// BEGIN ANNOTATION 73
+function lldpMedSetLocalAssetId:
+  at __leanin_source_site_73:
+ assert still_bounded: context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 73
+
+// BEGIN ANNOTATION 74
+function lldpMedSetLocalAssetId:
+  at __leanin_source_site_74:
+ assert still_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 74
+
+// BEGIN ANNOTATION 75
+function lldpMedDeleteLocalTlv:
+  at __leanin_source_site_75:
+
+      loop invariant one: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+      loop invariant inner_table: context->numPorts==\at(context->numPorts,Pre) && context->ports==\at(context->ports,Pre) && \initialized(&context->numPorts) && (context->numPorts>0 ==> \initialized(&context->ports));
+      loop invariant inner_init: \initialized(&error) && \initialized(&somethingChangedLocal);
+      loop assigns error, somethingChangedLocal, context->txInfo;
+      loop variant context->txInfo.length+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 75
+
+// BEGIN ANNOTATION 76
+function lldpMedDeleteLocalTlv:
+  at __leanin_source_site_76:
+
+      loop invariant bound: 0<=i<=context->numPorts;
+      loop invariant table: context->numPorts==\at(context->numPorts,Pre) && context->ports==\at(context->ports,Pre) && \initialized(&context->numPorts) && (context->numPorts>0 ==> \initialized(&context->ports));
+      loop invariant flag: \initialized(&somethingChangedLocal);
+      loop invariant units: (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
+      loop assigns i, error, somethingChangedLocal, context->ports[0..context->numPorts-1].txInfo;
+      loop variant context->numPorts-i;
+   
+// END ANNOTATION 76
+
+// BEGIN ANNOTATION 77
+function lldpMedDeleteLocalTlv:
+  at __leanin_source_site_77:
+
+      loop invariant one: \initialized(&context->ports[i].txInfo.length) && context->ports[i].txInfo.length<=sizeof(context->ports[i].txInfo.data) && \initialized(context->ports[i].txInfo.data+(0..context->ports[i].txInfo.length-1));
+      loop invariant others_init: \forall integer p; 0<=p<context->numPorts && p!=i ==> \initialized(&context->ports[p].txInfo.length);
+      loop invariant others_length: \forall integer p; 0<=p<context->numPorts && p!=i ==> context->ports[p].txInfo.length==\at(context->ports[p].txInfo.length,LoopEntry);
+      loop invariant others_bytes: \forall integer p; 0<=p<context->numPorts && p!=i ==> (\forall integer b; 0<=b<context->ports[p].txInfo.length ==> \initialized(&context->ports[p].txInfo.data[b]));
+      loop invariant inner_table: context->numPorts==\at(context->numPorts,Pre) && context->ports==\at(context->ports,Pre) && \initialized(&context->numPorts) && (context->numPorts>0 ==> \initialized(&context->ports));
+      loop invariant inner_init: \initialized(&error) && \initialized(&somethingChangedLocal);
+      loop assigns error, somethingChangedLocal, context->ports[i].txInfo;
+      loop variant context->ports[i].txInfo.length+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 77
+
+// BEGIN ANNOTATION 78
+function lldpMedDeleteLocalTlv:
+  at __leanin_source_site_78:
+ assert unit_valid: \valid(context->ports+i) && \valid(&context->ports[i].txInfo) && \valid(&context->ports[i]); 
+// END ANNOTATION 78
+
+// BEGIN ANNOTATION 79
+function lldpMedDeleteLocalTlv:
+  at __leanin_source_site_79:
+ assert unit_ready: \initialized(&context->ports[i].txInfo.length) && context->ports[i].txInfo.length<=sizeof(context->ports[i].txInfo.data) && \initialized(context->ports[i].txInfo.data+(0..context->ports[i].txInfo.length-1)); 
+// END ANNOTATION 79
+
+// BEGIN ANNOTATION 80
+function lldpMedDeleteLocalTlv:
+  at __leanin_source_site_80:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 80

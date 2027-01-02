@@ -4,87 +4,555 @@
 function lldpMibConstrInfoLldpdu:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->txInfo.length) && port->context->txInfo.length<=sizeof(port->context->txInfo.data) && \initialized(port->context->txInfo.data+(0..port->context->txInfo.length-1));
+   requires \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+   requires \initialized(&port->context->msgTxInterval) && \initialized(&port->context->msgTxHold) && \initialized(&port->context->mgmtAddrMap);
+   requires \initialized(&port->basicTlvFilter) && \initialized(&port->mgmtAddrFilter);
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu, port->txTTL, port->txInfo.pos;
+   ensures frame: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   ensures local_kept: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpMibConstrShutdownLldpdu:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->txInfo.length) && port->context->txInfo.length<=sizeof(port->context->txInfo.data) && \initialized(port->context->txInfo.data+(0..port->context->txInfo.length-1));
+   requires \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns port->context->lldpdu, port->context->txInfo.pos, port->txInfo.pos;
+   ensures frame: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   ensures local_kept: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+   ensures agent_kept: \initialized(&port->context->txInfo.length) && port->context->txInfo.length<=sizeof(port->context->txInfo.data) && \initialized(port->context->txInfo.data+(0..port->context->txInfo.length-1));
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
 function lldpTxFrame:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   requires \initialized(&port->context->sendCallback) && \initialized(&port->context->socket) && \initialized(&port->macAddr) && \initialized(&port->portIndex) && \initialized(&port->statsFramesOutTotal);
+   requires callback: port->context->sendCallback==\null || port->context->sendCallback==&lldpSendCallbackModel;
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu, port->statsFramesOutTotal, lldpNetworkState;
+   ensures frame_kept: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
 
 // END CONTRACT 2
 // BEGIN CONTRACT 3
 function lldpTxInitializeLLDP:
   contract:
 
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
    requires \valid(&port->somethingChangedLocal);
-#endif
    terminates \true;
    exits \false;
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   assigns port->somethingChangedLocal \from indirect:port;
-   ensures port->somethingChangedLocal == FALSE;
-   ensures \initialized(&port->somethingChangedLocal);
-#else
-   assigns \nothing;
-#endif
+   assigns port->somethingChangedLocal;
+   ensures port->somethingChangedLocal==FALSE && \initialized(&port->somethingChangedLocal);
 
 // END CONTRACT 3
 // BEGIN CONTRACT 4
 function lldpMibDeleteObjects:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires \initialized(&port->rxInfoAge) && \initialized(&port->statsAgeoutsTotal);
+   requires \initialized(&port->context->statsRemTablesDeletes) && \initialized(&port->context->statsRemTablesAgeouts);
+   terminates \true;
+   exits \false;
+   assigns port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].rxInfo.length, port->context->neighbors[0..port->context->numNeighbors-1].portIndex, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesDeletes, port->context->statsRemTablesAgeouts, port->statsAgeoutsTotal;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
 
 // END CONTRACT 4
 // BEGIN CONTRACT 5
 function lldpMibUpdateObjects:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires contents: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
+   requires \initialized(&port->context->rxTTL) && \initialized(&port->context->index) && \initialized(&port->context->statsRemTablesInserts);
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu.pos, port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].portIndex, port->context->neighbors[0..port->context->numNeighbors-1].timeMark, port->context->neighbors[0..port->context->numNeighbors-1].index, port->context->neighbors[0..port->context->numNeighbors-1].rxInfo, port->context->index, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesInserts;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   ensures contents_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
 
 // END CONTRACT 5
 // BEGIN CONTRACT 6
 function lldpRxInitializeLLDP:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires \initialized(&port->context->statsRemTablesDeletes);
+   terminates \true;
+   exits \false;
+   assigns port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].rxInfo.length, port->context->neighbors[0..port->context->numNeighbors-1].portIndex, port->context->tooManyNeighbors, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesDeletes;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
 
 // END CONTRACT 6
 // BEGIN CONTRACT 7
 function lldpRxProcessFrame:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires contents: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
+   requires \initialized(&port->statsFramesInTotal) && \initialized(&port->statsTLVsUnrecognizedTotal) && \initialized(&port->statsTLVsDiscardedTotal) && \initialized(&port->statsFramesInErrorsTotal) && \initialized(&port->statsFramesDiscardedTotal);
+   requires \initialized(&port->context->tooManyNeighborsTimer) && \initialized(&port->context->statsRemTablesDrops);
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu.pos, port->context->rxTTL, port->context->badFrame, port->context->rxChanges, port->context->tooManyNeighbors, port->context->tooManyNeighborsTimer, port->context->statsRemTablesDrops;
+   assigns port->statsFramesInTotal, port->statsTLVsUnrecognizedTotal, port->statsTLVsDiscardedTotal, port->statsFramesInErrorsTotal, port->statsFramesDiscardedTotal;
+   assigns port->context->neighbors[0..port->context->numNeighbors-1].rxInfo.pos, port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].portIndex;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   ensures contents_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
 
 // END CONTRACT 7
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_0:
+
+      loop invariant same_agent: context==port->context && port->context==\at(port->context,Pre);
+      loop invariant 0<=j<=i<=LLDP_MAX_MGMT_ADDRS;
+      loop invariant building: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+      loop assigns i, j, \at(port->context,Pre)->lldpdu;
+      loop variant LLDP_MAX_MGMT_ADDRS-i;
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_1:
+ assert port_start: \valid_read(port->txInfo.data+(0..sizeof(port->txInfo.data)-1)); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_2:
+
+      loop invariant same_agent: context==port->context && port->context==\at(port->context,Pre);
+      loop invariant port_ok: \valid_read(port->txInfo.data+(0..sizeof(port->txInfo.data)-1));
+      loop invariant cursor: port->txInfo.pos<=port->txInfo.length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&port->txInfo.pos) && \initialized(&error);
+      loop invariant bytes: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+      loop invariant building: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==port->txInfo.pos && tlv.value==port->txInfo.data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==port->txInfo.pos;
+      loop assigns error, tlv, \at(port->context,Pre)->lldpdu, port->txInfo.pos;
+      loop variant port->txInfo.length-port->txInfo.pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_3:
+ assert value_place: tlv.value+0==port->txInfo.data+tlv.pos+2 && tlv.pos+2+tlv.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_4:
+ assert value_index: \forall integer i; tlv.value+i==port->txInfo.data+(tlv.pos+2+i); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_5:
+ assert value_source: \forall integer i; 0<=i<tlv.length ==> \initialized(port->txInfo.data+(tlv.pos+2+i)); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_6:
+ assert value_valid: \valid_read(port->txInfo.data+(tlv.pos+2..tlv.pos+1+tlv.length)); 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_7:
+ assert value_read: tlv.length>0 ==> \valid_read(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_8:
+ assert value_each: \forall integer i; 0<=i<tlv.length ==> \initialized(tlv.value+i); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_9:
+ assert value_bytes: tlv.length>0 ==> \valid_read(tlv.value+(0..tlv.length-1)) && \initialized(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_10:
+ assert apart: \separated(&context->lldpdu,&port->txInfo); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_11:
+ assert fields_apart: \separated(&port->txInfo.pos,&context->lldpdu) && \separated(&port->txInfo.length,&context->lldpdu); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_12:
+ assert desc_kept: port->txInfo.pos==\at(port->txInfo.pos,LoopCurrent) && port->txInfo.length==\at(port->txInfo.length,LoopCurrent); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_13:
+ assert value_place: tlv.value+0==port->txInfo.data+tlv.pos+2 && tlv.pos+2+tlv.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_14:
+ assert value_index: \forall integer i; tlv.value+i==port->txInfo.data+(tlv.pos+2+i); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_15:
+ assert value_source: \forall integer i; 0<=i<tlv.length ==> \initialized(port->txInfo.data+(tlv.pos+2+i)); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_16:
+ assert value_valid: \valid_read(port->txInfo.data+(tlv.pos+2..tlv.pos+1+tlv.length)); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_17:
+ assert value_read: tlv.length>0 ==> \valid_read(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_18:
+ assert value_each: \forall integer i; 0<=i<tlv.length ==> \initialized(tlv.value+i); 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_19:
+ assert value_bytes: tlv.length>0 ==> \valid_read(tlv.value+(0..tlv.length-1)) && \initialized(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_20:
+ assert apart: \separated(&context->lldpdu,&port->txInfo); 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_21:
+ assert fields_apart: \separated(&port->txInfo.pos,&context->lldpdu) && \separated(&port->txInfo.length,&context->lldpdu); 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_22:
+ assert sent_kept: port->txInfo.pos==\at(port->txInfo.pos,LoopCurrent) && port->txInfo.length==\at(port->txInfo.length,LoopCurrent); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_23:
+ assert walk_kept: port->txInfo.pos<=port->txInfo.length && port->txInfo.pos==\at(port->txInfo.pos,LoopCurrent) && port->txInfo.length==\at(port->txInfo.length,LoopCurrent); 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function lldpMibConstrInfoLldpdu:
+  at __leanin_source_site_24:
+ assert walk_next: port->txInfo.pos<=port->txInfo.length; 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_25:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_26:
+ assert found_bytes: n>0 ==> \valid_read(p+(0..n-1)) && \initialized(p+(0..n-1)); 
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_27:
+ assert found_apart: n>0 ==> \separated(&port->context->lldpdu,p+(0..n-1)); 
+// END ANNOTATION 27
+
+// BEGIN ANNOTATION 28
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_28:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 28
+
+// BEGIN ANNOTATION 29
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_29:
+ assert found_bytes: n>0 ==> \valid_read(p+(0..n-1)) && \initialized(p+(0..n-1)); 
+// END ANNOTATION 29
+
+// BEGIN ANNOTATION 30
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_30:
+ assert found_apart: n>0 ==> \separated(&port->context->lldpdu,p+(0..n-1)); 
+// END ANNOTATION 30
+
+// BEGIN ANNOTATION 31
+function lldpMibConstrShutdownLldpdu:
+  at __leanin_source_site_31:
+ assert ttl_bytes: \valid_read(((uint8_t *)&ttl)+(0..1)) && \initialized(((uint8_t *)&ttl)+(0..1)); 
+// END ANNOTATION 31
+
+// BEGIN ANNOTATION 32
+function lldpTxFrame:
+  at __leanin_source_site_32:
+ calls lldpSendCallbackModel; 
+// END ANNOTATION 32
+
+// BEGIN ANNOTATION 33
+function lldpMibDeleteObjects:
+  at __leanin_source_site_33:
+
+      loop invariant range: 0<=i<=port->context->numNeighbors;
+      loop invariant linked: context==port->context && port->context->numNeighbors==\at(port->context->numNeighbors,Pre) && port->context->neighbors==\at(port->context->neighbors,Pre) && port->context==\at(port->context,Pre);
+      loop invariant each: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+      loop invariant counters: \initialized(&port->context->statsRemTablesDeletes) && \initialized(&port->context->statsRemTablesAgeouts) && \initialized(&port->statsAgeoutsTotal);
+      loop assigns i, entry, \at(port->context->neighbors,Pre)[0..\at(port->context->numNeighbors,Pre)-1].rxInfoTTL, \at(port->context->neighbors,Pre)[0..\at(port->context->numNeighbors,Pre)-1].rxInfo.length, \at(port->context->neighbors,Pre)[0..\at(port->context->numNeighbors,Pre)-1].portIndex, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesDeletes, port->context->statsRemTablesAgeouts, port->statsAgeoutsTotal;
+      loop variant port->context->numNeighbors-i;
+   
+// END ANNOTATION 33
+
+// BEGIN ANNOTATION 34
+function lldpMibDeleteObjects:
+  at __leanin_source_site_34:
+ assert slot_in: 0<=i<port->context->numNeighbors && port->context->numNeighbors==\at(port->context->numNeighbors,Pre) && port->context->neighbors==\at(port->context->neighbors,Pre); 
+// END ANNOTATION 34
+
+// BEGIN ANNOTATION 35
+function lldpMibDeleteObjects:
+  at __leanin_source_site_35:
+ assert slot_pre: \valid(\at(port->context->neighbors,Pre)+i) && \separated(\at(port->context,Pre),port,\at(port->context->neighbors,Pre)+i); 
+// END ANNOTATION 35
+
+// BEGIN ANNOTATION 36
+function lldpMibDeleteObjects:
+  at __leanin_source_site_36:
+ assert slot_valid: \valid(port->context->neighbors+i); 
+// END ANNOTATION 36
+
+// BEGIN ANNOTATION 37
+function lldpMibDeleteObjects:
+  at __leanin_source_site_37:
+ assert slot_apart: \separated(port->context,port,port->context->neighbors+i); 
+// END ANNOTATION 37
+
+// BEGIN ANNOTATION 38
+function lldpMibDeleteObjects:
+  at __leanin_source_site_38:
+ assert slot_entry: entry==port->context->neighbors+i && \valid(entry) && \valid(&entry->rxInfo); 
+// END ANNOTATION 38
+
+// BEGIN ANNOTATION 39
+function lldpMibUpdateObjects:
+  at __leanin_source_site_39:
+ assert found_slot: entry!=\null ==> (\exists integer k; 0<=k<port->context->numNeighbors && entry==port->context->neighbors+k); 
+// END ANNOTATION 39
+
+// BEGIN ANNOTATION 40
+function lldpMibUpdateObjects:
+  at __leanin_source_site_40:
+ assert found_ready: entry!=\null ==> \valid(entry) && \separated(entry,port->context) && \separated(entry,port); 
+// END ANNOTATION 40
+
+// BEGIN ANNOTATION 41
+function lldpMibUpdateObjects:
+  at __leanin_source_site_41:
+ assert update_table: port->context->neighbors==\at(port->context->neighbors,Pre) && port->context->numNeighbors==\at(port->context->numNeighbors,Pre) && port->context==\at(port->context,Pre); 
+// END ANNOTATION 41
+
+// BEGIN ANNOTATION 42
+function lldpMibUpdateObjects:
+  at __leanin_source_site_42:
+ assert update_self_init: \initialized(&entry->rxInfo.length) && \initialized(&entry->portIndex) && \initialized(&entry->rxInfoTTL); 
+// END ANNOTATION 42
+
+// BEGIN ANNOTATION 43
+function lldpMibUpdateObjects:
+  at __leanin_source_site_43:
+ assert update_self_bytes: entry->rxInfo.length<=sizeof(entry->rxInfo.data) && (\forall integer j; 0<=j<entry->rxInfo.length ==> \initialized(entry->rxInfo.data+j)); 
+// END ANNOTATION 43
+
+// BEGIN ANNOTATION 44
+function lldpMibUpdateObjects:
+  at __leanin_source_site_44:
+ assert update_others_kept: \forall integer k; 0<=k<port->context->numNeighbors && port->context->neighbors+k!=entry ==> \initialized(&(port->context->neighbors+k)->rxInfo.length) && \initialized(&(port->context->neighbors+k)->portIndex) && \initialized(&(port->context->neighbors+k)->rxInfoTTL); 
+// END ANNOTATION 44
+
+// BEGIN ANNOTATION 45
+function lldpMibUpdateObjects:
+  at __leanin_source_site_45:
+ assert update_others_bytes: \forall integer k; 0<=k<port->context->numNeighbors && port->context->neighbors+k!=entry ==> (port->context->neighbors+k)->rxInfo.length<=sizeof((port->context->neighbors+k)->rxInfo.data) && (\forall integer j; 0<=j<(port->context->neighbors+k)->rxInfo.length ==> \initialized((port->context->neighbors+k)->rxInfo.data+j)); 
+// END ANNOTATION 45
+
+// BEGIN ANNOTATION 46
+function lldpMibUpdateObjects:
+  at __leanin_source_site_46:
+ assert free_slot: entry!=\null ==> (\exists integer k; 0<=k<port->context->numNeighbors && entry==port->context->neighbors+k); 
+// END ANNOTATION 46
+
+// BEGIN ANNOTATION 47
+function lldpMibUpdateObjects:
+  at __leanin_source_site_47:
+ assert free_ready: entry!=\null ==> \valid(entry) && \separated(entry,port->context) && \separated(entry,port); 
+// END ANNOTATION 47
+
+// BEGIN ANNOTATION 48
+function lldpMibUpdateObjects:
+  at __leanin_source_site_48:
+ assert insert_table: port->context->neighbors==\at(port->context->neighbors,Pre) && port->context->numNeighbors==\at(port->context->numNeighbors,Pre) && port->context==\at(port->context,Pre); 
+// END ANNOTATION 48
+
+// BEGIN ANNOTATION 49
+function lldpMibUpdateObjects:
+  at __leanin_source_site_49:
+ assert insert_self_init: \initialized(&entry->rxInfo.length) && \initialized(&entry->portIndex) && \initialized(&entry->rxInfoTTL); 
+// END ANNOTATION 49
+
+// BEGIN ANNOTATION 50
+function lldpMibUpdateObjects:
+  at __leanin_source_site_50:
+ assert insert_self_bytes: entry->rxInfo.length<=sizeof(entry->rxInfo.data) && (\forall integer j; 0<=j<entry->rxInfo.length ==> \initialized(entry->rxInfo.data+j)); 
+// END ANNOTATION 50
+
+// BEGIN ANNOTATION 51
+function lldpMibUpdateObjects:
+  at __leanin_source_site_51:
+ assert insert_others_kept: \forall integer k; 0<=k<port->context->numNeighbors && port->context->neighbors+k!=entry ==> \initialized(&(port->context->neighbors+k)->rxInfo.length) && \initialized(&(port->context->neighbors+k)->portIndex) && \initialized(&(port->context->neighbors+k)->rxInfoTTL); 
+// END ANNOTATION 51
+
+// BEGIN ANNOTATION 52
+function lldpMibUpdateObjects:
+  at __leanin_source_site_52:
+ assert insert_others_bytes: \forall integer k; 0<=k<port->context->numNeighbors && port->context->neighbors+k!=entry ==> (port->context->neighbors+k)->rxInfo.length<=sizeof((port->context->neighbors+k)->rxInfo.data) && (\forall integer j; 0<=j<(port->context->neighbors+k)->rxInfo.length ==> \initialized((port->context->neighbors+k)->rxInfo.data+j)); 
+// END ANNOTATION 52
+
+// BEGIN ANNOTATION 53
+function lldpRxInitializeLLDP:
+  at __leanin_source_site_53:
+
+      loop invariant range: 0<=i<=port->context->numNeighbors;
+      loop invariant linked: context==port->context && port->context->numNeighbors==\at(port->context->numNeighbors,Pre) && port->context->neighbors==\at(port->context->neighbors,Pre) && port->context==\at(port->context,Pre);
+      loop invariant each: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+      loop invariant counters: \initialized(&port->context->statsRemTablesDeletes);
+      loop assigns i, entry, \at(port->context->neighbors,Pre)[0..\at(port->context->numNeighbors,Pre)-1].rxInfoTTL, \at(port->context->neighbors,Pre)[0..\at(port->context->numNeighbors,Pre)-1].rxInfo.length, \at(port->context->neighbors,Pre)[0..\at(port->context->numNeighbors,Pre)-1].portIndex, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesDeletes;
+      loop variant port->context->numNeighbors-i;
+   
+// END ANNOTATION 53
+
+// BEGIN ANNOTATION 54
+function lldpRxInitializeLLDP:
+  at __leanin_source_site_54:
+ assert slot_in: 0<=i<port->context->numNeighbors && port->context->numNeighbors==\at(port->context->numNeighbors,Pre) && port->context->neighbors==\at(port->context->neighbors,Pre); 
+// END ANNOTATION 54
+
+// BEGIN ANNOTATION 55
+function lldpRxInitializeLLDP:
+  at __leanin_source_site_55:
+ assert slot_pre: \valid(\at(port->context->neighbors,Pre)+i) && \separated(\at(port->context,Pre),port,\at(port->context->neighbors,Pre)+i); 
+// END ANNOTATION 55
+
+// BEGIN ANNOTATION 56
+function lldpRxInitializeLLDP:
+  at __leanin_source_site_56:
+ assert slot_valid: \valid(port->context->neighbors+i); 
+// END ANNOTATION 56
+
+// BEGIN ANNOTATION 57
+function lldpRxInitializeLLDP:
+  at __leanin_source_site_57:
+ assert slot_apart: \separated(port->context,port,port->context->neighbors+i); 
+// END ANNOTATION 57
+
+// BEGIN ANNOTATION 58
+function lldpRxInitializeLLDP:
+  at __leanin_source_site_58:
+ assert slot_entry: entry==port->context->neighbors+i && \valid(entry) && \valid(&entry->rxInfo); 
+// END ANNOTATION 58
+
+// BEGIN ANNOTATION 59
+function lldpRxProcessFrame:
+  at __leanin_source_site_59:
+ assert found_slot: entry!=\null ==> (\exists integer k; 0<=k<port->context->numNeighbors && entry==port->context->neighbors+k); 
+// END ANNOTATION 59
+
+// BEGIN ANNOTATION 60
+function lldpRxProcessFrame:
+  at __leanin_source_site_60:
+ assert found_ready: entry!=\null ==> \valid(entry) && \separated(entry,port->context) && \separated(entry,port); 
+// END ANNOTATION 60
+
+// BEGIN ANNOTATION 61
+function lldpRxProcessFrame:
+  at __leanin_source_site_61:
+ assert free_slot: entry!=\null ==> (\exists integer k; 0<=k<port->context->numNeighbors && entry==port->context->neighbors+k); 
+// END ANNOTATION 61
+
+// BEGIN ANNOTATION 62
+function lldpRxProcessFrame:
+  at __leanin_source_site_62:
+ assert free_ready: entry!=\null ==> \valid(entry) && \separated(entry,port->context) && \separated(entry,port); 
+// END ANNOTATION 62
+
+// BEGIN ANNOTATION 63
+function lldpRxProcessFrame:
+  at __leanin_source_site_63:
+ assert found_slot: entry!=\null ==> (\exists integer k; 0<=k<port->context->numNeighbors && entry==port->context->neighbors+k); 
+// END ANNOTATION 63
+
+// BEGIN ANNOTATION 64
+function lldpRxProcessFrame:
+  at __leanin_source_site_64:
+ assert found_ready: entry!=\null ==> \valid(entry) && \separated(entry,port->context) && \separated(entry,port); 
+// END ANNOTATION 64

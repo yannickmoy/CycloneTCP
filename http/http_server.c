@@ -1285,6 +1285,12 @@ error_t httpSendErrorResponse(HttpConnection *connection,
    //Compute the length of the response
    length = osStrlen(template) + osStrlen(message) - 4;
 
+   //Make sure the HTML page fits in the buffer
+   if(length >= HTTP_SERVER_BUFFER_SIZE)
+   {
+      return ERROR_INVALID_LENGTH;
+   }
+
    //Check whether the HTTP request has a body
    if(osStrcasecmp(connection->request.method, "GET") != 0 &&
       osStrcasecmp(connection->request.method, "HEAD") != 0 &&
@@ -1360,6 +1366,12 @@ error_t httpSendRedirectResponse(HttpConnection *connection,
 
    //Compute the length of the response
    length = osStrlen(template) + 2 * osStrlen(uri) - 4;
+
+   //Make sure the HTML page fits in the buffer
+   if(length >= HTTP_SERVER_BUFFER_SIZE)
+   {
+      return ERROR_INVALID_LENGTH;
+   }
 
    //Check whether the HTTP request has a body
    if(osStrcasecmp(connection->request.method, "GET") != 0 &&

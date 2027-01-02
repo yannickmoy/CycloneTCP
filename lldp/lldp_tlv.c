@@ -69,6 +69,12 @@ error_t lldpSetTlv(LldpDataUnit *lldpdu, uint8_t type, uint_t index,
    LldpTlv tlv;
    LldpTlvHeader *header;
 
+   //Check the length of the TLV information string
+   if(length > LLDP_MAX_TLV_INFO_LEN)
+   {
+      return ERROR_INVALID_LENGTH;
+   }
+
    //Initialize occurrence index
    k = 0;
 
@@ -571,6 +577,12 @@ error_t lldpSetOrgDefTlv(LldpDataUnit *lldpdu, uint32_t oui, uint8_t subtype,
    LldpTlv tlv;
    LldpTlvHeader *header;
    LldpOrgDefTlv *orgDefTlv;
+
+   //Check the length of the organizationally defined information string
+   if(length > LLDP_MAX_ORG_SPECIFIC_INFO_LEN)
+   {
+      return ERROR_INVALID_LENGTH;
+   }
 
    //Initialize occurrence index
    k = 0;

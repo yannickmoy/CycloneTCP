@@ -84,7 +84,14 @@ error_t pppSendConfigureAckNak(PppContext *context,
    }
 
    //Point to the beginning of the packet
-   configureAckNakPacket = netBufferAt(buffer, offset, 0);
+   configureAckNakPacket = netBufferAt(buffer, offset, length + 1);
+   //The options are written as a single block, so the whole reply must be
+   //contiguous in memory
+   if(configureAckNakPacket == NULL)
+   {
+      netBufferFree(buffer);
+      return ERROR_INVALID_LENGTH;
+   }
 
    //Format packet header
    configureAckNakPacket->code = code;

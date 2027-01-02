@@ -286,9 +286,13 @@ error_t snmpFormatTrapPdu(SnmpAgentContext *context, SnmpVersion version,
    if(version == SNMP_VERSION_3)
    {
       //Increment message identifier
-      message->msgId = context->msgId++;
+      message->msgId = context->msgId;
       //Wrap around if necessary
-      if(context->msgId < 0)
+      if(context->msgId < INT32_MAX)
+      {
+         context->msgId++;
+      }
+      else
       {
          context->msgId = 0;
       }
@@ -360,9 +364,13 @@ error_t snmpFormatTrapPdu(SnmpAgentContext *context, SnmpVersion version,
    }
 
    //Increment request identifier
-   message->requestId = context->requestId++;
+   message->requestId = context->requestId;
    //Wrap around if necessary
-   if(context->requestId < 0)
+   if(context->requestId < INT32_MAX)
+   {
+      context->requestId++;
+   }
+   else
    {
       context->requestId = 0;
    }

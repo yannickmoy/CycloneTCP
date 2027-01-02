@@ -4,20 +4,36 @@
 function lldpDumpDataUnit:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \initialized(&(*lldpdu).length) && (*lldpdu).length<=sizeof((*lldpdu).data) && \initialized((*lldpdu).data+(0..(*lldpdu).length-1));
+#if (LLDP_TRACE_LEVEL >= 6)
+   requires \valid(stderr) && \separated(lldpdu,stderr);
+#endif
+   terminates \true;
+   exits \false;
+   assigns lldpdu->pos \from *lldpdu;
+#if (LLDP_TRACE_LEVEL >= 6)
+   assigns *stderr \from indirect:*lldpdu, *stderr;
+#endif
+   ensures \initialized(&(*lldpdu).length) && (*lldpdu).length<=sizeof((*lldpdu).data) && \initialized((*lldpdu).data+(0..(*lldpdu).length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpDumpTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid_read(tlv) && \initialized(&tlv->type) && \initialized(&tlv->length) && \initialized(&tlv->value);
+   requires tlv->length>0 ==> \valid_read(tlv->value+(0..tlv->length-1)) && \initialized(tlv->value+(0..tlv->length-1));
+#if (LLDP_TRACE_LEVEL >= 6)
+   requires \valid(stderr) && \separated(tlv,stderr) && (tlv->length>0 ==> \separated(tlv->value+(0..tlv->length-1),stderr));
+#endif
+   terminates \true;
+   exits \false;
+
+#if (LLDP_TRACE_LEVEL >= 6)
+   assigns *stderr \from indirect:*tlv, *stderr;
+#else
+   assigns \nothing;
+#endif
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
@@ -41,12 +57,186 @@ function lldpGetParamName:
 
 // SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
 // BEGIN ANNOTATION 0
-function lldpGetParamName:
+function lldpDumpDataUnit:
   at __leanin_source_site_0:
+
+      loop invariant cursor: lldpdu->pos<=lldpdu->length;
+      loop invariant cursor_init: \initialized(&lldpdu->pos) && \initialized(&error);
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant bytes: \initialized(&lldpdu->length) && lldpdu->length<=sizeof(lldpdu->data) && \initialized(lldpdu->data+(0..lldpdu->length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==lldpdu->pos && tlv.value==lldpdu->data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==lldpdu->pos;
+      loop assigns error, tlv, lldpdu->pos;
+#if (LLDP_TRACE_LEVEL >= 6)
+      loop assigns *stderr;
+#endif
+      loop variant lldpdu->length-lldpdu->pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpDumpDataUnit:
+  at __leanin_source_site_1:
+ assert value_index: \forall integer i; tlv.value+i==lldpdu->data+(tlv.pos+2+i); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpDumpDataUnit:
+  at __leanin_source_site_2:
+ assert value_source: \forall integer i; 0<=i<tlv.length ==> \initialized(lldpdu->data+(tlv.pos+2+i)); 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function lldpDumpDataUnit:
+  at __leanin_source_site_3:
+ assert value_valid: \valid_read(lldpdu->data+(tlv.pos+2..tlv.pos+1+tlv.length)); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function lldpDumpDataUnit:
+  at __leanin_source_site_4:
+ assert value_bytes: \valid_read(tlv.value+(0..tlv.length-1)) && \initialized(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function lldpDumpTlv:
+  at __leanin_source_site_5:
+ assert print1_same: tlv->length==\at(tlv->length,Pre) && tlv->value==\at(tlv->value,Pre); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function lldpDumpTlv:
+  at __leanin_source_site_6:
+ assert print1_each: \forall integer i; 0<=i<tlv->length ==> \initialized(tlv->value+i); 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function lldpDumpTlv:
+  at __leanin_source_site_7:
+ assert org_bytes: \valid_read(tlv->value+(0..3)) && \initialized(tlv->value+(0..3)); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function lldpDumpTlv:
+  at __leanin_source_site_8:
+ assert print2_same: tlv->length==\at(tlv->length,Pre) && tlv->value==\at(tlv->value,Pre); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function lldpDumpTlv:
+  at __leanin_source_site_9:
+ assert print2_each: \forall integer i; 0<=i<tlv->length ==> \initialized(tlv->value+i); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function lldpDumpTlv:
+  at __leanin_source_site_10:
+ assert print3_same: tlv->length==\at(tlv->length,Pre) && tlv->value==\at(tlv->value,Pre); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function lldpDumpTlv:
+  at __leanin_source_site_11:
+ assert print3_each: \forall integer i; 0<=i<tlv->length ==> \initialized(tlv->value+i); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function lldpDumpTlv:
+  at __leanin_source_site_12:
+ assert dump1_same: tlv->length==\at(tlv->length,Pre) && tlv->value==\at(tlv->value,Pre) && \initialized(&tlv->length) && \initialized(&tlv->value); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function lldpDumpTlv:
+  at __leanin_source_site_13:
+ assert dump1_each: \forall integer i; 0<=i<tlv->length ==> \initialized(tlv->value+i); 
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function lldpDumpTlv:
+  at __leanin_source_site_14:
+ assert dump1_bytes: tlv->length>0 ==> \valid_read(tlv->value+(0..tlv->length-1)) && \initialized(tlv->value+(0..tlv->length-1)); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function lldpDumpTlv:
+  at __leanin_source_site_15:
+ assert org_value: orgDefTlv->value+0==tlv->value+4; 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function lldpDumpTlv:
+  at __leanin_source_site_16:
+ assert org_rest: \forall integer i; 0<=i<tlv->length-4 ==> \initialized(tlv->value+(4+i)); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function lldpDumpTlv:
+  at __leanin_source_site_17:
+ assert org_index: \forall integer i; orgDefTlv->value+i==tlv->value+(4+i); 
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function lldpDumpTlv:
+  at __leanin_source_site_18:
+ assert org_init: \forall integer i; 0<=i<tlv->length-4 ==> \initialized(orgDefTlv->value+i); 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function lldpDumpTlv:
+  at __leanin_source_site_19:
+ assert org_valid: tlv->length>4 ==> \valid_read(tlv->value+(4..tlv->length-1)); 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function lldpDumpTlv:
+  at __leanin_source_site_20:
+ assert org_data: tlv->length>4 ==> \valid_read(orgDefTlv->value+(0..tlv->length-5)) && \initialized(orgDefTlv->value+(0..tlv->length-5)); 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function lldpDumpTlv:
+  at __leanin_source_site_21:
+ assert dump2_same: tlv->length==\at(tlv->length,Pre) && tlv->value==\at(tlv->value,Pre) && \initialized(&tlv->length) && \initialized(&tlv->value); 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function lldpDumpTlv:
+  at __leanin_source_site_22:
+ assert dump2_each: \forall integer i; 0<=i<tlv->length ==> \initialized(tlv->value+i); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function lldpDumpTlv:
+  at __leanin_source_site_23:
+ assert dump2_bytes: tlv->length>0 ==> \valid_read(tlv->value+(0..tlv->length-1)) && \initialized(tlv->value+(0..tlv->length-1)); 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function lldpDumpTlv:
+  at __leanin_source_site_24:
+ assert dump3_same: tlv->length==\at(tlv->length,Pre) && tlv->value==\at(tlv->value,Pre) && \initialized(&tlv->length) && \initialized(&tlv->value); 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function lldpDumpTlv:
+  at __leanin_source_site_25:
+ assert dump3_each: \forall integer i; 0<=i<tlv->length ==> \initialized(tlv->value+i); 
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function lldpDumpTlv:
+  at __leanin_source_site_26:
+ assert dump3_bytes: tlv->length>0 ==> \valid_read(tlv->value+(0..tlv->length-1)) && \initialized(tlv->value+(0..tlv->length-1)); 
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function lldpGetParamName:
+  at __leanin_source_site_27:
 
       loop invariant 0 <= i <= paramListLen;
       loop invariant \forall integer j; 0 <= j < i ==> paramList[j].value != value;
       loop assigns i;
       loop variant paramListLen-i;
    
-// END ANNOTATION 0
+// END ANNOTATION 27

@@ -4,49 +4,422 @@
 function lldpDot1SetLocalPortVlanId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpDot1SetLocalPortProtoVlanId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
 function lldpDot1SetLocalVlanName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && vlanName!=\null ==> valid_read_string(vlanName);
+   requires context!=\null && vlanName!=\null ==> \separated(context,vlanName+(0..strlen(vlanName)));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 2
 // BEGIN CONTRACT 3
 function lldpDot1SetLocalProtocolId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && protocolId!=\null && LLDP_DOT1_MIN_PROTOCOL_ID_LEN<=protocolIdLen<=LLDP_DOT1_MAX_PROTOCOL_ID_LEN ==> \valid_read(protocolId+(0..protocolIdLen-1)) && \initialized(protocolId+(0..protocolIdLen-1)) && \separated(context,protocolId+(0..protocolIdLen-1));
+   terminates \true;
+   exits \false;
+   assigns context->lldpdu, context->ports[portIndex-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures unit_kept: context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 3
 // BEGIN CONTRACT 4
 function lldpDot1DeleteLocalTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && context->numPorts>0 ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null ==> (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
+   terminates \true;
+   exits \false;
+   assigns context->ports[0..context->numPorts-1].txInfo, context->ports[0..context->numPorts-1].somethingChangedLocal;
+   ensures null_context: context==\null ==> \result==ERROR_INVALID_PARAMETER;
+   ensures units_kept: context!=\null ==> (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
 
 // END CONTRACT 4
+
+// SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
+// BEGIN ANNOTATION 0
+function lldpDot1SetLocalPortVlanId:
+  at __leanin_source_site_0:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpDot1SetLocalPortVlanId:
+  at __leanin_source_site_1:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpDot1SetLocalPortVlanId:
+  at __leanin_source_site_2:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function lldpDot1SetLocalPortVlanId:
+  at __leanin_source_site_3:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function lldpDot1SetLocalPortVlanId:
+  at __leanin_source_site_4:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function lldpDot1SetLocalPortVlanId:
+  at __leanin_source_site_5:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_6:
+
+      loop invariant count: 0<=6*k<=port->txInfo.length+6;
+      loop invariant running: error==NO_ERROR ==> 6*k<=port->txInfo.length;
+      loop invariant known: error==NO_ERROR || error==ERROR_NOT_FOUND;
+      loop invariant replace_init: \initialized(&replace) && \initialized(&error) && \initialized(&k);
+      loop assigns error, k, n, tlv, replace, port->txInfo.pos;
+      loop variant port->txInfo.length+12-6*k;
+   
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_7:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_8:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_9:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_10:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_11:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function lldpDot1SetLocalPortProtoVlanId:
+  at __leanin_source_site_12:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_13:
+
+      loop invariant count: 0<=6*k<=port->txInfo.length+6;
+      loop invariant running: error==NO_ERROR ==> 6*k<=port->txInfo.length;
+      loop invariant known: error==NO_ERROR || error==ERROR_NOT_FOUND;
+      loop invariant replace_init: \initialized(&replace) && \initialized(&error) && \initialized(&k);
+      loop assigns error, k, n, tlv, replace, port->txInfo.pos;
+      loop variant port->txInfo.length+12-6*k;
+   
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_14:
+ assert found_init: \initialized(&tlv) && \initialized(&n); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_15:
+ assert source_ready: \forall integer i; 0<=i<vlanNameLen ==> \initialized(((unsigned char *)vlanName)+i); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_16:
+ assert copy_done: \forall integer i; 0<=i<vlanNameLen ==> \initialized(((unsigned char *)tlv->vlanName)+i); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_17:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert copy_at: \forall integer k; context->lldpdu.data+k==((unsigned char *)tlv->vlanName)+(k-sizeof(LldpDot1VlanNameTlv));
+#else
+ assert copy_at: \true;
+#endif
+
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_18:
+ assert copy_k: \forall integer k; sizeof(LldpDot1VlanNameTlv)<=k<sizeof(LldpDot1VlanNameTlv)+vlanNameLen ==> \initialized(context->lldpdu.data+k); 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_19:
+ assert payload_ready: vlanNameLen<=256 && \initialized(context->lldpdu.data+(sizeof(LldpDot1VlanNameTlv)..sizeof(LldpDot1VlanNameTlv)+vlanNameLen-1)); 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_20:
+ assert head_ready: \initialized(context->lldpdu.data+(0..sizeof(LldpDot1VlanNameTlv)-1)); 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_21:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_22:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_23:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_24:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_25:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_26:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_27:
+ assert exit_table: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 27
+
+// BEGIN ANNOTATION 28
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_28:
+ assert exit_port: port==context->ports+(portIndex-1); 
+// END ANNOTATION 28
+
+// BEGIN ANNOTATION 29
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_29:
+ assert exit_length: \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data); 
+// END ANNOTATION 29
+
+// BEGIN ANNOTATION 30
+function lldpDot1SetLocalVlanName:
+  at __leanin_source_site_30:
+ assert exit_bytes: \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1)); 
+// END ANNOTATION 30
+
+// BEGIN ANNOTATION 31
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_31:
+
+      loop invariant count: 0<=6*k<=port->txInfo.length+6;
+      loop invariant running: error==NO_ERROR ==> 6*k<=port->txInfo.length;
+      loop invariant known: error==NO_ERROR || error==ERROR_NOT_FOUND;
+      loop invariant replace_init: \initialized(&replace) && \initialized(&error) && \initialized(&k);
+      loop assigns error, k, n, tlv, replace, port->txInfo.pos;
+      loop variant port->txInfo.length+12-6*k;
+   
+// END ANNOTATION 31
+
+// BEGIN ANNOTATION 32
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_32:
+ assert found_init: \initialized(&tlv) && \initialized(&n); 
+// END ANNOTATION 32
+
+// BEGIN ANNOTATION 33
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_33:
+ assert source_ready: \forall integer i; 0<=i<protocolIdLen ==> \initialized(((unsigned char *)protocolId)+i); 
+// END ANNOTATION 33
+
+// BEGIN ANNOTATION 34
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_34:
+ assert copy_done: \forall integer i; 0<=i<protocolIdLen ==> \initialized(((unsigned char *)tlv->protocolId)+i); 
+// END ANNOTATION 34
+
+// BEGIN ANNOTATION 35
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_35:
+
+#ifdef LLDP_BYTE_LAYOUT
+ assert copy_at: \forall integer k; context->lldpdu.data+k==((unsigned char *)tlv->protocolId)+(k-sizeof(LldpDot1ProtocolIdTlv));
+#else
+ assert copy_at: \true;
+#endif
+
+// END ANNOTATION 35
+
+// BEGIN ANNOTATION 36
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_36:
+ assert copy_k: \forall integer k; sizeof(LldpDot1ProtocolIdTlv)<=k<sizeof(LldpDot1ProtocolIdTlv)+protocolIdLen ==> \initialized(context->lldpdu.data+k); 
+// END ANNOTATION 36
+
+// BEGIN ANNOTATION 37
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_37:
+ assert payload_ready: protocolIdLen<=256 && \initialized(context->lldpdu.data+(sizeof(LldpDot1ProtocolIdTlv)..sizeof(LldpDot1ProtocolIdTlv)+protocolIdLen-1)); 
+// END ANNOTATION 37
+
+// BEGIN ANNOTATION 38
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_38:
+ assert head_ready: \initialized(context->lldpdu.data+(0..sizeof(LldpDot1ProtocolIdTlv)-1)); 
+// END ANNOTATION 38
+
+// BEGIN ANNOTATION 39
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_39:
+ assert formatted: n<=LLDP_MAX_ORG_SPECIFIC_INFO_LEN && \initialized(context->lldpdu.data+(0..n-1)); 
+// END ANNOTATION 39
+
+// BEGIN ANNOTATION 40
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_40:
+ assert set_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 40
+
+// BEGIN ANNOTATION 41
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_41:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 41
+
+// BEGIN ANNOTATION 42
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_42:
+ assert still_length_init: \initialized(&port->txInfo.length); 
+// END ANNOTATION 42
+
+// BEGIN ANNOTATION 43
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_43:
+ assert still_bounded: port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 43
+
+// BEGIN ANNOTATION 44
+function lldpDot1SetLocalProtocolId:
+  at __leanin_source_site_44:
+ assert still_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 44
+
+// BEGIN ANNOTATION 45
+function lldpDot1DeleteLocalTlv:
+  at __leanin_source_site_45:
+
+      loop invariant bound: 0<=i<=context->numPorts;
+      loop invariant table: context->numPorts==\at(context->numPorts,Pre) && context->ports==\at(context->ports,Pre) && \initialized(&context->numPorts) && (context->numPorts>0 ==> \initialized(&context->ports));
+      loop invariant flag: \initialized(&somethingChangedLocal);
+      loop invariant units: (\forall integer p; 0<=p<context->numPorts ==> \initialized(&context->ports[p].txInfo.length) && context->ports[p].txInfo.length<=sizeof(context->ports[p].txInfo.data) && \initialized(context->ports[p].txInfo.data+(0..context->ports[p].txInfo.length-1)));
+      loop assigns i, error, somethingChangedLocal, context->ports[0..context->numPorts-1].txInfo;
+      loop variant context->numPorts-i;
+   
+// END ANNOTATION 45
+
+// BEGIN ANNOTATION 46
+function lldpDot1DeleteLocalTlv:
+  at __leanin_source_site_46:
+
+      loop invariant one: \initialized(&context->ports[i].txInfo.length) && context->ports[i].txInfo.length<=sizeof(context->ports[i].txInfo.data) && \initialized(context->ports[i].txInfo.data+(0..context->ports[i].txInfo.length-1));
+      loop invariant others_init: \forall integer p; 0<=p<context->numPorts && p!=i ==> \initialized(&context->ports[p].txInfo.length);
+      loop invariant others_length: \forall integer p; 0<=p<context->numPorts && p!=i ==> context->ports[p].txInfo.length==\at(context->ports[p].txInfo.length,LoopEntry);
+      loop invariant others_bytes: \forall integer p; 0<=p<context->numPorts && p!=i ==> (\forall integer b; 0<=b<context->ports[p].txInfo.length ==> \initialized(&context->ports[p].txInfo.data[b]));
+      loop invariant inner_table: context->numPorts==\at(context->numPorts,Pre) && context->ports==\at(context->ports,Pre) && \initialized(&context->numPorts) && (context->numPorts>0 ==> \initialized(&context->ports));
+      loop invariant inner_init: \initialized(&error) && \initialized(&somethingChangedLocal);
+      loop assigns error, somethingChangedLocal, context->ports[i].txInfo;
+      loop variant context->ports[i].txInfo.length+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 46
+
+// BEGIN ANNOTATION 47
+function lldpDot1DeleteLocalTlv:
+  at __leanin_source_site_47:
+ assert unit_valid: \valid(context->ports+i) && \valid(&context->ports[i].txInfo) && \valid(&context->ports[i]); 
+// END ANNOTATION 47
+
+// BEGIN ANNOTATION 48
+function lldpDot1DeleteLocalTlv:
+  at __leanin_source_site_48:
+ assert unit_ready: \initialized(&context->ports[i].txInfo.length) && context->ports[i].txInfo.length<=sizeof(context->ports[i].txInfo.data) && \initialized(context->ports[i].txInfo.data+(0..context->ports[i].txInfo.length-1)); 
+// END ANNOTATION 48
+
+// BEGIN ANNOTATION 49
+function lldpDot1DeleteLocalTlv:
+  at __leanin_source_site_49:
+ assert table_kept: context->ports==\at(context->ports,Pre) && context->numPorts==\at(context->numPorts,Pre); 
+// END ANNOTATION 49

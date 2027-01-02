@@ -254,9 +254,13 @@ error_t snmpFormatInformRequestPdu(SnmpAgentContext *context,
    if(version == SNMP_VERSION_3)
    {
       //Increment message identifier
-      message->msgId = context->msgId++;
+      message->msgId = context->msgId;
       //Wrap around if necessary
-      if(context->msgId < 0)
+      if(context->msgId < INT32_MAX)
+      {
+         context->msgId++;
+      }
+      else
       {
          context->msgId = 0;
       }
@@ -335,9 +339,13 @@ error_t snmpFormatInformRequestPdu(SnmpAgentContext *context,
    message->pduType = SNMP_PDU_INFORM_REQUEST;
 
    //Increment request identifier
-   message->requestId = context->requestId++;
+   message->requestId = context->requestId;
    //Wrap around if necessary
-   if(context->requestId < 0)
+   if(context->requestId < INT32_MAX)
+   {
+      context->requestId++;
+   }
+   else
    {
       context->requestId = 0;
    }
@@ -450,9 +458,13 @@ error_t snmpFormatGetRequestPdu(SnmpAgentContext *context, SnmpVersion version)
    if(version == SNMP_VERSION_3)
    {
       //Increment message identifier
-      message->msgId = context->msgId++;
+      message->msgId = context->msgId;
       //Wrap around if necessary
-      if(context->msgId < 0)
+      if(context->msgId < INT32_MAX)
+      {
+         context->msgId++;
+      }
+      else
       {
          context->msgId = 0;
       }
@@ -476,9 +488,13 @@ error_t snmpFormatGetRequestPdu(SnmpAgentContext *context, SnmpVersion version)
    message->pduType = SNMP_PDU_GET_REQUEST;
 
    //Increment request identifier
-   message->requestId = context->requestId++;
+   message->requestId = context->requestId;
    //Wrap around if necessary
-   if(context->requestId < 0)
+   if(context->requestId < INT32_MAX)
+   {
+      context->requestId++;
+   }
+   else
    {
       context->requestId = 0;
    }

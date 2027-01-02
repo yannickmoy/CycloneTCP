@@ -27,6 +27,8 @@ out-of-contract calls are classified separately below.
 | [Allocation headers](udp-ip-link-allocation/README.md) | Reject unrepresentable payload-plus-header lengths in UDP/IP/Ethernet/PPP before allocation. |
 | [IPv6 global index](ipv6-global-index/README.md) | Guard global index before adding one, including getter/state/setter paths. |
 | [Modbus bit counts](modbus-bit-response/README.md) | Overflow-free expected response count; low-level defensive hardening beyond the public quantity checks. |
+| [LLDP elements](lldp-tlv-and-power-extension/README.md) | Reject element lengths that wrap or exceed the 9-bit field; write the two missing 802.3 power bits. Native regressions pass; not reviewed. |
+| [Batch 1000 boundaries](batch-1000-boundaries/README.md) | Buffer, length and error-code fixes in 20 files (PPP, WebSocket, SMTP, SNMP, HTTP, BSD sockets, LLDP MIB, eight drivers). Five files reproduced and retested natively; not reviewed. |
 | [OID capacity](oid-subidentifier-boundary/README.md) | Local serialization helper uses remaining capacity; matching helper/MIB wrapper annotations updated. |
 | [DNS encoded comparison](dns-encoded-compare/README.md) | Resolve compressed names before comparing termination, and compare complete binary labels with ASCII case folding. |
 | [MQTT-SN logging and CoAP observers](mqtt-sn-coap-bounded-inputs/README.md) | Bound PINGREQ string output and validate token length before observer writes; permit NULL for an empty token without calling memcpy. |

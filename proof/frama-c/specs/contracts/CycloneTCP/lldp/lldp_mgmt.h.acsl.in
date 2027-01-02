@@ -4,32 +4,20 @@
 function lldpMgmtLock:
   contract:
 
-#if defined(_OS_PORT_NONE_H)
-   requires \valid_read(context);
+   requires \valid(context);
    terminates \true;
    exits \false;
    assigns \nothing;
-#else
-   //Other RTOS backends require their own mutex effect/termination model.
-   terminates \false;
-   exits \true;
-#endif
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpMgmtUnlock:
   contract:
 
-#if defined(_OS_PORT_NONE_H)
-   requires \valid_read(context);
+   requires \valid(context);
    terminates \true;
    exits \false;
    assigns \nothing;
-#else
-   //Other RTOS backends require their own mutex effect/termination model.
-   terminates \false;
-   exits \true;
-#endif
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
@@ -739,80 +727,134 @@ function lldpMgmtGetMibBasicTlvsTxEnable:
 function lldpMgmtGetLocalChassisId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdSubtype) && \separated(chassisIdSubtype,&context->txInfo);
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisId) && \separated(chassisId,&context->txInfo);
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdLen) && \separated(chassisIdLen,&context->txInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..], ((char *)chassisIdSubtype)[..], ((char *)chassisId)[..], ((char *)chassisIdLen)[..];
+   assigns context->txInfo.pos, *chassisIdSubtype, *chassisId, *chassisIdLen, \result;
+   ensures written: context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \result==NO_ERROR && \initialized(chassisIdSubtype) && \initialized(chassisId) && \initialized(chassisIdLen);
+   ensures unit_kept: context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 18
 // BEGIN CONTRACT 19
 function lldpMgmtGetLocalPortId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portIdSubtype) && \separated(portIdSubtype,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portId) && \separated(portId,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portIdLen) && \separated(portIdLen,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portIdSubtype,context);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portId,context);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portIdLen,context);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns context->ports[portIndex-1].txInfo.pos, *portIdSubtype, *portId, *portIdLen, \result;
+   ensures written: context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \result==NO_ERROR && \initialized(portIdSubtype) && \initialized(portId) && \initialized(portIdLen);
+   ensures unit_kept: context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 19
 // BEGIN CONTRACT 20
 function lldpMgmtGetLocalPortDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portDesc) && \separated(portDesc,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portDescLen) && \separated(portDescLen,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portDesc,context);
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portDescLen,context);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns context->ports[portIndex-1].txInfo.pos, *portDesc, *portDescLen, \result;
+   ensures written: context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \result==NO_ERROR && \initialized(portDesc) && \initialized(portDescLen);
+   ensures unit_kept: context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 20
 // BEGIN CONTRACT 21
 function lldpMgmtGetLocalSysName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysName) && \separated(sysName,&context->txInfo);
+   requires context!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysNameLen) && \separated(sysNameLen,&context->txInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..], ((char *)sysName)[..], ((char *)sysNameLen)[..];
+   assigns context->txInfo.pos, *sysName, *sysNameLen, \result;
+   ensures written: context!=\null && sysName!=\null && sysNameLen!=\null ==> \result==NO_ERROR && \initialized(sysName) && \initialized(sysNameLen);
+   ensures unit_kept: context!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 21
 // BEGIN CONTRACT 22
 function lldpMgmtGetLocalSysDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDesc) && \separated(sysDesc,&context->txInfo);
+   requires context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDescLen) && \separated(sysDescLen,&context->txInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..], ((char *)sysDesc)[..], ((char *)sysDescLen)[..];
+   assigns context->txInfo.pos, *sysDesc, *sysDescLen, \result;
+   ensures written: context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \result==NO_ERROR && \initialized(sysDesc) && \initialized(sysDescLen);
+   ensures unit_kept: context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 22
 // BEGIN CONTRACT 23
 function lldpMgmtGetLocalSysCap:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(supportedCap) && \separated(supportedCap,&context->txInfo);
+   requires context!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(enabledCap) && \separated(enabledCap,&context->txInfo);
+   terminates \true;
+   exits \false;
+   assigns context->txInfo.pos, *supportedCap, *enabledCap, \result;
+   ensures written: context!=\null && supportedCap!=\null && enabledCap!=\null ==> \result==NO_ERROR && \initialized(supportedCap) && \initialized(enabledCap);
+   ensures unit_kept: context!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 23
 // BEGIN CONTRACT 24
 function lldpMgmtFindLocalMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires \initialized(&context->mgmtAddrMap);
+   requires \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1)) && \initialized(mgmtAddr+(0..mgmtAddrLen-1));
+   requires mgmtAddrLen==0 ==> \object_pointer(mgmtAddr);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns context->txInfo.pos, \result;
+   ensures unit_kept: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 24
 // BEGIN CONTRACT 25
 function lldpMgmtGetLocalMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context);
+   requires context!=\null ==> \initialized(&context->mgmtAddrMap);
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && mgmtAddrSubtype!=\null ==> \valid(mgmtAddrSubtype) && \separated(mgmtAddrSubtype,&context->txInfo);
+   requires context!=\null && mgmtAddr!=\null ==> \valid(mgmtAddr) && \separated(mgmtAddr,&context->txInfo);
+   requires context!=\null && mgmtAddrLen!=\null ==> \valid(mgmtAddrLen) && \separated(mgmtAddrLen,&context->txInfo);
+   requires context!=\null && ifNumSubtype!=\null ==> \valid(ifNumSubtype) && \separated(ifNumSubtype,&context->txInfo);
+   requires context!=\null && ifNum!=\null ==> \valid(ifNum) && \separated(ifNum,&context->txInfo);
+   requires context!=\null && oid!=\null ==> \valid(oid) && \separated(oid,&context->txInfo);
+   requires context!=\null && oidLen!=\null ==> \valid(oidLen) && \separated(oidLen,&context->txInfo);
+   terminates \true;
+   exits \false;
+   assigns context->txInfo.pos, *mgmtAddrSubtype, *mgmtAddr, *mgmtAddrLen, *ifNumSubtype, *ifNum, *oid, *oidLen, \result;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 25
 // BEGIN CONTRACT 26
@@ -846,100 +888,153 @@ function lldpMgmtFindRemoteTableEntry:
 function lldpMgmtGetRemoteChassisId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdSubtype) && \separated(chassisIdSubtype,&entry->rxInfo);
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisId) && \separated(chassisId,&entry->rxInfo);
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdLen) && \separated(chassisIdLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)chassisIdSubtype)[..], ((char *)chassisId)[..], ((char *)chassisIdLen)[..];
+   assigns entry->rxInfo.pos, *chassisIdSubtype, *chassisId, *chassisIdLen, \result;
+   ensures written: entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \result==NO_ERROR && \initialized(chassisIdSubtype) && \initialized(chassisId) && \initialized(chassisIdLen);
+   ensures unit_kept: entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 27
 // BEGIN CONTRACT 28
 function lldpMgmtGetRemotePortId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \valid(portIdSubtype) && \separated(portIdSubtype,&entry->rxInfo);
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \valid(portId) && \separated(portId,&entry->rxInfo);
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \valid(portIdLen) && \separated(portIdLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)portIdSubtype)[..], ((char *)portId)[..], ((char *)portIdLen)[..];
+   assigns entry->rxInfo.pos, *portIdSubtype, *portId, *portIdLen, \result;
+   ensures written: entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \result==NO_ERROR && \initialized(portIdSubtype) && \initialized(portId) && \initialized(portIdLen);
+   ensures unit_kept: entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 28
 // BEGIN CONTRACT 29
 function lldpMgmtGetRemotePortDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && portDesc!=\null && portDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && portDesc!=\null && portDescLen!=\null ==> \valid(portDesc) && \separated(portDesc,&entry->rxInfo);
+   requires entry!=\null && portDesc!=\null && portDescLen!=\null ==> \valid(portDescLen) && \separated(portDescLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)portDesc)[..], ((char *)portDescLen)[..];
+   assigns entry->rxInfo.pos, *portDesc, *portDescLen, \result;
+   ensures written: entry!=\null && portDesc!=\null && portDescLen!=\null ==> \result==NO_ERROR && \initialized(portDesc) && \initialized(portDescLen);
+   ensures unit_kept: entry!=\null && portDesc!=\null && portDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 29
 // BEGIN CONTRACT 30
 function lldpMgmtGetRemoteSysName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysName) && \separated(sysName,&entry->rxInfo);
+   requires entry!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysNameLen) && \separated(sysNameLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)sysName)[..], ((char *)sysNameLen)[..];
+   assigns entry->rxInfo.pos, *sysName, *sysNameLen, \result;
+   ensures written: entry!=\null && sysName!=\null && sysNameLen!=\null ==> \result==NO_ERROR && \initialized(sysName) && \initialized(sysNameLen);
+   ensures unit_kept: entry!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 30
 // BEGIN CONTRACT 31
 function lldpMgmtGetRemoteSysDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDesc) && \separated(sysDesc,&entry->rxInfo);
+   requires entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDescLen) && \separated(sysDescLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)sysDesc)[..], ((char *)sysDescLen)[..];
+   assigns entry->rxInfo.pos, *sysDesc, *sysDescLen, \result;
+   ensures written: entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \result==NO_ERROR && \initialized(sysDesc) && \initialized(sysDescLen);
+   ensures unit_kept: entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 31
 // BEGIN CONTRACT 32
 function lldpMgmtGetRemoteSysCap:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(supportedCap) && \separated(supportedCap,&entry->rxInfo);
+   requires entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(enabledCap) && \separated(enabledCap,&entry->rxInfo);
+   terminates \true;
+   exits \false;
+   assigns entry->rxInfo.pos, *supportedCap, *enabledCap, \result;
+   ensures written: entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \result==NO_ERROR && \initialized(supportedCap) && \initialized(enabledCap);
+   ensures unit_kept: entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 32
 // BEGIN CONTRACT 33
 function lldpMgmtFindRemoteMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(entry);
+   requires \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1)) && \initialized(mgmtAddr+(0..mgmtAddrLen-1));
+   requires mgmtAddrLen==0 ==> \object_pointer(mgmtAddr);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..];
+   assigns entry->rxInfo.pos, \result;
+   ensures unit_kept: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 33
 // BEGIN CONTRACT 34
 function lldpMgmtGetRemoteMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && mgmtAddrSubtype!=\null ==> \valid(mgmtAddrSubtype) && \separated(mgmtAddrSubtype,&entry->rxInfo);
+   requires entry!=\null && mgmtAddr!=\null ==> \valid(mgmtAddr) && \separated(mgmtAddr,&entry->rxInfo);
+   requires entry!=\null && mgmtAddrLen!=\null ==> \valid(mgmtAddrLen) && \separated(mgmtAddrLen,&entry->rxInfo);
+   requires entry!=\null && ifNumSubtype!=\null ==> \valid(ifNumSubtype) && \separated(ifNumSubtype,&entry->rxInfo);
+   requires entry!=\null && ifNum!=\null ==> \valid(ifNum) && \separated(ifNum,&entry->rxInfo);
+   requires entry!=\null && oid!=\null ==> \valid(oid) && \separated(oid,&entry->rxInfo);
+   requires entry!=\null && oidLen!=\null ==> \valid(oidLen) && \separated(oidLen,&entry->rxInfo);
+   terminates \true;
+   exits \false;
+   assigns entry->rxInfo.pos, *mgmtAddrSubtype, *mgmtAddr, *mgmtAddrLen, *ifNumSubtype, *ifNum, *oid, *oidLen, \result;
+   ensures unit_kept: entry!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 34
 // BEGIN CONTRACT 35
 function lldpMgmtGetRemoteUnknownTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(entry);
+   requires \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires \valid(info) && \valid(infoLen) && \separated(info,infoLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)info)[..], ((char *)infoLen)[..];
+   assigns entry->rxInfo.pos, *info, *infoLen, \result;
+   ensures found: \result==NO_ERROR ==> \initialized(info) && \initialized(infoLen);
+   ensures unit_kept: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 35
 // BEGIN CONTRACT 36
 function lldpMgmtGetRemoteOrgDefInfo:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(entry);
+   requires \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires \valid(info) && \valid(infoLen) && \separated(info,infoLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)info)[..], ((char *)infoLen)[..];
+   assigns entry->rxInfo.pos, *info, *infoLen, \result;
+   ensures found: \result==NO_ERROR ==> \initialized(info) && \initialized(infoLen);
+   ensures unit_kept: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 36
 // BEGIN CONTRACT 37

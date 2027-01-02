@@ -889,7 +889,7 @@ int_t sendmsg(int_t s, struct msghdr *msg, int_t flags)
             {
                //Check control message type
                if(cmsg->cmsg_type == IPV6_PKTINFO &&
-                  cmsg->cmsg_len >= CMSG_LEN(sizeof(IN_PKTINFO)))
+                  cmsg->cmsg_len >= CMSG_LEN(sizeof(IN6_PKTINFO)))
                {
                   //Point to the ancillary data value
                   IN6_PKTINFO *pktInfo = (IN6_PKTINFO *) CMSG_DATA(cmsg);
@@ -937,7 +937,7 @@ int_t sendmsg(int_t s, struct msghdr *msg, int_t flags)
             }
 
             //Next control message
-            n += cmsg->cmsg_len;
+            n += CMSG_ALIGN(cmsg->cmsg_len);
          }
          else
          {
@@ -2555,7 +2555,7 @@ int_t setipv4sourcefilter(int_t s, struct in_addr interface, struct in_addr grou
       //Select source-specific filter mode
       filterMode = IP_FILTER_MODE_INCLUDE;
    }
-   else if(fmode == MCAST_INCLUDE)
+   else if(fmode == MCAST_EXCLUDE)
    {
       //Select any-source filter mode
       filterMode = IP_FILTER_MODE_EXCLUDE;
@@ -2803,7 +2803,7 @@ int_t setsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
       //Select source-specific filter mode
       filterMode = IP_FILTER_MODE_INCLUDE;
    }
-   else if(fmode == MCAST_INCLUDE)
+   else if(fmode == MCAST_EXCLUDE)
    {
       //Select any-source filter mode
       filterMode = IP_FILTER_MODE_EXCLUDE;
@@ -3016,7 +3016,7 @@ int_t getsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
    {
 #if (IPV4_SUPPORT == ENABLED)
       //IPv4 source address?
-      if(sock->localIpAddr.length == sizeof(Ipv4Addr))
+      if(groupAddr.length == sizeof(Ipv4Addr))
       {
          //Point to the IPv4 address information
          SOCKADDR_IN *sa = (SOCKADDR_IN *) &slist[i];
@@ -3032,7 +3032,7 @@ int_t getsourcefilter(int_t s, uint32_t interface, struct sockaddr *group,
 #endif
 #if (IPV6_SUPPORT == ENABLED)
       //IPv6 source address?
-      if(sock->localIpAddr.length == sizeof(Ipv6Addr))
+      if(groupAddr.length == sizeof(Ipv6Addr))
       {
          //Point to the IPv4 address information
          SOCKADDR_IN6 *sa = (SOCKADDR_IN6 *) &slist[i];
@@ -3463,7 +3463,7 @@ int_t select(int_t nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
    //Retrieve timeout value
    if(timeout != NULL)
    {
-      time = timeout->tv_sec * 1000 + timeout->tv_usec / 1000;
+      time = (systime_t) timeout->tv_sec * 1000 + timeout->tv_usec / 1000;
    }
    else
    {
@@ -3839,13 +3839,22 @@ int_t getaddrinfo(const char_t *node, const char_t *service,
       }
    }
 
-   //Only service names containing a numeric port number are supported
-   port = osStrtoul(service, &p, 10);
-   //Invalid service name?
-   if(*p != '\0')
+   //The service name is optional when a host name is specified
+   if(service != NULL)
    {
-      //The requested service is not available
-      return EAI_SERVICE;
+      //Only service names containing a numeric port number are supported
+      port = osStrtoul(service, &p, 10);
+      //Invalid service name?
+      if(*p != '\0')
+      {
+         //The requested service is not available
+         return EAI_SERVICE;
+      }
+   }
+   else
+   {
+      //The port number is left unspecified
+      port = 0;
    }
 
 #if (IPV4_SUPPORT == ENABLED)
@@ -4080,7 +4089,7 @@ int_t getnameinfo(const struct sockaddr *addr, socklen_t addrlen,
       }
 
       //Convert the port number to string representation
-      osSprintf(serv, "%" PRIu16, ntohs(port));
+      osSprintf(serv, "%" PRIu16, port);
    }
 
    //Successful processing

@@ -338,7 +338,7 @@ error_t webSocketParseFrameHeader(WebSocket *webSocket,
          //The Close frame does not contain any body
          webSocket->statusCode = WS_STATUS_CODE_NORMAL_CLOSURE;
       }
-      else if(rxContext->payloadLen == 1)
+      else if(rxContext->payloadLen == 1 || rxContext->payloadLen > 125)
       {
          //Report a protocol error
          webSocket->statusCode = WS_STATUS_CODE_PROTOCOL_ERROR;

@@ -1,0 +1,61 @@
+// ACSL Importer TEMPLATE. Resolve through import_contracts.py; do not import directly.
+// Guards, macro context and prototype parameter renaming are resolved before import.
+// BEGIN CONTRACT 0
+function memmove:
+  contract:
+ terminates \true; exits \false; //mem_term
+    ensures copied_initialized:
+      (\forall integer i; 0<=i<n ==> \initialized{Pre}((unsigned char *)src+i)) ==>
+      \forall unsigned char *q; \base_addr(q)==\base_addr((unsigned char *)dest) ==>
+         0<=q-(unsigned char *)dest<n ==> \initialized(q); 
+// END CONTRACT 0
+// BEGIN CONTRACT 1
+function memcpy:
+  contract:
+ terminates \true; exits \false; //mem_term
+    ensures copied_initialized:
+      (\forall integer i; 0<=i<n ==> \initialized{Pre}((unsigned char *)src+i)) ==>
+      \forall unsigned char *q; \base_addr(q)==\base_addr((unsigned char *)dest) ==>
+         0<=q-(unsigned char *)dest<n ==> \initialized(q); 
+// END CONTRACT 1
+// BEGIN CONTRACT 2
+function osAcquireMutex:
+  contract:
+ terminates \true; exits \false; assigns \nothing; 
+// END CONTRACT 2
+// BEGIN CONTRACT 3
+function osReleaseMutex:
+  contract:
+ terminates \true; exits \false; assigns \nothing; 
+// END CONTRACT 3
+// BEGIN CONTRACT 4
+function strlen:
+  contract:
+ terminates \true; exits \false; 
+// END CONTRACT 4
+// BEGIN CONTRACT 5
+function memcmp:
+  contract:
+ terminates \true; exits \false; 
+// END CONTRACT 5
+// BEGIN CONTRACT 6
+function osGetSystemTime:
+  contract:
+ terminates \true; exits \false; assigns \result \from \nothing; 
+// END CONTRACT 6
+// BEGIN CONTRACT 7
+function osSuspendAllTasks:
+  contract:
+ terminates \true; exits \false; assigns \nothing; 
+// END CONTRACT 7
+// BEGIN CONTRACT 8
+function osResumeAllTasks:
+  contract:
+ terminates \true; exits \false; assigns \nothing; 
+// END CONTRACT 8
+// BEGIN CONTRACT 9
+function debugDisplayArray:
+  contract:
+ requires length>0 ==> \valid_read((const unsigned char *)data+(0..length-1)) && \initialized((const unsigned char *)data+(0..length-1));
+    terminates \true; exits \false; assigns *stream \from indirect:stream, *stream, indirect:length; 
+// END CONTRACT 9

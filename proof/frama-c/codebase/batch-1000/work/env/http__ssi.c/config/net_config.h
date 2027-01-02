@@ -1,0 +1,7 @@
+#include "@ROOT@/proof/frama-c/codebase/config/net_config.h"
+#undef HTTP_SERVER_FS_SUPPORT
+#define HTTP_SERVER_FS_SUPPORT ENABLED
+#undef HTTP_SERVER_SSI_SUPPORT
+#define HTTP_SERVER_SSI_SUPPORT ENABLED
+#undef HTTP_SERVER_SUPPORT
+#define HTTP_SERVER_SUPPORT ENABLED

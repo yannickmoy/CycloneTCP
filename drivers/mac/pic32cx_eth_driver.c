@@ -668,7 +668,7 @@ error_t pic32cxEthSendPacket(NetInterface *interface,
 
 error_t pic32cxEthReceivePacket(NetInterface *interface)
 {
-   static uint32_t temp[ETH_MAX_FRAME_SIZE / 4];
+   static uint32_t temp[(ETH_MAX_FRAME_SIZE + 3) / 4];
    error_t error;
    uint_t i;
    uint_t j;

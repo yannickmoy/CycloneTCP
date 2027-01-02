@@ -455,7 +455,7 @@ size_t httpAddAuthenticateField(HttpConnection *connection, char_t *output)
       //Any error to report?
       if(error)
       {
-         return error;
+         return 0;
       }
 
       //Advance pointer
@@ -479,7 +479,7 @@ size_t httpAddAuthenticateField(HttpConnection *connection, char_t *output)
       //Random number generation failed?
       if(error)
       {
-         return error;
+         return 0;
       }
 
       //Convert the byte array to hex string

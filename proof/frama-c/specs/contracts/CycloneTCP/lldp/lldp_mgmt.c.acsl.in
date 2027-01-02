@@ -4,32 +4,20 @@
 function lldpMgmtLock:
   contract:
 
-#if defined(_OS_PORT_NONE_H)
-   requires \valid_read(context);
+   requires \valid(context);
    terminates \true;
    exits \false;
    assigns \nothing;
-#else
-   //Other RTOS backends require their own mutex effect/termination model.
-   terminates \false;
-   exits \true;
-#endif
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpMgmtUnlock:
   contract:
 
-#if defined(_OS_PORT_NONE_H)
-   requires \valid_read(context);
+   requires \valid(context);
    terminates \true;
    exits \false;
    assigns \nothing;
-#else
-   //Other RTOS backends require their own mutex effect/termination model.
-   terminates \false;
-   exits \true;
-#endif
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
@@ -739,80 +727,134 @@ function lldpMgmtGetMibBasicTlvsTxEnable:
 function lldpMgmtGetLocalChassisId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdSubtype) && \separated(chassisIdSubtype,&context->txInfo);
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisId) && \separated(chassisId,&context->txInfo);
+   requires context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdLen) && \separated(chassisIdLen,&context->txInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..], ((char *)chassisIdSubtype)[..], ((char *)chassisId)[..], ((char *)chassisIdLen)[..];
+   assigns context->txInfo.pos, *chassisIdSubtype, *chassisId, *chassisIdLen, \result;
+   ensures written: context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \result==NO_ERROR && \initialized(chassisIdSubtype) && \initialized(chassisId) && \initialized(chassisIdLen);
+   ensures unit_kept: context!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 18
 // BEGIN CONTRACT 19
 function lldpMgmtGetLocalPortId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portIdSubtype) && \separated(portIdSubtype,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portId) && \separated(portId,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portIdLen) && \separated(portIdLen,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portIdSubtype,context);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portId,context);
+   requires context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portIdLen,context);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns context->ports[portIndex-1].txInfo.pos, *portIdSubtype, *portId, *portIdLen, \result;
+   ensures written: context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \result==NO_ERROR && \initialized(portIdSubtype) && \initialized(portId) && \initialized(portIdLen);
+   ensures unit_kept: context!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 19
 // BEGIN CONTRACT 20
 function lldpMgmtGetLocalPortDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context) && \initialized(&context->numPorts);
+   requires context!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports) && \valid(context->ports+(0..context->numPorts-1)) && \separated(context,context->ports+(0..context->numPorts-1));
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portDesc) && \separated(portDesc,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \valid(portDescLen) && \separated(portDescLen,&context->ports[portIndex-1].txInfo);
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portDesc,context);
+   requires context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \separated(portDescLen,context);
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns context->ports[portIndex-1].txInfo.pos, *portDesc, *portDescLen, \result;
+   ensures written: context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \result==NO_ERROR && \initialized(portDesc) && \initialized(portDescLen);
+   ensures unit_kept: context!=\null && portDesc!=\null && portDescLen!=\null && 1<=portIndex<=context->numPorts ==> \initialized(&context->ports[portIndex-1].txInfo.length) && context->ports[portIndex-1].txInfo.length<=sizeof(context->ports[portIndex-1].txInfo.data) && \initialized(context->ports[portIndex-1].txInfo.data+(0..context->ports[portIndex-1].txInfo.length-1));
 
 // END CONTRACT 20
 // BEGIN CONTRACT 21
 function lldpMgmtGetLocalSysName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysName) && \separated(sysName,&context->txInfo);
+   requires context!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysNameLen) && \separated(sysNameLen,&context->txInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..], ((char *)sysName)[..], ((char *)sysNameLen)[..];
+   assigns context->txInfo.pos, *sysName, *sysNameLen, \result;
+   ensures written: context!=\null && sysName!=\null && sysNameLen!=\null ==> \result==NO_ERROR && \initialized(sysName) && \initialized(sysNameLen);
+   ensures unit_kept: context!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 21
 // BEGIN CONTRACT 22
 function lldpMgmtGetLocalSysDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDesc) && \separated(sysDesc,&context->txInfo);
+   requires context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDescLen) && \separated(sysDescLen,&context->txInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..], ((char *)sysDesc)[..], ((char *)sysDescLen)[..];
+   assigns context->txInfo.pos, *sysDesc, *sysDescLen, \result;
+   ensures written: context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \result==NO_ERROR && \initialized(sysDesc) && \initialized(sysDescLen);
+   ensures unit_kept: context!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 22
 // BEGIN CONTRACT 23
 function lldpMgmtGetLocalSysCap:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context);
+   requires context!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(supportedCap) && \separated(supportedCap,&context->txInfo);
+   requires context!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(enabledCap) && \separated(enabledCap,&context->txInfo);
+   terminates \true;
+   exits \false;
+   assigns context->txInfo.pos, *supportedCap, *enabledCap, \result;
+   ensures written: context!=\null && supportedCap!=\null && enabledCap!=\null ==> \result==NO_ERROR && \initialized(supportedCap) && \initialized(enabledCap);
+   ensures unit_kept: context!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 23
 // BEGIN CONTRACT 24
 function lldpMgmtFindLocalMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(context);
+   requires \initialized(&context->mgmtAddrMap);
+   requires \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1)) && \initialized(mgmtAddr+(0..mgmtAddrLen-1));
+   requires mgmtAddrLen==0 ==> \object_pointer(mgmtAddr);
+   terminates \true;
    exits \false;
-   assigns ((char *)context)[..];
+   assigns context->txInfo.pos, \result;
+   ensures unit_kept: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 24
 // BEGIN CONTRACT 25
 function lldpMgmtGetLocalMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires context!=\null ==> \valid(context);
+   requires context!=\null ==> \initialized(&context->mgmtAddrMap);
+   requires context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+   requires context!=\null && mgmtAddrSubtype!=\null ==> \valid(mgmtAddrSubtype) && \separated(mgmtAddrSubtype,&context->txInfo);
+   requires context!=\null && mgmtAddr!=\null ==> \valid(mgmtAddr) && \separated(mgmtAddr,&context->txInfo);
+   requires context!=\null && mgmtAddrLen!=\null ==> \valid(mgmtAddrLen) && \separated(mgmtAddrLen,&context->txInfo);
+   requires context!=\null && ifNumSubtype!=\null ==> \valid(ifNumSubtype) && \separated(ifNumSubtype,&context->txInfo);
+   requires context!=\null && ifNum!=\null ==> \valid(ifNum) && \separated(ifNum,&context->txInfo);
+   requires context!=\null && oid!=\null ==> \valid(oid) && \separated(oid,&context->txInfo);
+   requires context!=\null && oidLen!=\null ==> \valid(oidLen) && \separated(oidLen,&context->txInfo);
+   terminates \true;
+   exits \false;
+   assigns context->txInfo.pos, *mgmtAddrSubtype, *mgmtAddr, *mgmtAddrLen, *ifNumSubtype, *ifNum, *oid, *oidLen, \result;
+   ensures unit_kept: context!=\null ==> \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
 
 // END CONTRACT 25
 // BEGIN CONTRACT 26
@@ -846,100 +888,153 @@ function lldpMgmtFindRemoteTableEntry:
 function lldpMgmtGetRemoteChassisId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdSubtype) && \separated(chassisIdSubtype,&entry->rxInfo);
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisId) && \separated(chassisId,&entry->rxInfo);
+   requires entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \valid(chassisIdLen) && \separated(chassisIdLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)chassisIdSubtype)[..], ((char *)chassisId)[..], ((char *)chassisIdLen)[..];
+   assigns entry->rxInfo.pos, *chassisIdSubtype, *chassisId, *chassisIdLen, \result;
+   ensures written: entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \result==NO_ERROR && \initialized(chassisIdSubtype) && \initialized(chassisId) && \initialized(chassisIdLen);
+   ensures unit_kept: entry!=\null && chassisIdSubtype!=\null && chassisId!=\null && chassisIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 27
 // BEGIN CONTRACT 28
 function lldpMgmtGetRemotePortId:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \valid(portIdSubtype) && \separated(portIdSubtype,&entry->rxInfo);
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \valid(portId) && \separated(portId,&entry->rxInfo);
+   requires entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \valid(portIdLen) && \separated(portIdLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)portIdSubtype)[..], ((char *)portId)[..], ((char *)portIdLen)[..];
+   assigns entry->rxInfo.pos, *portIdSubtype, *portId, *portIdLen, \result;
+   ensures written: entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \result==NO_ERROR && \initialized(portIdSubtype) && \initialized(portId) && \initialized(portIdLen);
+   ensures unit_kept: entry!=\null && portIdSubtype!=\null && portId!=\null && portIdLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 28
 // BEGIN CONTRACT 29
 function lldpMgmtGetRemotePortDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && portDesc!=\null && portDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && portDesc!=\null && portDescLen!=\null ==> \valid(portDesc) && \separated(portDesc,&entry->rxInfo);
+   requires entry!=\null && portDesc!=\null && portDescLen!=\null ==> \valid(portDescLen) && \separated(portDescLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)portDesc)[..], ((char *)portDescLen)[..];
+   assigns entry->rxInfo.pos, *portDesc, *portDescLen, \result;
+   ensures written: entry!=\null && portDesc!=\null && portDescLen!=\null ==> \result==NO_ERROR && \initialized(portDesc) && \initialized(portDescLen);
+   ensures unit_kept: entry!=\null && portDesc!=\null && portDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 29
 // BEGIN CONTRACT 30
 function lldpMgmtGetRemoteSysName:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysName) && \separated(sysName,&entry->rxInfo);
+   requires entry!=\null && sysName!=\null && sysNameLen!=\null ==> \valid(sysNameLen) && \separated(sysNameLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)sysName)[..], ((char *)sysNameLen)[..];
+   assigns entry->rxInfo.pos, *sysName, *sysNameLen, \result;
+   ensures written: entry!=\null && sysName!=\null && sysNameLen!=\null ==> \result==NO_ERROR && \initialized(sysName) && \initialized(sysNameLen);
+   ensures unit_kept: entry!=\null && sysName!=\null && sysNameLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 30
 // BEGIN CONTRACT 31
 function lldpMgmtGetRemoteSysDesc:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDesc) && \separated(sysDesc,&entry->rxInfo);
+   requires entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \valid(sysDescLen) && \separated(sysDescLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)sysDesc)[..], ((char *)sysDescLen)[..];
+   assigns entry->rxInfo.pos, *sysDesc, *sysDescLen, \result;
+   ensures written: entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \result==NO_ERROR && \initialized(sysDesc) && \initialized(sysDescLen);
+   ensures unit_kept: entry!=\null && sysDesc!=\null && sysDescLen!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 31
 // BEGIN CONTRACT 32
 function lldpMgmtGetRemoteSysCap:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(supportedCap) && \separated(supportedCap,&entry->rxInfo);
+   requires entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \valid(enabledCap) && \separated(enabledCap,&entry->rxInfo);
+   terminates \true;
+   exits \false;
+   assigns entry->rxInfo.pos, *supportedCap, *enabledCap, \result;
+   ensures written: entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \result==NO_ERROR && \initialized(supportedCap) && \initialized(enabledCap);
+   ensures unit_kept: entry!=\null && supportedCap!=\null && enabledCap!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 32
 // BEGIN CONTRACT 33
 function lldpMgmtFindRemoteMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(entry);
+   requires \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1)) && \initialized(mgmtAddr+(0..mgmtAddrLen-1));
+   requires mgmtAddrLen==0 ==> \object_pointer(mgmtAddr);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..];
+   assigns entry->rxInfo.pos, \result;
+   ensures unit_kept: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 33
 // BEGIN CONTRACT 34
 function lldpMgmtGetRemoteMgmtAddr:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires entry!=\null ==> \valid(entry);
+   requires entry!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires entry!=\null && mgmtAddrSubtype!=\null ==> \valid(mgmtAddrSubtype) && \separated(mgmtAddrSubtype,&entry->rxInfo);
+   requires entry!=\null && mgmtAddr!=\null ==> \valid(mgmtAddr) && \separated(mgmtAddr,&entry->rxInfo);
+   requires entry!=\null && mgmtAddrLen!=\null ==> \valid(mgmtAddrLen) && \separated(mgmtAddrLen,&entry->rxInfo);
+   requires entry!=\null && ifNumSubtype!=\null ==> \valid(ifNumSubtype) && \separated(ifNumSubtype,&entry->rxInfo);
+   requires entry!=\null && ifNum!=\null ==> \valid(ifNum) && \separated(ifNum,&entry->rxInfo);
+   requires entry!=\null && oid!=\null ==> \valid(oid) && \separated(oid,&entry->rxInfo);
+   requires entry!=\null && oidLen!=\null ==> \valid(oidLen) && \separated(oidLen,&entry->rxInfo);
+   terminates \true;
+   exits \false;
+   assigns entry->rxInfo.pos, *mgmtAddrSubtype, *mgmtAddr, *mgmtAddrLen, *ifNumSubtype, *ifNum, *oid, *oidLen, \result;
+   ensures unit_kept: entry!=\null ==> \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 34
 // BEGIN CONTRACT 35
 function lldpMgmtGetRemoteUnknownTlv:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(entry);
+   requires \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires \valid(info) && \valid(infoLen) && \separated(info,infoLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)info)[..], ((char *)infoLen)[..];
+   assigns entry->rxInfo.pos, *info, *infoLen, \result;
+   ensures found: \result==NO_ERROR ==> \initialized(info) && \initialized(infoLen);
+   ensures unit_kept: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 35
 // BEGIN CONTRACT 36
 function lldpMgmtGetRemoteOrgDefInfo:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(entry);
+   requires \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+   requires \valid(info) && \valid(infoLen) && \separated(info,infoLen,&entry->rxInfo);
+   terminates \true;
    exits \false;
-   assigns ((char *)entry)[..], ((char *)info)[..], ((char *)infoLen)[..];
+   assigns entry->rxInfo.pos, *info, *infoLen, \result;
+   ensures found: \result==NO_ERROR ==> \initialized(info) && \initialized(infoLen);
+   ensures unit_kept: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
 
 // END CONTRACT 36
 // BEGIN CONTRACT 37
@@ -1443,12 +1538,939 @@ function lldpMgmtGetStatsRemTablesAgeouts:
 
 // SOURCE-BOUND BODY/GLOBAL TEMPLATES. Resolve for the actual profile; never import .in.
 // BEGIN ANNOTATION 0
-function lldpMgmtFindRemoteTableEntry:
+function lldpMgmtGetLocalChassisId:
   at __leanin_source_site_0:
+ assert after_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 0
+
+// BEGIN ANNOTATION 1
+function lldpMgmtGetLocalChassisId:
+  at __leanin_source_site_1:
+ assert after_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 1
+
+// BEGIN ANNOTATION 2
+function lldpMgmtGetLocalChassisId:
+  at __leanin_source_site_2:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 2
+
+// BEGIN ANNOTATION 3
+function lldpMgmtGetLocalChassisId:
+  at __leanin_source_site_3:
+ assert found_place: (const uint8_t *)(context->txInfo.data+0)<=p && p<=(const uint8_t *)(context->txInfo.data+(sizeof(context->txInfo.data)-sizeof(LldpChassisIdTlv))); 
+// END ANNOTATION 3
+
+// BEGIN ANNOTATION 4
+function lldpMgmtGetLocalChassisId:
+  at __leanin_source_site_4:
+ assert end_written: \initialized(chassisIdSubtype) && \initialized(chassisId) && \initialized(chassisIdLen); 
+// END ANNOTATION 4
+
+// BEGIN ANNOTATION 5
+function lldpMgmtGetLocalChassisId:
+  at __leanin_source_site_5:
+ assert end_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 5
+
+// BEGIN ANNOTATION 6
+function lldpMgmtGetLocalChassisId:
+  at __leanin_source_site_6:
+ assert end_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 6
+
+// BEGIN ANNOTATION 7
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_7:
+ assert after_length: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 7
+
+// BEGIN ANNOTATION 8
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_8:
+ assert after_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 8
+
+// BEGIN ANNOTATION 9
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_9:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 9
+
+// BEGIN ANNOTATION 10
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_10:
+ assert found_place: (const uint8_t *)(port->txInfo.data+0)<=p && p<=(const uint8_t *)(port->txInfo.data+(sizeof(port->txInfo.data)-sizeof(LldpPortIdTlv))); 
+// END ANNOTATION 10
+
+// BEGIN ANNOTATION 11
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_11:
+ assert end_written: \initialized(portIdSubtype) && \initialized(portId) && \initialized(portIdLen); 
+// END ANNOTATION 11
+
+// BEGIN ANNOTATION 12
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_12:
+ assert end_length: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 12
+
+// BEGIN ANNOTATION 13
+function lldpMgmtGetLocalPortId:
+  at __leanin_source_site_13:
+ assert end_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 13
+
+// BEGIN ANNOTATION 14
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_14:
+ assert after_length: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 14
+
+// BEGIN ANNOTATION 15
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_15:
+ assert after_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 15
+
+// BEGIN ANNOTATION 16
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_16:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 16
+
+// BEGIN ANNOTATION 17
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_17:
+ assert found_place: (const uint8_t *)(port->txInfo.data+0)<=p && p<=(const uint8_t *)(port->txInfo.data+(sizeof(port->txInfo.data)-0)); 
+// END ANNOTATION 17
+
+// BEGIN ANNOTATION 18
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_18:
+ assert end_written: \initialized(portDesc) && \initialized(portDescLen); 
+// END ANNOTATION 18
+
+// BEGIN ANNOTATION 19
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_19:
+ assert end_length: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data); 
+// END ANNOTATION 19
+
+// BEGIN ANNOTATION 20
+function lldpMgmtGetLocalPortDesc:
+  at __leanin_source_site_20:
+ assert end_bytes: \initialized(port->txInfo.data+(0..port->txInfo.length-1)); 
+// END ANNOTATION 20
+
+// BEGIN ANNOTATION 21
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_21:
+ assert after_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 21
+
+// BEGIN ANNOTATION 22
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_22:
+ assert after_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 22
+
+// BEGIN ANNOTATION 23
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_23:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 23
+
+// BEGIN ANNOTATION 24
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_24:
+ assert found_place: (const uint8_t *)(context->txInfo.data+0)<=p && p<=(const uint8_t *)(context->txInfo.data+(sizeof(context->txInfo.data)-0)); 
+// END ANNOTATION 24
+
+// BEGIN ANNOTATION 25
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_25:
+ assert end_written: \initialized(sysName) && \initialized(sysNameLen); 
+// END ANNOTATION 25
+
+// BEGIN ANNOTATION 26
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_26:
+ assert end_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 26
+
+// BEGIN ANNOTATION 27
+function lldpMgmtGetLocalSysName:
+  at __leanin_source_site_27:
+ assert end_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 27
+
+// BEGIN ANNOTATION 28
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_28:
+ assert after_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 28
+
+// BEGIN ANNOTATION 29
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_29:
+ assert after_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 29
+
+// BEGIN ANNOTATION 30
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_30:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 30
+
+// BEGIN ANNOTATION 31
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_31:
+ assert found_place: (const uint8_t *)(context->txInfo.data+0)<=p && p<=(const uint8_t *)(context->txInfo.data+(sizeof(context->txInfo.data)-0)); 
+// END ANNOTATION 31
+
+// BEGIN ANNOTATION 32
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_32:
+ assert end_written: \initialized(sysDesc) && \initialized(sysDescLen); 
+// END ANNOTATION 32
+
+// BEGIN ANNOTATION 33
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_33:
+ assert end_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 33
+
+// BEGIN ANNOTATION 34
+function lldpMgmtGetLocalSysDesc:
+  at __leanin_source_site_34:
+ assert end_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 34
+
+// BEGIN ANNOTATION 35
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_35:
+ assert after_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 35
+
+// BEGIN ANNOTATION 36
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_36:
+ assert after_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 36
+
+// BEGIN ANNOTATION 37
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_37:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 37
+
+// BEGIN ANNOTATION 38
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_38:
+ assert found_place: (const uint8_t *)(context->txInfo.data+0)<=p && p<=(const uint8_t *)(context->txInfo.data+(sizeof(context->txInfo.data)-sizeof(LldpSysCapTlv))); 
+// END ANNOTATION 38
+
+// BEGIN ANNOTATION 39
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_39:
+ assert end_written: \initialized(supportedCap) && \initialized(enabledCap); 
+// END ANNOTATION 39
+
+// BEGIN ANNOTATION 40
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_40:
+ assert end_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 40
+
+// BEGIN ANNOTATION 41
+function lldpMgmtGetLocalSysCap:
+  at __leanin_source_site_41:
+ assert end_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 41
+
+// BEGIN ANNOTATION 42
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_42:
+ assert given_start: (mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1))) && (mgmtAddrLen==0 ==> \object_pointer(mgmtAddr)); 
+// END ANNOTATION 42
+
+// BEGIN ANNOTATION 43
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_43:
+
+      loop invariant 0<=k<=LLDP_MAX_MGMT_ADDRS;
+      loop assigns k;
+      loop variant LLDP_MAX_MGMT_ADDRS-k;
+   
+// END ANNOTATION 43
+
+// BEGIN ANNOTATION 44
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_44:
+
+      loop invariant given: (mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1))) && (mgmtAddrLen==0 ==> \object_pointer(mgmtAddr));
+      loop invariant cursor: context->txInfo.pos<=context->txInfo.length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&context->txInfo.pos) && \initialized(&error) && \initialized(&index) && \initialized(&k) && 0<=k<=LLDP_MAX_MGMT_ADDRS && index==-1;
+      loop invariant bytes: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data) && \initialized(context->txInfo.data+(0..context->txInfo.length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==context->txInfo.pos && tlv.value==context->txInfo.data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==context->txInfo.pos;
+      loop assigns error, index, tlv, part1, part2, context->txInfo.pos, k;
+      loop variant context->txInfo.length-context->txInfo.pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 44
+
+// BEGIN ANNOTATION 45
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_45:
+ assert value_place: tlv.value+0==context->txInfo.data+tlv.pos+2 && tlv.pos+2+tlv.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 45
+
+// BEGIN ANNOTATION 46
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_46:
+ assert value_index: \forall integer i; tlv.value+i==context->txInfo.data+(tlv.pos+2+i); 
+// END ANNOTATION 46
+
+// BEGIN ANNOTATION 47
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_47:
+ assert value_source: \forall integer i; 0<=i<tlv.length ==> \initialized(context->txInfo.data+(tlv.pos+2+i)); 
+// END ANNOTATION 47
+
+// BEGIN ANNOTATION 48
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_48:
+ assert value_valid: \valid_read(context->txInfo.data+(tlv.pos+2..tlv.pos+1+tlv.length)); 
+// END ANNOTATION 48
+
+// BEGIN ANNOTATION 49
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_49:
+ assert value_bytes: \valid_read(tlv.value+(0..tlv.length-1)) && \initialized(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 49
+
+// BEGIN ANNOTATION 50
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_50:
+ assert decoded: part1==(LldpMgmtAddrTlv1 *)tlv.value && tlv.length>=7 && 1<=tlv.value[0]<=LLDP_MAX_MGMT_ADDR_LEN && tlv.value[0]+6<tlv.length; 
+// END ANNOTATION 50
+
+// BEGIN ANNOTATION 51
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_51:
+ assert addr_field: part1->mgmtAddr+0==tlv.value+2 && part1->mgmtAddrLen==tlv.value[0]; 
+// END ANNOTATION 51
+
+// BEGIN ANNOTATION 52
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_52:
+ assert addr_len: 1<=part1->mgmtAddrLen<=LLDP_MAX_MGMT_ADDR_LEN; 
+// END ANNOTATION 52
+
+// BEGIN ANNOTATION 53
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_53:
+ assert addr_index: \forall integer i; part1->mgmtAddr+i==context->txInfo.data+(tlv.pos+4+i); 
+// END ANNOTATION 53
+
+// BEGIN ANNOTATION 54
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_54:
+ assert addr_source: \forall integer i; 0<=i<tlv.value[0]-1 ==> \initialized(context->txInfo.data+(tlv.pos+4+i)); 
+// END ANNOTATION 54
+
+// BEGIN ANNOTATION 55
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_55:
+ assert addr_valid: \valid_read(context->txInfo.data+(tlv.pos+4..tlv.pos+2+tlv.value[0])); 
+// END ANNOTATION 55
+
+// BEGIN ANNOTATION 56
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_56:
+ assert addr_bytes: \valid_read(part1->mgmtAddr+(0..tlv.value[0]-2)) && \initialized(part1->mgmtAddr+(0..tlv.value[0]-2)); 
+// END ANNOTATION 56
+
+// BEGIN ANNOTATION 57
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_57:
+ assert addr_short: part1->mgmtAddrLen==mgmtAddrLen+1 ==> mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN; 
+// END ANNOTATION 57
+
+// BEGIN ANNOTATION 58
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_58:
+ assert addr_given: part1->mgmtAddrLen==mgmtAddrLen+1 ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1)) && (mgmtAddrLen==0 ==> \object_pointer(mgmtAddr)); 
+// END ANNOTATION 58
+
+// BEGIN ANNOTATION 59
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_59:
+ assert addr_first: part1->mgmtAddrLen==mgmtAddrLen+1 ==> \object_pointer((char *)mgmtAddr); 
+// END ANNOTATION 59
+
+// BEGIN ANNOTATION 60
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_60:
+ assert addr_rest: part1->mgmtAddrLen==mgmtAddrLen+1 ==> \valid_read(((char *)mgmtAddr)+(0..mgmtAddrLen-1)); 
+// END ANNOTATION 60
+
+// BEGIN ANNOTATION 61
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_61:
+ assert addr_ready: part1->mgmtAddrLen==mgmtAddrLen+1 ==> valid_read_or_empty(mgmtAddr,mgmtAddrLen); 
+// END ANNOTATION 61
+
+// BEGIN ANNOTATION 62
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_62:
+ assert addr_sum: part1->mgmtAddrLen==(size_t)(mgmtAddrLen+1) ==> part1->mgmtAddrLen==mgmtAddrLen+1; 
+// END ANNOTATION 62
+
+// BEGIN ANNOTATION 63
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_63:
+ assert addr_call: part1->mgmtAddrLen==(size_t)(mgmtAddrLen+1) ==> valid_read_or_empty(mgmtAddr,mgmtAddrLen); 
+// END ANNOTATION 63
+
+// BEGIN ANNOTATION 64
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_64:
+ assert parts_init: \initialized(&part1) && \initialized(&part2); 
+// END ANNOTATION 64
+
+// BEGIN ANNOTATION 65
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_65:
+ assert parts_place: context->txInfo.data+0<=(uint8_t *)part1 && (uint8_t *)part1<=context->txInfo.data+(sizeof(context->txInfo.data)-7) && context->txInfo.data+0<=(uint8_t *)part2 && (uint8_t *)part2<=context->txInfo.data+(sizeof(context->txInfo.data)-6); 
+// END ANNOTATION 65
+
+// BEGIN ANNOTATION 66
+function lldpMgmtFindLocalMgmtAddr:
+  at __leanin_source_site_66:
+
+               loop invariant 0<=k<=LLDP_MAX_MGMT_ADDRS;
+               loop assigns k;
+               loop variant LLDP_MAX_MGMT_ADDRS-k;
+            
+// END ANNOTATION 66
+
+// BEGIN ANNOTATION 67
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_67:
+
+      loop invariant 0<=k<=i<=index;
+      loop assigns i, k;
+      loop variant index-i;
+   
+// END ANNOTATION 67
+
+// BEGIN ANNOTATION 68
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_68:
+ assert after_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 68
+
+// BEGIN ANNOTATION 69
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_69:
+ assert after_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 69
+
+// BEGIN ANNOTATION 70
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_70:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 70
+
+// BEGIN ANNOTATION 71
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_71:
+ assert found_place: (const uint8_t *)(context->txInfo.data+0)<=p && p<=(const uint8_t *)(context->txInfo.data+(sizeof(context->txInfo.data)-0)); 
+// END ANNOTATION 71
+
+// BEGIN ANNOTATION 72
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_72:
+ assert parts_init: \initialized(&part1) && \initialized(&part2); 
+// END ANNOTATION 72
+
+// BEGIN ANNOTATION 73
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_73:
+ assert parts_place: context->txInfo.data+0<=(uint8_t *)part1 && (uint8_t *)part1<=context->txInfo.data+(sizeof(context->txInfo.data)-7) && context->txInfo.data+0<=(uint8_t *)part2 && (uint8_t *)part2<=context->txInfo.data+(sizeof(context->txInfo.data)-6); 
+// END ANNOTATION 73
+
+// BEGIN ANNOTATION 74
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_74:
+ assert end_length: \initialized(&context->txInfo.length) && context->txInfo.length<=sizeof(context->txInfo.data); 
+// END ANNOTATION 74
+
+// BEGIN ANNOTATION 75
+function lldpMgmtGetLocalMgmtAddr:
+  at __leanin_source_site_75:
+ assert end_bytes: \initialized(context->txInfo.data+(0..context->txInfo.length-1)); 
+// END ANNOTATION 75
+
+// BEGIN ANNOTATION 76
+function lldpMgmtFindRemoteTableEntry:
+  at __leanin_source_site_76:
 
       loop invariant 0 <= i <= context->numNeighbors;
       loop invariant \forall integer j; 0 <= j < i ==> !(context->neighbors[j].rxInfo.length > 0 && context->neighbors[j].timeMark == timeMark && context->neighbors[j].portIndex == portIndex && context->neighbors[j].index == index);
       loop assigns i,entry;
       loop variant context->numNeighbors-i;
    
-// END ANNOTATION 0
+// END ANNOTATION 76
+
+// BEGIN ANNOTATION 77
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_77:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 77
+
+// BEGIN ANNOTATION 78
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_78:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 78
+
+// BEGIN ANNOTATION 79
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_79:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 79
+
+// BEGIN ANNOTATION 80
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_80:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-sizeof(LldpChassisIdTlv))); 
+// END ANNOTATION 80
+
+// BEGIN ANNOTATION 81
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_81:
+ assert end_written: \initialized(chassisIdSubtype) && \initialized(chassisId) && \initialized(chassisIdLen); 
+// END ANNOTATION 81
+
+// BEGIN ANNOTATION 82
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_82:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 82
+
+// BEGIN ANNOTATION 83
+function lldpMgmtGetRemoteChassisId:
+  at __leanin_source_site_83:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 83
+
+// BEGIN ANNOTATION 84
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_84:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 84
+
+// BEGIN ANNOTATION 85
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_85:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 85
+
+// BEGIN ANNOTATION 86
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_86:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 86
+
+// BEGIN ANNOTATION 87
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_87:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-sizeof(LldpPortIdTlv))); 
+// END ANNOTATION 87
+
+// BEGIN ANNOTATION 88
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_88:
+ assert end_written: \initialized(portIdSubtype) && \initialized(portId) && \initialized(portIdLen); 
+// END ANNOTATION 88
+
+// BEGIN ANNOTATION 89
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_89:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 89
+
+// BEGIN ANNOTATION 90
+function lldpMgmtGetRemotePortId:
+  at __leanin_source_site_90:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 90
+
+// BEGIN ANNOTATION 91
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_91:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 91
+
+// BEGIN ANNOTATION 92
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_92:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 92
+
+// BEGIN ANNOTATION 93
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_93:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 93
+
+// BEGIN ANNOTATION 94
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_94:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-0)); 
+// END ANNOTATION 94
+
+// BEGIN ANNOTATION 95
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_95:
+ assert end_written: \initialized(portDesc) && \initialized(portDescLen); 
+// END ANNOTATION 95
+
+// BEGIN ANNOTATION 96
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_96:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 96
+
+// BEGIN ANNOTATION 97
+function lldpMgmtGetRemotePortDesc:
+  at __leanin_source_site_97:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 97
+
+// BEGIN ANNOTATION 98
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_98:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 98
+
+// BEGIN ANNOTATION 99
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_99:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 99
+
+// BEGIN ANNOTATION 100
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_100:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 100
+
+// BEGIN ANNOTATION 101
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_101:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-0)); 
+// END ANNOTATION 101
+
+// BEGIN ANNOTATION 102
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_102:
+ assert end_written: \initialized(sysName) && \initialized(sysNameLen); 
+// END ANNOTATION 102
+
+// BEGIN ANNOTATION 103
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_103:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 103
+
+// BEGIN ANNOTATION 104
+function lldpMgmtGetRemoteSysName:
+  at __leanin_source_site_104:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 104
+
+// BEGIN ANNOTATION 105
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_105:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 105
+
+// BEGIN ANNOTATION 106
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_106:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 106
+
+// BEGIN ANNOTATION 107
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_107:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 107
+
+// BEGIN ANNOTATION 108
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_108:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-0)); 
+// END ANNOTATION 108
+
+// BEGIN ANNOTATION 109
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_109:
+ assert end_written: \initialized(sysDesc) && \initialized(sysDescLen); 
+// END ANNOTATION 109
+
+// BEGIN ANNOTATION 110
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_110:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 110
+
+// BEGIN ANNOTATION 111
+function lldpMgmtGetRemoteSysDesc:
+  at __leanin_source_site_111:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 111
+
+// BEGIN ANNOTATION 112
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_112:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 112
+
+// BEGIN ANNOTATION 113
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_113:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 113
+
+// BEGIN ANNOTATION 114
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_114:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 114
+
+// BEGIN ANNOTATION 115
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_115:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-sizeof(LldpSysCapTlv))); 
+// END ANNOTATION 115
+
+// BEGIN ANNOTATION 116
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_116:
+ assert end_written: \initialized(supportedCap) && \initialized(enabledCap); 
+// END ANNOTATION 116
+
+// BEGIN ANNOTATION 117
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_117:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 117
+
+// BEGIN ANNOTATION 118
+function lldpMgmtGetRemoteSysCap:
+  at __leanin_source_site_118:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 118
+
+// BEGIN ANNOTATION 119
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_119:
+ assert given_start: (mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1))) && (mgmtAddrLen==0 ==> \object_pointer(mgmtAddr)); 
+// END ANNOTATION 119
+
+// BEGIN ANNOTATION 120
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_120:
+
+      loop invariant given: (mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1))) && (mgmtAddrLen==0 ==> \object_pointer(mgmtAddr));
+      loop invariant cursor: entry->rxInfo.pos<=entry->rxInfo.length;
+      loop invariant fields: \initialized(&tlv.pos) && \initialized(&tlv.type) && \initialized(&tlv.length) && \initialized(&tlv.value);
+      loop invariant cursor_init: \initialized(&entry->rxInfo.pos) && \initialized(&error) && \initialized(&index);
+      loop invariant index_range: 0<=2*index<=tlv.pos;
+      loop invariant bytes: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data) && \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1));
+      loop invariant current: error==NO_ERROR ==> tlv.pos+2+tlv.length==entry->rxInfo.pos && tlv.value==entry->rxInfo.data+tlv.pos+2;
+      loop invariant stopped: error!=NO_ERROR ==> tlv.pos==entry->rxInfo.pos;
+      loop assigns error, index, tlv, part1, part2, entry->rxInfo.pos;
+      loop variant entry->rxInfo.length-entry->rxInfo.pos+(error==NO_ERROR ? 1 : 0);
+   
+// END ANNOTATION 120
+
+// BEGIN ANNOTATION 121
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_121:
+ assert value_place: tlv.value+0==entry->rxInfo.data+tlv.pos+2 && tlv.pos+2+tlv.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 121
+
+// BEGIN ANNOTATION 122
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_122:
+ assert value_index: \forall integer i; tlv.value+i==entry->rxInfo.data+(tlv.pos+2+i); 
+// END ANNOTATION 122
+
+// BEGIN ANNOTATION 123
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_123:
+ assert value_source: \forall integer i; 0<=i<tlv.length ==> \initialized(entry->rxInfo.data+(tlv.pos+2+i)); 
+// END ANNOTATION 123
+
+// BEGIN ANNOTATION 124
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_124:
+ assert value_valid: \valid_read(entry->rxInfo.data+(tlv.pos+2..tlv.pos+1+tlv.length)); 
+// END ANNOTATION 124
+
+// BEGIN ANNOTATION 125
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_125:
+ assert value_bytes: \valid_read(tlv.value+(0..tlv.length-1)) && \initialized(tlv.value+(0..tlv.length-1)); 
+// END ANNOTATION 125
+
+// BEGIN ANNOTATION 126
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_126:
+ assert decoded: part1==(LldpMgmtAddrTlv1 *)tlv.value && tlv.length>=7 && 1<=tlv.value[0]<=LLDP_MAX_MGMT_ADDR_LEN && tlv.value[0]+6<tlv.length; 
+// END ANNOTATION 126
+
+// BEGIN ANNOTATION 127
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_127:
+ assert addr_field: part1->mgmtAddr+0==tlv.value+2 && part1->mgmtAddrLen==tlv.value[0]; 
+// END ANNOTATION 127
+
+// BEGIN ANNOTATION 128
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_128:
+ assert addr_len: 1<=part1->mgmtAddrLen<=LLDP_MAX_MGMT_ADDR_LEN; 
+// END ANNOTATION 128
+
+// BEGIN ANNOTATION 129
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_129:
+ assert addr_index: \forall integer i; part1->mgmtAddr+i==entry->rxInfo.data+(tlv.pos+4+i); 
+// END ANNOTATION 129
+
+// BEGIN ANNOTATION 130
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_130:
+ assert addr_source: \forall integer i; 0<=i<tlv.value[0]-1 ==> \initialized(entry->rxInfo.data+(tlv.pos+4+i)); 
+// END ANNOTATION 130
+
+// BEGIN ANNOTATION 131
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_131:
+ assert addr_valid: \valid_read(entry->rxInfo.data+(tlv.pos+4..tlv.pos+2+tlv.value[0])); 
+// END ANNOTATION 131
+
+// BEGIN ANNOTATION 132
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_132:
+ assert addr_bytes: \valid_read(part1->mgmtAddr+(0..tlv.value[0]-2)) && \initialized(part1->mgmtAddr+(0..tlv.value[0]-2)); 
+// END ANNOTATION 132
+
+// BEGIN ANNOTATION 133
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_133:
+ assert addr_short: part1->mgmtAddrLen==mgmtAddrLen+1 ==> mgmtAddrLen<LLDP_MAX_MGMT_ADDR_LEN; 
+// END ANNOTATION 133
+
+// BEGIN ANNOTATION 134
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_134:
+ assert addr_given: part1->mgmtAddrLen==mgmtAddrLen+1 ==> \valid_read(mgmtAddr+(0..mgmtAddrLen-1)) && (mgmtAddrLen==0 ==> \object_pointer(mgmtAddr)); 
+// END ANNOTATION 134
+
+// BEGIN ANNOTATION 135
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_135:
+ assert addr_first: part1->mgmtAddrLen==mgmtAddrLen+1 ==> \object_pointer((char *)mgmtAddr); 
+// END ANNOTATION 135
+
+// BEGIN ANNOTATION 136
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_136:
+ assert addr_rest: part1->mgmtAddrLen==mgmtAddrLen+1 ==> \valid_read(((char *)mgmtAddr)+(0..mgmtAddrLen-1)); 
+// END ANNOTATION 136
+
+// BEGIN ANNOTATION 137
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_137:
+ assert addr_ready: part1->mgmtAddrLen==mgmtAddrLen+1 ==> valid_read_or_empty(mgmtAddr,mgmtAddrLen); 
+// END ANNOTATION 137
+
+// BEGIN ANNOTATION 138
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_138:
+ assert addr_sum: part1->mgmtAddrLen==(size_t)(mgmtAddrLen+1) ==> part1->mgmtAddrLen==mgmtAddrLen+1; 
+// END ANNOTATION 138
+
+// BEGIN ANNOTATION 139
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_139:
+ assert addr_call: part1->mgmtAddrLen==(size_t)(mgmtAddrLen+1) ==> valid_read_or_empty(mgmtAddr,mgmtAddrLen); 
+// END ANNOTATION 139
+
+// BEGIN ANNOTATION 140
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_140:
+ assert parts_init: \initialized(&part1) && \initialized(&part2); 
+// END ANNOTATION 140
+
+// BEGIN ANNOTATION 141
+function lldpMgmtFindRemoteMgmtAddr:
+  at __leanin_source_site_141:
+ assert parts_place: entry->rxInfo.data+0<=(uint8_t *)part1 && (uint8_t *)part1<=entry->rxInfo.data+(sizeof(entry->rxInfo.data)-7) && entry->rxInfo.data+0<=(uint8_t *)part2 && (uint8_t *)part2<=entry->rxInfo.data+(sizeof(entry->rxInfo.data)-6); 
+// END ANNOTATION 141
+
+// BEGIN ANNOTATION 142
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_142:
+ assert after_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 142
+
+// BEGIN ANNOTATION 143
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_143:
+ assert after_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 143
+
+// BEGIN ANNOTATION 144
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_144:
+ assert found_init: \initialized(&p) && \initialized(&n); 
+// END ANNOTATION 144
+
+// BEGIN ANNOTATION 145
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_145:
+ assert found_place: (const uint8_t *)(entry->rxInfo.data+0)<=p && p<=(const uint8_t *)(entry->rxInfo.data+(sizeof(entry->rxInfo.data)-0)); 
+// END ANNOTATION 145
+
+// BEGIN ANNOTATION 146
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_146:
+ assert parts_init: \initialized(&part1) && \initialized(&part2); 
+// END ANNOTATION 146
+
+// BEGIN ANNOTATION 147
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_147:
+ assert parts_place: entry->rxInfo.data+0<=(uint8_t *)part1 && (uint8_t *)part1<=entry->rxInfo.data+(sizeof(entry->rxInfo.data)-7) && entry->rxInfo.data+0<=(uint8_t *)part2 && (uint8_t *)part2<=entry->rxInfo.data+(sizeof(entry->rxInfo.data)-6); 
+// END ANNOTATION 147
+
+// BEGIN ANNOTATION 148
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_148:
+ assert end_length: \initialized(&entry->rxInfo.length) && entry->rxInfo.length<=sizeof(entry->rxInfo.data); 
+// END ANNOTATION 148
+
+// BEGIN ANNOTATION 149
+function lldpMgmtGetRemoteMgmtAddr:
+  at __leanin_source_site_149:
+ assert end_bytes: \initialized(entry->rxInfo.data+(0..entry->rxInfo.length-1)); 
+// END ANNOTATION 149

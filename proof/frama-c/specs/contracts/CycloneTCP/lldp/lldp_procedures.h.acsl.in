@@ -4,87 +4,117 @@
 function lldpMibConstrInfoLldpdu:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->txInfo.length) && port->context->txInfo.length<=sizeof(port->context->txInfo.data) && \initialized(port->context->txInfo.data+(0..port->context->txInfo.length-1));
+   requires \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+   requires \initialized(&port->context->msgTxInterval) && \initialized(&port->context->msgTxHold) && \initialized(&port->context->mgmtAddrMap);
+   requires \initialized(&port->basicTlvFilter) && \initialized(&port->mgmtAddrFilter);
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu, port->txTTL, port->txInfo.pos;
+   ensures frame: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   ensures local_kept: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
 
 // END CONTRACT 0
 // BEGIN CONTRACT 1
 function lldpMibConstrShutdownLldpdu:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->txInfo.length) && port->context->txInfo.length<=sizeof(port->context->txInfo.data) && \initialized(port->context->txInfo.data+(0..port->context->txInfo.length-1));
+   requires \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+   terminates \true;
    exits \false;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   assigns port->context->lldpdu, port->context->txInfo.pos, port->txInfo.pos;
+   ensures frame: \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   ensures local_kept: \initialized(&port->txInfo.length) && port->txInfo.length<=sizeof(port->txInfo.data) && \initialized(port->txInfo.data+(0..port->txInfo.length-1));
+   ensures agent_kept: \initialized(&port->context->txInfo.length) && port->context->txInfo.length<=sizeof(port->context->txInfo.data) && \initialized(port->context->txInfo.data+(0..port->context->txInfo.length-1));
 
 // END CONTRACT 1
 // BEGIN CONTRACT 2
-function lldpTxFrame:
-  contract:
-
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
-
-// END CONTRACT 2
-// BEGIN CONTRACT 3
 function lldpTxInitializeLLDP:
   contract:
 
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
    requires \valid(&port->somethingChangedLocal);
-#endif
    terminates \true;
    exits \false;
-#if (LLDP_TX_MODE_SUPPORT == ENABLED)
-   assigns port->somethingChangedLocal \from indirect:port;
-   ensures port->somethingChangedLocal == FALSE;
-   ensures \initialized(&port->somethingChangedLocal);
-#else
-   assigns \nothing;
-#endif
+   assigns port->somethingChangedLocal;
+   ensures port->somethingChangedLocal==FALSE && \initialized(&port->somethingChangedLocal);
 
-// END CONTRACT 3
-// BEGIN CONTRACT 4
+// END CONTRACT 2
+// BEGIN CONTRACT 3
 function lldpMibDeleteObjects:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires \initialized(&port->rxInfoAge) && \initialized(&port->statsAgeoutsTotal);
+   requires \initialized(&port->context->statsRemTablesDeletes) && \initialized(&port->context->statsRemTablesAgeouts);
+   terminates \true;
+   exits \false;
+   assigns port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].rxInfo.length, port->context->neighbors[0..port->context->numNeighbors-1].portIndex, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesDeletes, port->context->statsRemTablesAgeouts, port->statsAgeoutsTotal;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
 
-// END CONTRACT 4
-// BEGIN CONTRACT 5
+// END CONTRACT 3
+// BEGIN CONTRACT 4
 function lldpMibUpdateObjects:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires contents: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
+   requires \initialized(&port->context->rxTTL) && \initialized(&port->context->index) && \initialized(&port->context->statsRemTablesInserts);
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu.pos, port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].portIndex, port->context->neighbors[0..port->context->numNeighbors-1].timeMark, port->context->neighbors[0..port->context->numNeighbors-1].index, port->context->neighbors[0..port->context->numNeighbors-1].rxInfo, port->context->index, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesInserts;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   ensures contents_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
 
-// END CONTRACT 5
-// BEGIN CONTRACT 6
+// END CONTRACT 4
+// BEGIN CONTRACT 5
 function lldpRxInitializeLLDP:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires \initialized(&port->context->statsRemTablesDeletes);
+   terminates \true;
+   exits \false;
+   assigns port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].rxInfo.length, port->context->neighbors[0..port->context->numNeighbors-1].portIndex, port->context->tooManyNeighbors, port->context->statsRemTablesLastChangeTime, port->context->statsRemTablesDeletes;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
 
-// END CONTRACT 6
-// BEGIN CONTRACT 7
+// END CONTRACT 5
+// BEGIN CONTRACT 6
 function lldpRxProcessFrame:
   contract:
 
-   //Body-derived candidate; see proof/frama-c/codebase/ALL_FUNCTION_CONTRACTS.md.
-   terminates \false;
-   exits \true;
-   //Write effects remain unresolved; no bounded assigns guarantee.
+   requires \valid(port) && \initialized(&port->context) && \valid(port->context);
+   requires \separated(port,port->context);
+   requires \initialized(&port->context->lldpdu.length) && port->context->lldpdu.length<=sizeof(port->context->lldpdu.data) && \initialized(port->context->lldpdu.data+(0..port->context->lldpdu.length-1));
+   requires \initialized(&port->context->numNeighbors) && \initialized(&port->portIndex);
+   requires port->context->numNeighbors>0 ==> \initialized(&port->context->neighbors) && (\forall integer k; 0<=k<port->context->numNeighbors ==> \valid(port->context->neighbors+k) && \separated(port->context,port,port->context->neighbors+k));
+   requires \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   requires contents: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
+   requires \initialized(&port->statsFramesInTotal) && \initialized(&port->statsTLVsUnrecognizedTotal) && \initialized(&port->statsTLVsDiscardedTotal) && \initialized(&port->statsFramesInErrorsTotal) && \initialized(&port->statsFramesDiscardedTotal);
+   requires \initialized(&port->context->tooManyNeighborsTimer) && \initialized(&port->context->statsRemTablesDrops);
+   terminates \true;
+   exits \false;
+   assigns port->context->lldpdu.pos, port->context->rxTTL, port->context->badFrame, port->context->rxChanges, port->context->tooManyNeighbors, port->context->tooManyNeighborsTimer, port->context->statsRemTablesDrops;
+   assigns port->statsFramesInTotal, port->statsTLVsUnrecognizedTotal, port->statsTLVsDiscardedTotal, port->statsFramesInErrorsTotal, port->statsFramesDiscardedTotal;
+   assigns port->context->neighbors[0..port->context->numNeighbors-1].rxInfo.pos, port->context->neighbors[0..port->context->numNeighbors-1].rxInfoTTL, port->context->neighbors[0..port->context->numNeighbors-1].portIndex;
+   ensures neighbors_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> \initialized(&port->context->neighbors[k].rxInfo.length) && \initialized(&port->context->neighbors[k].portIndex) && \initialized(&port->context->neighbors[k].rxInfoTTL);
+   ensures contents_kept: \forall integer k; 0<=k<port->context->numNeighbors ==> port->context->neighbors[k].rxInfo.length<=sizeof(port->context->neighbors[k].rxInfo.data) && (\forall integer j; 0<=j<port->context->neighbors[k].rxInfo.length ==> \initialized(port->context->neighbors[k].rxInfo.data+j));
 
-// END CONTRACT 7
+// END CONTRACT 6

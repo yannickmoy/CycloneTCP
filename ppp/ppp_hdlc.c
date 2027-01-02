@@ -270,7 +270,7 @@ error_t pppHdlcDriverSendPacket(NetInterface *interface,
             if(p[j] < PPP_MASK_CHAR)
             {
                //Check whether the character is flagged
-               if(accm & (1 << p[j]))
+               if(accm & (1U << p[j]))
                {
                   pppHdlcDriverWriteTxQueue(context, PPP_ESC_CHAR);
                   pppHdlcDriverWriteTxQueue(context, p[j] ^ PPP_MASK_CHAR);
@@ -360,7 +360,7 @@ error_t pppHdlcDriverReceivePacket(NetInterface *interface)
       if(c < PPP_MASK_CHAR)
       {
          //Check whether the character is flagged
-         if(accm & (1 << c))
+         if(accm & (1U << c))
          {
             //The extra characters must be removed from the incoming data stream
          }

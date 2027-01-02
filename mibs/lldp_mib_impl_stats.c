@@ -82,7 +82,7 @@ error_t lldpMibGetLldpStatsRemTablesLastChangeTime(const MibObject *object, cons
    }
 
    //Return status code
-   return NO_ERROR;
+   return error;
 }
 
 
@@ -121,7 +121,7 @@ error_t lldpMibGetLldpStatsRemTablesInserts(const MibObject *object, const uint8
    }
 
    //Return status code
-   return NO_ERROR;
+   return error;
 }
 
 
@@ -160,7 +160,7 @@ error_t lldpMibGetLldpStatsRemTablesDeletes(const MibObject *object, const uint8
    }
 
    //Return status code
-   return NO_ERROR;
+   return error;
 }
 
 
@@ -200,7 +200,7 @@ error_t lldpMibGetLldpStatsRemTablesDrops(const MibObject *object, const uint8_t
    }
 
    //Return status code
-   return NO_ERROR;
+   return error;
 }
 
 
@@ -240,7 +240,7 @@ error_t lldpMibGetLldpStatsRemTablesAgeouts(const MibObject *object, const uint8
    }
 
    //Return status code
-   return NO_ERROR;
+   return error;
 }
 
 

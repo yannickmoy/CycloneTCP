@@ -298,7 +298,6 @@ error_t lldpMibGetLldpRemEntry(const MibObject *object, const uint8_t *oid,
    //lldpRemSysCapSupported object?
    else if(osStrcmp(object->name, "lldpRemSysCapSupported") == 0)
    {
-      error_t error;
       uint16_t supportedCap;
       uint16_t enabledCap;
 
@@ -336,7 +335,6 @@ error_t lldpMibGetLldpRemEntry(const MibObject *object, const uint8_t *oid,
    //lldpRemSysCapEnabled object?
    else if(osStrcmp(object->name, "lldpRemSysCapEnabled") == 0)
    {
-      error_t error;
       uint16_t supportedCap;
       uint16_t enabledCap;
 
